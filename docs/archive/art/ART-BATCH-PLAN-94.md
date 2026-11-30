@@ -1,6 +1,6 @@
 # 占位资源补齐方案（排除地块 · 94 项）
 
-> 日期：2026-11-20。依据：`RESOURCE-PLACEHOLDER-AUDIT.md`、`ART-STYLE.md`、代码守卫现状核查。
+> 日期：2026-11-20。依据：`RESOURCE-PLACEHOLDER-AUDIT.md`、`docs/art/ART-STYLE.md`、代码守卫现状核查。
 > 本方案遵守项目铁律：**先给方案、确认后执行**；同组统一风格锚点，不跨批漂移。
 
 ---

@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DOC = (ROOT / "docs/art/ART-BARRACKS-V2-NONBUILDING-REDRAW.md").read_text(encoding="utf-8")
+DOC = (ROOT / "docs/archive/art/ART-BARRACKS-V2-NONBUILDING-REDRAW.md").read_text(encoding="utf-8")
 
 
 def block(after):

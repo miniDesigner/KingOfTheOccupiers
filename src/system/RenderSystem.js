@@ -188,7 +188,7 @@ const SHOP_CAT_KEYS = ['coin', 'gem', 'unit', 'item', 'ad'];
 // 注意：这是功能色，独立于界面主调（docs/art/ART-STYLE.md 2.4），不要随晴空乐园配色改动。
 const QUALITY_COLORS = ['#9ca3af', '#22c55e', '#3b82f6', '#a855f7', '#f97316', '#ef4444'];
 
-// === 战斗兵种角色动画规格（渲染层常量，与 docs/art/ART-UNIT-BATTLE-ANIMATION.md 同步）===
+// === 战斗兵种角色动画规格（渲染层常量，与 docs/archive/art/ART-UNIT-BATTLE-ANIMATION.md 同步）===
 // 角色主体用现有 40 张 unit_small_XX.png（真实兵种立绘裁切），不再叠通用红衣行走帧——
 // 通用帧与 40 个兵种不是同族素材，叠上去就是拼凑感。动作由渲染层对真实角色图做变换实现。
 const UNIT_ACTOR_SIZE = 46;       // 世界坐标下的角色贴图边长（≈0.9 格，直径不超格心距）
@@ -498,7 +498,7 @@ export class RenderSystem {
   // ===================== 统一纵向栅格 L-SCALE（方案 M1）=====================
   // 子界面没有底部导航（大厅独有），用独立一套三段栅格，所有屏共用同一基线：
   //   状态带 8→60 / 内容区 72→h-80 / 操作带 h-80→h-16，安全底 16。
-  // 设计稿见 docs/ui/layout-grid.html，规格见 docs/ui/UI-LAYOUT-PLAN.md §1。
+  // 设计稿见 docs/archive/ui/layout-grid.html，规格见 docs/archive/ui/UI-LAYOUT-PLAN.md §1。
   // 纯计算、不依赖 ctx，渲染与命中两侧都可读，杜绝各屏自填 88/90/95 三套顶边。
   static L_SCALE(w, h) {
     const sw = Number(w) || 375;
@@ -532,7 +532,7 @@ export class RenderSystem {
   }
 
   // ===================== 子界面统一骨架 ScreenShell =====================
-  // 规格见 docs/ui/UI-SCREENS.md §3：夜景舞台底 + 云白厚底卡 + 海军蓝文字三级。
+  // 规格见 docs/archive/ui/UI-SCREENS.md §3：夜景舞台底 + 云白厚底卡 + 海军蓝文字三级。
   // 全部为纯绘制，不改 Layout 几何、不改点击命中；各界面按制作顺序逐个接入。
 
   /**
@@ -2689,7 +2689,7 @@ export class RenderSystem {
       return name.length > max ? name.slice(0, max) + '…' : name;
     };
 
-    // ===== B-SCALE 战斗界面栅格（430×932 基准，见 docs/ui/battle-grid.html）=====
+    // ===== B-SCALE 战斗界面栅格（430×932 基准，见 docs/archive/ui/battle-grid.html）=====
     // 状态带A 0–55 / 对战态势带 55–112 / 棋盘视口 120–h-96 / 手势提示带 h-96–h-16 / 安全底 h-16–h
     // ⚠ 本作是 realtime 210s 制，无「回合」；领地数取 player.tiles.length（与超时裁定同源）。
 
@@ -2795,7 +2795,7 @@ export class RenderSystem {
     ctx.font = 'bold 14px sans-serif';
     ctx.fillText('VS', w / 2, 79);
 
-    // ===== 棋盘视口内浮层胶囊（栅格图 docs/ui/battle-grid.html：right 2%，top 13.6% ≈ y124）=====
+    // ===== 棋盘视口内浮层胶囊（栅格图 docs/archive/ui/battle-grid.html：right 2%，top 13.6% ≈ y124）=====
     // 2026-11-20：羁绊胶囊按用户要求移除，仅保留领地 chip。尺寸常量沿用，避免牵动右侧布局。
     const chipY = 124;
     const chipH = 22;

@@ -24,7 +24,8 @@ from bs4 import BeautifulSoup, NavigableString
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "docs" / "business" / "BUSINESS-PLAN.html"
-OUT_DIR = ROOT / "docs" / "business"
+# 2026-11-30：导出件（pdf/docx）归入 archive/business，与 docs/business 只留 HTML 真相源的目录约定一致。
+OUT_DIR = ROOT / "docs" / "archive" / "business"
 
 DOC_TITLE = "《占地之王》商业计划书"
 WATERMARK = "《占地之王》商业计划书 · Confidential"

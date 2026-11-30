@@ -3,7 +3,7 @@
 > 状态：**待用户确认**。确认后才进入出图，不提前生成。
 > 需求原话：「兵营之间的差异太小了要依据兵种特点进行完全的重绘」
 > 日期：2026-11-25
-> 前置：`docs/art/ART-BARRACKS-PER-UNIT-PROPOSAL.md`（上一版 40 张已交付，本方案是它的推翻重做）
+> 前置：`docs/archive/art/ART-BARRACKS-PER-UNIT-PROPOSAL.md`（上一版 40 张已交付，本方案是它的推翻重做）
 
 ---
 

@@ -6,7 +6,7 @@
 > **适用**：战斗棋盘 `assets/tiles/`（7 张）+ `assets/buildings/`（9 张），共 **16 张**
 > **明确排除**：兵种立绘 `units/`（按用户要求不出）；5 张 `territory_tone_*` 氛围底图（上一轮已生成的 1500×2115 正式图，不在本轮）
 > **规格来源**：`assets/PLACEHOLDER-MANIFEST.csv` TL-01/TL-02/BL-01/BL-02，全部 **312×312 / PNG / RGBA 透明底**
-> **风格真相源**：`ART-STYLE.md`（Q 版厚涂 / 圆润无硬描边 / 糖果高光 / 顶部左上光 / 暗部带色相）
+> **风格真相源**：`docs/art/ART-STYLE.md`（Q 版厚涂 / 圆润无硬描边 / 糖果高光 / 顶部左上光 / 暗部带色相）
 
 ---
 

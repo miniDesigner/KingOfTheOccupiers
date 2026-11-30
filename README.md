@@ -86,9 +86,10 @@ kingoftheoccupiers/
 ├── project.config.json      # 工程配置（appid / compileType）
 ├── README.md                # 本文件：工程总览 + 历史坑
 ├── docs/                    # 全部非代码文档（按主题分类）
-│   ├── art/                 # 美术规范 + 审计/计划（ART-STYLE、ART-*、TILE-*、RESOURCE-*）
-│   ├── ui/                  # 界面文档 + 栅格设计稿（UI-* 文档、layout-grid / battle-grid 等）
-│   ├── business/            # 商业计划书（BUSINESS-PLAN.html 唯一真相源 → pdf/docx）
+│   ├── art/                 # 美术规范唯一真相源（ART-STYLE.md）
+│   ├── ui/                  # 界面规格（UI-SCREENS.md、UI-LAYOUT-PLAN.md）
+│   ├── business/            # 商业计划书唯一真相源（BUSINESS-PLAN.html）
+│   ├── archive/             # 历史方案/审计/旧版设计稿归档（按原分类，见 docs/archive/README.md）
 │   ├── project/             # 交付记录（CHECKLIST、GIT-SYNC）
 │   └── 申报/                # 软著/版署申报材料（见 docs/申报/README.md）
 ├── preview/                 # 浏览器预览（index.html + wx-shim.js 兼容层）

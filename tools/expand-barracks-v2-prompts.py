@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DOC = ROOT / "docs/art/ART-BARRACKS-V2-NONBUILDING-REDRAW.md"
+DOC = ROOT / "docs/archive/art/ART-BARRACKS-V2-NONBUILDING-REDRAW.md"
 
 # 需出图的 16 座（D 档 02/12/15/27 于 2026-11-26 追加补做）
 SCENE_NUMS = ["02", "11", "12", "15", "16", "19", "24", "27", "37", "38", "39", "40"]  # 段1A
