@@ -58,7 +58,7 @@
 
 `BACK_BTN = { x:16, w:80, h:35, bottom:16 }`（`RenderSystem.js:31`）。标题胶囊左限由 `headerLeftLimit(values, w)` 按资源栏簇宽 + 8 呼吸位动态计算，不用 320 屏硬编码 104。
 
-**SHELL_SCREENS 白名单**（`RenderSystem.js:146`）：`deploy_select / gacha / shop / tech_panel / battle_pass / quest / achievement / leaderboard`。这 8 屏接入统一骨架 `ScreenShell`；不在名单的屏会被 ArtLayer 叠深色占位面板，因此新增子屏必须同步登记。
+**共用框架的 8 个界面**：`deploy_select / gacha / shop / tech_panel / battle_pass / quest / achievement / leaderboard`。这些界面共用同一套顶部状态带、内容区和底部操作带。新增子界面时要一起登记，否则背景会显示成临时深色面板。
 
 ---
 
@@ -131,7 +131,7 @@ y=h-16   └──────────────────────�
 ### 5.4 兵种招募 `gacha`
 
 - 入口：大厅「招募」；渲染 `drawGacha()`（`:6627`）、结果演出 `_drawGachaResult()`（`:6915`）、法阵 `_drawSummonCircle()`（`:6826`）。
-- 结构：图鉴收集卡 + 概率/保底卡（`UI-25` 三项为深底细长条，水印守卫豁免）+ 代码绘制召唤法阵 + 单抽/十连 CTA；矮屏法阵缩小不压说明文字。
+- 结构：图鉴收集卡 + 概率/保底卡（`UI-25` 三项为深底细长条，水印守卫豁免）+ 界面内直接显示的召唤法阵 + 单抽/十连按钮；矮屏法阵缩小不压说明文字。
 - 已落地取舍：概率明细常驻（方案稿曾建议折叠，未采纳）；结果卡改云白厚底。
 
 ### 5.5 商店 `shop`
@@ -169,13 +169,13 @@ y=h-16   └──────────────────────�
 
 - 入口：战斗结束（胜/负）；渲染 `drawGameOver()`（`:4343`）；布局 `RenderSystem.gameOverLayout(w,h)`（`:4329`）。
 - 真值：`back {x:cx−100, y:cy+104, w:200, h:48}`；`share {x:cx−75, y:cy+60, w:150, h:34}`；结果卡 `w=min(w−40,360) / top=cy−100`。
-- 背景：先铺不透明 `#050914` 再叠 `RESULT_BG` alpha 0.7（防战斗粒子透出成暗斑）；结算态跳过 ArtLayer 装饰，奖牌保留，其余 `result_star/promote/summary` 低透明度叠层已移除。
+- 背景：先铺不透明 `#050914` 再叠 `RESULT_BG` alpha 0.7（防战斗粒子透出成暗斑）；结算界面不再叠加装饰层，奖牌保留，其余 `result_star/promote/summary` 低透明度叠层已移除。
 - 按钮几何是 `defeat-click` 测试守护契约，改栅格不得动。
 
 ### 5.11 战斗 HUD `playing`
 
 - 见第 3 节 `B-SCALE`；渲染 `drawHUD()`（`:2679`）、地图 `drawMap()`（`:2028`）。HP 条 `drawUnitHPBar()`、进度条 `drawProgressBar()`。
-- P10「HUD 整屏重制」仍未排期；当前以 B-SCALE 分区 + 程序化绘制为主，`UI-30` HUD 四件套尚未正式化。
+- P10「HUD 整屏重制」仍未排期；目前战斗界面按 B-SCALE 分区显示，`UI-30` HUD 四件套还没有换成正式图片素材。
 
 ### 5.12 覆盖层（浮层，跨屏共用）
 
@@ -199,7 +199,7 @@ y=h-16   └──────────────────────�
 - 三档截图：320×568 / 396×833 / 430×932（真机再叠 top44/bottom34 安全区），逐屏无溢出、无遮挡、文字不截断。
 - 几何单一真相源：新增界面必须提供 `static *Layout()`，渲染与命中同时调用；禁止在 `Game.js` 与 `RenderSystem.js` 各写一套数字。
 - 回归：`node --test "tests/test-*.mjs"`（当前基线 135/135）、`node tests/check-imports.mjs`；涉及栅格改动须补对应断言。
-- 接入 `SHELL_SCREENS` 的新屏必须同步登记，否则 ArtLayer 占位层回归。
+- 新增子界面必须同步登记到共用框架名单，否则背景会显示成临时深色面板。
 - 背景明度 ≤ L130，云白卡 ≈ L227；正文对比度 ≥ 4.5:1，弱提示 ≥ 3:1。
 
 ## 7. 变更记录
@@ -207,3 +207,4 @@ y=h-16   └──────────────────────�
 | 日期 | 变更 |
 | --- | --- |
 | 2026-11-30 | v2 重建：以当前源码为真值重写全量界面栅格，纳入方案 B 安全区、4 列兵种图鉴、信息条 18px、底部分页带、覆盖层状态清单；v1 稿移入 `docs/archive/ui/` |
+| 2026-11-30 | 截图更新为当前界面表现；移除旧版技术说明，改为通俗描述 |

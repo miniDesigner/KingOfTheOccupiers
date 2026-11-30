@@ -10,9 +10,9 @@
     docs/ui/UI-GRID-DESIGN.html
     docs/ui/UI-ART-REQUIREMENTS.html
 
-图片来源：docs/archive/ui 栅格图、.workbuddy/artifacts/screenshots/current-ui 当前版本实机截图、assets 素材。
-实机截图由 tools/capture-ui-shots.mjs 按当前代码重新截取（430×932 + 安全区 top44/bottom34），
-替代 docs/申报/screenshots 下的 2026-11-21 申报快照。重跑顺序：先 capture-ui-shots.mjs，再本脚本。
+图片来源：.workbuddy/artifacts/screenshots/current-ui 当前版本界面截图、assets 图片素材。
+当前界面截图由 tools/capture-ui-shots.mjs 按当前代码重新截取，再按宽 1080 等比放大；
+栅格文档不再展示 docs/archive/ui 下的旧版设计稿。重跑顺序：先截图与放大脚本，再本脚本。
 """
 
 from __future__ import annotations
@@ -30,7 +30,6 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "docs" / "ui"
 
 CURRENT = ROOT / ".workbuddy" / "artifacts" / "screenshots" / "current-ui"
-ARCHIVE_UI = ROOT / "docs" / "archive" / "ui"
 ART_SHOTS = ROOT / ".workbuddy" / "artifacts" / "screenshots"
 ASSETS = ROOT / "assets"
 
@@ -64,11 +63,16 @@ def uri(path: Path, max_w: int = 520, fmt: str = "JPEG", quality: int = 82) -> s
 # (标题关键词, [(路径, 说明, 最大宽, 格式)])
 GRID_IMAGES = [
     (("2. 子界面统一栅格",), [
-        (ARCHIVE_UI / "layout-grid.png", "v1 栅格设计稿：11 屏逐块标注（归档稿，仅作参考，坐标以代码为准）", 1100, "JPEG"),
-        (ARCHIVE_UI / "component-grid.png", "v1 部件栅格：列表行 / 卡片 / 节点 / 按钮等（归档稿）", 1100, "JPEG"),
+        (CURRENT / "布阵界面.png", "当前界面表现：顶部状态带 / 内容区 / 底部操作带（以布阵为例）", 520, "JPEG"),
+        (CURRENT / "商店界面.png", "当前界面表现：底部分页与返回 / 主按钮（以商店为例）", 520, "JPEG"),
     ]),
     (("3. 战斗栅格",), [
-        (CURRENT / "战斗初始棋盘.png", "战斗实机：B-SCALE 状态带 / 棋盘视口（当前版本 2026-11-30）", 520, "JPEG"),
+        (CURRENT / "战斗初始棋盘.png", "当前战斗界面：顶部状态带 / 对战态势带 / 棋盘视口", 520, "JPEG"),
+        (CURRENT / "战斗中期画面.png", "当前战斗界面：翻格、领地态势与 HUD 同时显示", 520, "JPEG"),
+    ]),
+    (("4. 共用组件与视觉契约",), [
+        (CURRENT / "设置面板.png", "当前界面表现：面板、开关与列表行", 460, "JPEG"),
+        (CURRENT / "排行榜界面.png", "当前界面表现：页签、榜单行与高亮标记", 520, "JPEG"),
     ]),
     (("5.1 加载页",), [
         (CURRENT / "启动加载页.png", "加载页实机：全屏铺底 + 健康忠告（当前版本）", 430, "JPEG"),
@@ -133,12 +137,14 @@ ART_IMAGES = [
         art("icons/quality_mark_q4.png", "IC-07 品质角标 Q4", 100),
     ]),
     (("2.1 加载页",), [
+        (CURRENT / "启动加载页.png", "当前界面：加载页与底部健康提示", 430, "JPEG"),
         art("bg/loading_logo.png", "BG-06 品牌 Logo（缩略）", 360, "JPEG"),
         art("bg/loading_art.jpg", "BG-06 竖屏插画（缩略）", 360, "JPEG"),
         # 应用类路径坑：manifest 写 assets/splash.png（相对 assets/），实际落盘 assets/assets/
         art("assets/splash.png", "AP-02 启动图（缩略）", 300, "JPEG"),
     ]),
     (("2.2 大厅",), [
+        (CURRENT / "大厅全景.png", "当前界面：大厅舞台、段位徽章与底部导航", 520, "JPEG"),
         art("bg/lobby_bg.jpg", "BG-01 大厅舞台底（缩略，明度仍需 ≤L130）", 420, "JPEG"),
         art("icons/nav_deploy.png", "IC-02 布阵", 120),
         art("icons/nav_shop.png", "IC-02 商店", 120),
@@ -148,6 +154,7 @@ ART_IMAGES = [
         art("icons/lobby_battle.png", "IC-03 开战", 120),
     ]),
     (("2.3 对战准备",), [
+        (CURRENT / "布阵界面.png", "当前界面：上阵槽、羁绊、建筑卡与兵种图鉴", 520, "JPEG"),
         art("units/unit_38.png", "UN-38 幼龙立绘（风格标杆）", 260),
         art("buildings/barracks_unit_38.png", "BU-38 兵种专属兵营（V6 正式化）", 220),
         art("ui/slot_empty.9.png", "UI-20 布阵空槽", 150),
@@ -155,6 +162,7 @@ ART_IMAGES = [
         art("icons/building_up_tower.png", "IC-10 箭塔强化", 120),
     ]),
     (("2.4 兵种招募",), [
+        (CURRENT / "招募界面.png", "当前界面：图鉴收集、概率说明与召唤法阵", 520, "JPEG"),
         art("bg/gacha_bg.jpg", "BG-02 招募渐变底（缩略）", 360, "JPEG"),
         art("bg/gacha_circle.png", "BG-02 光柱符文阵（缩略）", 360, "JPEG"),
         art("effects/gacha_epic_q4.png", "FX-01 紫 Q4", 140),
@@ -163,6 +171,7 @@ ART_IMAGES = [
         art("ui/gacha_rate.9.png", "UI-25 概率条（深底细长条）", 200),
     ]),
     (("2.5 商店",), [
+        (CURRENT / "商店界面.png", "当前界面：商品卡、页签与购买按钮", 520, "JPEG"),
         art("ui/shop_card_normal.9.png", "UI-13 普通商品卡", 240),
         art("ui/shop_card_free.9.png", "UI-13 免费商品卡", 240),
         art("icons/shop_cat_coin.png", "IC-15 金币品类", 120),
@@ -170,12 +179,14 @@ ART_IMAGES = [
         art("icons/shop_cat_unit.png", "IC-15 兵种品类", 120),
     ]),
     (("2.6 科技树",), [
+        (CURRENT / "科技界面.png", "当前界面：分支页签与节点列表", 520, "JPEG"),
         art("ui/tech_node_locked.9.png", "UI-15 节点·未解锁", 200),
         art("ui/tech_node_upgradeable.9.png", "UI-15 节点·可升级", 200),
         art("ui/tech_node_max.9.png", "UI-15 节点·满级", 200),
         art("icons/tech_branch_military.png", "IC-08 军事分支", 120),
     ]),
     (("2.7 通行证",), [
+        (CURRENT / "通行证界面.png", "当前界面：赛季卡、奖励格与一键领取", 520, "JPEG"),
         art("bg/bp_banner.jpg", "BG-09 通行证横幅（缩略）", 420, "JPEG"),
         art("ui/bp_cell_claimable.9.png", "UI-16 可领", 140),
         art("ui/bp_cell_claimed.9.png", "UI-16 已领", 140),
@@ -183,12 +194,15 @@ ART_IMAGES = [
         art("ui/bp_cell_premium.9.png", "UI-16 需高级", 140),
     ]),
     (("2.8 任务",), [
+        (CURRENT / "任务界面.png", "当前界面：任务分类、条目与一键领取", 520, "JPEG"),
+        (CURRENT / "成就界面.png", "当前界面：成就统计与条目卡片", 520, "JPEG"),
         art("ui/quest_item_claimable.9.png", "UI-14 任务条目·可领", 220),
         art("ui/quest_item_progress.9.png", "UI-14 进行中", 220),
         art("icons/quest_daily.png", "IC-06 每日", 120),
         art("icons/achieve_firstwin.png", "IC-16 首胜徽章", 120),
     ]),
     (("2.9 排行榜",), [
+        (CURRENT / "排行榜界面.png", "当前界面：四榜单页签与玩家行", 520, "JPEG"),
         art("ui/rank_row_self.9.png", "UI-17 榜单行·自己", 220),
         art("icons/medal_gold.png", "IC-14 金牌", 120),
         art("icons/medal_silver.png", "IC-14 银牌", 120),
@@ -196,6 +210,8 @@ ART_IMAGES = [
         art("ui/avatar_frame.png", "UI-28 头像框", 120),
     ]),
     (("2.10 结算",), [
+        (CURRENT / "胜利结算.png", "当前界面：胜利结算与奖励展示", 430, "JPEG"),
+        (CURRENT / "失败结算.png", "当前界面：失败结算与返回入口", 430, "JPEG"),
         art("bg/result_win.jpg", "BG-04 胜利主视觉（缩略）", 300, "JPEG"),
         art("bg/result_lose.jpg", "BG-05 失败主视觉（缩略）", 300, "JPEG"),
         art("ui/result_star.9.png", "UI-23 星级底板", 200),
@@ -203,6 +219,8 @@ ART_IMAGES = [
         art("effects/defeat_flash.png", "FX-04 失败闪屏", 140),
     ]),
     (("2.11 战斗 HUD",), [
+        (CURRENT / "战斗初始棋盘.png", "当前界面：战斗开局棋盘与顶部信息", 520, "JPEG"),
+        (CURRENT / "战斗中期画面.png", "当前界面：战斗中期 HUD 与领地态势", 520, "JPEG"),
         art("bg/battle_bg.jpg", "BG-03 战斗底图（缩略）", 300, "JPEG"),
         art("tiles/hex_bright.png", "TL-01 明格", 180),
         art("tiles/mountain.png", "TL-02 山脉障碍", 180),
@@ -211,6 +229,8 @@ ART_IMAGES = [
         art("effects/build_beam.png", "FX-07 升级光柱", 100),
     ]),
     (("2.12 覆盖层",), [
+        (CURRENT / "设置面板.png", "当前界面：设置面板与开关行", 460, "JPEG"),
+        (CURRENT / "适龄提示8+.png", "当前界面：适龄提示确认层", 430, "JPEG"),
         art("bg/panel_bg.9.png", "BG-08 通用面板底（缩略）", 300, "JPEG"),
         art("ui/panel.9.png", "UI-02 面板九宫格", 180),
         art("ui/switch_on.png", "UI-11 开关·开", 120),
