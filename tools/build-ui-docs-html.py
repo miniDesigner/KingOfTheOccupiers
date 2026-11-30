@@ -10,8 +10,9 @@
     docs/ui/UI-GRID-DESIGN.html
     docs/ui/UI-ART-REQUIREMENTS.html
 
-图片来源：docs/archive/ui 栅格图、docs/申报/screenshots 实机截图、assets 素材、既有放大截图。
-截图为 2026-11-21 快照，HTML 中已标注“仅作界面参考，细节以源码为准”。
+图片来源：docs/archive/ui 栅格图、.workbuddy/artifacts/screenshots/current-ui 当前版本实机截图、assets 素材。
+实机截图由 tools/capture-ui-shots.mjs 按当前代码重新截取（430×932 + 安全区 top44/bottom34），
+替代 docs/申报/screenshots 下的 2026-11-21 申报快照。重跑顺序：先 capture-ui-shots.mjs，再本脚本。
 """
 
 from __future__ import annotations
@@ -28,7 +29,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "docs" / "ui"
 
-SHOTS = ROOT / "docs" / "申报" / "screenshots"
+CURRENT = ROOT / ".workbuddy" / "artifacts" / "screenshots" / "current-ui"
 ARCHIVE_UI = ROOT / "docs" / "archive" / "ui"
 ART_SHOTS = ROOT / ".workbuddy" / "artifacts" / "screenshots"
 ASSETS = ROOT / "assets"
@@ -67,43 +68,47 @@ GRID_IMAGES = [
         (ARCHIVE_UI / "component-grid.png", "v1 部件栅格：列表行 / 卡片 / 节点 / 按钮等（归档稿）", 1100, "JPEG"),
     ]),
     (("3. 战斗栅格",), [
-        (SHOTS / "战斗初始棋盘.png", "战斗实机：B-SCALE 状态带 / 棋盘视口（申报快照 2026-11-21）", 520, "JPEG"),
+        (CURRENT / "战斗初始棋盘.png", "战斗实机：B-SCALE 状态带 / 棋盘视口（当前版本 2026-11-30）", 520, "JPEG"),
     ]),
     (("5.1 加载页",), [
-        (SHOTS / "启动加载页.png", "加载页实机：全屏铺底 + 底部提示（申报快照）", 430, "JPEG"),
+        (CURRENT / "启动加载页.png", "加载页实机：全屏铺底 + 健康忠告（当前版本）", 430, "JPEG"),
     ]),
     (("5.2 大厅",), [
-        (SHOTS / "大厅全景.png", "大厅实机：舞台底 + 底部导航（申报快照，细节以当前代码为准）", 520, "JPEG"),
+        (CURRENT / "大厅全景.png", "大厅实机：舞台底 + 底部导航（当前版本）", 520, "JPEG"),
     ]),
     (("5.3 对战准备",), [
-        (SHOTS / "布阵界面.png", "布阵实机：上阵槽 / 羁绊 / 建筑 / 图鉴（申报快照）", 520, "JPEG"),
+        (CURRENT / "布阵界面.png", "布阵实机：上阵槽 / 羁绊 / 建筑 / 4 列图鉴（当前版本）", 520, "JPEG"),
         (ART_SHOTS / "信息条压缩-430-放大.png", "兵种图鉴信息条放大：18px 单行 + 左右内边距 10（2026-11-30 现状）", 680, "JPEG"),
     ]),
     (("5.4 兵种招募",), [
-        (SHOTS / "招募界面.png", "招募实机：图鉴卡 / 概率卡 / 召唤法阵 / 抽卡按钮（申报快照）", 520, "JPEG"),
+        (CURRENT / "招募界面.png", "招募实机：图鉴卡 / 概率卡 / 召唤法阵 / 抽卡按钮（当前版本）", 520, "JPEG"),
     ]),
     (("5.5 商店",), [
-        (SHOTS / "商店界面.png", "商店实机：底部分页 + 云白商品卡（申报快照）", 520, "JPEG"),
+        (CURRENT / "商店界面.png", "商店实机：底部分页 + 云白商品卡（当前版本）", 520, "JPEG"),
     ]),
     (("5.6 科技树",), [
-        (SHOTS / "科技界面.png", "科技实机：4 分支页签 + 2 列节点（申报快照）", 520, "JPEG"),
+        (CURRENT / "科技界面.png", "科技实机：4 分支页签 + 2 列节点（当前版本）", 520, "JPEG"),
+    ]),
+    (("5.7 通行证",), [
+        (CURRENT / "通行证界面.png", "通行证实机：免费/高级双轨 + 一键领取（当前版本，补图）", 520, "JPEG"),
     ]),
     (("5.8 任务",), [
-        (SHOTS / "任务界面.png", "任务实机：分类标题 + 条目 + 一键领取（申报快照）", 520, "JPEG"),
+        (CURRENT / "任务界面.png", "任务实机：分类标题 + 条目 + 一键领取（当前版本）", 520, "JPEG"),
+        (CURRENT / "成就界面.png", "成就实机：成就条目与进度（当前版本，补图）", 520, "JPEG"),
     ]),
     (("5.9 排行榜",), [
-        (SHOTS / "排行榜界面.png", "排行榜实机：4 榜单页签 + 榜单行（申报快照）", 520, "JPEG"),
+        (CURRENT / "排行榜界面.png", "排行榜实机：4 榜单页签 + 榜单行（当前版本）", 520, "JPEG"),
     ]),
     (("5.10 结算",), [
-        (SHOTS / "胜利结算.png", "胜利结算实机（申报快照）", 430, "JPEG"),
-        (SHOTS / "失败结算.png", "失败结算实机（申报快照）", 430, "JPEG"),
+        (CURRENT / "胜利结算.png", "胜利结算实机（当前版本）", 430, "JPEG"),
+        (CURRENT / "失败结算.png", "失败结算实机（当前版本）", 430, "JPEG"),
     ]),
     (("5.11 战斗 HUD",), [
-        (SHOTS / "战斗中期画面.png", "战斗中期实机：HUD + 翻格 + 行军（申报快照）", 520, "JPEG"),
+        (CURRENT / "战斗中期画面.png", "战斗中期实机：HUD + 翻格 + 领地态势（当前版本）", 520, "JPEG"),
     ]),
     (("5.12 覆盖层",), [
-        (SHOTS / "适龄提示8+.png", "合规覆盖层：适龄提示首次确认（申报快照）", 430, "JPEG"),
-        (SHOTS / "实名认证引导.png", "合规覆盖层：实名引导（申报快照）", 430, "JPEG"),
+        (CURRENT / "适龄提示8+.png", "合规覆盖层：适龄提示首次确认（当前版本）", 430, "JPEG"),
+        (CURRENT / "设置面板.png", "设置覆盖层：6 行设置项（当前版本，补图）", 460, "JPEG"),
     ]),
 ]
 
