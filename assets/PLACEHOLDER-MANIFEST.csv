@@ -41,9 +41,6 @@ TL-03,tiles/territory_tone_twin_canyon.jpg,地块,氛围 twin_canyon,750×1058,J
 TL-03,tiles/territory_tone_tri_lanes.jpg,地块,氛围 tri_lanes,750×1058,JPG,,,占地之王-逐界面素材清单.csv,2026-11-21 上传瘦身：原 1500×2115 PNG 转 750×1058 JPG q85；原图备份 .workbuddy/art-staging/tone-png-backup/,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 TL-03,tiles/territory_tone_river_ford.jpg,地块,氛围 river_ford,750×1058,JPG,,,占地之王-逐界面素材清单.csv,2026-11-21 上传瘦身：原 1500×2115 PNG 转 750×1058 JPG q85；原图备份 .workbuddy/art-staging/tone-png-backup/,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 TL-03,tiles/territory_tone_citadel.jpg,地块,氛围 citadel,750×1058,JPG,,,占地之王-逐界面素材清单.csv,2026-11-21 上传瘦身：原 1500×2115 PNG 转 750×1058 JPG q85；原图备份 .workbuddy/art-staging/tone-png-backup/,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-FX-01,effects/gacha_epic_q4.png,特效,稀有度光效 紫 Q4,384×384,PNG,,#a855f7,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-FX-01,effects/gacha_epic_q5.png,特效,稀有度光效 橙 Q5,384×384,PNG,,#f97316,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-FX-01,effects/gacha_epic_q6.png,特效,稀有度光效 红 Q6,384×384,PNG,,#ef4444,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 FX-02,effects/quality_glow_q1.png,特效,品质光晕 白 Q1,384×384,PNG,,#9ca3af,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 FX-02,effects/quality_glow_q2.png,特效,品质光晕 绿 Q2,384×384,PNG,,#22c55e,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 FX-02,effects/quality_glow_q3.png,特效,品质光晕 蓝 Q3,384×384,PNG,,#3b82f6,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png

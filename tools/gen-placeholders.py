@@ -287,11 +287,7 @@ def glow(w, h, color, inner=0.0, blur=18):
 
 def gen_fx():
     made = []
-    # 抽卡稀有度 3
-    for q in ['q4', 'q5', 'q6']:
-        p = f'effects/gacha_epic_{q}.png'
-        w, h = size_of(p)
-        save(glow(w, h, QUALITY[q], blur=26), p); made.append(p)
+    # 抽卡稀有度光柱资源已清理（2026-11-30）：招募演出全程程序化绘制
     # 品质光晕 5
     for q in ['q1', 'q3', 'q4', 'q5', 'q6']:
         p = f'effects/quality_glow_{q}.png'

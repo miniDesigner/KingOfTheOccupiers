@@ -107,9 +107,6 @@ const BIND_DEPLOY_SELECT = [
 ];
 
 const BIND_GACHA = [
-  ['effects/gacha_epic_q4', 'center', 0.18],
-  ['effects/gacha_epic_q5', 'center', 0.18],
-  ['effects/gacha_epic_q6', 'center', 0.18],
   ['effects/quality_glow_q1', 'center', 0.18],
   ['effects/quality_glow_q2', 'center', 0.18],
   ['effects/quality_glow_q3', 'center', 0.18],
@@ -234,7 +231,6 @@ export const FONT_CARDS = [];
 export function pick_rewardCell(locked, claimed, claimable) { return locked ? 'ui/bp_cell_locked' : claimed ? 'ui/bp_cell_claimed' : claimable ? 'ui/bp_cell_claimable' : 'ui/bp_cell_premium'; }
 export function pick_questItem(complete, claimed) { return claimed ? 'ui/quest_item_claimed' : complete ? 'ui/quest_item_claimable' : 'ui/quest_item_progress'; }
 export function pick_qualityGlow(q) { return 'effects/quality_glow_q' + Math.min(6, Math.max(1, q)); }
-export function pick_gachaEpic(q) { return q >= 4 ? 'effects/gacha_epic_q' + Math.min(6, q) : ''; }
 export function pick_tab(active) { return active ? 'ui/tab_selected' : 'ui/tab_normal'; }
 export function pick_tabIndicator() { return 'ui/tab_indicator'; }
 export function pick_techNode(state) { return state === 'max' ? 'ui/tech_node_max' : state === 'upgradeable' ? 'ui/tech_node_upgradeable' : 'ui/tech_node_locked'; }

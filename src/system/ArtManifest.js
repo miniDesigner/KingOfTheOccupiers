@@ -1,6 +1,6 @@
 /**
  * 自动生成，请勿手改。由 tools/gen-art-manifest.mjs 从
- * assets/PLACEHOLDER-MANIFEST.csv 生成，共 338 条。
+ * assets/PLACEHOLDER-MANIFEST.csv 生成，共 335 条。
  *
  * 全量贴图映射：ART_ENTRIES / ART_INDEX / ART_BY_CODE / ART_BINDINGS
  * 界面背景：SCREEN_BG / RESULT_BG / LOADING_BG
@@ -8,7 +8,7 @@
  *
  * 占位图被正式素材「同名覆盖」时本文件无需改动。
  */
-export const ART_COUNT = 338;
+export const ART_COUNT = 335;
 
 export const ART_ENTRIES = [
   {
@@ -640,51 +640,6 @@ export const ART_ENTRIES = [
     "quality": "",
     "source": "占地之王-逐界面素材清单.csv",
     "note": "2026-11-21 上传瘦身：原 1500×2115 PNG 转 750×1058 JPG q85；原图备份 .workbuddy/art-staging/tone-png-backup/"
-  },
-  {
-    "key": "effects/gacha_epic_q4",
-    "code": "FX-01",
-    "path": "effects/gacha_epic_q4.png",
-    "label": "稀有度光效 紫 Q4",
-    "cat": "effects",
-    "w": 384,
-    "h": 384,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#a855f7",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "effects/gacha_epic_q5",
-    "code": "FX-01",
-    "path": "effects/gacha_epic_q5.png",
-    "label": "稀有度光效 橙 Q5",
-    "cat": "effects",
-    "w": 384,
-    "h": 384,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#f97316",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "effects/gacha_epic_q6",
-    "code": "FX-01",
-    "path": "effects/gacha_epic_q6.png",
-    "label": "稀有度光效 红 Q6",
-    "cat": "effects",
-    "w": 384,
-    "h": 384,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#ef4444",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
   },
   {
     "key": "effects/quality_glow_q1",
@@ -5164,11 +5119,6 @@ export const ART_BY_CODE = {
     "tiles/territory_tone_river_ford",
     "tiles/territory_tone_citadel"
   ],
-  "FX-01": [
-    "effects/gacha_epic_q4",
-    "effects/gacha_epic_q5",
-    "effects/gacha_epic_q6"
-  ],
   "FX-02": [
     "effects/quality_glow_q1",
     "effects/quality_glow_q2",
@@ -5994,14 +5944,6 @@ export const ART_BINDINGS = {
     "hook": "building",
     "keys": [
       "buildings/barracks_unit_40"
-    ]
-  },
-  "FX-01": {
-    "hook": "effect",
-    "keys": [
-      "effects/gacha_epic_q4",
-      "effects/gacha_epic_q5",
-      "effects/gacha_epic_q6"
     ]
   },
   "FX-02": {

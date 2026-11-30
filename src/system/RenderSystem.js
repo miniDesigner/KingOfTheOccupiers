@@ -15,7 +15,7 @@ import { FontSystem } from './FontSystem.js';
 import { SCREEN_BG, RESULT_BG, ART_HOOKS, ART_PREFIXES, ART_INDEX } from './ArtManifest.js';
 import { drawArtLayer, BATTLE_TONE_BY_LAYOUT, BG_BY_SCREEN, TERRITORY_EDGE,
   APP_ASSETS, FONT_CARDS, UNIT_SMALL_KEYS_ALL,
-  pick_rewardCell, pick_questItem, pick_qualityGlow, pick_gachaEpic,
+  pick_rewardCell, pick_questItem, pick_qualityGlow,
   pick_tab, pick_tabIndicator, pick_techNode,
   pick_techLine, pick_rankRow, pick_accountRow, pick_shopCard,
   pick_gachaUi, pick_combatFx, pick_buildBeam,

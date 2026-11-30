@@ -42,7 +42,7 @@ function screenOf(key) {
   if (TILE_TONE.test(key)) return 'playing_bg';
   if (/^units\/unit_walk_/.test(key)) return 'playing';
   if (/^units\/unit_small_/.test(key)) return 'deploy_select';
-  if (/^effects\/quality_glow_|^effects\/gacha_epic_/.test(key)) return 'gacha';
+  if (/^effects\/quality_glow_/.test(key)) return 'gacha';
   if (/^effects\//.test(key)) return 'playing';
   if (/^ui\/quest_item_|^icons\/quest_/.test(key)) return 'quest';
   if (/^icons\/achieve_|^icons\/medal_/.test(key)) return 'achievement';
@@ -163,7 +163,6 @@ const selectors = [
   ['rewardCell', `locked ? 'ui/bp_cell_locked' : claimed ? 'ui/bp_cell_claimed' : claimable ? 'ui/bp_cell_claimable' : 'ui/bp_cell_premium'`, 'locked, claimed, claimable'],
   ['questItem', `claimed ? 'ui/quest_item_claimed' : complete ? 'ui/quest_item_claimable' : 'ui/quest_item_progress'`, 'complete, claimed'],
   ['qualityGlow', `'effects/quality_glow_q' + Math.min(6, Math.max(1, q))`, 'q'],
-  ['gachaEpic', `q >= 4 ? 'effects/gacha_epic_q' + Math.min(6, q) : ''`, 'q'],
   ['tab', `active ? 'ui/tab_selected' : 'ui/tab_normal'`, 'active'],
   ['tabIndicator', `'ui/tab_indicator'`, ''],
   ['techNode', `state === 'max' ? 'ui/tech_node_max' : state === 'upgradeable' ? 'ui/tech_node_upgradeable' : 'ui/tech_node_locked'`, 'state'],

@@ -177,9 +177,6 @@ ART_IMAGES = [
         (CURRENT / "招募界面.png", "当前界面：图鉴收集、概率说明与召唤法阵", 520, "JPEG"),
         art("bg/gacha_bg.jpg", "BG-02 招募渐变底（缩略）", 360, "JPEG"),
         art("bg/gacha_circle.png", "BG-02 光柱符文阵（缩略）", 360, "JPEG"),
-        art("effects/gacha_epic_q4.png", "FX-01 紫 Q4", 140),
-        art("effects/gacha_epic_q5.png", "FX-01 橙 Q5", 140),
-        art("effects/gacha_epic_q6.png", "FX-01 红 Q6", 140),
         art("ui/gacha_rate.9.png", "UI-25 概率条（深底细长条）", 200),
     ]),
     (("2.5 商店",), [
