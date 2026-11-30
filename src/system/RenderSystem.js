@@ -24,12 +24,15 @@ import { drawArtLayer, BATTLE_TONE_BY_LAYOUT, BG_BY_SCREEN, TERRITORY_EDGE,
   pick_tutorialDots, pick_hudHp, pick_hudSynergy, pick_btnHover,
   iconKey, ICON_NAMES } from './ArtLayer.js';
 import { rowItemWidth, rowStartX, adaptiveFontSize, techNodeWidth, techTabWidth, TECH_NODE_H, TECH_NODE_PAD, ladderBarWidth, resourceBarLayout, LAYOUT_DESIGN_MAX, LAYOUT_MIN, DEPLOY_UNIT_SLOT_H, lobbyDeployCardH, lobbyFuncBtnRect, lobbyPlayerCardRect, lobbySeasonCombo, lobbyDeployCardY, lobbyDeployLabelY } from './Layout.js';
+import { SynergySystem } from './SynergySystem.js';
 
 // 安全区常量的单一真相源在 SafeArea.js，这里 re-export 保持既有引用兼容
 export { SAFE_AREA_MAX } from './SafeArea.js';
 
 // 左下角返回按钮几何（与 Game.BACK_BUTTON 同源）：距左 16、距底 16、宽 80、高 35
 const BACK_BTN = { x: 16, w: 80, h: 35, bottom: 16 };
+// 4 类兵种风格语义色：羁绊卡边框与图鉴风格标签共用，避免两处重复定义
+const STYLE_COLORS = { melee: '#ef4444', ranged: '#22c55e', defense: '#3b82f6', magic: '#a855f7' };
 // 任务/成就一键领取：屏幕右下角，与返回按钮同一条底边（距底 16），右侧留 16。
 // 水平方向 x=W-116..W-16，与返回按钮 x=16..96 相距至少 218px，绝不重叠；
 // 垂直方向落在滚动裁剪底（screenH-59）之下，因此绘制必须放在 _endScrollClip 之后。
@@ -2922,18 +2925,8 @@ export class RenderSystem {
         ctx.fillRect(sx, uslot.y, uslot.w, uslot.h);
         ctx.globalAlpha = 1;
       }
-      // 序号 #N：左上角小胶囊，压在立绘上不与底部信息冲突
-      ctx.save();
-      this._roundRectPath(sx + 3, uslot.y + 3, 16, 12, 5);
-      ctx.fillStyle = 'rgba(6,14,28,0.66)';
-      ctx.fill();
-      ctx.restore();
-      ctx.fillStyle = 'rgba(234,248,255,0.85)';
-      ctx.font = 'bold 8px sans-serif';
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('#' + (i + 1), sx + 6, uslot.y + 9.5);
-      ctx.textBaseline = 'alphabetic';
+      // 2026-11-30：移除左上角 #N 槽位编号胶囊——上阵顺序改由图鉴卡的「上阵」标记表达，
+      // 槽位本身用品质边框 + 立绘区分，编号对玩家无决策价值且遮挡立绘。
 
       if (slotData.empty && !isDragSource) {
         ctx.fillStyle = 'rgba(234,248,255,0.55)';
@@ -3004,7 +2997,7 @@ export class RenderSystem {
       const syn = autoSynergies[i];
       const isActive = syn && syn.level > 0;
       const styleKey = syn?.style || ['melee', 'ranged', 'defense', 'magic'][i];
-      const styleColor = { melee: '#ef4444', ranged: '#22c55e', defense: '#3b82f6', magic: '#a855f7' }[styleKey] || '#a855f7';
+      const styleColor = STYLE_COLORS[styleKey] || '#a855f7';
       // 2026-11-23 夜色统一：激活态改深靛蓝渐变 + 语义色整卡边框，与兵种卡同族；
       // 未激活保持半透暗块（弱化），文字统一浅色保证暗底可读。
       this._cardBg({ x: sx, y: ap.y, w: ap.size, h: ap.size, r: 10 }, {
@@ -3208,13 +3201,20 @@ export class RenderSystem {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       if (owned) {
-        // 第一行：等级 + 射程
-        ctx.font = 'bold 11px sans-serif';
+        // 第一行：等级 + 兵种风格（2026-11-30：原「射N」射程标签改为风格，与羁绊系统直观对应）
+        // 风格名取 SynergySystem.STYLE_NAMES 唯一真源；双风格兵种用「·」连接并降字号防挤压。
+        const combatStyles = unit.combatStyles || [];
+        const styleNames = combatStyles.map((s) => SynergySystem.STYLE_NAMES[s] || s);
+        const styleText = styleNames.join('·') || '—';
+        const multiStyle = styleNames.length > 1;
+        ctx.textAlign = 'left';
+        ctx.font = 'bold ' + (multiStyle ? 9 : 10) + 'px sans-serif';
         ctx.fillStyle = UI_THEME.gold;
-        ctx.fillText('Lv.' + unit.level, centerX - 15, infoY + 11);
-        ctx.font = '10px sans-serif';
-        ctx.fillStyle = unit.attackRange > 1 ? '#8ed6ff' : 'rgba(234,248,255,0.62)';
-        ctx.fillText('射' + (unit.attackRange || 1), centerX + 17, infoY + 11);
+        ctx.fillText('Lv.' + unit.level, cx + 5, infoY + 11);
+        ctx.textAlign = 'right';
+        ctx.font = (multiStyle ? 8 : 9) + 'px sans-serif';
+        ctx.fillStyle = STYLE_COLORS[combatStyles[0]] || 'rgba(234,248,255,0.72)';
+        ctx.fillText(styleText, cx + card.w - 5, infoY + 11);
         // 第二行：招募进度 / MAX
         ctx.font = 'bold 10px sans-serif';
         if (unit.level >= MAX_UNIT_LEVEL) {
@@ -3238,9 +3238,9 @@ export class RenderSystem {
       }
       ctx.textBaseline = 'alphabetic';
 
-      // ---- 角标：上阵编号 / 可升级 / 未拥有锁 ----
+      // ---- 角标：上阵标记 / 可升级 / 未拥有锁 ----
+      // 2026-11-30：上阵编号「阵N」统一改为「上阵」——玩家只需知道已上阵，顺序在图鉴排序中已表达。
       if (isDeployed) {
-        const slotIdx = deployedUnits.indexOf(unit.id);
         const tagW = 24, tagH = 12;
         const tagX = cx + 4, tagY = cy + 4;
         ctx.save();
@@ -3252,7 +3252,7 @@ export class RenderSystem {
         ctx.font = 'bold 9px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('阵' + (slotIdx + 1), tagX + tagW / 2, tagY + tagH / 2 + 0.5);
+        ctx.fillText('上阵', tagX + tagW / 2, tagY + tagH / 2 + 0.5);
         ctx.textBaseline = 'alphabetic';
       } else if (owned && DeploymentSystem.isUnitUpgradeable(unit.id)) {
         // 2026-11-23：原 #22c55e 与 Q2 绿色品质边框同色，无法分辨；
