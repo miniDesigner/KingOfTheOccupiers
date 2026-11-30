@@ -1964,7 +1964,7 @@ export class RenderSystem {
    * 也是在界面内绘制的，因此弹窗打开时资源栏依然可见（升级决策需对照当前余额）。
    * 大厅已有自己的居中式资源栏，不重复叠加。
    * 顶栏区域(0~50)与各界面既有的返回按钮(左)和标题(居中)位置重合，仅轻微压暗不遮挡；
-   * 货币簇固定左上角 2×2 网格（金币/钻石/星尘/奖杯），避开标题与返回按钮的点击区。
+   * 货币簇固定左上角 2×2 网格（金币/钻石/星尘），奖杯属天梯段位信息、不计入资源。
    */
   _drawResourceBar(gameState) {
     const { ctx } = this;
@@ -1977,13 +1977,11 @@ export class RenderSystem {
     ctx.fillStyle = 'rgba(234,248,255,0.14)';
     ctx.fillRect(0, 50, w, 1);
 
-    // 左上角货币簇（2×2）—— 自适应宽度（详见 Layout.resourceBarLayout）
-    const tier = gameState.ladderTier;
+    // 左上角货币簇（2×2 网格，当前 3 项）—— 自适应宽度（详见 Layout.resourceBarLayout）
     const cells = [
       { icon: '◆', value: profile ? profile.gold : 0, color: UI_THEME.gold },
       { icon: '✧', value: profile ? profile.diamond : 0, color: '#7FC9EC' },
       { icon: '✦', value: profile ? profile.stardust : 0, color: NIGHT.body },
-      { icon: '★', value: profile ? (profile.trophies || 0) : 0, color: tier ? tier.color : UI_THEME.gold },
     ];
 
     // safeRight：右上角预留区（大厅设置按钮在 [w-45, w-10]，此处取更保守的 w-103 留间隙；
@@ -2010,9 +2008,9 @@ export class RenderSystem {
       const cy = clusterY + pad + Math.floor(i / 2) * cellH + cellH / 2;
       ctx.font = '11px sans-serif';
       ctx.fillStyle = NIGHT.hint;
-      // 贴图优先：IC-01 货币图标 4 张（132×132 @3x → 44×44 逻辑）
+      // 贴图优先：IC-01 货币图标 3 张（132×132 @3x → 44×44 逻辑）
       const _currencyKeys = [ART_PREFIXES.currency + 'coin', ART_PREFIXES.currency + 'gem',
-        ART_PREFIXES.currency + 'stardust', ART_PREFIXES.currency + 'trophy'];
+        ART_PREFIXES.currency + 'stardust'];
       if (!this._art(_currencyKeys[i], cx - 1, cy - 7, 14, 14, { alpha: 0.95 })) {
         ctx.fillText(cells[i].icon, cx, cy);
       }
@@ -2856,7 +2854,7 @@ export class RenderSystem {
 
     // 背景 / 标题：接入晴空乐园统一骨架（天蓝→云白 + 底图占位期仅作纹理）
     const leftLimit = RenderSystem.headerLeftLimit(
-      [profile?.gold, profile?.diamond, profile?.stardust, profile?.trophies], w);
+      [profile?.gold, profile?.diamond, profile?.stardust], w);
     this._screenBg();
     this._screenHeader('对战准备', { cy: L.titleY, accent: UI_THEME.orange, leftLimit });
 
@@ -4819,7 +4817,7 @@ export class RenderSystem {
     ctx.fillStyle = vignette;
     ctx.fillRect(0, 0, w, h);
 
-    // 顶部资源栏（含天梯奖杯，颜色随段位）：P16 统一改由 _drawResourceBar 在左上角绘制，
+    // 顶部资源栏（金币/钻石/星尘）：P16 统一改由 _drawResourceBar 在左上角绘制，
     // 大厅不再居中式横排。ladderTier 仍在此读取，供下方徽章/进度条使用。
     const ladderTier = gameState.ladderTier;
 
@@ -5313,7 +5311,7 @@ export class RenderSystem {
     this._screenBg();
     const tp = profile || {};
     const techLeftLimit = RenderSystem.headerLeftLimit(
-      [tp.gold, tp.diamond, tp.stardust, tp.trophies], w);
+      [tp.gold, tp.diamond, tp.stardust], w);
     this._screenHeader('科技树', { cy: 25, accent: UI_THEME.gold, leftLimit: techLeftLimit });
 
     // 星尘等资源已由统一顶部资源栏显示（renderScreen 尾部叠加）
@@ -5757,7 +5755,7 @@ export class RenderSystem {
     this._screenBg();
     const gp = gameState.profile || {};
     const shopLeftLimit = RenderSystem.headerLeftLimit(
-      [gp.gold, gp.diamond, gp.stardust, gp.trophies], w);
+      [gp.gold, gp.diamond, gp.stardust], w);
     this._screenHeader('商店', { cy: 25, accent: UI_THEME.gold, leftLimit: shopLeftLimit });
 
     // 货币已由统一顶部资源栏显示（renderScreen 尾部叠加）
@@ -6256,7 +6254,7 @@ export class RenderSystem {
     this._screenBg();
     const qp = gameState.profile || {};
     const qLeftLimit = RenderSystem.headerLeftLimit(
-      [qp.gold, qp.diamond, qp.stardust, qp.trophies], w);
+      [qp.gold, qp.diamond, qp.stardust], w);
     this._screenHeader('任务', { cy: 25, accent: '#06B6D4', leftLimit: qLeftLimit });
 
     const layout = RenderSystem.questLayout(
@@ -6323,7 +6321,7 @@ export class RenderSystem {
     this._screenBg();
     const ap = gameState.profile || {};
     const aLeftLimit = RenderSystem.headerLeftLimit(
-      [ap.gold, ap.diamond, ap.stardust, ap.trophies], w);
+      [ap.gold, ap.diamond, ap.stardust], w);
     this._screenHeader('成就', { cy: 25, accent: UI_THEME.gold, leftLimit: aLeftLimit });
 
     const layout = RenderSystem.achievementLayout(
@@ -6369,7 +6367,7 @@ export class RenderSystem {
     this._screenBg();
     const bp = gameState.profile || {};
     const bpLeftLimit = RenderSystem.headerLeftLimit(
-      [bp.gold, bp.diamond, bp.stardust, bp.trophies], w);
+      [bp.gold, bp.diamond, bp.stardust], w);
     this._screenHeader('通行证', { cy: 25, accent: '#EC4899', leftLimit: bpLeftLimit });
 
     // 赛季卡：标题 + Lv 胶囊 + EXP 进度条（几何避开右侧一键领取按钮）
@@ -6479,7 +6477,7 @@ export class RenderSystem {
     this._screenBg();
     const lp = gameState.profile || {};
     const lbLeftLimit = RenderSystem.headerLeftLimit(
-      [lp.gold, lp.diamond, lp.stardust, lp.trophies], w);
+      [lp.gold, lp.diamond, lp.stardust], w);
     this._screenHeader('排行榜', { cy: 25, accent: UI_THEME.gold, leftLimit: lbLeftLimit });
 
     // 榜单标签（与 handleLeaderboardClick 命中框一致；tabW/tabH/tabGap/tabY/tabStartX 几何不动）
@@ -6647,7 +6645,7 @@ export class RenderSystem {
     this._screenBg();
     const gProfile = gameState.profile || {};
     const gachaLeftLimit = RenderSystem.headerLeftLimit(
-      [gProfile.gold, gProfile.diamond, gProfile.stardust, gProfile.trophies], w);
+      [gProfile.gold, gProfile.diamond, gProfile.stardust], w);
     this._screenHeader('兵种招募', { cy: L.titleY, accent: '#A855F7', leftLimit: gachaLeftLimit });
 
     if (!info) {

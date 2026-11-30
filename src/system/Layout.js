@@ -278,7 +278,7 @@ export const LOBBY_V2 = { LOBBY_TOP_Y, FUNC_BTN_H, FUNC_BTN_GAP, PLAYER_CARD_H, 
  * 顶部资源栏布局：根据最长货币数字字符串自适应
  * PM 2026-09-07：货币上限提到 99999999（8 位），资源栏必须能完整显示
  *
- * @param {number[]} values 4 个值（gold/diamond/stardust/trophies）
+ * @param {number[]} values 3 个资源值（gold/diamond/stardust）
  * @param {number} screenW 屏幕宽（用于 clusterW 钳制到右下不撞设置按钮）
  * @param {number} safeRight clusterX+clusterW 必须 ≤ 此值（默认留给设置按钮）
  * @returns {{cellW:number, cellH:number, pad:number, fontSize:number, clusterW:number, maxChars:number, wide:boolean}}

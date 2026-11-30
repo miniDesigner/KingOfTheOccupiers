@@ -276,8 +276,8 @@ test('L_SCALE：矮屏(320)与高屏(430)的内容区高度单调，且 tier 边
 
 test('headerLeftLimit：随资源栏簇宽变化，窄簇(120)与宽簇(160)都在屏内且留呼吸位', () => {
   const w = 430;
-  const narrow = RenderSystem.headerLeftLimit([1234, 567, 89, 1000], w);   // ≤5 字符 → 120
-  const wide = RenderSystem.headerLeftLimit([123456, 789012, 34567, 89012], w); // >5 字符 → 160
+  const narrow = RenderSystem.headerLeftLimit([1234, 567, 89], w);   // ≤5 字符 → 120
+  const wide = RenderSystem.headerLeftLimit([123456, 789012, 34567], w); // >5 字符 → 160
   assert.ok(wide > narrow, '数值变长时标题左限应右移');
   assert.ok(narrow >= 8 + 120 + 8 - 0.01, '窄簇左限 = 8 + 120 + 8');
   assert.ok(wide < w - 80, '左限不能吃掉整屏，标题仍需可用宽');
@@ -286,7 +286,7 @@ test('headerLeftLimit：随资源栏簇宽变化，窄簇(120)与宽簇(160)都�
 test('_screenHeader：传入 leftLimit 后胶囊中心落在「资源栏右缘→右安全边」区间，不抛错', () => {
   const ctx = fakeCtx();
   const rs = makeRS(ctx);
-  const leftLimit = RenderSystem.headerLeftLimit([1234, 567, 89, 1000], 430);
+  const leftLimit = RenderSystem.headerLeftLimit([1234, 567, 89], 430);
   assert.doesNotThrow(() => rs._screenHeader('对战准备', { cy: 25, accent: '#FF8C42', leftLimit }));
   // 胶囊底板是一条 fill 路径；标题文字中心应落在 leftLimit → w-right 之间
   const title = ctx.rec.texts.find(t => t.t === '对战准备');

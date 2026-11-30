@@ -21,7 +21,7 @@ function assert(cond, msg) {
 
 console.log('[1] ≤5 字符 → 窄格 + 11px 字号');
 {
-  const r = resourceBarLayout([0, 100, 99999, 0], 360);
+  const r = resourceBarLayout([0, 100, 99999], 360);
   assert(r.maxChars === 5, `maxChars=5 (got ${r.maxChars})`);
   assert(r.wide === false, 'wide=false');
   assert(r.cellW === 56, `cellW=56 (got ${r.cellW})`);
@@ -31,7 +31,7 @@ console.log('[1] ≤5 字符 → 窄格 + 11px 字号');
 
 console.log('\n[2] 6 字符 → 宽格 + 9px 字号');
 {
-  const r = resourceBarLayout([100000, 0, 0, 0], 360);
+  const r = resourceBarLayout([100000, 0, 0], 360);
   assert(r.maxChars === 6, `maxChars=6 (got ${r.maxChars})`);
   assert(r.wide === true, 'wide=true');
   assert(r.cellW === 76, `cellW=76 (got ${r.cellW})`);
@@ -41,7 +41,7 @@ console.log('\n[2] 6 字符 → 宽格 + 9px 字号');
 
 console.log('\n[3] 8 字符（货币上限 99999999）→ 宽格 + 9px 字号，clusterW 不撞设置按钮');
 {
-  const r = resourceBarLayout([99999999, 99999999, 99999999, 0], 360);
+  const r = resourceBarLayout([99999999, 99999999, 99999999], 360);
   assert(r.maxChars === 8, `maxChars=8 (got ${r.maxChars})`);
   assert(r.wide === true, 'wide=true');
   assert(r.cellW === 76, `cellW=76 (got ${r.cellW})`);
@@ -53,19 +53,19 @@ console.log('\n[3] 8 字符（货币上限 99999999）→ 宽格 + 9px 字号，
 
 console.log('\n[4] iPhone5 320 屏 → 8 字符不撞屏');
 {
-  const r = resourceBarLayout([99999999, 99999999, 99999999, 99999], 320);
+  const r = resourceBarLayout([99999999, 99999999, 99999999], 320);
   assert(r.cellW === 76, `cellW=76 (got ${r.cellW})`);
   assert(r.clusterW === 160, `clusterW=160 (got ${r.clusterW})`);
   assert(8 + r.clusterW <= 320 - 103, 'iPhone5 不撞设置按钮'); // 8+160=168 < 217 ✓
   // 1 字（百万级）→ 回到窄格
-  const r1 = resourceBarLayout([1, 0, 0, 0], 320);
+  const r1 = resourceBarLayout([1, 0, 0], 320);
   assert(r1.cellW === 56, `1 字符 cellW=56 (got ${r1.cellW})`);
 }
 
 console.log('\n[5] 极窄屏 (240) → wide 形态 clusterW 钳制');
 {
   // 模拟 _drawResourceBar 实际调用：传 safeRight = screenW - 103
-  const r = resourceBarLayout([99999999, 99999999, 99999999, 0], 240, 240 - 103);
+  const r = resourceBarLayout([99999999, 99999999, 99999999], 240, 240 - 103);
   // safeRight=137 → maxClusterW = max(120, 137-8=129) = 129 → clusterW 被钳到 129
   assert(r.clusterW === 129, `clusterW 被钳到 129 (got ${r.clusterW})`);
   assert(r.cellW === 76, 'cellW 仍=76 但 clusterW 受限');
@@ -73,21 +73,21 @@ console.log('\n[5] 极窄屏 (240) → wide 形态 clusterW 钳制');
 
 console.log('\n[6] 安全冗余：极端宽屏 (1024)');
 {
-  const r = resourceBarLayout([0, 0, 0, 0], 1024);
+  const r = resourceBarLayout([0, 0, 0], 1024);
   assert(r.wide === false, '全 0 时 wide=false');
   assert(r.clusterW === 120, 'clusterW=120 不拉伸');
 }
 
-console.log('\n[7] 自适应：trophies 8 位但其他都不长');
+console.log('\n[7] 自适应：任一资源 8 位但其他都不长');
 {
-  const r = resourceBarLayout([0, 0, 0, 99999999], 360);
+  const r = resourceBarLayout([0, 0, 99999999], 360);
   assert(r.wide === true, 'wide=true（任一超长即触发）');
   assert(r.maxChars === 8, 'maxChars=8');
 }
 
 console.log('\n[8] 残缺参数：values 缺位/null → 安全降级');
 {
-  const r1 = resourceBarLayout([null, undefined, '', 100], 360);
+  const r1 = resourceBarLayout([null, undefined, 100], 360);
   assert(r1.maxChars === 3, 'null/undefined/"" → 当 0 (got ' + r1.maxChars + ')');
   const r2 = resourceBarLayout(null, 360);
   assert(r2.maxChars === 0, 'null values → safe default');

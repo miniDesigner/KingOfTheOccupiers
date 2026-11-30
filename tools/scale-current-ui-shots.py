@@ -42,8 +42,9 @@ def main() -> None:
 
         BAK.mkdir(parents=True, exist_ok=True)
         backup = BAK / f.name
-        if not backup.exists():
-            shutil.copy2(f, backup)
+        # 每次重截后都要刷新备份：旧逻辑只在首次创建，代码改版后 current-ui-430 会长期过期，
+        # 导致 scale-filing-screenshots.py 拿旧图重出备案交付图。
+        shutil.copy2(f, backup)
 
         out.save(f)
         done.append((f.name, out.size))

@@ -3,7 +3,7 @@
  * 验证：
  *  1. 所有独立界面（布阵/科技/商店/任务/通行证/招募/排行榜）叠加绘制统一资源栏
  *  2. 布阵界面兵种详情弹窗打开时，资源栏绘制在弹窗之后（弹窗之上可见）
- *  3. 各界面左上角货币簇包含 💰💎⭐🏆 四项（P16：资源统一移左上角）
+ *  3. 左上角货币簇仅含金币/钻石/星尘三项，不再显示奖杯（奖杯属段位信息）
  */
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
@@ -95,14 +95,26 @@ function renderScreenAt(state) {
   return { ctx, rs, gameState };
 }
 
-console.log('\n=== 1. 各独立界面叠加统一资源栏 ===');
+console.log('\n=== 1. 资源栏只显示三项资源，不含奖杯 ===');
+{
+  const ctx = makeCtx();
+  const rs = new RenderSystem(ctx, W, H);
+  rs._drawResourceBar({ profile, ladderTier });
+  const texts = textsOf(ctx);
+  assert(
+    texts.includes('12345') && texts.includes('67') && texts.includes('890') && !texts.includes('2345'),
+    '资源栏仅显示金币12345 / 钻石67 / 星尘890，不显示奖杯2345'
+  );
+}
+
+console.log('\n=== 1b. 各独立界面叠加统一资源栏 ===');
 const screens = ['deploy_select', 'tech_panel', 'shop', 'quest', 'battle_pass', 'gacha', 'leaderboard'];
 for (const s of screens) {
   const { ctx } = renderScreenAt({ screenState: s });
   const texts = textsOf(ctx);
   assert(
-    texts.includes('12345') && texts.includes('67') && texts.includes('890') && texts.includes('2345'),
-    `${s}: 货币簇显示 💰12345 💎67 ⭐890 🏆2345`
+    texts.includes('12345') && texts.includes('67') && texts.includes('890'),
+    `${s}: 资源栏显示金币12345 / 钻石67 / 星尘890`
   );
   // 顶栏底色应在货币文字之前绘制
   const fillRects = ctx.calls.filter(c => c.m === 'fillRect');

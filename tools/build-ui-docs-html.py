@@ -135,6 +135,11 @@ ART_IMAGES = [
         art("ui/tab_selected.9.png", "UI-05 页签选中", 150),
         art("ui/toast_info.9.png", "UI-09 Toast 信息", 180),
         art("icons/quality_mark_q4.png", "IC-07 品质角标 Q4", 100),
+        art("units/unit_38.png", "UN-* 兵种立绘（风格标杆）", 220),
+        art("buildings/barracks_unit_38.png", "BU-* 兵种专属兵营", 200),
+        art("buildings/tower.png", "BU-BLD 箭塔", 180),
+        art("buildings/mine.png", "BU-BLD 金矿", 180),
+        art("buildings/hq_ally.png", "BU-BLD 大本营", 180),
     ]),
     (("2.1 加载页",), [
         (CURRENT / "启动加载页.png", "当前界面：加载页与底部健康提示", 430, "JPEG"),
