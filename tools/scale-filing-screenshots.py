@@ -5,9 +5,11 @@
 设计口径：
   - 游戏 UI 已在 430×932 + 安全区 top44/bottom34 下调好，重开 1080 视口会让固定像素布局稀疏错位；
     因此采用 LANCZOS 等比放大原图，保持画面比例与布局完全不变、不裁切不拉伸。
-  - 原图（430×932）保留在 .workbuddy/artifacts/screenshots/current-ui/，本脚本只写备案交付目录。
+  - 430 原图保留在 .workbuddy/artifacts/screenshots/current-ui-430/（由 scale-current-ui-shots.py 备份），
+    本脚本只写备案交付目录；current-ui/ 现已统一为 1080 图，不能作为本脚本的源。
 
-前置：先用 tools/capture-rank-lobby-shots.mjs、tools/capture-battle-units-shots.mjs 生成原图。
+前置：先用 tools/capture-rank-lobby-shots.mjs、tools/capture-battle-units-shots.mjs 生成原图，
+     再跑一次 tools/scale-current-ui-shots.py 完成备份与放大。
 用法：python3 tools/scale-filing-screenshots.py
 产出：docs/申报/微信备案/screenshots/*.png（1080×2341）
 """
@@ -16,7 +18,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / '.workbuddy' / 'artifacts' / 'screenshots' / 'current-ui'
+SRC = ROOT / '.workbuddy' / 'artifacts' / 'screenshots' / 'current-ui-430'
 DST = ROOT / 'docs' / '申报' / '微信备案' / 'screenshots'
 TARGET_W = 1080
 
