@@ -43,7 +43,6 @@ function screenOf(key) {
   if (/^units\/unit_walk_/.test(key)) return 'playing';
   if (/^units\/unit_small_/.test(key)) return 'deploy_select';
   if (/^effects\/quality_glow_|^effects\/gacha_epic_/.test(key)) return 'gacha';
-  if (/^effects\/defeat_|^effects\/rank_shine/.test(key)) return 'result';
   if (/^effects\//.test(key)) return 'playing';
   if (/^ui\/quest_item_|^icons\/quest_/.test(key)) return 'quest';
   if (/^icons\/achieve_|^icons\/medal_/.test(key)) return 'achievement';
@@ -83,9 +82,9 @@ function slotOf(key, idx) {
   if (/^effects\//.test(key)) return ['center', 0.18];
   if (/^icons\//.test(key)) return ['icon', 0.26];
   if (/^ui\/fade_|^ui\/panel|^ui\/card/.test(key)) return ['full', 0.10];
-  if (/^ui\/(unit_detail|building_detail|tutorial_card|tutorial_dots|result_|gacha_ten|gacha_ten_summary)/.test(key)) return ['card', 0.14];
+  if (/^ui\/(unit_detail|building_detail|tutorial_dots|gacha_ten|gacha_ten_summary)/.test(key)) return ['card', 0.14];
   if (/^ui\/(tab_|bar_|slider_|switch_|bp_cell_|quest_item_|tech_|rank_|account_row_|shop_card_|list_item|gacha_rate|gacha_pity|gacha_collection)/.test(key)) return ['row', 0.16];
-  if (/^ui\/(badge|avatar_frame|loading_tip|hud_|btn_hover|result_star)/.test(key)) return ['icon', 0.22];
+  if (/^ui\/(badge|avatar_frame|loading_tip|btn_hover)/.test(key)) return ['icon', 0.22];
   return ['icon', 0.18];
 }
 
@@ -172,14 +171,10 @@ const selectors = [
   ['rankRow', `empty ? 'ui/rank_empty' : isSelf ? 'ui/rank_row_self' : 'ui/rank_row_normal'`, 'empty, isSelf'],
   ['accountRow', `current ? 'ui/account_row_current' : 'ui/account_row_normal'`, 'current'],
   ['shopCard', `free ? 'ui/shop_card_free' : 'ui/shop_card_normal'`, 'free'],
-  ['result', `kind === 'star' ? 'ui/result_star' : kind === 'promote' ? 'ui/result_promote' : 'ui/result_summary'`, 'kind'],
   ['gachaUi', `({ten:'ui/gacha_ten', tenSummary:'ui/gacha_ten_summary', rate:'ui/gacha_rate', pity:'ui/gacha_pity', collection:'ui/gacha_collection'})[kind] || ''`, 'kind'],
   ['unitDetail', `'ui/unit_detail'`, ''],
   ['buildingDetail', `'ui/building_detail'`, ''],
-  ['tutorialCard', `'ui/tutorial_card'`, ''],
   ['tutorialDots', `'ui/tutorial_dots'`, ''],
-  ['hudHp', `'ui/hud_hp'`, ''],
-  ['hudSynergy', `'ui/hud_synergy'`, ''],
   ['btnHover', `'ui/btn_hover'`, ''],
   ['barCap', `'ui/bar_cap'`, ''],
   ['barHighlight', `'ui/bar_highlight'`, ''],
@@ -192,10 +187,8 @@ const selectors = [
   ['unitSmall', `'units/unit_small_' + String(Math.min(40, Math.max(1, n))).padStart(2, '0')`, 'n'],
   ['walkFrame', `state === 'attack' ? 'units/unit_walk_attack' : state === 'start' ? 'units/unit_walk_start' : 'units/unit_walk_loop'`, 'state'],
   ['combatFx', `crit ? 'effects/combat_crit' : type === 'flash' ? 'effects/combat_flash' : type === 'knockback' ? 'effects/combat_knockback' : 'effects/combat_hit'`, 'type, crit'],
-  ['defeatFx', `kind === 'debris' ? 'effects/defeat_debris' : 'effects/defeat_flash'`, 'kind'],
   ['buildBeam', `'effects/build_beam'`, ''],
   ['territoryWave', `'effects/territory_wave'`, ''],
-  ['rankShine', `'effects/rank_shine'`, ''],
   ['ambient', `'effects/ambient'`, ''],
 ];
 
@@ -298,10 +291,9 @@ L.push(`  const w = rs.screenWidth, h = rs.screenHeight;`);
 L.push(`  const slots = SLOTS(w, h);`);
 L.push(`  const screen = (gameState && gameState.screenState) || 'playing';`);
 L.push(`  let n = 0;`);
-L.push(`  // 未替换水印图 + 不该常驻的斜线X特效，即使开关打开也在装饰层拦掉（2026-11-24）`);
+L.push(`  // 不该常驻的斜线X特效，即使开关打开也在装饰层拦掉；原水印图资源已于 2026-11-30 删除。`);
 L.push(`  const dropPlaceholderFx = rs._artEffectDecor !== true;`);
 L.push(`  const ALWAYS_DROP = new Set([`);
-L.push(`    'ui/hud_top', 'ui/hud_bottom', 'ui/hud_hp', 'ui/hud_synergy', 'ui/tutorial_card',`);
 L.push(`    'effects/combat_crit', 'effects/combat_hit',`);
 L.push(`  ]);`);
 L.push(`  const isPlaceholder = (key) => ALWAYS_DROP.has(key)`);

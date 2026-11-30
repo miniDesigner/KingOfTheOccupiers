@@ -230,10 +230,7 @@ def gen_ui():
         save(panel_card(w, h, base=(*col, 40), border=(*col, 255), radius=16, slice_px=24), p)
         made.append(p)
 
-    # 教程卡 + dots
-    p = 'ui/tutorial_card.9.png'
-    w, h = size_of(p)
-    save(panel_card(w, h, base=(24, 45, 83, 230), border=SKY, radius=28, slice_px=30), p); made.append(p)
+    # 步骤点（引导卡资源已删除，界面直接绘制）
     p = 'ui/tutorial_dots.png'
     w, h = size_of(p)
     im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
@@ -255,15 +252,6 @@ def gen_ui():
     for p in ['ui/unit_detail.9.png', 'ui/building_detail.9.png']:
         w, h = size_of(p)
         save(panel_card(w, h, base=(24, 45, 83, 235), border=SKY, radius=30, slice_px=40), p)
-        made.append(p)
-
-    # 结算 3
-    for p, col in [('ui/result_star.9.png', YELLOW),
-                   ('ui/result_promote.9.png', ORANGE),
-                   ('ui/result_summary.9.png', CLOUD)]:
-        w, h = size_of(p)
-        save(panel_card(w, h, base=(*col, 60) if col != CLOUD else CLOUD,
-                        border=col if col != CLOUD else SKY, radius=20, slice_px=24), p)
         made.append(p)
 
     # 抽卡 3 条
@@ -319,17 +307,6 @@ def gen_fx():
         col = rng.choice([YELLOW, ORANGE, SKY, (255, 255, 255)])
         d.ellipse((x - 4, y - 4, x + 4, y + 4), fill=(*col, 230))
     save(im.filter(ImageFilter.GaussianBlur(2)), p); made.append(p)
-    # 失败闪白/碎片
-    p = 'effects/defeat_flash.png'; w, h = size_of(p)
-    save(glow(w, h, (200, 210, 225), blur=30), p); made.append(p)
-    p = 'effects/defeat_debris.png'; w, h = size_of(p)
-    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    rng = random.Random(11)
-    for _ in range(14):
-        x, y = rng.randint(20, w - 20), rng.randint(20, h - 20)
-        s = rng.randint(6, 18)
-        d.polygon([(x, y - s), (x + s, y), (x, y + s), (x - s, y)], fill=(110, 120, 140, 180))
-    save(im, p); made.append(p)
     # 战斗 4
     for p, col, sc in [
         ('effects/combat_hit.png', (255, 255, 255), 1.0),
@@ -366,9 +343,6 @@ def gen_fx():
     im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     d.ellipse((w * .12, h * .12, w * .88, h * .88), outline=(*YELLOW, 230), width=10)
     save(im.filter(ImageFilter.GaussianBlur(2)), p); made.append(p)
-    # 段位流光
-    p = 'effects/rank_shine.png'; w, h = size_of(p)
-    save(glow(w, h, YELLOW, blur=16), p); made.append(p)
     # 环境粒子
     p = 'effects/ambient.png'; w, h = size_of(p)
     im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)

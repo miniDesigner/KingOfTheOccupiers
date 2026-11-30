@@ -20,8 +20,8 @@ import { drawArtLayer, BATTLE_TONE_BY_LAYOUT, BG_BY_SCREEN, TERRITORY_EDGE,
   pick_techLine, pick_rankRow, pick_accountRow, pick_shopCard,
   pick_gachaUi, pick_combatFx, pick_buildBeam,
   pick_territoryWave, pick_ambient, pick_unitSmall,
-  pick_unitDetail, pick_buildingDetail, pick_tutorialCard,
-  pick_tutorialDots, pick_hudHp, pick_hudSynergy, pick_btnHover,
+  pick_unitDetail, pick_buildingDetail,
+  pick_tutorialDots, pick_btnHover,
   iconKey, ICON_NAMES } from './ArtLayer.js';
 import { rowItemWidth, rowStartX, adaptiveFontSize, techNodeWidth, techTabWidth, TECH_NODE_H, TECH_NODE_PAD, ladderBarWidth, resourceBarLayout, LAYOUT_DESIGN_MAX, LAYOUT_MIN, DEPLOY_UNIT_SLOT_H, lobbyDeployCardH, lobbyFuncBtnRect, lobbyPlayerCardRect, lobbySeasonCombo, lobbyDeployCardY, lobbyDeployLabelY } from './Layout.js';
 // 安全区常量的单一真相源在 SafeArea.js，这里 re-export 保持既有引用兼容
@@ -86,13 +86,9 @@ const WATERMARK_BG_KEYS = new Set([
   'bg/lobby_fg', 'bg/gacha_circle', 'bg/bp_banner', 'bg/match_panel',
   'bg/panel_bg', 'bg/subpage_bg',
 ]);
-// 仍未替换正式美术的 ui/* 占位图：即使 artEffectDecor=true（其余 ui/effects/tiles 已就绪），
-// 这些也必须在 _art() 处强制拦截，否则水印文字直接画在战斗 HUD / 引导卡上。
-// 2026-11-24 战斗实拍复查确认仍为 PLACEHOLDER：hud_top/bottom/hp/synergy 是深蓝水印条，
-// tutorial_card 是深蓝占位卡（画在棋盘中央会露出白底+四角十字）。逐张替换正式图后从此处移除。
-const UNREPLACED_WATERMARK_KEYS = new Set([
-  'ui/hud_top', 'ui/hud_bottom', 'ui/hud_hp', 'ui/hud_synergy', 'ui/tutorial_card',
-]);
+// 未替换水印图的精确拦截集合：原 hud_top/bottom/hp/synergy、tutorial_card 占位图
+// 已于 2026-11-30 随资源一并删除，集合清空但保留结构；后续若同名正式图回归再按 key 放行。
+const UNREPLACED_WATERMARK_KEYS = new Set([]);
 // 已替换为正式美术的棋盘素材：这些 key 虽属 tiles/ 前缀，但不再是带水印占位图，
 // 必须绕过 WATERMARK_PREFIXES 拦截。每出一版正式图并覆盖 assets/ 就往这里加一项。
 // 注意：这些是「立体石砖」——自带六边形轮廓 + 厚度侧面，_artHex/_art 需走整图不裁剪 + 尺寸标定。
@@ -1414,9 +1410,8 @@ export class RenderSystem {
     if (!this._artEnabled) return false;
     // 水印占位图总闸：未显式开启 artEffectDecor 时，拦截所有带水印的占位图前缀，
     // 让调用方的程序化兜底绘制接管（六边形/建筑汉字/粒子/云白卡等本就完整）。
-    // 例外：UNREPLACED_WATERMARK_KEYS 里的图从未换正式美术，即使开关已开也必须拦，
-    // 否则战斗 HUD / 棋盘中央会透出 PLACEHOLDER 水印（2026-11-24 实拍确认）。
-    // 正式素材同名覆盖后从 UNREPLACED_WATERMARK_KEYS 移除即可恢复显示，几何/命中全程不变。
+    // 例外集合 UNREPLACED_WATERMARK_KEYS 保留为精确拦截结构；原水印资源已于 2026-11-30 删除，
+    // 集合为空。后续若同名正式图回归，从集合移除对应 key 即可恢复显示，几何/命中全程不变。
     if (UNREPLACED_WATERMARK_KEYS.has(key) || (this._artEffectDecor !== true && isWatermarkArtKey(key))) return false;
     return ArtSystem.draw(this.ctx, key, x, y, w, h, opts);
   }
@@ -1726,9 +1721,9 @@ export class RenderSystem {
   }
 
   /**
-   * 杂项 / 特效贴图：集中登记剩余 ART_HOOKS，保证 33 个钩子全部可达。
+   * 杂项 / 特效贴图：集中登记剩余 ART_HOOKS，保证全部活跃钩子可达。
    * name ∈ hexEmpty / river / ruin / medalGold / settingNotify /
-   *        firework / tutorialHalo / hudBottom / backPressed
+   *        firework / tutorialHalo / backPressed
    */
   _artFx(name, x, y, w, h, alpha) {
     const FX_KEYS = {
@@ -1739,7 +1734,6 @@ export class RenderSystem {
       settingNotify: ART_HOOKS.settingNotify,
       firework: ART_HOOKS.firework,
       tutorialHalo: ART_HOOKS.tutorialHalo,
-      hudBottom: ART_HOOKS.hudBottom,
       backPressed: ART_HOOKS.backPressed,
     };
     const key = FX_KEYS[name];
@@ -2697,12 +2691,6 @@ export class RenderSystem {
     // --- 状态带 A 底（深色）---
     ctx.fillStyle = 'rgba(0,0,0,0.78)';
     ctx.fillRect(0, 0, w, 55);
-    const _hudDecor = this._artEffectDecor === true;
-    if (_hudDecor) {
-      this._art(ART_HOOKS.hudTop, 0, 0, w, 55, { alpha: 0.8 });
-      this._artFx('hudBottom', 0, h - 96, w, 96, 0.28);
-      this._art(pick_hudHp(), 0, 0, w, 50, { alpha: 0.10 });
-    }
     // 计时已在状态带 A 中部以文字呈现（「0:04 · ⬆布局」），移除右上角孤立 timer 图标，
     // 避免与敌方资源/设置按钮在右上角挤成一团（HUD 复查 2026-11-20）。
 
@@ -4354,10 +4342,9 @@ export class RenderSystem {
     ctx.fillStyle = '#050914';
     ctx.fillRect(0, 0, this.screenWidth, this.screenHeight);
     this._art(RESULT_BG[isWin ? 'won' : 'lost'], 0, 0, this.screenWidth, this.screenHeight, { fit: 'cover', alpha: 0.7 });
-    // 结算装饰层已移除（2026-11-24）：result_star/promote/summary 是奶黄九宫格，
-    // 以 0.12~0.14 alpha 压在夜色结算页上会变成一张悬浮的灰色空框；rank_shine /
-    // defeat_* 同理只是若隐若现的脏斑。结果卡本身已由下方 _cardBg 完整表达，
-    // 这些低透明度叠层不再绘制。artResultDecor 开关保留兼容，仅控制奖牌。
+    // 结算装饰层与对应资源已于 2026-11-30 清理：result_star/promote/summary 是奶黄九宫格，
+    // 以 0.12~0.14 alpha 压在夜色结算页上会变成悬浮灰框；rank_shine/defeat_* 同理只是脏斑。
+    // 结果卡本身由下方 _cardBg 完整表达，奖牌保留。artResultDecor 键保留兼容但不再控制装饰。
     if (isWin) {
       this._artFx('medalGold', cx - 22, cy - 148, 44, 44, 0.65); // 奖牌为本轮正式图，保留
     }
@@ -4492,13 +4479,12 @@ export class RenderSystem {
     const L = RenderSystem.tutorialLayout(tut, inputSystem, w, h);
     if (!L) return;
 
-    // 新手引导：高亮光环 hook + 文案卡 / 步骤点 / 箭头 / 手势图标
+    // 新手引导：高亮光环 hook + 步骤点 / 箭头 / 手势图标（文案卡资源已删除，界面直接绘制）
     const _haloR = L.circleR || L.ringR || 40;
     const _hcx = Number.isFinite(L.cx) ? L.cx : (Number.isFinite(L.holeX) ? L.holeX + L.holeW / 2 : w / 2);
     const _hcy = Number.isFinite(L.cy) ? L.cy : (Number.isFinite(L.holeY) ? L.holeY + L.holeH / 2 : h / 2);
     this._artFx('tutorialHalo', _hcx - _haloR - 12, _hcy - _haloR - 12,
       _haloR * 2 + 24, _haloR * 2 + 24, 0.22);
-    this._art(pick_tutorialCard(), 20, h - 200, w - 40, 110, { alpha: 0.16 });
     this._art(pick_tutorialDots(), w / 2 - 45, h - 78, 90, 18, { alpha: 0.20 });
     const _ta = iconKey('tutorial', 'arrow');
     const _th = iconKey('tutorial', 'hand');

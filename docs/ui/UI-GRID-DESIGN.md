@@ -170,7 +170,7 @@ y=h-16   └──────────────────────�
 
 - 入口：战斗结束（胜/负）；渲染 `drawGameOver()`（`:4343`）；布局 `RenderSystem.gameOverLayout(w,h)`（`:4329`）。
 - 真值：`back {x:cx−100, y:cy+104, w:200, h:48}`；`share {x:cx−75, y:cy+60, w:150, h:34}`；结果卡 `w=min(w−40,360) / top=cy−100`。
-- 背景：先铺不透明 `#050914` 再叠 `RESULT_BG` alpha 0.7（防战斗粒子透出成暗斑）；结算界面不再叠加装饰层，奖牌保留，其余 `result_star/promote/summary` 低透明度叠层已移除。
+- 背景：先铺不透明 `#050914` 再叠 `RESULT_BG` alpha 0.7（防战斗粒子透出成暗斑）；结算界面不再叠加装饰层，奖牌保留，其余 `result_star/promote/summary` 低透明度叠层及对应资源已于 2026-11-30 清理。
 - 按钮几何是 `defeat-click` 测试守护契约，改栅格不得动。
 
 ### 5.11 战斗 HUD `playing`

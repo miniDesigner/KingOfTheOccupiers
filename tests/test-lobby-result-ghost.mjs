@@ -1,7 +1,6 @@
-// 回归守护：战斗结束返回大厅后，结算装饰不得残留在大厅中央形成半透明虚影（2026-11-25）
-// 根因：返回大厅只改 screenState，gameStatus 残留 won/lost；大厅不在 SHELL_SCREENS 内会走
-// 装饰层，drawArtLayer 仅凭 gameStatus!=='playing' 就叠加 BIND_RESULT 九宫格/特效。
-// 修法：Game 返回大厅时重置 gameStatus；ArtLayer 结算装饰加 screen==='playing' 前置。
+// 回归守护：结算装饰不得残留在大厅中央形成半透明虚影（2026-11-25 建立，2026-11-30 更新）
+// 原结算装饰资源已于 2026-11-30 清理；BIND_RESULT 置空，但保留 screen==='playing' 前置与
+// emit 结构，防止后续重新接入时越过界面边界。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -9,13 +8,18 @@ import { readFileSync } from 'node:fs';
 const alSrc = readFileSync(new URL('../src/system/ArtLayer.js', import.meta.url), 'utf-8');
 const gameSrc = readFileSync(new URL('../src/game/Game.js', import.meta.url), 'utf-8');
 
-test('装饰层结算素材叠加必须同时满足 screen===playing', () => {
+const DELETED_RESULT_KEYS = [
+  'effects/defeat_debris', 'effects/defeat_flash', 'effects/rank_shine',
+  'ui/result_promote', 'ui/result_star', 'ui/result_summary',
+];
+
+test('装饰层结算叠加必须同时满足 screen===playing', () => {
   const marker = "if (screen === 'playing' && gameState && gameState.gameStatus && gameState.gameStatus !== 'playing') {";
   assert(alSrc.includes(marker), 'BIND_RESULT 叠加带 screen===playing 前置，隔离非战斗界面');
   const idx = alSrc.indexOf(marker);
   assert(idx > 0, '前置条件存在');
   const emitIdx = alSrc.indexOf('emit(SCREEN_BINDINGS.result)', idx);
-  assert(emitIdx > idx && emitIdx < idx + marker.length + 80,
+  assert(emitIdx > idx && emitIdx < idx + marker.length + 120,
     '结算装饰 emit 紧跟在该前置条件块内，未被挪出');
 });
 
@@ -24,14 +28,14 @@ test('旧的仅凭 gameStatus 判定已不存在', () => {
     '不再有只判 gameStatus 就叠加结算装饰的裸分支');
 });
 
-test('结算装饰 key 集合仍完整保留（不误删正式素材叠加）', () => {
+test('结算装饰 key 已清理，BIND_RESULT 不再复活已删资源', () => {
   const start = alSrc.indexOf('const BIND_RESULT = [');
-  assert(start > 0, 'BIND_RESULT 仍存在');
+  assert(start > 0, 'BIND_RESULT 结构仍保留');
   const block = alSrc.slice(start, alSrc.indexOf('];', start) + 2);
-  for (const key of ['effects/defeat_debris', 'effects/defeat_flash', 'effects/rank_shine',
-    'ui/result_promote', 'ui/result_star', 'ui/result_summary']) {
-    assert(block.includes(`'${key}'`), `结算装饰 key 保留：${key}`);
+  for (const key of DELETED_RESULT_KEYS) {
+    assert(!block.includes(`'${key}'`), `已删资源不再登记：${key}`);
   }
+  assert(!block.includes("['"), 'BIND_RESULT 当前为空数组，不再叠结算装饰');
 });
 
 test('结算页返回大厅时同步重置 gameStatus 为 playing', () => {

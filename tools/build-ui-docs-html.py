@@ -226,9 +226,7 @@ ART_IMAGES = [
         (CURRENT / "失败结算.png", "当前界面：失败结算与返回入口", 430, "JPEG"),
         art("bg/result_win.jpg", "BG-04 胜利主视觉（缩略）", 300, "JPEG"),
         art("bg/result_lose.jpg", "BG-05 失败主视觉（缩略）", 300, "JPEG"),
-        art("ui/result_star.9.png", "UI-23 星级底板", 200),
         art("effects/firework.png", "FX-03 胜利烟花", 140),
-        art("effects/defeat_flash.png", "FX-04 失败闪屏", 140),
     ]),
     (("2.11 战斗 HUD",), [
         (CURRENT / "战斗初始棋盘.png", "当前界面：战斗开局棋盘与顶部信息", 520, "JPEG"),
@@ -236,7 +234,6 @@ ART_IMAGES = [
         art("bg/battle_bg.jpg", "BG-03 战斗底图（缩略）", 300, "JPEG"),
         art("tiles/hex_bright.png", "TL-01 明格", 180),
         art("tiles/mountain.png", "TL-02 山脉障碍", 180),
-        art("ui/hud_top.9.png", "UI-30 HUD 顶栏", 240),
         art("effects/combat_hit.png", "FX-05 命中", 140),
         art("effects/build_beam.png", "FX-07 升级光柱", 100),
     ]),

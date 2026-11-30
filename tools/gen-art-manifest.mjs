@@ -120,8 +120,6 @@ const ART_HOOKS = {
   btnSelected: 'ui/btn_selected',
   barTrack: 'ui/bar_track',
   barFill: 'ui/bar_fill',
-  hudTop: 'ui/hud_top',
-  hudBottom: 'ui/hud_bottom',
   toastInfo: 'ui/toast_info',
   toastSuccess: 'ui/toast_success',
   toastWarn: 'ui/toast_warn',

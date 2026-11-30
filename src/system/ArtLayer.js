@@ -150,9 +150,8 @@ const BIND_PLAYING = [
   // 原 icons/hud_* + icons/tutorial_* 装饰叠层已移除（2026-11-20 HUD 复查）：
   // 它们以 α0.26 横排在状态带左侧，与金币/战士数重叠且功能重复——真实 HUD 图标由
   // RenderSystem.drawHUD 用正式图标绘制。
-  // 2026-11-24 再移除 ui/hud_hp + ui/hud_synergy（icon slot 排在状态带，水印条露脸）、
-  // ui/tutorial_card + ui/tutorial_dots（card slot 画在棋盘中央，露出白底+十字线大矩形）。
-  // 这 4 张是审查期临时装饰；真实 HUD / 引导卡由 RenderSystem 程序化绘制，不再叠加。
+  // 2026-11-30 原 ui/hud_* 水印图与 ui/tutorial_card 已删除；ui/tutorial_dots 保留为步骤点，
+  // 真实 HUD / 引导文案卡由 RenderSystem 程序化绘制，不再叠加装饰图。
   ['units/unit_walk_attack', 'grid', 0.2],
   ['units/unit_walk_loop', 'grid', 0.2],
   ['units/unit_walk_start', 'grid', 0.2],
@@ -185,14 +184,8 @@ const BIND_QUEST = [
   ['ui/quest_item_progress', 'row', 0.16],
 ];
 
-const BIND_RESULT = [
-  ['effects/defeat_debris', 'center', 0.18],
-  ['effects/defeat_flash', 'center', 0.18],
-  ['effects/rank_shine', 'center', 0.18],
-  ['ui/result_promote', 'card', 0.14],
-  ['ui/result_star', 'card', 0.14],
-  ['ui/result_summary', 'card', 0.14],
-];
+// 结算装饰资源已于 2026-11-30 清理；保留空数组与 emit 结构，避免后续误接。
+const BIND_RESULT = [];
 
 const BIND_SHOP = [
   ['ui/shop_card_free', 'row', 0.16],
@@ -249,14 +242,10 @@ export function pick_techLine() { return 'ui/tech_line'; }
 export function pick_rankRow(empty, isSelf) { return empty ? 'ui/rank_empty' : isSelf ? 'ui/rank_row_self' : 'ui/rank_row_normal'; }
 export function pick_accountRow(current) { return current ? 'ui/account_row_current' : 'ui/account_row_normal'; }
 export function pick_shopCard(free) { return free ? 'ui/shop_card_free' : 'ui/shop_card_normal'; }
-export function pick_result(kind) { return kind === 'star' ? 'ui/result_star' : kind === 'promote' ? 'ui/result_promote' : 'ui/result_summary'; }
 export function pick_gachaUi(kind) { return ({ten:'ui/gacha_ten', tenSummary:'ui/gacha_ten_summary', rate:'ui/gacha_rate', pity:'ui/gacha_pity', collection:'ui/gacha_collection'})[kind] || ''; }
 export function pick_unitDetail() { return 'ui/unit_detail'; }
 export function pick_buildingDetail() { return 'ui/building_detail'; }
-export function pick_tutorialCard() { return 'ui/tutorial_card'; }
 export function pick_tutorialDots() { return 'ui/tutorial_dots'; }
-export function pick_hudHp() { return 'ui/hud_hp'; }
-export function pick_hudSynergy() { return 'ui/hud_synergy'; }
 export function pick_btnHover() { return 'ui/btn_hover'; }
 export function pick_barCap() { return 'ui/bar_cap'; }
 export function pick_barHighlight() { return 'ui/bar_highlight'; }
@@ -269,10 +258,8 @@ export function pick_loadingTip() { return 'ui/loading_tip'; }
 export function pick_unitSmall(n) { return 'units/unit_small_' + String(Math.min(40, Math.max(1, n))).padStart(2, '0'); }
 export function pick_walkFrame(state) { return state === 'attack' ? 'units/unit_walk_attack' : state === 'start' ? 'units/unit_walk_start' : 'units/unit_walk_loop'; }
 export function pick_combatFx(type, crit) { return crit ? 'effects/combat_crit' : type === 'flash' ? 'effects/combat_flash' : type === 'knockback' ? 'effects/combat_knockback' : 'effects/combat_hit'; }
-export function pick_defeatFx(kind) { return kind === 'debris' ? 'effects/defeat_debris' : 'effects/defeat_flash'; }
 export function pick_buildBeam() { return 'effects/build_beam'; }
 export function pick_territoryWave() { return 'effects/territory_wave'; }
-export function pick_rankShine() { return 'effects/rank_shine'; }
 export function pick_ambient() { return 'effects/ambient'; }
 
 // 各图标族完整语义名（含已接入项），供界面按语义贴图；全部为字面量
@@ -410,18 +397,14 @@ export function drawArtLayer(rs, gameState) {
   const slots = SLOTS(w, h);
   const screen = (gameState && gameState.screenState) || 'playing';
   let n = 0;
-  // 占位特效装饰层：effects/*、units/*、ui/* 前缀都是带粉紫框/PLACEHOLDER 文案的占位图，
-  // 战斗态叠在棋盘中央会漏水印（ui/tutorial_card 等九宫格尤其明显）。
-  // 开关默认（未显式 true）时跳过这些前缀，保留 icons/hud_* 等正式图标；
-  // 待 FX / UI 九宫格 / 行动帧全部替换为正式素材后设 artEffectDecor=true 恢复。
+  // 占位特效装饰层：effects/*、units/*、ui/* 前缀在开关默认关闭时跳过，
+  // 保留 icons/hud_* 等正式图标；正式素材同名覆盖后可由 artEffectDecor 控制恢复。
   const dropPlaceholderFx = rs._artEffectDecor !== true;
-  // 这几张图即使 artEffectDecor=true 也必须在装饰层入口拦掉：
-  //  - ui/* 从未替换正式美术，仍是 PLACEHOLDER 水印（2026-11-24 实拍确认）；
-  //  - combat_crit/combat_hit 是斜线 X（暴击/命中特效），center slot 常驻在棋盘中央
-  //    会形成两条突兀对角线（用户实拍反馈）——瞬时事件特效不该当氛围装饰。
-  // 与 RenderSystem 的 UNREPLACED_WATERMARK_KEYS 对齐水印部分；其余正式图不受影响。
+  // 即使 artEffectDecor=true 也必须在装饰层入口拦掉的瞬时特效：
+  // combat_crit/combat_hit 是斜线 X（暴击/命中特效），center slot 常驻在棋盘中央
+  // 会形成两条突兀对角线——瞬时事件特效不该当氛围装饰。
+  // 原 ui/* 水印图资源已于 2026-11-30 删除，不再需要单独 key 拦截。
   const ALWAYS_DROP = new Set([
-    'ui/hud_top', 'ui/hud_bottom', 'ui/hud_hp', 'ui/hud_synergy', 'ui/tutorial_card',
     'effects/combat_crit', 'effects/combat_hit',
   ]);
   const isPlaceholder = (key) => ALWAYS_DROP.has(key)
@@ -446,10 +429,9 @@ export function drawArtLayer(rs, gameState) {
   // 设置面板本身已有正式图标与控件，叠加只产生噪点（2026-11-24 移除）。
   emit(SCREEN_BINDINGS[screen]);
   if (gameState && gameState.accountOpen) emit(SCREEN_BINDINGS.account);
-  // 结算态叠加胜负素材：必须同时处于战斗界面（screen==='playing'）。
-  // 只判 gameStatus 不够——返回大厅时若该值残留 won/lost，result_promote/star/summary
-  // 九宫格会持续叠在大厅中央形成半透明虚影（2026-11-25 实拍确认）。界面维度兜底，
-  // 保证结算装饰永不越界到其它界面；Game 返回大厅时也会重置 gameStatus 双保险。
+  // 结算态装饰叠加必须同时处于战斗界面（screen==='playing'）。
+  // 结算装饰资源已于 2026-11-30 清理，BIND_RESULT 为空；保留该前置条件与 emit 结构，
+  // 防止后续若重新接入结算装饰时越过界面边界。Game 返回大厅仍重置 gameStatus 双保险。
   if (screen === 'playing' && gameState && gameState.gameStatus && gameState.gameStatus !== 'playing') {
     emit(SCREEN_BINDINGS.result);
   }

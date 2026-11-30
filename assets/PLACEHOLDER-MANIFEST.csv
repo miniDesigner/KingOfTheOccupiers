@@ -51,8 +51,6 @@ FX-02,effects/quality_glow_q4.png,特效,品质光晕 紫 Q4,384×384,PNG,,#a855
 FX-02,effects/quality_glow_q5.png,特效,品质光晕 橙 Q5,384×384,PNG,,#f97316,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 FX-02,effects/quality_glow_q6.png,特效,品质光晕 红 Q6,384×384,PNG,,#ef4444,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 FX-03,effects/firework.png,特效,胜利烟花,384×384,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-FX-04,effects/defeat_flash.png,特效,失败灰暗闪屏,384×384,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-FX-04,effects/defeat_debris.png,特效,失败破碎粒子,384×384,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 FX-05,effects/combat_hit.png,特效,命中,192×192,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 FX-05,effects/combat_crit.png,特效,暴击,192×192,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 FX-05,effects/combat_flash.png,特效,受击闪白,192×192,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
@@ -60,7 +58,6 @@ FX-05,effects/combat_knockback.png,特效,击退,192×192,PNG,,,占地之王-逐
 FX-06,effects/territory_wave.png,特效,领地扩散波纹,384×384,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 FX-07,effects/build_beam.png,特效,建筑升级光柱,192×768,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 FX-08,effects/tutorial_halo.png,特效,引导高亮圈,384×384,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-FX-09,effects/rank_shine.png,特效,段位徽章流光,384×384,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 FX-10,effects/ambient.png,特效,环境氛围粒子,192×192,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 IC-01,icons/currency_coin.png,图标,金币,132×132,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 IC-01,icons/currency_gem.png,图标,钻石,132×132,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
@@ -204,15 +201,11 @@ UI-17,ui/rank_row_self.9.png,界面,榜单行·自己高亮,1020×144,PNG,是,,�
 UI-17,ui/rank_empty.png,界面,空榜占位,1020×144,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UI-18,ui/account_row_normal.9.png,界面,账号行·普通,900×132,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UI-18,ui/account_row_current.9.png,界面,账号行·当前态,900×132,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-UI-19,ui/tutorial_card.9.png,界面,引导文案卡,900×360,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UI-19,ui/tutorial_dots.png,界面,步骤指示器 4 点,900×360,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UI-20,ui/slot_empty.9.png,界面,布阵槽位空态,156×255,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UI-20,ui/slot_drag.png,界面,拖拽卡面高亮,156×255,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UI-21,ui/unit_detail.9.png,界面,兵种详情专属底板,900×1395,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UI-22,ui/building_detail.9.png,界面,建筑详情对比区,900×1200,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-UI-23,ui/result_star.9.png,界面,星级评价底板,900×216,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-UI-23,ui/result_promote.9.png,界面,段位晋升图形,900×216,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-UI-23,ui/result_summary.9.png,界面,招募摘要条目,900×216,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UI-24,ui/gacha_ten.9.png,界面,十连圆点指示器,900×120,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UI-24,ui/gacha_ten_summary.9.png,界面,十连汇总页底板,900×120,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UI-25,ui/gacha_rate.9.png,界面,概率条,840×36,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
@@ -221,10 +214,6 @@ UI-25,ui/gacha_collection.9.png,界面,已收集图鉴底板,840×36,PNG,是,,�
 UI-26,ui/list_item.9.png,界面,列表项底板,900×132,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UI-28,ui/avatar_frame.png,界面,头像框,192×192,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UI-29,ui/loading_tip.9.png,界面,加载提示底板,900×132,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-UI-30,ui/hud_top.9.png,界面,战斗 HUD·顶栏,1500×150,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-UI-30,ui/hud_hp.9.png,界面,战斗 HUD·双方 HP 条,1500×150,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-UI-30,ui/hud_synergy.9.png,界面,战斗 HUD·羁绊面板,1500×150,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-UI-30,ui/hud_bottom.9.png,界面,战斗 HUD·底部提示,1500×150,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UN-01,units/unit_01.png,兵种,剑士,174×216,PNG,,#9ca3af,占地之王-兵种美术逐项清单.csv,40 张兵种立绘，逐项见 占地之王-兵种美术逐项清单.csv,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UN-01,units/unit_02.png,兵种,弓箭手,174×216,PNG,,#9ca3af,占地之王-兵种美术逐项清单.csv,40 张兵种立绘，逐项见 占地之王-兵种美术逐项清单.csv,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UN-01,units/unit_03.png,兵种,枪兵,174×216,PNG,,#9ca3af,占地之王-兵种美术逐项清单.csv,40 张兵种立绘，逐项见 占地之王-兵种美术逐项清单.csv,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png

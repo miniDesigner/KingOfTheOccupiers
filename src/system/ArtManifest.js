@@ -1,6 +1,6 @@
 /**
  * 自动生成，请勿手改。由 tools/gen-art-manifest.mjs 从
- * assets/PLACEHOLDER-MANIFEST.csv 生成，共 349 条。
+ * assets/PLACEHOLDER-MANIFEST.csv 生成，共 338 条。
  *
  * 全量贴图映射：ART_ENTRIES / ART_INDEX / ART_BY_CODE / ART_BINDINGS
  * 界面背景：SCREEN_BG / RESULT_BG / LOADING_BG
@@ -8,7 +8,7 @@
  *
  * 占位图被正式素材「同名覆盖」时本文件无需改动。
  */
-export const ART_COUNT = 349;
+export const ART_COUNT = 338;
 
 export const ART_ENTRIES = [
   {
@@ -792,36 +792,6 @@ export const ART_ENTRIES = [
     "note": ""
   },
   {
-    "key": "effects/defeat_flash",
-    "code": "FX-04",
-    "path": "effects/defeat_flash.png",
-    "label": "失败灰暗闪屏",
-    "cat": "effects",
-    "w": 384,
-    "h": 384,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "effects/defeat_debris",
-    "code": "FX-04",
-    "path": "effects/defeat_debris.png",
-    "label": "失败破碎粒子",
-    "cat": "effects",
-    "w": 384,
-    "h": 384,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
     "key": "effects/combat_hit",
     "code": "FX-05",
     "path": "effects/combat_hit.png",
@@ -916,21 +886,6 @@ export const ART_ENTRIES = [
     "code": "FX-08",
     "path": "effects/tutorial_halo.png",
     "label": "引导高亮圈",
-    "cat": "effects",
-    "w": 384,
-    "h": 384,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "effects/rank_shine",
-    "code": "FX-09",
-    "path": "effects/rank_shine.png",
-    "label": "段位徽章流光",
     "cat": "effects",
     "w": 384,
     "h": 384,
@@ -3087,21 +3042,6 @@ export const ART_ENTRIES = [
     "note": ""
   },
   {
-    "key": "ui/tutorial_card",
-    "code": "UI-19",
-    "path": "ui/tutorial_card.9.png",
-    "label": "引导文案卡",
-    "cat": "ui",
-    "w": 900,
-    "h": 360,
-    "fmt": "PNG",
-    "is9": true,
-    "slice": 57,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
     "key": "ui/tutorial_dots",
     "code": "UI-19",
     "path": "ui/tutorial_dots.png",
@@ -3172,51 +3112,6 @@ export const ART_ENTRIES = [
     "fmt": "PNG",
     "is9": true,
     "slice": 144,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "ui/result_star",
-    "code": "UI-23",
-    "path": "ui/result_star.9.png",
-    "label": "星级评价底板",
-    "cat": "ui",
-    "w": 900,
-    "h": 216,
-    "fmt": "PNG",
-    "is9": true,
-    "slice": 34,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "ui/result_promote",
-    "code": "UI-23",
-    "path": "ui/result_promote.9.png",
-    "label": "段位晋升图形",
-    "cat": "ui",
-    "w": 900,
-    "h": 216,
-    "fmt": "PNG",
-    "is9": true,
-    "slice": 34,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "ui/result_summary",
-    "code": "UI-23",
-    "path": "ui/result_summary.9.png",
-    "label": "招募摘要条目",
-    "cat": "ui",
-    "w": 900,
-    "h": 216,
-    "fmt": "PNG",
-    "is9": true,
-    "slice": 34,
     "quality": "",
     "source": "占地之王-逐界面素材清单.csv",
     "note": ""
@@ -3337,66 +3232,6 @@ export const ART_ENTRIES = [
     "fmt": "PNG",
     "is9": true,
     "slice": 21,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "ui/hud_top",
-    "code": "UI-30",
-    "path": "ui/hud_top.9.png",
-    "label": "战斗 HUD·顶栏",
-    "cat": "ui",
-    "w": 1500,
-    "h": 150,
-    "fmt": "PNG",
-    "is9": true,
-    "slice": 24,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "ui/hud_hp",
-    "code": "UI-30",
-    "path": "ui/hud_hp.9.png",
-    "label": "战斗 HUD·双方 HP 条",
-    "cat": "ui",
-    "w": 1500,
-    "h": 150,
-    "fmt": "PNG",
-    "is9": true,
-    "slice": 24,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "ui/hud_synergy",
-    "code": "UI-30",
-    "path": "ui/hud_synergy.9.png",
-    "label": "战斗 HUD·羁绊面板",
-    "cat": "ui",
-    "w": 1500,
-    "h": 150,
-    "fmt": "PNG",
-    "is9": true,
-    "slice": 24,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "ui/hud_bottom",
-    "code": "UI-30",
-    "path": "ui/hud_bottom.9.png",
-    "label": "战斗 HUD·底部提示",
-    "cat": "ui",
-    "w": 1500,
-    "h": 150,
-    "fmt": "PNG",
-    "is9": true,
-    "slice": 24,
     "quality": "",
     "source": "占地之王-逐界面素材清单.csv",
     "note": ""
@@ -5345,10 +5180,6 @@ export const ART_BY_CODE = {
   "FX-03": [
     "effects/firework"
   ],
-  "FX-04": [
-    "effects/defeat_flash",
-    "effects/defeat_debris"
-  ],
   "FX-05": [
     "effects/combat_hit",
     "effects/combat_crit",
@@ -5363,9 +5194,6 @@ export const ART_BY_CODE = {
   ],
   "FX-08": [
     "effects/tutorial_halo"
-  ],
-  "FX-09": [
-    "effects/rank_shine"
   ],
   "FX-10": [
     "effects/ambient"
@@ -5581,7 +5409,6 @@ export const ART_BY_CODE = {
     "ui/account_row_current"
   ],
   "UI-19": [
-    "ui/tutorial_card",
     "ui/tutorial_dots"
   ],
   "UI-20": [
@@ -5593,11 +5420,6 @@ export const ART_BY_CODE = {
   ],
   "UI-22": [
     "ui/building_detail"
-  ],
-  "UI-23": [
-    "ui/result_star",
-    "ui/result_promote",
-    "ui/result_summary"
   ],
   "UI-24": [
     "ui/gacha_ten",
@@ -5616,12 +5438,6 @@ export const ART_BY_CODE = {
   ],
   "UI-29": [
     "ui/loading_tip"
-  ],
-  "UI-30": [
-    "ui/hud_top",
-    "ui/hud_hp",
-    "ui/hud_synergy",
-    "ui/hud_bottom"
   ],
   "UN-01": [
     "units/unit_01",
@@ -6205,13 +6021,6 @@ export const ART_BINDINGS = {
       "effects/firework"
     ]
   },
-  "FX-04": {
-    "hook": "effect",
-    "keys": [
-      "effects/defeat_flash",
-      "effects/defeat_debris"
-    ]
-  },
   "FX-05": {
     "hook": "effect",
     "keys": [
@@ -6237,12 +6046,6 @@ export const ART_BINDINGS = {
     "hook": "effect",
     "keys": [
       "effects/tutorial_halo"
-    ]
-  },
-  "FX-09": {
-    "hook": "effect",
-    "keys": [
-      "effects/rank_shine"
     ]
   },
   "FX-10": {
@@ -6593,7 +6396,6 @@ export const ART_BINDINGS = {
   "UI-19": {
     "hook": "widget",
     "keys": [
-      "ui/tutorial_card",
       "ui/tutorial_dots"
     ]
   },
@@ -6614,14 +6416,6 @@ export const ART_BINDINGS = {
     "hook": "widget",
     "keys": [
       "ui/building_detail"
-    ]
-  },
-  "UI-23": {
-    "hook": "widget",
-    "keys": [
-      "ui/result_star",
-      "ui/result_promote",
-      "ui/result_summary"
     ]
   },
   "UI-24": {
@@ -6655,15 +6449,6 @@ export const ART_BINDINGS = {
     "hook": "widget",
     "keys": [
       "ui/loading_tip"
-    ]
-  },
-  "UI-30": {
-    "hook": "widget",
-    "keys": [
-      "ui/hud_top",
-      "ui/hud_hp",
-      "ui/hud_synergy",
-      "ui/hud_bottom"
     ]
   },
   "UN-01": {
@@ -6802,8 +6587,6 @@ export const ART_HOOKS = {
   "btnSelected": "ui/btn_selected",
   "barTrack": "ui/bar_track",
   "barFill": "ui/bar_fill",
-  "hudTop": "ui/hud_top",
-  "hudBottom": "ui/hud_bottom",
   "toastInfo": "ui/toast_info",
   "toastSuccess": "ui/toast_success",
   "toastWarn": "ui/toast_warn",
