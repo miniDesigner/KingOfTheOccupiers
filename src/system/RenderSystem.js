@@ -3187,44 +3187,48 @@ export class RenderSystem {
       ctx.restore();
 
       // ---- 底部信息条：半透明深底框叠在立绘上（角色名不再占卡面） ----
-      const infoH = 32;
+      // 2026-11-30：压到单行高度（10px 字 + 上下各 4px），已拥有/未拥有都收敛为单行。
+      const infoH = 18;
       const infoY = cy + card.h - infoH - 2;
-      this._roundRectPath(cx + 3, infoY, card.w - 6, infoH, 8);
+      // 2026-11-30：文字距卡边 10px，距信息条内边 7px，避免顶到描边。
+      const infoInset = 10;
+      const infoMidY = infoY + infoH / 2;
+      this._roundRectPath(cx + 3, infoY, card.w - 6, infoH, 7);
       ctx.fillStyle = owned ? 'rgba(6,14,30,0.88)' : 'rgba(4,10,22,0.92)';
       ctx.fill();
       ctx.strokeStyle = owned ? 'rgba(234,248,255,0.34)' : 'rgba(234,248,255,0.24)';
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
-      ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       if (owned) {
         // 2026-11-30：风格标签移除，信息条只保留一行——等级（左）+ 招募进度（右，无「招募」字样），垂直居中。
-        const infoMidY = infoY + infoH / 2;
         ctx.textAlign = 'left';
         ctx.font = 'bold 10px sans-serif';
         ctx.fillStyle = UI_THEME.gold;
-        ctx.fillText('Lv.' + unit.level, cx + 5, infoMidY);
+        ctx.fillText('Lv.' + unit.level, cx + infoInset, infoMidY);
         ctx.textAlign = 'right';
         ctx.font = 'bold 10px sans-serif';
         if (unit.level >= MAX_UNIT_LEVEL) {
           ctx.fillStyle = '#6ee7a8';
-          ctx.fillText('MAX', cx + card.w - 5, infoMidY);
+          ctx.fillText('MAX', cx + card.w - infoInset, infoMidY);
         } else if (unit.recruitRequired > 0) {
           const needed = unit.recruitRequired * unit.level;
           const current = unit.recruitCount || 0;
           ctx.fillStyle = current >= needed ? '#6ee7a8' : 'rgba(234,248,255,0.86)';
-          ctx.fillText(current + '/' + needed, cx + card.w - 5, infoMidY);
+          ctx.fillText(current + '/' + needed, cx + card.w - infoInset, infoMidY);
         }
       } else {
         // 2026-11-24：图鉴不是招募商店，解锁花费数值放在卡下无决策语境，去掉。
-        // 第一行改为品质名（未拥有也要一眼看出品质），第二行保留行动提示。
-        ctx.font = 'bold 10px sans-serif';
+        // 2026-11-30：信息条压到单行，品质名（左）+ 行动提示（右）同排；卡框已表达品质色。
+        ctx.textAlign = 'left';
+        ctx.font = 'bold 9px sans-serif';
         ctx.fillStyle = qColor;
-        ctx.fillText(QUALITY_NAMES[(unit.quality || 1) - 1] || '普通', centerX, infoY + 11);
+        ctx.fillText(QUALITY_NAMES[(unit.quality || 1) - 1] || '普通', cx + infoInset, infoMidY);
+        ctx.textAlign = 'right';
         ctx.font = '9px sans-serif';
         ctx.fillStyle = 'rgba(234,248,255,0.72)';
-        ctx.fillText('去招募解锁', centerX, infoY + 23);
+        ctx.fillText('去招募', cx + card.w - infoInset, infoMidY);
       }
       ctx.textBaseline = 'alphabetic';
 
