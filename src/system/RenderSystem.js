@@ -31,14 +31,6 @@ export { SAFE_AREA_MAX } from './SafeArea.js';
 const BACK_BTN = { x: 16, w: 80, h: 35, bottom: 16 };
 // 4 类兵种风格语义色：羁绊卡边框使用（图鉴风格标签已于 2026-11-30 移除）
 const STYLE_COLORS = { melee: '#ef4444', ranged: '#22c55e', defense: '#3b82f6', magic: '#a855f7' };
-// 任务/成就一键领取：屏幕右下角，与返回按钮同一条底边（距底 16），右侧留 16。
-// 水平方向 x=W-116..W-16，与返回按钮 x=16..96 相距至少 218px，绝不重叠；
-// 垂直方向落在滚动裁剪底（screenH-59）之下，因此绘制必须放在 _endScrollClip 之后。
-// 命中与绘制共用此函数返回的同一 rect。
-function claimAllButtonLayout(screenW, screenH) {
-  const w = 100, h = 32, edge = 16;
-  return { x: screenW - edge - w, y: screenH - BACK_BTN.bottom - h, w, h };
-}
 // 2026-11-25 底部分页：商店/科技/排行榜的分页按钮统一放到返回按钮上方一条带。
 // 分页按钮底边与返回按钮顶边留 8px，既不重叠又与底部操作带形成一组。
 const SUBPAGE_TAB_Y = 72;                 // 兼容旧引用（新布局不再使用，勿删）
@@ -529,6 +521,17 @@ export class RenderSystem {
   static headerLeftLimit(values, w) {
     const layout = resourceBarLayout(values || [], w, w - 103);
     return BACK_BTN.x + layout.clusterW + 8;
+  }
+
+  /**
+   * 任务 / 成就 / 通行证共用的一键领取按钮几何：屏幕右下角，与返回按钮同一底边。
+   * 水平 x=W-116..W-16，与返回按钮 x=16..96 相距至少 218px，绝不重叠；
+   * 垂直 y=H-48..H-16，落在滚动裁剪底之下，因此绘制必须放在 _endScrollClip 之后。
+   * 渲染与 Game 命中共用本方法返回的同一 rect。
+   */
+  static claimAllButtonLayout(screenW, screenH) {
+    const w = 100, h = 32, edge = 16;
+    return { x: screenW - edge - w, y: screenH - BACK_BTN.bottom - h, w, h };
   }
 
   // ===================== 子界面统一骨架 ScreenShell =====================
@@ -6123,7 +6126,7 @@ export class RenderSystem {
       dailyHeaderY, dailyRects,
       weeklyHeaderY, weeklyRects,
       seasonHeaderY, seasonRects,
-      claimAllRect: claimAllButtonLayout(screenWidth, screenHeight),
+      claimAllRect: RenderSystem.claimAllButtonLayout(screenWidth, screenHeight),
     };
   }
 
@@ -6159,7 +6162,7 @@ export class RenderSystem {
     });
     return {
       itemW, itemH, headerY, rects,
-      claimAllRect: claimAllButtonLayout(screenWidth, screenHeight),
+      claimAllRect: RenderSystem.claimAllButtonLayout(screenWidth, screenHeight),
     };
   }
 
@@ -6370,8 +6373,7 @@ export class RenderSystem {
       [bp.gold, bp.diamond, bp.stardust], w);
     this._screenHeader('通行证', { cy: 25, accent: '#EC4899', leftLimit: bpLeftLimit });
 
-    // 赛季卡：标题 + Lv 胶囊 + EXP 进度条（几何避开右侧一键领取按钮）
-    const claimX = w - 120, claimY = 50;
+    // 赛季卡：标题 + Lv 胶囊 + EXP 进度条
     this._statStrip({ x: 16, y: 52, w: w - 32 - 8, h: 48 }, {
       title: status.seasonName || '赛季',
       level: `Lv${status.level || 0}/${status.maxLevel || 50}`,
@@ -6379,16 +6381,6 @@ export class RenderSystem {
       ratioText: `EXP ${status.exp || 0}/${status.expPerLevel || 100}${status.premium ? ' · 高级' : ''}`,
       color: '#EC4899',
     });
-
-    // 一键领取按钮：几何 claimX/claimY/100×32 与 Game 命中同源，不动；视觉改明黄主按钮
-    this._cardBg({ x: claimX, y: claimY, w: 100, h: 32, r: 10 }, {
-      tint: UI_THEME.gold, border: UI_THEME.goldDeep, flat: true,
-    });
-    ctx.fillStyle = UI_THEME.ink;
-    ctx.font = 'bold 11px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('一键领取', claimX + 50, claimY + 16);
 
     // 奖励列表
     const rowH = 50, rowGap = 4;
@@ -6432,6 +6424,10 @@ export class RenderSystem {
     }
 
     this._endScrollClip(ctx);
+
+    // 一键领取悬浮右下角：与任务/成就共用几何和皮肤，绘制必须晚于滚动裁剪。
+    // 保持通行证原有「始终可见」行为；命中与 Game.handleBattlePassClick 共用同一 rect。
+    this._drawClaimAllButton(ctx, RenderSystem.claimAllButtonLayout(w, h));
   }
 
   _drawRewardCell(ctx, x, y, w, h, reward, color, locked) {

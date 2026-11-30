@@ -2295,10 +2295,11 @@ export class Game {
       return;
     }
 
-    // 一键领取按钮
-    const w = this.screenWidth;
-    const claimX = w - 120, claimY = 50;
-    if (screenX >= claimX && screenX <= claimX + 100 && screenY >= claimY && screenY <= claimY + 32) {
+    const rewards = BattlePassSystem.getAllRewards();
+
+    // 一键领取：与任务/成就共用右下角布局；保持原有「始终响应点击」行为
+    const ca = RenderSystem.claimAllButtonLayout(this.screenWidth, this.screenHeight);
+    if (screenX >= ca.x && screenX <= ca.x + ca.w && screenY >= ca.y && screenY <= ca.y + ca.h) {
       const result = BattlePassSystem.claimAll();
       if (result.free > 0 || result.premium > 0) {
         this.audioManager.playSynergy();
@@ -2311,7 +2312,6 @@ export class Game {
 
     // 单个等级奖励领取（行起点 115 与 drawBattlePass 一致；先裁底部避免误命中被裁剪行）
     if (screenY > Game.scrollViewportBottom(this.screenHeight)) return;
-    const rewards = BattlePassSystem.getAllRewards();
     const rowH = 50, rowGap = 4;
     const startY = 115 - this.metaScrollY;
     for (let i = 0; i < rewards.length; i++) {

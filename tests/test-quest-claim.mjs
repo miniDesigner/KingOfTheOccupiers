@@ -304,5 +304,35 @@ console.log('=== 测试12: 任务/成就滚动上界贴底，不会一路滚到�
     '上界计算与 _beginScrollClip 共用同一底边口径');
 }
 
+console.log('=== 测试13: 通行证一键领取与任务/成就共用右下角布局 ===');
+{
+  const W = 430, H = 854;
+  const q = RenderSystem.questLayout([], [], [], 0, W, H);
+  const a = RenderSystem.achievementLayout([], 0, W, H);
+  const bp = RenderSystem.claimAllButtonLayout(W, H);
+  assert(JSON.stringify(bp) === JSON.stringify(q.claimAllRect),
+    `通行证与任务共用右下角几何（实际 ${JSON.stringify(bp)}）`);
+  assert(JSON.stringify(bp) === JSON.stringify(a.claimAllRect), '通行证与成就共用右下角几何');
+  assert(bp.x === W - 116 && bp.y === H - 48 && bp.w === 100 && bp.h === 32,
+    '右下角 rect 与既有契约一致');
+  const src = rf(ROOT + 'src/system/RenderSystem.js', 'utf-8');
+  const bpFn = src.slice(src.indexOf('  drawBattlePass(gameState)'), src.indexOf('  // ==================== 排行榜面板（Phase 5） ===================='));
+  assert(bpFn.indexOf('_endScrollClip') < bpFn.indexOf('_drawClaimAllButton'),
+    '通行证一键领取绘制在滚动裁剪之后');
+  assert(bpFn.includes('this._drawClaimAllButton(ctx, RenderSystem.claimAllButtonLayout(w, h))'),
+    '通行证复用任务/成就同一按钮皮肤与几何');
+  assert(!bpFn.includes('hasClaimableBattlePass') && !bpFn.includes('const claimX = w - 120'),
+    '保持原有常显行为，旧右上角硬编码已移除');
+
+  const gameSrc = rf(ROOT + 'src/game/Game.js', 'utf-8');
+  const bpClick = gameSrc.slice(gameSrc.indexOf('  handleBattlePassClick('), gameSrc.indexOf('  /**\n   * 排行榜面板点击处理（Phase 5）'));
+  assert(bpClick.includes('const ca = RenderSystem.claimAllButtonLayout(this.screenWidth, this.screenHeight)'),
+    '通行证命中与绘制共用同一右下角布局');
+  assert(bpClick.includes('if (screenX >= ca.x && screenX <= ca.x + ca.w && screenY >= ca.y && screenY <= ca.y + ca.h)'),
+    '通行证保持常显常响应，不新增隐藏判定');
+  assert(!bpClick.includes('hasClaimableBattlePass') && !bpClick.includes('const claimX = w - 120'),
+    '命中侧旧右上角硬编码与隐藏判定均已移除');
+}
+
 console.log(`\n结果: ${passed} 通过, ${failed} 失败`);
 process.exit(failed === 0 ? 0 : 1);
