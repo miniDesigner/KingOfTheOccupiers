@@ -1,6 +1,6 @@
 /**
  * 自动生成，请勿手改。由 tools/gen-art-manifest.mjs 从
- * assets/PLACEHOLDER-MANIFEST.csv 生成，共 377 条。
+ * assets/PLACEHOLDER-MANIFEST.csv 生成，共 349 条。
  *
  * 全量贴图映射：ART_ENTRIES / ART_INDEX / ART_BY_CODE / ART_BINDINGS
  * 界面背景：SCREEN_BG / RESULT_BG / LOADING_BG
@@ -8,7 +8,7 @@
  *
  * 占位图被正式素材「同名覆盖」时本文件无需改动。
  */
-export const ART_COUNT = 377;
+export const ART_COUNT = 349;
 
 export const ART_ENTRIES = [
   {
@@ -2817,66 +2817,6 @@ export const ART_ENTRIES = [
     "note": ""
   },
   {
-    "key": "ui/switch_off",
-    "code": "UI-11",
-    "path": "ui/switch_off.png",
-    "label": "开关·关闭",
-    "cat": "ui",
-    "w": 156,
-    "h": 84,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "ui/switch_on",
-    "code": "UI-11",
-    "path": "ui/switch_on.png",
-    "label": "开关·开启",
-    "cat": "ui",
-    "w": 156,
-    "h": 84,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "ui/slider_sfx",
-    "code": "UI-12",
-    "path": "ui/slider_sfx.9.png",
-    "label": "音效音量滑块",
-    "cat": "ui",
-    "w": 840,
-    "h": 72,
-    "fmt": "PNG",
-    "is9": true,
-    "slice": 11,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": "当前代码暂无此 UI，见 C1 功能缺口"
-  },
-  {
-    "key": "ui/slider_bgm",
-    "code": "UI-12",
-    "path": "ui/slider_bgm.9.png",
-    "label": "音乐音量滑块",
-    "cat": "ui",
-    "w": 840,
-    "h": 72,
-    "fmt": "PNG",
-    "is9": true,
-    "slice": 11,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": "当前代码暂无此 UI，见 C1 功能缺口"
-  },
-  {
     "key": "ui/shop_card_normal",
     "code": "UI-13",
     "path": "ui/shop_card_normal.9.png",
@@ -4662,366 +4602,6 @@ export const ART_ENTRIES = [
     "note": "由 UN-01 裁切的局内小图标（文档标注 0 增量），此处仍给独立占位位"
   },
   {
-    "key": "units/race_human_lv1",
-    "code": "UN-03",
-    "path": "units/race_human_lv1.png",
-    "label": "步兵",
-    "cat": "units",
-    "w": 96,
-    "h": 96,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#3b82f6",
-    "source": "占地之王-兵种美术逐项清单.csv",
-    "note": "6 种族 × 4 阶，逐项见 占地之王-兵种美术逐项清单.csv"
-  },
-  {
-    "key": "units/race_human_lv2",
-    "code": "UN-03",
-    "path": "units/race_human_lv2.png",
-    "label": "剑士",
-    "cat": "units",
-    "w": 96,
-    "h": 96,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#3b82f6",
-    "source": "占地之王-兵种美术逐项清单.csv",
-    "note": "6 种族 × 4 阶，逐项见 占地之王-兵种美术逐项清单.csv"
-  },
-  {
-    "key": "units/race_human_lv3",
-    "code": "UN-03",
-    "path": "units/race_human_lv3.png",
-    "label": "骑士",
-    "cat": "units",
-    "w": 96,
-    "h": 96,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#3b82f6",
-    "source": "占地之王-兵种美术逐项清单.csv",
-    "note": "6 种族 × 4 阶，逐项见 占地之王-兵种美术逐项清单.csv"
-  },
-  {
-    "key": "units/race_human_lv4",
-    "code": "UN-03",
-    "path": "units/race_human_lv4.png",
-    "label": "圣骑士",
-    "cat": "units",
-    "w": 96,
-    "h": 96,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#3b82f6",
-    "source": "占地之王-兵种美术逐项清单.csv",
-    "note": "6 种族 × 4 阶，逐项见 占地之王-兵种美术逐项清单.csv"
-  },
-  {
-    "key": "units/race_beast_lv1",
-    "code": "UN-03",
-    "path": "units/race_beast_lv1.png",
-    "label": "兽人战士",
-    "cat": "units",
-    "w": 96,
-    "h": 96,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#ef4444",
-    "source": "占地之王-兵种美术逐项清单.csv",
-    "note": "6 种族 × 4 阶，逐项见 占地之王-兵种美术逐项清单.csv"
-  },
-  {
-    "key": "units/race_beast_lv2",
-    "code": "UN-03",
-    "path": "units/race_beast_lv2.png",
-    "label": "狂战士",
-    "cat": "units",
-    "w": 96,
-    "h": 96,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#ef4444",
-    "source": "占地之王-兵种美术逐项清单.csv",
-    "note": "6 种族 × 4 阶，逐项见 占地之王-兵种美术逐项清单.csv"
-  },
-  {
-    "key": "units/race_beast_lv3",
-    "code": "UN-03",
-    "path": "units/race_beast_lv3.png",
-    "label": "兽王",
-    "cat": "units",
-    "w": 96,
-    "h": 96,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#ef4444",
-    "source": "占地之王-兵种美术逐项清单.csv",
-    "note": "6 种族 × 4 阶，逐项见 占地之王-兵种美术逐项清单.csv"
-  },
-  {
-    "key": "units/race_beast_lv4",
-    "code": "UN-03",
-    "path": "units/race_beast_lv4.png",
-    "label": "战争领主",
-    "cat": "units",
-    "w": 96,
-    "h": 96,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#ef4444",
-    "source": "占地之王-兵种美术逐项清单.csv",
-    "note": "6 种族 × 4 阶，逐项见 占地之王-兵种美术逐项清单.csv"
-  },
-  {
-    "key": "units/race_undead_lv1",
-    "code": "UN-03",
-    "path": "units/race_undead_lv1.png",
-    "label": "骷髅兵",
-    "cat": "units",
-    "w": 96,
-    "h": 96,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#8b5cf6",
-    "source": "占地之王-兵种美术逐项清单.csv",
-    "note": "6 种族 × 4 阶，逐项见 占地之王-兵种美术逐项清单.csv"
-  },
-  {
-    "key": "units/race_undead_lv2",
-    "code": "UN-03",
-    "path": "units/race_undead_lv2.png",
-    "label": "僵尸",
-    "cat": "units",
-    "w": 96,
-    "h": 96,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#8b5cf6",
-    "source": "占地之王-兵种美术逐项清单.csv",
-    "note": "6 种族 × 4 阶，逐项见 占地之王-兵种美术逐项清单.csv"
-  },
-  {
-    "key": "units/race_undead_lv3",
-    "code": "UN-03",
-    "path": "units/race_undead_lv3.png",
-    "label": "死灵法师",
-    "cat": "units",
-    "w": 96,
-    "h": 96,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#8b5cf6",
-    "source": "占地之王-兵种美术逐项清单.csv",
-    "note": "6 种族 × 4 阶，逐项见 占地之王-兵种美术逐项清单.csv"
-  },
-  {
-    "key": "units/race_undead_lv4",
-    "code": "UN-03",
-    "path": "units/race_undead_lv4.png",
-    "label": "巫妖",
-    "cat": "units",
-    "w": 96,
-    "h": 96,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#8b5cf6",
-    "source": "占地之王-兵种美术逐项清单.csv",
-    "note": "6 种族 × 4 阶，逐项见 占地之王-兵种美术逐项清单.csv"
-  },
-  {
-    "key": "units/race_elf_lv1",
-    "code": "UN-03",
-    "path": "units/race_elf_lv1.png",
-    "label": "弓箭手",
-    "cat": "units",
-    "w": 96,
-    "h": 96,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#10b981",
-    "source": "占地之王-兵种美术逐项清单.csv",
-    "note": "6 种族 × 4 阶，逐项见 占地之王-兵种美术逐项清单.csv"
-  },
-  {
-    "key": "units/race_elf_lv2",
-    "code": "UN-03",
-    "path": "units/race_elf_lv2.png",
-    "label": "游侠",
-    "cat": "units",
-    "w": 96,
-    "h": 96,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#10b981",
-    "source": "占地之王-兵种美术逐项清单.csv",
-    "note": "6 种族 × 4 阶，逐项见 占地之王-兵种美术逐项清单.csv"
-  },
-  {
-    "key": "units/race_elf_lv3",
-    "code": "UN-03",
-    "path": "units/race_elf_lv3.png",
-    "label": "精灵骑士",
-    "cat": "units",
-    "w": 96,
-    "h": 96,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#10b981",
-    "source": "占地之王-兵种美术逐项清单.csv",
-    "note": "6 种族 × 4 阶，逐项见 占地之王-兵种美术逐项清单.csv"
-  },
-  {
-    "key": "units/race_elf_lv4",
-    "code": "UN-03",
-    "path": "units/race_elf_lv4.png",
-    "label": "月之骑士",
-    "cat": "units",
-    "w": 96,
-    "h": 96,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#10b981",
-    "source": "占地之王-兵种美术逐项清单.csv",
-    "note": "6 种族 × 4 阶，逐项见 占地之王-兵种美术逐项清单.csv"
-  },
-  {
-    "key": "units/race_dwarf_lv1",
-    "code": "UN-03",
-    "path": "units/race_dwarf_lv1.png",
-    "label": "矮人战士",
-    "cat": "units",
-    "w": 96,
-    "h": 96,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#f59e0b",
-    "source": "占地之王-兵种美术逐项清单.csv",
-    "note": "6 种族 × 4 阶，逐项见 占地之王-兵种美术逐项清单.csv"
-  },
-  {
-    "key": "units/race_dwarf_lv2",
-    "code": "UN-03",
-    "path": "units/race_dwarf_lv2.png",
-    "label": "矮人守卫",
-    "cat": "units",
-    "w": 96,
-    "h": 96,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#f59e0b",
-    "source": "占地之王-兵种美术逐项清单.csv",
-    "note": "6 种族 × 4 阶，逐项见 占地之王-兵种美术逐项清单.csv"
-  },
-  {
-    "key": "units/race_dwarf_lv3",
-    "code": "UN-03",
-    "path": "units/race_dwarf_lv3.png",
-    "label": "矮人火枪手",
-    "cat": "units",
-    "w": 96,
-    "h": 96,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#f59e0b",
-    "source": "占地之王-兵种美术逐项清单.csv",
-    "note": "6 种族 × 4 阶，逐项见 占地之王-兵种美术逐项清单.csv"
-  },
-  {
-    "key": "units/race_dwarf_lv4",
-    "code": "UN-03",
-    "path": "units/race_dwarf_lv4.png",
-    "label": "矮人王",
-    "cat": "units",
-    "w": 96,
-    "h": 96,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#f59e0b",
-    "source": "占地之王-兵种美术逐项清单.csv",
-    "note": "6 种族 × 4 阶，逐项见 占地之王-兵种美术逐项清单.csv"
-  },
-  {
-    "key": "units/race_dragon_lv1",
-    "code": "UN-03",
-    "path": "units/race_dragon_lv1.png",
-    "label": "龙裔",
-    "cat": "units",
-    "w": 96,
-    "h": 96,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#a855f7",
-    "source": "占地之王-兵种美术逐项清单.csv",
-    "note": "6 种族 × 4 阶，逐项见 占地之王-兵种美术逐项清单.csv"
-  },
-  {
-    "key": "units/race_dragon_lv2",
-    "code": "UN-03",
-    "path": "units/race_dragon_lv2.png",
-    "label": "幼龙",
-    "cat": "units",
-    "w": 96,
-    "h": 96,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#a855f7",
-    "source": "占地之王-兵种美术逐项清单.csv",
-    "note": "6 种族 × 4 阶，逐项见 占地之王-兵种美术逐项清单.csv"
-  },
-  {
-    "key": "units/race_dragon_lv3",
-    "code": "UN-03",
-    "path": "units/race_dragon_lv3.png",
-    "label": "龙骑士",
-    "cat": "units",
-    "w": 96,
-    "h": 96,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#a855f7",
-    "source": "占地之王-兵种美术逐项清单.csv",
-    "note": "6 种族 × 4 阶，逐项见 占地之王-兵种美术逐项清单.csv"
-  },
-  {
-    "key": "units/race_dragon_lv4",
-    "code": "UN-03",
-    "path": "units/race_dragon_lv4.png",
-    "label": "古龙",
-    "cat": "units",
-    "w": 96,
-    "h": 96,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#a855f7",
-    "source": "占地之王-兵种美术逐项清单.csv",
-    "note": "6 种族 × 4 阶，逐项见 占地之王-兵种美术逐项清单.csv"
-  },
-  {
     "key": "units/unit_walk_start",
     "code": "UN-04",
     "path": "units/unit_walk_start.png",
@@ -5970,14 +5550,6 @@ export const ART_BY_CODE = {
     "ui/fade_top",
     "ui/fade_bottom"
   ],
-  "UI-11": [
-    "ui/switch_off",
-    "ui/switch_on"
-  ],
-  "UI-12": [
-    "ui/slider_sfx",
-    "ui/slider_bgm"
-  ],
   "UI-13": [
     "ui/shop_card_normal",
     "ui/shop_card_free"
@@ -6134,32 +5706,6 @@ export const ART_BY_CODE = {
     "units/unit_small_38",
     "units/unit_small_39",
     "units/unit_small_40"
-  ],
-  "UN-03": [
-    "units/race_human_lv1",
-    "units/race_human_lv2",
-    "units/race_human_lv3",
-    "units/race_human_lv4",
-    "units/race_beast_lv1",
-    "units/race_beast_lv2",
-    "units/race_beast_lv3",
-    "units/race_beast_lv4",
-    "units/race_undead_lv1",
-    "units/race_undead_lv2",
-    "units/race_undead_lv3",
-    "units/race_undead_lv4",
-    "units/race_elf_lv1",
-    "units/race_elf_lv2",
-    "units/race_elf_lv3",
-    "units/race_elf_lv4",
-    "units/race_dwarf_lv1",
-    "units/race_dwarf_lv2",
-    "units/race_dwarf_lv3",
-    "units/race_dwarf_lv4",
-    "units/race_dragon_lv1",
-    "units/race_dragon_lv2",
-    "units/race_dragon_lv3",
-    "units/race_dragon_lv4"
   ],
   "UN-04": [
     "units/unit_walk_start",
@@ -6996,20 +6542,6 @@ export const ART_BINDINGS = {
       "ui/fade_bottom"
     ]
   },
-  "UI-11": {
-    "hook": "widget",
-    "keys": [
-      "ui/switch_off",
-      "ui/switch_on"
-    ]
-  },
-  "UI-12": {
-    "hook": "widget",
-    "keys": [
-      "ui/slider_sfx",
-      "ui/slider_bgm"
-    ]
-  },
   "UI-13": {
     "hook": "widget",
     "keys": [
@@ -7224,35 +6756,6 @@ export const ART_BINDINGS = {
       "units/unit_small_40"
     ]
   },
-  "UN-03": {
-    "hook": "unit",
-    "keys": [
-      "units/race_human_lv1",
-      "units/race_human_lv2",
-      "units/race_human_lv3",
-      "units/race_human_lv4",
-      "units/race_beast_lv1",
-      "units/race_beast_lv2",
-      "units/race_beast_lv3",
-      "units/race_beast_lv4",
-      "units/race_undead_lv1",
-      "units/race_undead_lv2",
-      "units/race_undead_lv3",
-      "units/race_undead_lv4",
-      "units/race_elf_lv1",
-      "units/race_elf_lv2",
-      "units/race_elf_lv3",
-      "units/race_elf_lv4",
-      "units/race_dwarf_lv1",
-      "units/race_dwarf_lv2",
-      "units/race_dwarf_lv3",
-      "units/race_dwarf_lv4",
-      "units/race_dragon_lv1",
-      "units/race_dragon_lv2",
-      "units/race_dragon_lv3",
-      "units/race_dragon_lv4"
-    ]
-  },
   "UN-04": {
     "hook": "unit",
     "keys": [
@@ -7327,7 +6830,6 @@ export const ART_PREFIXES = {
   "barracksUnit": "buildings/barracks_unit_",
   "unit": "units/unit_",
   "unitSmall": "units/unit_small_",
-  "race": "units/race_",
   "currency": "icons/currency_",
   "rank": "icons/rank_",
   "rankBadge": "icons/rank_badge_",

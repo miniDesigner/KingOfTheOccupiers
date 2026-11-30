@@ -197,18 +197,6 @@ def gen_ui():
         w, h = size_of(p)
         save(btn(w, h, st, slice_px=None), p); made.append(p)
 
-    # 开关 2 态
-    for p, on in [('ui/switch_off.png', False), ('ui/switch_on.png', True)]:
-        w, h = size_of(p)
-        im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
-        d = ImageDraw.Draw(im)
-        track = SKY if on else (150, 165, 180)
-        rr(d, (2, h // 4, w - 3, 3 * h // 4), h // 4, fill=(*track, 255), outline=(*NAVY, 180), width=2)
-        knob_x = w - h // 2 - 6 if on else h // 2 + 6
-        d.ellipse((knob_x - h // 3, h // 2 - h // 3, knob_x + h // 3, h // 2 + h // 3),
-                  fill=(255, 255, 255, 255), outline=(*NAVY, 200), width=2)
-        save(im, p); made.append(p)
-
     # 商店卡 2
     for p, free in [('ui/shop_card_normal.9.png', False), ('ui/shop_card_free.9.png', True)]:
         w, h = size_of(p)
@@ -479,15 +467,6 @@ def gen_app():
 
 # ============================ 兵种进阶 / 行走 ============================
 # 种族进阶 → 立绘编号映射（100% 复用现有正式立绘，只加阶差装饰）
-RACE_MAP = {
-    'human':  [5, 1, 9, 26],     # 民兵/剑士/骑士/圣骑士
-    'beast':  [10, 12, 24, 39],  # 狂战士/战士/驯兽师/战争泰坦
-    'undead': [11, 32, 31, 34],  # 骷髅兵/吸血鬼/死灵法师/死亡骑士
-    'elf':    [2, 18, 20, 22],   # 弓箭手/游侠/神射手/圣堂武士
-    'dwarf':  [8, 15, 6, 30],    # 盾兵/卫兵/投石兵/十字军
-    'dragon': [38, 37, 38, 40],  # 幼龙/凤凰/龙骑(复用幼龙)/古龙
-}
-
 
 def load_unit(i):
     p = ASSETS / f'units/unit_{i:02d}.png'
@@ -496,26 +475,6 @@ def load_unit(i):
 
 def gen_unit():
     made = []
-    for race, ids in RACE_MAP.items():
-        for lv, uid in enumerate(ids, 1):
-            p = f'units/race_{race}_lv{lv}.png'
-            w, h = size_of(p)          # 96×96
-            src = load_unit(uid)
-            im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
-            if src:
-                bbox = src.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()
-                if bbox:
-                    cx, cy = (bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2
-                    half = max(bbox[2] - bbox[0], bbox[3] - bbox[1]) / 2 + 4
-                    crop = src.crop((int(cx - half), int(cy - half), int(cx + half), int(cy + half)))
-                    crop = crop.resize((w - 12, h - 12), Image.LANCZOS)
-                    im.alpha_composite(crop, (6, 6))
-            # 阶差装饰：右侧阶级角标（1~4 条金杠）
-            d = ImageDraw.Draw(im)
-            for k in range(lv):
-                x = w - 9 - k * 6
-                d.rectangle((x - 2, h - 14, x + 2, h - 5), fill=(*YELLOW, 255))
-            save(im, p); made.append(p)
     # 行走帧 3（从剑士派生姿态）
     src = load_unit(1)
     for p, mode in [('units/unit_walk_start.png', 'start'),

@@ -42,7 +42,6 @@ function screenOf(key) {
   if (TILE_TONE.test(key)) return 'playing_bg';
   if (/^units\/unit_walk_/.test(key)) return 'playing';
   if (/^units\/unit_small_/.test(key)) return 'deploy_select';
-  if (/^units\/race_/.test(key)) return 'deploy_select';
   if (/^effects\/quality_glow_|^effects\/gacha_epic_/.test(key)) return 'gacha';
   if (/^effects\/defeat_|^effects\/rank_shine/.test(key)) return 'result';
   if (/^effects\//.test(key)) return 'playing';
@@ -79,7 +78,7 @@ for (const k of Object.keys(groups)) groups[k].sort();
 function slotOf(key, idx) {
   if (/^bg\//.test(key)) return ['full', 0.14];
   if (/^tiles\//.test(key)) return ['grid', 0.16];
-  if (/^units\/unit_small_|^units\/race_/.test(key)) return ['grid', 0.22];
+  if (/^units\/unit_small_/.test(key)) return ['grid', 0.22];
   if (/^units\/unit_walk_/.test(key)) return ['grid', 0.20];
   if (/^effects\//.test(key)) return ['center', 0.18];
   if (/^icons\//.test(key)) return ['icon', 0.26];
@@ -168,8 +167,6 @@ const selectors = [
   ['gachaEpic', `q >= 4 ? 'effects/gacha_epic_q' + Math.min(6, q) : ''`, 'q'],
   ['tab', `active ? 'ui/tab_selected' : 'ui/tab_normal'`, 'active'],
   ['tabIndicator', `'ui/tab_indicator'`, ''],
-  ['switcher', `on ? 'ui/switch_on' : 'ui/switch_off'`, 'on'],
-  ['slider', `kind === 'bgm' ? 'ui/slider_bgm' : 'ui/slider_sfx'`, 'kind'],
   ['techNode', `state === 'max' ? 'ui/tech_node_max' : state === 'upgradeable' ? 'ui/tech_node_upgradeable' : 'ui/tech_node_locked'`, 'state'],
   ['techLine', `'ui/tech_line'`, ''],
   ['rankRow', `empty ? 'ui/rank_empty' : isSelf ? 'ui/rank_row_self' : 'ui/rank_row_normal'`, 'empty, isSelf'],
@@ -192,7 +189,6 @@ const selectors = [
   ['avatarFrame', `'ui/avatar_frame'`, ''],
   ['listItem', `'ui/list_item'`, ''],
   ['loadingTip', `'ui/loading_tip'`, ''],
-  ['race', `'units/race_' + r + '_lv' + Math.min(4, Math.max(1, lv))`, 'r, lv'],
   ['unitSmall', `'units/unit_small_' + String(Math.min(40, Math.max(1, n))).padStart(2, '0')`, 'n'],
   ['walkFrame', `state === 'attack' ? 'units/unit_walk_attack' : state === 'start' ? 'units/unit_walk_start' : 'units/unit_walk_loop'`, 'state'],
   ['combatFx', `crit ? 'effects/combat_crit' : type === 'flash' ? 'effects/combat_flash' : type === 'knockback' ? 'effects/combat_knockback' : 'effects/combat_hit'`, 'type, crit'],
@@ -235,12 +231,6 @@ L.push(`  const k = (p[fam] || '') + name;`);
 L.push(`  return ART_INDEX[k] ? k : '';`);
 L.push(`}`);
 L.push(``);
-L.push(`/** 种族 key 全枚举（6 种族 × 4 阶），保证 24 张全部可达 */`);
-L.push(`export const RACE_KEYS_ALL = [`);
-for (const r of ['human', 'beast', 'undead', 'elf', 'dwarf', 'dragon']) {
-  for (let lv = 1; lv <= 4; lv++) L.push(`  'units/race_${r}_lv${lv}',`);
-}
-L.push(`];`);
 L.push(`/** 兵种小图全枚举（40 张） */`);
 L.push(`export const UNIT_SMALL_KEYS_ALL = [`);
 for (let i = 1; i <= 40; i++) L.push(`  'units/unit_small_${String(i).padStart(2, '0')}',`);
@@ -339,7 +329,7 @@ L.push(`  return n;`);
 L.push(`}`);
 L.push(``);
 L.push(`export default { drawArtLayer, BATTLE_TONE_BY_LAYOUT, BG_BY_SCREEN,`);
-L.push(`  APP_ASSETS, FONT_CARDS, RACE_KEYS_ALL, UNIT_SMALL_KEYS_ALL };`);
+L.push(`  APP_ASSETS, FONT_CARDS, UNIT_SMALL_KEYS_ALL };`);
 L.push(``);
 
 fs.mkdirSync(path.dirname(OUT), { recursive: true });

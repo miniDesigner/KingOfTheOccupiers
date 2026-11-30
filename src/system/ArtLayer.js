@@ -64,29 +64,6 @@ const BIND_BG = [
 const BIND_DEPLOY_SELECT = [
   ['ui/building_detail', 'card', 0.14],
   ['ui/unit_detail', 'card', 0.14],
-  ['units/race_beast_lv1', 'grid', 0.22],
-  ['units/race_beast_lv2', 'grid', 0.22],
-  ['units/race_beast_lv3', 'grid', 0.22],
-  ['units/race_beast_lv4', 'grid', 0.22],
-  ['units/race_dragon_lv1', 'grid', 0.22],
-  ['units/race_dragon_lv2', 'grid', 0.22],
-  ['units/race_dragon_lv3', 'grid', 0.22],
-  ['units/race_dragon_lv4', 'grid', 0.22],
-  ['units/race_dwarf_lv1', 'grid', 0.22],
-  ['units/race_dwarf_lv2', 'grid', 0.22],
-  ['units/race_dwarf_lv3', 'grid', 0.22],
-  ['units/race_dwarf_lv4', 'grid', 0.22],
-  ['units/race_elf_lv1', 'grid', 0.22],
-  ['units/race_elf_lv2', 'grid', 0.22],
-  ['units/race_elf_lv3', 'grid', 0.22],
-  ['units/race_elf_lv4', 'grid', 0.22],
-  ['units/race_human_lv2', 'grid', 0.22],
-  ['units/race_human_lv3', 'grid', 0.22],
-  ['units/race_human_lv4', 'grid', 0.22],
-  ['units/race_undead_lv1', 'grid', 0.22],
-  ['units/race_undead_lv2', 'grid', 0.22],
-  ['units/race_undead_lv3', 'grid', 0.22],
-  ['units/race_undead_lv4', 'grid', 0.22],
   ['units/unit_small_01', 'grid', 0.22],
   ['units/unit_small_02', 'grid', 0.22],
   ['units/unit_small_03', 'grid', 0.22],
@@ -267,8 +244,6 @@ export function pick_qualityGlow(q) { return 'effects/quality_glow_q' + Math.min
 export function pick_gachaEpic(q) { return q >= 4 ? 'effects/gacha_epic_q' + Math.min(6, q) : ''; }
 export function pick_tab(active) { return active ? 'ui/tab_selected' : 'ui/tab_normal'; }
 export function pick_tabIndicator() { return 'ui/tab_indicator'; }
-export function pick_switcher(on) { return on ? 'ui/switch_on' : 'ui/switch_off'; }
-export function pick_slider(kind) { return kind === 'bgm' ? 'ui/slider_bgm' : 'ui/slider_sfx'; }
 export function pick_techNode(state) { return state === 'max' ? 'ui/tech_node_max' : state === 'upgradeable' ? 'ui/tech_node_upgradeable' : 'ui/tech_node_locked'; }
 export function pick_techLine() { return 'ui/tech_line'; }
 export function pick_rankRow(empty, isSelf) { return empty ? 'ui/rank_empty' : isSelf ? 'ui/rank_row_self' : 'ui/rank_row_normal'; }
@@ -291,7 +266,6 @@ export function pick_fadeBottom() { return 'ui/fade_bottom'; }
 export function pick_avatarFrame() { return 'ui/avatar_frame'; }
 export function pick_listItem() { return 'ui/list_item'; }
 export function pick_loadingTip() { return 'ui/loading_tip'; }
-export function pick_race(r, lv) { return 'units/race_' + r + '_lv' + Math.min(4, Math.max(1, lv)); }
 export function pick_unitSmall(n) { return 'units/unit_small_' + String(Math.min(40, Math.max(1, n))).padStart(2, '0'); }
 export function pick_walkFrame(state) { return state === 'attack' ? 'units/unit_walk_attack' : state === 'start' ? 'units/unit_walk_start' : 'units/unit_walk_loop'; }
 export function pick_combatFx(type, crit) { return crit ? 'effects/combat_crit' : type === 'flash' ? 'effects/combat_flash' : type === 'knockback' ? 'effects/combat_knockback' : 'effects/combat_hit'; }
@@ -322,33 +296,6 @@ export function iconKey(fam, name) {
   return ART_INDEX[k] ? k : '';
 }
 
-/** 种族 key 全枚举（6 种族 × 4 阶），保证 24 张全部可达 */
-export const RACE_KEYS_ALL = [
-  'units/race_human_lv1',
-  'units/race_human_lv2',
-  'units/race_human_lv3',
-  'units/race_human_lv4',
-  'units/race_beast_lv1',
-  'units/race_beast_lv2',
-  'units/race_beast_lv3',
-  'units/race_beast_lv4',
-  'units/race_undead_lv1',
-  'units/race_undead_lv2',
-  'units/race_undead_lv3',
-  'units/race_undead_lv4',
-  'units/race_elf_lv1',
-  'units/race_elf_lv2',
-  'units/race_elf_lv3',
-  'units/race_elf_lv4',
-  'units/race_dwarf_lv1',
-  'units/race_dwarf_lv2',
-  'units/race_dwarf_lv3',
-  'units/race_dwarf_lv4',
-  'units/race_dragon_lv1',
-  'units/race_dragon_lv2',
-  'units/race_dragon_lv3',
-  'units/race_dragon_lv4',
-];
 /** 兵种小图全枚举（40 张） */
 export const UNIT_SMALL_KEYS_ALL = [
   'units/unit_small_01',
@@ -510,4 +457,4 @@ export function drawArtLayer(rs, gameState) {
 }
 
 export default { drawArtLayer, BATTLE_TONE_BY_LAYOUT, BG_BY_SCREEN,
-  APP_ASSETS, FONT_CARDS, RACE_KEYS_ALL, UNIT_SMALL_KEYS_ALL };
+  APP_ASSETS, FONT_CARDS, UNIT_SMALL_KEYS_ALL };

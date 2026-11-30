@@ -149,7 +149,6 @@ const ART_PREFIXES = {
   barracksUnit: 'buildings/barracks_unit_',
   unit: 'units/unit_',
   unitSmall: 'units/unit_small_',
-  race: 'units/race_',
   currency: 'icons/currency_',
   rank: 'icons/rank_',
   rankBadge: 'icons/rank_badge_',

@@ -29,7 +29,7 @@ import { ArtSystem } from '../system/ArtSystem.js';
 import { FontSystem } from '../system/FontSystem.js';
 import { SCREEN_BG, LOADING_BG, RESULT_BG,
   ART_HOOKS, ART_PREFIXES, ART_ENTRIES } from '../system/ArtManifest.js';
-import { APP_ASSETS, FONT_CARDS, RACE_KEYS_ALL, UNIT_SMALL_KEYS_ALL,
+import { APP_ASSETS, FONT_CARDS, UNIT_SMALL_KEYS_ALL,
   BATTLE_TONE_BY_LAYOUT, BG_BY_SCREEN, TERRITORY_EDGE } from '../system/ArtLayer.js';
 import { AnimationManager } from '../system/AnimationManager.js';
 import AudioManager from '../system/AudioManager.js';
@@ -2778,8 +2778,7 @@ export class Game {
           // 装饰层 / 背景层全量预热：避免首次进入某界面时才发起请求导致首帧空白。
           ArtSystem.preload(Object.values(APP_ASSETS));      // icon_432 / splash / share_card
           // 字体说明卡已清理（2026-11-24）：真实 .ttf 在主包由 wx.loadFont 加载
-          ArtSystem.preload(RACE_KEYS_ALL);                  // 24 张种族立绘
-          ArtSystem.preload(UNIT_SMALL_KEYS_ALL);            // 40 张兵种小图
+          ArtSystem.preload(UNIT_SMALL_KEYS_ALL);            // 40 张兵种小图（种族图标已清理 2026-11-30）
           ArtSystem.preload([TERRITORY_EDGE]);               // 领土边界纹理
           ArtSystem.preload(Object.values(BG_BY_SCREEN));    // 5 张界面氛围底图
           for (const _pair of Object.values(BATTLE_TONE_BY_LAYOUT)) {

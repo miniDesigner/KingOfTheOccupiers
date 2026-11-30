@@ -134,10 +134,6 @@ ART_IMAGES = [
         art("ui/toast_info.9.png", "UI-09 Toast 信息", 180),
         art("ui/fade_top.png", "UI-10 顶部渐隐遮罩", 120),
         art("ui/fade_bottom.png", "UI-10 底部渐隐遮罩", 120),
-        art("ui/switch_off.png", "UI-11 开关关闭", 140),
-        art("ui/switch_on.png", "UI-11 开关开启", 140),
-        art("ui/slider_sfx.9.png", "UI-12 音效滑块", 200),
-        art("ui/slider_bgm.9.png", "UI-12 音乐滑块", 200),
         art("ui/list_item.9.png", "UI-26 通用列表项", 200),
         art("ui/avatar_frame.png", "UI-28 玩家头像框", 120),
         art("ui/loading_tip.9.png", "UI-29 加载提示底板", 200),
@@ -249,7 +245,6 @@ ART_IMAGES = [
         (CURRENT / "适龄提示8+.png", "当前界面：适龄提示确认层", 430, "JPEG"),
         art("bg/panel_bg.9.png", "BG-08 通用面板底（缩略）", 300, "JPEG"),
         art("ui/panel.9.png", "UI-02 面板九宫格", 180),
-        art("ui/switch_on.png", "UI-11 开关·开", 120),
         art("ui/account_row_current.9.png", "UI-18 账号行·当前", 200),
         art("icons/state_close.png", "IC-05 关闭", 120),
     ]),
@@ -269,9 +264,8 @@ def gallery_specs(pattern: str, prefix: str, max_w: int = 130, fmt: str = "PNG")
 ART_IMAGES += [
     (("6.1 兵种立绘",), gallery_specs("units/unit_[0-9][0-9].png", "UN", 130)),
     (("6.2 兵种裁切小图",), gallery_specs("units/unit_small_*.png", "UN-small", 110)),
-    (("6.3 种族等级图标",), gallery_specs("units/race_*.png", "RACE", 110)),
-    (("6.4 兵种行走与攻击序列",), gallery_specs("units/unit_walk_*.png", "WALK", 160)),
-    (("6.5 兵种专属兵营",), gallery_specs("buildings/barracks_unit_*.png", "BU", 150)),
+    (("6.3 兵种行走与攻击序列",), gallery_specs("units/unit_walk_*.png", "WALK", 160)),
+    (("6.4 兵种专属兵营",), gallery_specs("buildings/barracks_unit_*.png", "BU", 150)),
 ]
 
 CSS = """
