@@ -24,14 +24,12 @@ import { drawArtLayer, BATTLE_TONE_BY_LAYOUT, BG_BY_SCREEN, TERRITORY_EDGE,
   pick_tutorialDots, pick_hudHp, pick_hudSynergy, pick_btnHover,
   iconKey, ICON_NAMES } from './ArtLayer.js';
 import { rowItemWidth, rowStartX, adaptiveFontSize, techNodeWidth, techTabWidth, TECH_NODE_H, TECH_NODE_PAD, ladderBarWidth, resourceBarLayout, LAYOUT_DESIGN_MAX, LAYOUT_MIN, DEPLOY_UNIT_SLOT_H, lobbyDeployCardH, lobbyFuncBtnRect, lobbyPlayerCardRect, lobbySeasonCombo, lobbyDeployCardY, lobbyDeployLabelY } from './Layout.js';
-import { SynergySystem } from './SynergySystem.js';
-
 // 安全区常量的单一真相源在 SafeArea.js，这里 re-export 保持既有引用兼容
 export { SAFE_AREA_MAX } from './SafeArea.js';
 
 // 左下角返回按钮几何（与 Game.BACK_BUTTON 同源）：距左 16、距底 16、宽 80、高 35
 const BACK_BTN = { x: 16, w: 80, h: 35, bottom: 16 };
-// 4 类兵种风格语义色：羁绊卡边框与图鉴风格标签共用，避免两处重复定义
+// 4 类兵种风格语义色：羁绊卡边框使用（图鉴风格标签已于 2026-11-30 移除）
 const STYLE_COLORS = { melee: '#ef4444', ranged: '#22c55e', defense: '#3b82f6', magic: '#a855f7' };
 // 任务/成就一键领取：屏幕右下角，与返回按钮同一条底边（距底 16），右侧留 16。
 // 水平方向 x=W-116..W-16，与返回按钮 x=16..96 相距至少 218px，绝不重叠；
@@ -3201,31 +3199,22 @@ export class RenderSystem {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       if (owned) {
-        // 2026-11-30：第一行风格（居中语义色），第二行等级+招募进度（去掉「招募」字样只留 X/Y）。
-        const combatStyles = unit.combatStyles || [];
-        const styleNames = combatStyles.map((s) => SynergySystem.STYLE_NAMES[s] || s);
-        const styleText = styleNames.join('·') || '—';
-        const multiStyle = styleNames.length > 1;
-        // 第一行：兵种风格（居中，语义色；风格名取 SynergySystem.STYLE_NAMES 唯一真源）
-        ctx.textAlign = 'center';
-        ctx.font = (multiStyle ? 8 : 9) + 'px sans-serif';
-        ctx.fillStyle = STYLE_COLORS[combatStyles[0]] || 'rgba(234,248,255,0.72)';
-        ctx.fillText(styleText, centerX, infoY + 11);
-        // 第二行：等级（左）+ 招募进度（右，无「招募」前缀）/ MAX
+        // 2026-11-30：风格标签移除，信息条只保留一行——等级（左）+ 招募进度（右，无「招募」字样），垂直居中。
+        const infoMidY = infoY + infoH / 2;
         ctx.textAlign = 'left';
         ctx.font = 'bold 10px sans-serif';
         ctx.fillStyle = UI_THEME.gold;
-        ctx.fillText('Lv.' + unit.level, cx + 5, infoY + 23);
+        ctx.fillText('Lv.' + unit.level, cx + 5, infoMidY);
         ctx.textAlign = 'right';
         ctx.font = 'bold 10px sans-serif';
         if (unit.level >= MAX_UNIT_LEVEL) {
           ctx.fillStyle = '#6ee7a8';
-          ctx.fillText('MAX', cx + card.w - 5, infoY + 23);
+          ctx.fillText('MAX', cx + card.w - 5, infoMidY);
         } else if (unit.recruitRequired > 0) {
           const needed = unit.recruitRequired * unit.level;
           const current = unit.recruitCount || 0;
           ctx.fillStyle = current >= needed ? '#6ee7a8' : 'rgba(234,248,255,0.86)';
-          ctx.fillText(current + '/' + needed, cx + card.w - 5, infoY + 23);
+          ctx.fillText(current + '/' + needed, cx + card.w - 5, infoMidY);
         }
       } else {
         // 2026-11-24：图鉴不是招募商店，解锁花费数值放在卡下无决策语境，去掉。
