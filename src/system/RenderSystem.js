@@ -3201,33 +3201,32 @@ export class RenderSystem {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       if (owned) {
-        // 2026-11-30：等级与招募进度同一行——去掉「招募」字样只留 X/Y 数字，
-        // 风格标签移到第二行居中。两行各承载一组语义（养成数值 / 类型标签），信息不丢。
+        // 2026-11-30：第一行风格（居中语义色），第二行等级+招募进度（去掉「招募」字样只留 X/Y）。
         const combatStyles = unit.combatStyles || [];
         const styleNames = combatStyles.map((s) => SynergySystem.STYLE_NAMES[s] || s);
         const styleText = styleNames.join('·') || '—';
         const multiStyle = styleNames.length > 1;
-        // 第一行：等级（左）+ 招募进度（右，无「招募」前缀）/ MAX
+        // 第一行：兵种风格（居中，语义色；风格名取 SynergySystem.STYLE_NAMES 唯一真源）
+        ctx.textAlign = 'center';
+        ctx.font = (multiStyle ? 8 : 9) + 'px sans-serif';
+        ctx.fillStyle = STYLE_COLORS[combatStyles[0]] || 'rgba(234,248,255,0.72)';
+        ctx.fillText(styleText, centerX, infoY + 11);
+        // 第二行：等级（左）+ 招募进度（右，无「招募」前缀）/ MAX
         ctx.textAlign = 'left';
         ctx.font = 'bold 10px sans-serif';
         ctx.fillStyle = UI_THEME.gold;
-        ctx.fillText('Lv.' + unit.level, cx + 5, infoY + 11);
+        ctx.fillText('Lv.' + unit.level, cx + 5, infoY + 23);
         ctx.textAlign = 'right';
         ctx.font = 'bold 10px sans-serif';
         if (unit.level >= MAX_UNIT_LEVEL) {
           ctx.fillStyle = '#6ee7a8';
-          ctx.fillText('MAX', cx + card.w - 5, infoY + 11);
+          ctx.fillText('MAX', cx + card.w - 5, infoY + 23);
         } else if (unit.recruitRequired > 0) {
           const needed = unit.recruitRequired * unit.level;
           const current = unit.recruitCount || 0;
           ctx.fillStyle = current >= needed ? '#6ee7a8' : 'rgba(234,248,255,0.86)';
-          ctx.fillText(current + '/' + needed, cx + card.w - 5, infoY + 11);
+          ctx.fillText(current + '/' + needed, cx + card.w - 5, infoY + 23);
         }
-        // 第二行：兵种风格（居中，语义色；风格名取 SynergySystem.STYLE_NAMES 唯一真源）
-        ctx.textAlign = 'center';
-        ctx.font = (multiStyle ? 8 : 9) + 'px sans-serif';
-        ctx.fillStyle = STYLE_COLORS[combatStyles[0]] || 'rgba(234,248,255,0.72)';
-        ctx.fillText(styleText, centerX, infoY + 23);
       } else {
         // 2026-11-24：图鉴不是招募商店，解锁花费数值放在卡下无决策语境，去掉。
         // 第一行改为品质名（未拥有也要一眼看出品质），第二行保留行动提示。
