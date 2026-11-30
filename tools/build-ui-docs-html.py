@@ -322,7 +322,7 @@ function openLightbox(img){
 HEADING_RE = re.compile(r'<h([23]) id="([^"]+)">(.*?)</h\1>')
 
 
-def build(md_path: Path, out_path: Path, images) -> None:
+def build(md_path: Path, out_path: Path, images, label_dir: Path | None = None) -> None:
     text = md_path.read_text(encoding="utf-8")
     body = markdown.markdown(text, extensions=["tables", "fenced_code", "toc"])
     inserted: set[str] = set()
@@ -346,6 +346,17 @@ def build(md_path: Path, out_path: Path, images) -> None:
                     + '" loading="lazy" onclick="openLightbox(this)"><figcaption>'
                     + safe + '</figcaption></figure>'
                 )
+                # 素材文档：截图后面紧跟一张素材编号标注图（以截图为底、在素材位置标编号）
+                if label_dir is not None and path.parent == CURRENT:
+                    label_path = label_dir / (path.stem + "-labels.png")
+                    label_data = uri(label_path, max_w, "JPEG")
+                    if label_data:
+                        label_cap = html_mod.escape("素材编号标注：" + caption, quote=True)
+                        figs.append(
+                            '<figure><img src="' + label_data + '" alt="' + label_cap
+                            + '" loading="lazy" onclick="openLightbox(this)"><figcaption>'
+                            + label_cap + '</figcaption></figure>'
+                        )
             if figs:
                 out += '<div class="img-grid">' + "".join(figs) + "</div>"
                 inserted.add(key)
@@ -376,7 +387,8 @@ def build(md_path: Path, out_path: Path, images) -> None:
 
 def main() -> None:
     build(OUT_DIR / "UI-GRID-DESIGN.md", OUT_DIR / "UI-GRID-DESIGN.html", GRID_IMAGES)
-    build(OUT_DIR / "UI-ART-REQUIREMENTS.md", OUT_DIR / "UI-ART-REQUIREMENTS.html", ART_IMAGES)
+    build(OUT_DIR / "UI-ART-REQUIREMENTS.md", OUT_DIR / "UI-ART-REQUIREMENTS.html", ART_IMAGES,
+          label_dir=ART_SHOTS / "asset-labels")
 
 
 if __name__ == "__main__":
