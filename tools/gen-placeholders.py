@@ -134,6 +134,20 @@ def panel_card(w, h, base=CLOUD, border=SKY, radius=None, slice_px=None, marks=T
     return im
 
 
+def toast_card(w, h, base, border, radius=20, slice_px=36):
+    """Toast 正式底图（2026-11-30 替换占位说明卡）：深色底 + 语义色描边 + 淡化高光 + 九宫格切线。
+    绘制时以高不透明度覆盖，边框由贴图自身承担，不再依赖程序化红框。
+    """
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    rr(d, (2, 2, w - 3, h - 3), radius, fill=base, outline=border, width=max(3, h // 24))
+    hi = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    hd = ImageDraw.Draw(hi)
+    rr(hd, (10, 6, w - 11, h // 2), max(2, radius - 4), fill=(255, 255, 255, 20))
+    im = Image.alpha_composite(im, hi)
+    return nine_marks(im, slice_px)
+
+
 def btn(w, h, state='normal', slice_px=None):
     """黄橙按钮：与 btn_normal 同源。"""
     top, bot, edge = {
@@ -173,6 +187,15 @@ def gen_ui():
         w, h = size_of(p)
         sl = 144 if 'panel' in p else 27
         save(panel_card(w, h, base=base, border=border, slice_px=sl), p); made.append(p)
+
+    # Toast 三态正式底图（2026-11-30）：深靛/深绿/深红底 + 天蓝/绿/橙红语义描边
+    for p, base, border in [
+        ('ui/toast_info.9.png', (*DEEP, 235), (*SKY, 255)),
+        ('ui/toast_success.9.png', (18, 58, 42, 235), (34, 197, 94, 255)),
+        ('ui/toast_warn.9.png', (72, 28, 28, 235), (*ORANGE, 255)),
+    ]:
+        w, h = size_of(p)
+        save(toast_card(w, h, base, border), p); made.append(p)
 
     # 进度条填充（覆盖旧的带调试文字版）
     p = 'ui/bar_fill.9.png'

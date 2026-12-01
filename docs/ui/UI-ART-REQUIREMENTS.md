@@ -46,7 +46,7 @@
 | UI-06 | `ui/card.9.png` / `card_empty.9.png` | 174×216 | 卡底 / 空槽 | P1 |
 | UI-07 | `ui/badge.png` | 48×48 | 红点角标 | P2 |
 | UI-08 | `ui/back_{normal,pressed}.png` | 240×105 | 返回按钮 | P2 |
-| UI-09 | `ui/toast_{info,success,warn}.9.png` | 900×120 | Toast 三态 | P2 |
+| UI-09 | `ui/toast_{info,success,warn}.9.png` | 900×120 | Toast 三态正式底图（深靛/绿/红底 + 天蓝/绿/橙红描边，取代占位说明卡） | P2 |
 | UI-10 | `ui/fade_{top,bottom}.png` | 1500×2115 | 上下渐隐遮罩 | P2 |
 | UI-26 / UI-28 / UI-29 | `ui/list_item.9.png` / `avatar_frame.png` / `loading_tip.9.png` | 900×132 / 192×192 / 900×132 | 列表项 / 头像框 / 加载提示 | P2 |
 | BG-08 | `bg/panel_bg.9.png` | 1500×2115 | 通用深色面板底 | P1 |
@@ -134,7 +134,6 @@
 | 编号 | 文件 | 尺寸 | 用途 | 优先级 |
 | --- | --- | --- | --- | --- |
 | BG-02 | `bg/gacha_bg.jpg` / `bg/gacha_circle.png` | 1500×2115 | 渐变底 / 光柱符文阵 | **P0** |
-| UI-24 | `ui/gacha_ten.9.png` / `gacha_ten_summary.9.png` | 900×120 | 十连指示 / 汇总底板 | P1 |
 | UI-25 | `ui/gacha_{rate,pity,collection}.9.png` | 840×36 | 概率条 / 保底 / 图鉴底板（深底细长条，水印守卫豁免） | P1 |
 | FX-02 | `effects/quality_glow_q*.png` | 384×384 | 品质光晕 6 色（战斗行军队伍描边，全部正式图） | P1 |
 | — | 召唤法阵 / 稀有度光柱 | 界面直接显示 | 当前不需要单独图片；若要换成图片素材，先出方案 | P2 |
@@ -209,7 +208,6 @@
 
 | 编号 | 文件 | 尺寸 | 用途 | 优先级 |
 | --- | --- | --- | --- | --- |
-| UI-14 | `ui/quest_item_{progress,claimable,claimed}.9.png` | 1020×165 | 任务条目三态 | P1 |
 | IC-06 | `icons/quest_{daily,weekly,season,claimall,reward_coin,reward_item}.png` | 132×132 | 分类 / 一键领取 / 奖励图标 | P1 |
 | IC-14 / IC-16 | `icons/medal_*.png` / `icons/achieve_*.png`（8 张） | 168×168 | 奖牌 / 成就徽章 | P2 |
 
@@ -226,7 +224,6 @@
 
 | 编号 | 文件 | 尺寸 | 用途 | 优先级 |
 | --- | --- | --- | --- | --- |
-| UI-17 | `ui/rank_row_{normal,self}.9.png` / `rank_empty.png` | 1020×144 | 榜单行两态 / 空榜 | P1 |
 | IC-14 | `icons/medal_{gold,silver,bronze}.png` | 168×168 | 前三名装饰 | P1 |
 | UI-28 | `ui/avatar_frame.png` | 192×192 | 玩家头像框 | P2 |
 
@@ -283,7 +280,6 @@
 | 编号 | 文件 | 尺寸 | 用途 | 优先级 |
 | --- | --- | --- | --- | --- |
 | BG-08 / UI-02 | `bg/panel_bg.9.png` / `ui/panel.9.png` | 1500×2115 / 900×1395 | 面板底（设置/账号/公告/羁绊共用） | P1 |
-| UI-18 | `ui/account_row_{normal,current}.9.png` | 900×132 | 账号行两态 | P2 |
 | IC-11 / IC-12 | `icons/setting_*.png`（3） / `icons/account_*.png`（4） | 132×132 | 设置 / 账号操作图标 | P2 |
 | IC-05 | `icons/state_close.png` | 132×132 | 关闭按钮 | P1 |
 | BG-07 | `bg/match_panel.png` | 1500×2115 | 异步匹配面板底 | P2 |
@@ -375,3 +371,5 @@
 | 2026-11-30 | R3 状态变体九宫格保留，后续替换直接沿用；缺口表由「待出图」改为「已保留待替换」 |
 | 2026-11-30 | 删除 3 张闲置的稀有度光柱 `gacha_epic_q4~q6`，招募演出确认全程程序化绘制；标注 `quality_glow_q2` 仍为占位图待替换 |
 | 2026-11-30 | 用与 q1/q3~q6 完全同构的径向渐变替换 `quality_glow_q2` 占位图（384×384 RGBA，绿色），六色品质光晕全部正式化 |
+| 2026-12-01 | Toast 三态从占位说明卡替换为程序化九宫格正式底图（深靛/绿/红底 + 天蓝/绿/橙红描边），渲染层固定红框同步改为语义色边框 |
+| 2026-12-01 | 删除 10 张确认不上屏的 UI 占位图（榜单行 3 / 任务条目 3 / 十连 2 / 账号行 2），同步清理清单、资源映射、装饰层配置、生成器规则与文档缩略图 |

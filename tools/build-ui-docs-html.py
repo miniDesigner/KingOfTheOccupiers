@@ -131,7 +131,9 @@ ART_IMAGES = [
         art("ui/badge.png", "UI-07 红点角标", 90),
         art("ui/back_normal.png", "UI-08 返回按钮常态", 180),
         art("ui/back_pressed.png", "UI-08 返回按钮按下", 180),
-        art("ui/toast_info.9.png", "UI-09 Toast 信息", 180),
+        art("ui/toast_info.9.png", "UI-09 Toast 信息（正式底图）", 180),
+        art("ui/toast_success.9.png", "UI-09 Toast 成功（正式底图）", 180),
+        art("ui/toast_warn.9.png", "UI-09 Toast 警示（正式底图）", 180),
         art("ui/fade_top.png", "UI-10 顶部渐隐遮罩", 120),
         art("ui/fade_bottom.png", "UI-10 底部渐隐遮罩", 120),
         art("ui/list_item.9.png", "UI-26 通用列表项", 200),
@@ -205,14 +207,11 @@ ART_IMAGES = [
     (("2.8 任务",), [
         (CURRENT / "任务界面.png", "当前界面：任务分类、条目与一键领取", 520, "JPEG"),
         (CURRENT / "成就界面.png", "当前界面：成就统计与条目卡片", 520, "JPEG"),
-        art("ui/quest_item_claimable.9.png", "UI-14 任务条目·可领", 220),
-        art("ui/quest_item_progress.9.png", "UI-14 进行中", 220),
         art("icons/quest_daily.png", "IC-06 每日", 120),
         art("icons/achieve_firstwin.png", "IC-16 首胜徽章", 120),
     ]),
     (("2.9 排行榜",), [
         (CURRENT / "排行榜界面.png", "当前界面：四榜单页签与玩家行", 520, "JPEG"),
-        art("ui/rank_row_self.9.png", "UI-17 榜单行·自己", 220),
         art("icons/medal_gold.png", "IC-14 金牌", 120),
         art("icons/medal_silver.png", "IC-14 银牌", 120),
         art("icons/medal_bronze.png", "IC-14 铜牌", 120),
@@ -239,7 +238,6 @@ ART_IMAGES = [
         (CURRENT / "适龄提示8+.png", "当前界面：适龄提示确认层", 430, "JPEG"),
         art("bg/panel_bg.9.png", "BG-08 通用面板底（缩略）", 300, "JPEG"),
         art("ui/panel.9.png", "UI-02 面板九宫格", 180),
-        art("ui/account_row_current.9.png", "UI-18 账号行·当前", 200),
         art("icons/state_close.png", "IC-05 关闭", 120),
     ]),
 ]

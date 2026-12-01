@@ -15,10 +15,10 @@ import { FontSystem } from './FontSystem.js';
 import { SCREEN_BG, RESULT_BG, ART_HOOKS, ART_PREFIXES, ART_INDEX } from './ArtManifest.js';
 import { drawArtLayer, BATTLE_TONE_BY_LAYOUT, BG_BY_SCREEN, TERRITORY_EDGE,
   APP_ASSETS, FONT_CARDS, UNIT_SMALL_KEYS_ALL,
-  pick_rewardCell, pick_questItem, pick_qualityGlow,
+  pick_rewardCell, pick_qualityGlow,
   pick_tab, pick_tabIndicator, pick_techNode,
-  pick_techLine, pick_rankRow, pick_accountRow, pick_shopCard,
-  pick_gachaUi, pick_combatFx, pick_buildBeam,
+  pick_techLine, pick_shopCard,
+  pick_combatFx, pick_buildBeam,
   pick_territoryWave, pick_ambient, pick_unitSmall,
   pick_unitDetail, pick_buildingDetail,
   pick_tutorialDots, pick_btnHover,
@@ -29,6 +29,9 @@ export { SAFE_AREA_MAX } from './SafeArea.js';
 
 // 左下角返回按钮几何（与 Game.BACK_BUTTON 同源）：距左 16、距底 16、宽 80、高 35
 const BACK_BTN = { x: 16, w: 80, h: 35, bottom: 16 };
+// Toast 三态语义边框色：与 assets/ui/toast_{info,success,warn}.9.png 描边同源，
+// 贴图加载失败时作为程序化兜底边框使用（2026-11-30 起取代固定红框）。
+const TOAST_BORDER = { info: '#5BB8E8', success: '#22C55E', warn: '#FF8C42' };
 // 4 类兵种风格语义色：羁绊卡边框使用（图鉴风格标签已于 2026-11-30 移除）
 const STYLE_COLORS = { melee: '#ef4444', ranged: '#22c55e', defense: '#3b82f6', magic: '#a855f7' };
 // 2026-11-25 底部分页：商店/科技/排行榜的分页按钮统一放到返回按钮上方一条带。
@@ -1709,7 +1712,7 @@ export class RenderSystem {
       success: ART_HOOKS.toastSuccess,
       warn: ART_HOOKS.toastWarn,
     };
-    return this._art(map[kind] || map.warn, x, y, w, h, { alpha: 0.5 });
+    return this._art(map[kind] || map.warn, x, y, w, h, { alpha: 0.95 });
   }
 
   /** 段位 / 奖章 / 品质标：圆形区域内贴图 */
@@ -7582,16 +7585,17 @@ export class RenderSystem {
     const boxX = (w - boxW) / 2;
     const boxY = h * 0.35; // 屏幕上方 35% 处
 
-    // 背景
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
-    ctx.fillRect(boxX, boxY, boxW, boxH);
-    ctx.strokeStyle = '#ef4444';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(boxX, boxY, boxW, boxH);
-    // 美术资源层：Toast 3 类底图（按提示语义选取，失败静默；淡入淡出由外层 alpha 相乘继承）
+    // 提示语义：显式 toastType 优先，否则按文案关键词判断
     const _toastKind = gameState.toastType ||
       (/成功|获得|领取|完成|解锁|恭喜/.test(text) ? 'success' :
        /失败|不足|无法|错误|已满|不能/.test(text) ? 'warn' : 'info');
+    // 背景 + 语义色边框：正式底图已自带同色描边，这里作为贴图加载失败时的兜底
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+    ctx.fillRect(boxX, boxY, boxW, boxH);
+    ctx.strokeStyle = TOAST_BORDER[_toastKind] || TOAST_BORDER.warn;
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(boxX, boxY, boxW, boxH);
+    // 美术资源层：Toast 3 类正式底图（深底+语义描边，高不透明覆盖；淡入淡出由外层 alpha 相乘继承）
     this._artToast(boxX, boxY, boxW, boxH, _toastKind);
 
     // 文本

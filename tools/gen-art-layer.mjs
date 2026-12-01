@@ -44,14 +44,13 @@ function screenOf(key) {
   if (/^units\/unit_small_/.test(key)) return 'deploy_select';
   if (/^effects\/quality_glow_/.test(key)) return 'gacha';
   if (/^effects\//.test(key)) return 'playing';
-  if (/^ui\/quest_item_|^icons\/quest_/.test(key)) return 'quest';
+  if (/^icons\/quest_/.test(key)) return 'quest';
   if (/^icons\/achieve_|^icons\/medal_/.test(key)) return 'achievement';
   if (/^ui\/bp_cell_|^bg\/bp_banner/.test(key)) return 'battle_pass';
   if (/^ui\/shop_card_/.test(key)) return 'shop';
   if (/^ui\/gacha_/.test(key)) return 'gacha';
-  if (/^ui\/rank_/.test(key)) return 'leaderboard';
   if (/^ui\/tech_/.test(key)) return 'tech_panel';
-  if (/^ui\/account_row_|^icons\/account_/.test(key)) return 'account';
+  if (/^icons\/account_/.test(key)) return 'account';
   // settings 组已移除（2026-11-24）：setting_* / state_* / switch_* / slider_* 曾在
   // 设置面板打开时于左上角排出 8 个奇怪图标，属审查期临时机制，不再生成装饰组。
   if (/^ui\/result_/.test(key)) return 'result';
@@ -82,8 +81,8 @@ function slotOf(key, idx) {
   if (/^effects\//.test(key)) return ['center', 0.18];
   if (/^icons\//.test(key)) return ['icon', 0.26];
   if (/^ui\/fade_|^ui\/panel|^ui\/card/.test(key)) return ['full', 0.10];
-  if (/^ui\/(unit_detail|building_detail|tutorial_dots|gacha_ten|gacha_ten_summary)/.test(key)) return ['card', 0.14];
-  if (/^ui\/(tab_|bar_|slider_|switch_|bp_cell_|quest_item_|tech_|rank_|account_row_|shop_card_|list_item|gacha_rate|gacha_pity|gacha_collection)/.test(key)) return ['row', 0.16];
+  if (/^ui\/(unit_detail|building_detail|tutorial_dots)/.test(key)) return ['card', 0.14];
+  if (/^ui\/(tab_|bar_|slider_|switch_|bp_cell_|tech_|shop_card_|list_item|gacha_rate|gacha_pity|gacha_collection)/.test(key)) return ['row', 0.16];
   if (/^ui\/(badge|avatar_frame|loading_tip|btn_hover)/.test(key)) return ['icon', 0.22];
   return ['icon', 0.18];
 }
@@ -161,16 +160,12 @@ L.push(`// ===================== 状态变体选择器（供各绘制方法按�
 // 第三项是「合法的参数列表」，说明文字一律写进注释，不能混进函数签名
 const selectors = [
   ['rewardCell', `locked ? 'ui/bp_cell_locked' : claimed ? 'ui/bp_cell_claimed' : claimable ? 'ui/bp_cell_claimable' : 'ui/bp_cell_premium'`, 'locked, claimed, claimable'],
-  ['questItem', `claimed ? 'ui/quest_item_claimed' : complete ? 'ui/quest_item_claimable' : 'ui/quest_item_progress'`, 'complete, claimed'],
   ['qualityGlow', `'effects/quality_glow_q' + Math.min(6, Math.max(1, q))`, 'q'],
   ['tab', `active ? 'ui/tab_selected' : 'ui/tab_normal'`, 'active'],
   ['tabIndicator', `'ui/tab_indicator'`, ''],
   ['techNode', `state === 'max' ? 'ui/tech_node_max' : state === 'upgradeable' ? 'ui/tech_node_upgradeable' : 'ui/tech_node_locked'`, 'state'],
   ['techLine', `'ui/tech_line'`, ''],
-  ['rankRow', `empty ? 'ui/rank_empty' : isSelf ? 'ui/rank_row_self' : 'ui/rank_row_normal'`, 'empty, isSelf'],
-  ['accountRow', `current ? 'ui/account_row_current' : 'ui/account_row_normal'`, 'current'],
   ['shopCard', `free ? 'ui/shop_card_free' : 'ui/shop_card_normal'`, 'free'],
-  ['gachaUi', `({ten:'ui/gacha_ten', tenSummary:'ui/gacha_ten_summary', rate:'ui/gacha_rate', pity:'ui/gacha_pity', collection:'ui/gacha_collection'})[kind] || ''`, 'kind'],
   ['unitDetail', `'ui/unit_detail'`, ''],
   ['buildingDetail', `'ui/building_detail'`, ''],
   ['tutorialDots', `'ui/tutorial_dots'`, ''],

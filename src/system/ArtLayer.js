@@ -24,8 +24,6 @@ const BIND_ACCOUNT = [
   ['icons/account_add', 'icon', 0.26],
   ['icons/account_delete', 'icon', 0.26],
   ['icons/account_logout', 'icon', 0.26],
-  ['ui/account_row_current', 'row', 0.16],
-  ['ui/account_row_normal', 'row', 0.16],
 ];
 
 const BIND_ACHIEVEMENT = [
@@ -116,15 +114,10 @@ const BIND_GACHA = [
   ['ui/gacha_collection', 'row', 0.16],
   ['ui/gacha_pity', 'row', 0.16],
   ['ui/gacha_rate', 'row', 0.16],
-  ['ui/gacha_ten', 'card', 0.14],
-  ['ui/gacha_ten_summary', 'card', 0.14],
 ];
 
-const BIND_LEADERBOARD = [
-  ['ui/rank_empty', 'row', 0.16],
-  ['ui/rank_row_normal', 'row', 0.16],
-  ['ui/rank_row_self', 'row', 0.16],
-];
+// 榜单行/空榜占位资源已于 2026-11-30 清理；榜单由 RenderSystem 程序化绘制，保留空数组兼容 emit。
+const BIND_LEADERBOARD = [];
 
 // 字体说明卡已清理（2026-11-24）：真实 .ttf 在主包，说明卡 PNG 零引用，BIND_LOADING 移除
 
@@ -176,9 +169,6 @@ const BIND_QUEST = [
   ['icons/quest_reward_item', 'icon', 0.26],
   ['icons/quest_season', 'icon', 0.26],
   ['icons/quest_weekly', 'icon', 0.26],
-  ['ui/quest_item_claimable', 'row', 0.16],
-  ['ui/quest_item_claimed', 'row', 0.16],
-  ['ui/quest_item_progress', 'row', 0.16],
 ];
 
 // 结算装饰资源已于 2026-11-30 清理；保留空数组与 emit 结构，避免后续误接。
@@ -229,16 +219,12 @@ export const FONT_CARDS = [];
 
 // ===================== 状态变体选择器（供各绘制方法按状态精确取图） =====================
 export function pick_rewardCell(locked, claimed, claimable) { return locked ? 'ui/bp_cell_locked' : claimed ? 'ui/bp_cell_claimed' : claimable ? 'ui/bp_cell_claimable' : 'ui/bp_cell_premium'; }
-export function pick_questItem(complete, claimed) { return claimed ? 'ui/quest_item_claimed' : complete ? 'ui/quest_item_claimable' : 'ui/quest_item_progress'; }
 export function pick_qualityGlow(q) { return 'effects/quality_glow_q' + Math.min(6, Math.max(1, q)); }
 export function pick_tab(active) { return active ? 'ui/tab_selected' : 'ui/tab_normal'; }
 export function pick_tabIndicator() { return 'ui/tab_indicator'; }
 export function pick_techNode(state) { return state === 'max' ? 'ui/tech_node_max' : state === 'upgradeable' ? 'ui/tech_node_upgradeable' : 'ui/tech_node_locked'; }
 export function pick_techLine() { return 'ui/tech_line'; }
-export function pick_rankRow(empty, isSelf) { return empty ? 'ui/rank_empty' : isSelf ? 'ui/rank_row_self' : 'ui/rank_row_normal'; }
-export function pick_accountRow(current) { return current ? 'ui/account_row_current' : 'ui/account_row_normal'; }
 export function pick_shopCard(free) { return free ? 'ui/shop_card_free' : 'ui/shop_card_normal'; }
-export function pick_gachaUi(kind) { return ({ten:'ui/gacha_ten', tenSummary:'ui/gacha_ten_summary', rate:'ui/gacha_rate', pity:'ui/gacha_pity', collection:'ui/gacha_collection'})[kind] || ''; }
 export function pick_unitDetail() { return 'ui/unit_detail'; }
 export function pick_buildingDetail() { return 'ui/building_detail'; }
 export function pick_tutorialDots() { return 'ui/tutorial_dots'; }

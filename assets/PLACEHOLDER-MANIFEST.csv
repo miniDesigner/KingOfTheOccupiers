@@ -182,9 +182,6 @@ UI-10,ui/fade_top.png,界面,顶部渐隐遮罩,1500×2115,PNG,,,占地之王-�
 UI-10,ui/fade_bottom.png,界面,底部渐隐遮罩,1500×2115,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UI-13,ui/shop_card_normal.9.png,界面,普通商品卡,1020×210,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UI-13,ui/shop_card_free.9.png,界面,免费商品卡,1020×210,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-UI-14,ui/quest_item_progress.9.png,界面,任务条目·进行中,1020×165,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-UI-14,ui/quest_item_claimable.9.png,界面,任务条目·可领,1020×165,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-UI-14,ui/quest_item_claimed.9.png,界面,任务条目·已领,1020×165,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UI-15,ui/tech_node_locked.9.png,界面,科技节点·未解锁,450×192,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UI-15,ui/tech_node_upgradeable.9.png,界面,科技节点·可升级,450×192,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UI-15,ui/tech_node_max.9.png,界面,科技节点·满级,450×192,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
@@ -193,18 +190,11 @@ UI-16,ui/bp_cell_locked.9.png,界面,奖励格·未解锁,216×216,PNG,是,,占�
 UI-16,ui/bp_cell_claimable.9.png,界面,奖励格·可领,216×216,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UI-16,ui/bp_cell_claimed.9.png,界面,奖励格·已领,216×216,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UI-16,ui/bp_cell_premium.9.png,界面,奖励格·需高级,216×216,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-UI-17,ui/rank_row_normal.9.png,界面,榜单行·普通,1020×144,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-UI-17,ui/rank_row_self.9.png,界面,榜单行·自己高亮,1020×144,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-UI-17,ui/rank_empty.png,界面,空榜占位,1020×144,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-UI-18,ui/account_row_normal.9.png,界面,账号行·普通,900×132,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-UI-18,ui/account_row_current.9.png,界面,账号行·当前态,900×132,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UI-19,ui/tutorial_dots.png,界面,步骤指示器 4 点,900×360,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UI-20,ui/slot_empty.9.png,界面,布阵槽位空态,156×255,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UI-20,ui/slot_drag.png,界面,拖拽卡面高亮,156×255,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UI-21,ui/unit_detail.9.png,界面,兵种详情专属底板,900×1395,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UI-22,ui/building_detail.9.png,界面,建筑详情对比区,900×1200,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-UI-24,ui/gacha_ten.9.png,界面,十连圆点指示器,900×120,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-UI-24,ui/gacha_ten_summary.9.png,界面,十连汇总页底板,900×120,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UI-25,ui/gacha_rate.9.png,界面,概率条,840×36,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UI-25,ui/gacha_pity.9.png,界面,保底进度条,840×36,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UI-25,ui/gacha_collection.9.png,界面,已收集图鉴底板,840×36,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png

@@ -1,6 +1,6 @@
 /**
  * 自动生成，请勿手改。由 tools/gen-art-manifest.mjs 从
- * assets/PLACEHOLDER-MANIFEST.csv 生成，共 335 条。
+ * assets/PLACEHOLDER-MANIFEST.csv 生成，共 325 条。
  *
  * 全量贴图映射：ART_ENTRIES / ART_INDEX / ART_BY_CODE / ART_BINDINGS
  * 界面背景：SCREEN_BG / RESULT_BG / LOADING_BG
@@ -8,7 +8,7 @@
  *
  * 占位图被正式素材「同名覆盖」时本文件无需改动。
  */
-export const ART_COUNT = 335;
+export const ART_COUNT = 325;
 
 export const ART_ENTRIES = [
   {
@@ -2757,51 +2757,6 @@ export const ART_ENTRIES = [
     "note": ""
   },
   {
-    "key": "ui/quest_item_progress",
-    "code": "UI-14",
-    "path": "ui/quest_item_progress.9.png",
-    "label": "任务条目·进行中",
-    "cat": "ui",
-    "w": 1020,
-    "h": 165,
-    "fmt": "PNG",
-    "is9": true,
-    "slice": 26,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "ui/quest_item_claimable",
-    "code": "UI-14",
-    "path": "ui/quest_item_claimable.9.png",
-    "label": "任务条目·可领",
-    "cat": "ui",
-    "w": 1020,
-    "h": 165,
-    "fmt": "PNG",
-    "is9": true,
-    "slice": 26,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "ui/quest_item_claimed",
-    "code": "UI-14",
-    "path": "ui/quest_item_claimed.9.png",
-    "label": "任务条目·已领",
-    "cat": "ui",
-    "w": 1020,
-    "h": 165,
-    "fmt": "PNG",
-    "is9": true,
-    "slice": 26,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
     "key": "ui/tech_node_locked",
     "code": "UI-15",
     "path": "ui/tech_node_locked.9.png",
@@ -2922,81 +2877,6 @@ export const ART_ENTRIES = [
     "note": ""
   },
   {
-    "key": "ui/rank_row_normal",
-    "code": "UI-17",
-    "path": "ui/rank_row_normal.9.png",
-    "label": "榜单行·普通",
-    "cat": "ui",
-    "w": 1020,
-    "h": 144,
-    "fmt": "PNG",
-    "is9": true,
-    "slice": 23,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "ui/rank_row_self",
-    "code": "UI-17",
-    "path": "ui/rank_row_self.9.png",
-    "label": "榜单行·自己高亮",
-    "cat": "ui",
-    "w": 1020,
-    "h": 144,
-    "fmt": "PNG",
-    "is9": true,
-    "slice": 23,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "ui/rank_empty",
-    "code": "UI-17",
-    "path": "ui/rank_empty.png",
-    "label": "空榜占位",
-    "cat": "ui",
-    "w": 1020,
-    "h": 144,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "ui/account_row_normal",
-    "code": "UI-18",
-    "path": "ui/account_row_normal.9.png",
-    "label": "账号行·普通",
-    "cat": "ui",
-    "w": 900,
-    "h": 132,
-    "fmt": "PNG",
-    "is9": true,
-    "slice": 21,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "ui/account_row_current",
-    "code": "UI-18",
-    "path": "ui/account_row_current.9.png",
-    "label": "账号行·当前态",
-    "cat": "ui",
-    "w": 900,
-    "h": 132,
-    "fmt": "PNG",
-    "is9": true,
-    "slice": 21,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
     "key": "ui/tutorial_dots",
     "code": "UI-19",
     "path": "ui/tutorial_dots.png",
@@ -3067,36 +2947,6 @@ export const ART_ENTRIES = [
     "fmt": "PNG",
     "is9": true,
     "slice": 144,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "ui/gacha_ten",
-    "code": "UI-24",
-    "path": "ui/gacha_ten.9.png",
-    "label": "十连圆点指示器",
-    "cat": "ui",
-    "w": 900,
-    "h": 120,
-    "fmt": "PNG",
-    "is9": true,
-    "slice": 19,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "ui/gacha_ten_summary",
-    "code": "UI-24",
-    "path": "ui/gacha_ten_summary.9.png",
-    "label": "十连汇总页底板",
-    "cat": "ui",
-    "w": 900,
-    "h": 120,
-    "fmt": "PNG",
-    "is9": true,
-    "slice": 19,
     "quality": "",
     "source": "占地之王-逐界面素材清单.csv",
     "note": ""
@@ -5332,11 +5182,6 @@ export const ART_BY_CODE = {
     "ui/shop_card_normal",
     "ui/shop_card_free"
   ],
-  "UI-14": [
-    "ui/quest_item_progress",
-    "ui/quest_item_claimable",
-    "ui/quest_item_claimed"
-  ],
   "UI-15": [
     "ui/tech_node_locked",
     "ui/tech_node_upgradeable",
@@ -5348,15 +5193,6 @@ export const ART_BY_CODE = {
     "ui/bp_cell_claimable",
     "ui/bp_cell_claimed",
     "ui/bp_cell_premium"
-  ],
-  "UI-17": [
-    "ui/rank_row_normal",
-    "ui/rank_row_self",
-    "ui/rank_empty"
-  ],
-  "UI-18": [
-    "ui/account_row_normal",
-    "ui/account_row_current"
   ],
   "UI-19": [
     "ui/tutorial_dots"
@@ -5370,10 +5206,6 @@ export const ART_BY_CODE = {
   ],
   "UI-22": [
     "ui/building_detail"
-  ],
-  "UI-24": [
-    "ui/gacha_ten",
-    "ui/gacha_ten_summary"
   ],
   "UI-25": [
     "ui/gacha_rate",
@@ -6294,14 +6126,6 @@ export const ART_BINDINGS = {
       "ui/shop_card_free"
     ]
   },
-  "UI-14": {
-    "hook": "widget",
-    "keys": [
-      "ui/quest_item_progress",
-      "ui/quest_item_claimable",
-      "ui/quest_item_claimed"
-    ]
-  },
   "UI-15": {
     "hook": "widget",
     "keys": [
@@ -6318,21 +6142,6 @@ export const ART_BINDINGS = {
       "ui/bp_cell_claimable",
       "ui/bp_cell_claimed",
       "ui/bp_cell_premium"
-    ]
-  },
-  "UI-17": {
-    "hook": "widget",
-    "keys": [
-      "ui/rank_row_normal",
-      "ui/rank_row_self",
-      "ui/rank_empty"
-    ]
-  },
-  "UI-18": {
-    "hook": "widget",
-    "keys": [
-      "ui/account_row_normal",
-      "ui/account_row_current"
     ]
   },
   "UI-19": {
@@ -6358,13 +6167,6 @@ export const ART_BINDINGS = {
     "hook": "widget",
     "keys": [
       "ui/building_detail"
-    ]
-  },
-  "UI-24": {
-    "hook": "widget",
-    "keys": [
-      "ui/gacha_ten",
-      "ui/gacha_ten_summary"
     ]
   },
   "UI-25": {
