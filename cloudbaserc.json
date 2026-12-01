@@ -24,16 +24,6 @@
       "runtime": "Nodejs16.13"
     },
     {
-      "name": "adminLogin",
-      "timeout": 5,
-      "runtime": "Nodejs16.13"
-    },
-    {
-      "name": "adminRouter",
-      "timeout": 10,
-      "runtime": "Nodejs16.13"
-    },
-    {
       "name": "initCollections",
       "timeout": 10,
       "runtime": "Nodejs16.13"

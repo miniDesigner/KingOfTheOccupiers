@@ -40,10 +40,6 @@
         "type": "folder"
       },
       {
-        "value": "server",
-        "type": "folder"
-      },
-      {
         "value": "scripts",
         "type": "folder"
       },

@@ -5,7 +5,7 @@
  *   或在云开发控制台「云函数 → initCollections → 测试」点一次。
  *
  * 行为：
- *   - 6 个集合：accounts / profiles / match_records / admin_users / operation_logs / announcements
+ *   - 3 个集合：accounts / profiles / match_records
  *   - 如果集合已存在，createCollection 会返回错误但不影响整体（被 catch 吸收）
  *   - 返回 { created: [...], existed: [...], failed: [...] } 方便排查
  *
@@ -18,9 +18,6 @@ const COLLECTIONS = [
   'accounts',
   'profiles',
   'match_records',
-  'admin_users',
-  'operation_logs',
-  'announcements',
 ];
 
 exports.main = async () => {

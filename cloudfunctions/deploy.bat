@@ -3,7 +3,7 @@ REM cloudfunctions\deploy.bat - deploy all cloud functions (Windows cmd version)
 REM
 REM Usage (run from territory-king\ root):
 REM   cloudfunctions\deploy.bat
-REM     no args: deploy all 6 functions
+REM     no args: deploy all 5 functions
 REM   cloudfunctions\deploy.bat settle
 REM     with arg: deploy only the named function (e.g. settle)
 REM
@@ -31,15 +31,6 @@ for %%f in (login getProfile putProfile settle) do (
   copy /y "%CF%\shared\settle-core.js" "%CF%\%%f\shared\" >nul
 )
 
-REM admin-side functions (scrypt + JWT auth, need password/token)
-for %%f in (adminLogin adminRouter) do (
-  if not exist "%CF%\%%f\shared" mkdir "%CF%\%%f\shared"
-  copy /y "%CF%\shared\LadderSystem.js" "%CF%\%%f\shared\" >nul
-  copy /y "%CF%\shared\db.js" "%CF%\%%f\shared\" >nul
-  copy /y "%CF%\shared\settle-core.js" "%CF%\%%f\shared\" >nul
-  copy /y "%CF%\shared\password.js" "%CF%\%%f\shared\" >nul
-  copy /y "%CF%\shared\token.js" "%CF%\%%f\shared\" >nul
-)
 echo     shared sync done
 
 echo [2/2] deploy cloud functions (from %ROOT%)...
@@ -48,7 +39,7 @@ if not "%~1"=="" (
   echo     deploy function: %~1
   call tcb fn deploy "%~1" --force
 ) else (
-  for %%f in (login getProfile putProfile settle adminLogin adminRouter initCollections) do (
+  for %%f in (login getProfile putProfile settle initCollections) do (
     echo     deploy function: %%f
     call tcb fn deploy "%%f" --force
   )
