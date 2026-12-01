@@ -96,17 +96,32 @@ CAT_LABELS = OrderedDict([
 
 
 def usage(e):
-    labels = []
+    """返回「界面 + 用途」描述与状态。界面来自调用链追溯，用途来自具体渲染方法。"""
+    screens = e.get('screens', [])
+    # 用途：取具体渲染方法的中文标签（过滤掉纯模块引用）
+    purposes = []
+    # 这些是工具方法而非真实用途，过滤掉
+    SKIP_PURPOSE = {'(module)', '_drawFit', '_fitText', 'drawArtLayer'}
     for r in e['refs']:
-        if r['func'] == '(module)':
+        f = r['func']
+        if f in SKIP_PURPOSE:
             continue
-        lab = FUNC_LABELS.get(r['func'], r['func'])
-        if lab not in labels:
-            labels.append(lab)
-        if len(labels) >= 2:
+        lab = FUNC_LABELS.get(f, f)
+        if lab not in purposes:
+            purposes.append(lab)
+        if len(purposes) >= 2:
             break
-    if labels:
-        return '、'.join(labels), '✅ 代码调用'
+
+    if screens:
+        # 界面去重并按数量截断：≤4 全列，>4 列前4 + "等N个界面"
+        shown = screens[:4]
+        screen_txt = '、'.join(shown)
+        if len(screens) > 4:
+            screen_txt += f' 等{len(screens)}个界面'
+        detail = f'（{"、".join(purposes)}）' if purposes else ''
+        return screen_txt + detail, '✅ 代码调用'
+
+    # 无界面解析：装饰组兜底
     if e['binds']:
         return '、'.join(BIND_LABELS.get(b, b) for b in e['binds']), '🟡 仅装饰层登记'
     if e['screenBg'] or e['resultBg']:
@@ -151,13 +166,15 @@ def main():
     md.append('> 素材总数 **345**：清单登记贴图 325 + 音频 18 + 工程文件 2（含分包入口桩与清单本身）。\n')
     md.append('> 数据来源：`assets/PLACEHOLDER-MANIFEST.csv`、`src/system/ArtManifest.js`、源码引用扫描、'
               '`config/audio.json`。状态由 `tools/scan-asset-usage.py` 自动判定，非人工估计。\n')
-    md.append('\n## 状态说明\n')
+    md.append('\n## 使用位置口径\n')
     md.append('| 状态 | 含义 |\n| --- | --- |\n')
-    md.append('| ✅ 代码调用 | 源码中有明确调用点（渲染方法 / 图标入口 / 状态选择器） |\n')
-    md.append('| 🟡 仅装饰层登记 | 只出现在 ArtLayer 的 `BIND_*` 组；所在界面若在 `SHELL_SCREENS` 内，装饰层会被跳过，实际可能不上屏 |\n')
+    md.append('| ✅ 已定位界面 | 已把素材追溯到具体界面（可跨多个界面），括号内是具体用途 |\n')
     md.append('| ⚪ 零引用 | 清单有条目，但源码中找不到任何使用点；多为已被程序化绘制取代的旧素材 |\n')
+    md.append('\n> **注意**：「已定位界面」指源码里存在真实调用链，不等于该图片一定在屏幕上可见。'
+              '界面若在 `SHELL_SCREENS` 内会跳过装饰层，`ui/*`、`effects/*`、`units/*` 前缀在装饰层默认被拦截；'
+              '部分控件已由程序化绘制替代，图片仅作为兜底。要确认实际可见性需实机探针。\n')
     stats = Counter(usage(e)[1] for e in entries)
-    md.append(f"\n**贴图统计**：✅ 代码调用 {stats['✅ 代码调用']} · 🟡 仅装饰层 {stats['🟡 仅装饰层登记']} · "
+    md.append(f"\n**贴图统计**：✅ 已定位界面 {stats['✅ 代码调用']} · "
               f"⚪ 零引用 {stats['⚪ 零引用']}\n")
 
     idx = 1
@@ -240,9 +257,9 @@ tr:hover{{background:#f2f9ff}}.hide{{display:none}}
 </style></head><body>
 <header><h1>全量素材使用清单 · 2026-12-01</h1>
 <p>共 345 个文件：清单登记贴图 325 + 音频 18 + 工程文件 2</p>
-<p>✅ 代码调用 {stats['✅ 代码调用']} · 🟡 仅装饰层 {stats['🟡 仅装饰层登记']} · ⚪ 零引用 {stats['⚪ 零引用']}</p></header>
-<div class="bar"><input id="q" placeholder="搜索编号、文件名、名称或使用位置…"><div>{nav}</div></div>
-<main><div class="note">状态由源码引用扫描自动判定：✅ 有明确调用点；🟡 只在装饰层 BIND 组登记（所在界面若在 SHELL_SCREENS 内会被跳过，实际可能不上屏）；⚪ 清单有条目但源码无引用。</div>
+<p>✅ 已定位界面 {stats['✅ 代码调用']} · ⚪ 零引用 {stats['⚪ 零引用']}</p></header>
+<div class="bar"><input id="q" placeholder="搜索编号、文件名、名称、界面或使用位置…"><div>{nav}</div></div>
+<main><div class="note">「使用位置」已追溯到具体界面，括号内是用途。✅ 表示源码存在真实调用链，不等于图片一定可见：界面若在 SHELL_SCREENS 内会跳过装饰层，ui/、effects/、units/ 前缀在装饰层默认被拦截，部分控件已由程序化绘制替代。⚪ 表示清单有条目但源码无引用。</div>
 {''.join(html_rows)}</main>
 <script>
 const q=document.getElementById('q');
