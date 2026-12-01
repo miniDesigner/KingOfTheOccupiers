@@ -44,8 +44,8 @@ console.log('=== 测试2: settlePvp 胜利 / 连胜 ===');
   const pf2 = new PlayerProfile();
   pf2.trophies = 1000; pf2.pvpWinStreak = 5;
   const r2 = Ladder.settlePvp(pf2, true, 1000);
-  // 16 + 连胜15 = +31
-  assert(r2.trophies === 1031 && r2.streakBonus === 15, `5连胜 +16+15=+31（实际${r2.trophies}，连胜${r2.streakBonus}）`);
+  // 16 + 连胜9（方案二 ×0.6，原15）= +25
+  assert(r2.trophies === 1025 && r2.streakBonus === 9, `5连胜 +16+9=+25（实际${r2.trophies}，连胜${r2.streakBonus}）`);
 }
 
 // ============ 3. settlePvp 失败扣分 + 保段保护 ============

@@ -19,10 +19,17 @@ import { SkillSystem } from '../system/SkillSystem.js';
 // 升级成本成长系数：每级成本 = 基础成本 × 该系数^(level-1)
 // Phase6 平衡调整：1.5 → 1.35（原曲线6兵升满需18万金≈2700局，调后约6万金≈900局，2周休闲节奏）
 // 2026-11 玩法改造（快节奏经营）：1.35 → 1.18（升满约2万金≈300局，配合8~12分钟短对局）
-export const UPGRADE_COST_GROWTH = 1.18;
+// 2026-12-01 3个月生命周期方案二：1.18 → 1.12。
+//   归因：1.18 下 8 主力升 Lv12 需 45,677 星尘 = 713 天（零氪 64/日），Lv20 更需 3,068 天，
+//   属"永远够不到"的幻影目标；1.12 下 8 主力 Lv12 降至 32,801（−28%）、Lv15 降至 51,453（−36%），
+//   配合投放提升后可在 90 天内推进到 Lv10~12。成本端是全系统杠杆，本轮单变量改动，已重写契约。
+export const UPGRADE_COST_GROWTH = 1.12;
 
-// 兵种等级上限：技能解锁轴（Lv.6/12 解锁紫色被动，Lv.18 解锁橙色主动）
-export const MAX_UNIT_LEVEL = 20;
+// 兵种等级上限：2026-12-01 生命周期方案二 20→12。
+// 原 Lv20 在 1.18 成本曲线下需 3,068 天（8.4 年），属幻影目标；Lv12 配合 1.12 曲线 +
+// 投放提升后可在 90 天内推进到。技能解锁轴同步前移到 Lv4/8/12（config/skills.json），
+// 满级恰好解锁全部 6 技能，Lv13~20 预留为后续版本高阶内容。
+export const MAX_UNIT_LEVEL = 12;
 
 // ==================== 战力压缩（2026-11 玩法改造 + 11-26 收益修正） ====================
 // 目标：顶级兵(Lv20 Q6) vs 一级兵(Lv1 Q1) 的战力比从 65~77 压到 2~2.5 倍，
@@ -34,11 +41,18 @@ export const MAX_UNIT_LEVEL = 20;
 // 2026-11-26 养成审查 M0-1（方案A 提收益）：0.07 → 0.30。
 // 旧值 0.07 把每级 0.08 的成长压成 0.0056，剑士 Lv1→20 花 9,863 星尘只换 +10.6% 攻击，
 // 每 1 战力成本从 Lv5 的 2 涨到 Lv20 的 29（×14.5），成本-收益曲线倒挂。
-// 新值 0.30 使剑士 Lv20 攻击 +45.6%（每 1 战力成本不再单调爆炸），成本端 UPGRADE_COST_GROWTH=1.18 保持不动。
-// 复算：满配 6兵Lv20 Q6 ≈ 3,180 战力（原 2,535）+ 建筑 540 + 科技 4,240 = 7,960。
-// 注意：0.30 是提收益方案的起点值，需实测战力带分布；若满配溢出王者带 >1.3 倍按验证契约回滚。
+// 新值 0.30 使剑士 Lv20 攻击 +45.6%（每 1 战力成本不再单调爆炸）；成本端 2026-12-01 由 1.18 调至 1.12（见上）。
+//
+// 2026-12-01 作用域修正（3个月生命周期方案 · 前提项）：
+// 历史 bug —— GROWTH_SCALE 是玩家/AI 共享的全局系数：玩家 Lv1 的 (level-1)=0 完全不吃收益，
+// 而 AI 基准等级 easy=3/normal=6/hard=10/nightmare=14 全部吃满 → 新手期净削弱
+// （埋点实测 fresh 胜率 36.7%→25.4%，easy/hard/nightmare 三档降幅 >10pp，触发 fail）。
+// 修正：拆成玩家侧/AI 侧两套系数。玩家保留 0.30（保住已确认的养成收益改善），
+// AI 回到 0.07（bug 前水平），由 PowerSystem.generateAiDeployment() 显式传入。
+// 该改动只拆作用域、不动数值力度，严禁通过等比调大/调小系数解决胜率问题。
 export const BASE_FLATTEN = 0.25;
-export const GROWTH_SCALE = 0.30;
+export const GROWTH_SCALE = 0.30;      // 玩家侧：局外养成收益系数
+export const GROWTH_SCALE_AI = 0.07;   // AI 侧：回到 0.07，修复新手期被共享系数反向强化的 bug
 
 // ==================== 兵种管理 ====================
 
@@ -64,7 +78,15 @@ export function getUnitArtIndex(unitId) {
  * @param {number} level - 兵种升级等级
  * @returns {{ name, icon, combatStyles, attackCoeff, hpCoeff, speedCoeff, special, level, skills }}
  */
-export function getUnitStats(unitId, level = 1) {
+/**
+ * @param {string} unitId - 兵种ID
+ * @param {number} level - 兵种等级
+ * @param {number} growthScale - 每级成长系数，玩家侧默认 GROWTH_SCALE=0.30；
+ *   AI 侧由 PowerSystem.generateAiDeployment 显式传 GROWTH_SCALE_AI=0.07（2026-12-01 作用域修正）
+ * @param {object} unlockLevelMap - 技能解锁轴映射，玩家侧默认 null（用配置轴 4/8/12）；
+ *   AI 侧传 AI_UNLOCK_LEVEL_MAP（旧轴 6/12/18），与成长系数同构拆分（2026-12-01）
+ */
+export function getUnitStats(unitId, level = 1, growthScale = GROWTH_SCALE, unlockLevelMap = null) {
   const config = ConfigLoader.get('deployables');
   const unitCfg = config?.units?.[unitId];
   if (!unitCfg) return null;
@@ -77,7 +99,7 @@ export function getUnitStats(unitId, level = 1) {
 
   // 2026-11 战力压缩：基础属性向 1.0 收敛 + 等级成长放缓（见文件头 BASE_FLATTEN/GROWTH_SCALE 注释）
   const flatten = (v) => 1 + (v - 1) * BASE_FLATTEN;
-  const scaleGrowth = (v) => v * GROWTH_SCALE;
+  const scaleGrowth = (v) => v * growthScale;
   const baseAtk = flatten(base.attackCoeff || 1.0);
   const baseHp = flatten(base.hpCoeff || 1.0);
   const perLvlAtk = scaleGrowth(statsPerLevel.attackCoeff || 0);
@@ -99,8 +121,8 @@ export function getUnitStats(unitId, level = 1) {
     productionSpeed: unitCfg.productionSpeed ?? 1.0,
     special: unitCfg.special ? { ...unitCfg.special } : null,
     level: lvl,
-    // 已解锁技能列表（蓝默认/紫Lv6,12/橙Lv18或品质≥5默认，由 SkillSystem 统一判定）
-    skills: SkillSystem.getUnitSkillList(unitId, lvl, quality),
+    // 已解锁技能列表（蓝默认/紫Lv4,8/橙Lv12或品质≥5默认，由 SkillSystem 统一判定；AI 侧走旧轴映射）
+    skills: SkillSystem.getUnitSkillList(unitId, lvl, quality, unlockLevelMap),
   };
 }
 

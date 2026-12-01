@@ -1,12 +1,12 @@
 // 测试: 战力压缩（2026-11 玩法改造 + 11-26 养成收益修正）
 // 覆盖:
-//   1. 【2026-11-26 契约重写】养成差距=核心爽点：顶级兵(Lv20) vs 基准兵(剑士Lv1)
+//   1. 【2026-12-01 契约重写】养成差距=核心爽点：顶级兵(Lv12 版本终点) vs 基准兵(剑士Lv1)
 //      属性积比值放宽到 [2, 6]（GROWTH_SCALE 0.07→0.30 后实算 4.63）。
 //      旧契约 [2,2.5] + "低阶兵 Lv1 ≥ 最强 Lv20 的 1/3" 已明确废弃——
 //      它把养成的正反馈压扁（剑士满级仅 +10.6% 攻击，成本收益倒挂），与长线养成目标冲突。
 //      新守卫改守真正该守的：同等级内榜首/榜尾有界（见测试1b），即低阶兵在同 laying 阶段不废。
 //   2. 品质倍率新表 1.0~1.18 生效（压缩前 1.0~2.3）
-//   3. 升级成本成长系数 1.18（压缩前 1.35）
+//   3. 升级成本成长系数 1.12（2026-12-01 方案二 1.18→1.12；压缩前 1.35）
 //   4. 远程不再无损全歼近战（先手削减 30%~60% 后走五档结算）
 //   5. 五档结算阈值收窄（1.35/1.06/0.94~1.06/0.74）
 const noop = () => {};
@@ -42,13 +42,13 @@ const { CombatSystem } = await import('../src/system/CombatSystem.js');
 const { MarchGroup } = await import('../src/entity/MarchGroup.js');
 
 // ============ 1. 养成差距 + 同级内有界 ============
-console.log('=== 测试1: 养成差距契约（顶级/基准 2~6，同级榜首榜尾有界）===');
+console.log('=== 测试1: 养成差距契约（Lv12顶级/基准 2~6，同级榜首榜尾有界）===');
 {
   const units = Object.keys(ConfigLoader.get('deployables').units);
   let best = null, worstLv1 = null, worstLv20 = null, bestLv1 = null, bestLv20 = null;
   for (const id of units) {
     const u1 = getUnitStats(id, 1);
-    const u20 = getUnitStats(id, 20);
+    const u20 = getUnitStats(id, 12);  // 2026-12-01：版本终点 Lv20→Lv12
     const p1 = u1.attackCoeff * u1.hpCoeff;
     const p20 = u20.attackCoeff * u20.hpCoeff;
     if (!best || p20 > best.p) best = { id, p: p20, q: u20.quality };
@@ -70,7 +70,7 @@ console.log('=== 测试1: 养成差距契约（顶级/基准 2~6，同级榜首�
   const ratioLv20 = bestLv20.p / worstLv20.p;
   console.log(`  同级榜首/榜尾: Lv1=${ratioLv1.toFixed(2)} (${bestLv1.id}/${worstLv1.id})  Lv20=${ratioLv20.toFixed(2)} (${bestLv20.id}/${worstLv20.id})`);
   assert(ratioLv1 <= 3.0, `Lv1 榜首/榜尾 = ${ratioLv1.toFixed(2)} ≤ 3.0（新兵阶段无废兵）`);
-  assert(ratioLv20 <= 7.0, `Lv20 榜首/榜尾 = ${ratioLv20.toFixed(2)} ≤ 7.0（满级阶段差距有界，低阶兵仍可用）`);
+  assert(ratioLv20 <= 7.0, `Lv12 榜首/榜尾 = ${ratioLv20.toFixed(2)} ≤ 7.0（满级阶段差距有界，低阶兵仍可用）`);
 }
 
 // ============ 2. 品质倍率新表 ============
@@ -80,14 +80,14 @@ console.log('=== 测试2: 品质倍率压缩（1.0~1.18） ===');
   const mults = tiers.map(t => t.multiplier);
   const expect = [1.0, 1.04, 1.07, 1.10, 1.14, 1.18];
   assert(JSON.stringify(mults) === JSON.stringify(expect), `品质倍率表 = ${mults.join('/')}（压缩前 1.0/1.15/1.35/1.6/1.9/2.3）`);
-  const red = getUnitStats('war_titan', 20).qualityMultiplier;
+  const red = getUnitStats('war_titan', 12).qualityMultiplier;
   assert(Math.abs(red - 1.18) < 1e-9, `红品质实际生效倍率 = ${red}`);
 }
 
 // ============ 3. 升级成本成长 ============
-console.log('=== 测试3: 升级成本曲线（1.18） ===');
+console.log('=== 测试3: 升级成本曲线（1.12） ===');
 {
-  assert(Math.abs(UPGRADE_COST_GROWTH - 1.18) < 1e-9, `UPGRADE_COST_GROWTH = ${UPGRADE_COST_GROWTH}（压缩前 1.35）`);
+  assert(Math.abs(UPGRADE_COST_GROWTH - 1.12) < 1e-9, `UPGRADE_COST_GROWTH = ${UPGRADE_COST_GROWTH}（方案二 1.18→1.12；压缩前 1.35）`);
 }
 
 // ============ 4. 远程先手压制（不再无损） ============

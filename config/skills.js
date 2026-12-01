@@ -5,14 +5,14 @@
  * 微信小游戏专用: require('../../config/skills.js') 即可加载
  */
 module.exports = {
-  "_doc": "兵种技能配置表（由 tools/gen-skills.mjs 确定性生成，勿手改——改生成脚本后重跑）\n结构：每个兵种 6 技能 = 蓝色被动×3(默认解锁) + 紫色被动×2(Lv6/Lv12解锁) + 橙色主动×1(Lv18解锁)\n品质对应：3=稀有(蓝) 4=史诗(紫) 5=传说(橙)；主动技能战斗中冷却到了自动定时释放\n玩家兵种解锁：蓝默认 / 紫 Lv.6、Lv.12 / 橙 Lv.18（兵种品质≥5 默认解锁橙色主动）\n敌方种族单位解锁（按AI难度档位）：easy=仅蓝色 / normal=+紫1 / hard=+紫2 / nightmare=全解锁\nunits: 玩家兵种（key=deployables.json unitId）；raceUnits: 敌方种族单位（key=种族_兵营等级）",
+  "_doc": "兵种技能配置表（由 tools/gen-skills.mjs 确定性生成，勿手改——改生成脚本后重跑）\n结构：每个兵种 6 技能 = 蓝色被动×3(默认解锁) + 紫色被动×2(Lv4/Lv8解锁) + 橙色主动×1(Lv12解锁)\n品质对应：3=稀有(蓝) 4=史诗(紫) 5=传说(橙)；主动技能战斗中冷却到了自动定时释放\n玩家兵种解锁：蓝默认 / 紫 Lv.4、Lv.8 / 橙 Lv.12（兵种品质≥5 默认解锁橙色主动）\n敌方种族单位解锁（按AI难度档位）：easy=仅蓝色 / normal=+紫1 / hard=+紫2 / nightmare=全解锁\nunits: 玩家兵种（key=deployables.json unitId）；raceUnits: 敌方种族单位（key=种族_兵营等级）",
   "unlockRules": {
-    "maxUnitLevel": 20,
+    "maxUnitLevel": 12,
     "orangeQualityAutoUnlock": 5,
     "unlockLevels": {
-      "purple1": 6,
-      "purple2": 12,
-      "orange": 18
+      "purple1": 4,
+      "purple2": 8,
+      "orange": 12
     }
   },
   "enemyDifficultyTiers": {
@@ -60,7 +60,7 @@ module.exports = {
         "kind": "passive",
         "type": "attack_bonus",
         "value": 0.12,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：攻击力加成 +12%"
       },
       {
@@ -70,7 +70,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_bonus",
         "value": 0.12,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：伤害加成 +12%"
       },
       {
@@ -82,7 +82,7 @@ module.exports = {
         "cooldown": 20,
         "power": 0.55,
         "cap": 0.35,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：对最近的敌方队伍造成 55% 自身战力的爆发伤害（每20秒自动释放，最多消灭35%兵力）"
       }
     ],
@@ -124,7 +124,7 @@ module.exports = {
         "kind": "passive",
         "type": "crit_bonus",
         "value": 0.1,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：暴击率 +10%"
       },
       {
@@ -134,7 +134,7 @@ module.exports = {
         "kind": "passive",
         "type": "armor_pierce",
         "value": 0.5,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：无视目标 50% 护甲"
       },
       {
@@ -148,7 +148,7 @@ module.exports = {
         "cap": 0.2,
         "length": 4,
         "width": 1.2,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：向敌方阵地方向贯穿 4 格直线上所有敌方队伍，各造成 30% 战力伤害（每24秒自动释放）"
       }
     ],
@@ -190,7 +190,7 @@ module.exports = {
         "kind": "passive",
         "type": "attack_bonus",
         "value": 0.12,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：攻击力加成 +12%"
       },
       {
@@ -200,7 +200,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_bonus",
         "value": 0.12,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：伤害加成 +12%"
       },
       {
@@ -214,7 +214,7 @@ module.exports = {
         "cap": 0.2,
         "length": 4,
         "width": 1.2,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：向敌方阵地方向贯穿 4 格直线上所有敌方队伍，各造成 30% 战力伤害（每24秒自动释放）"
       }
     ],
@@ -256,7 +256,7 @@ module.exports = {
         "kind": "passive",
         "type": "armor_pierce",
         "value": 0.5,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：无视目标 50% 护甲"
       },
       {
@@ -266,7 +266,7 @@ module.exports = {
         "kind": "passive",
         "type": "crit_bonus",
         "value": 0.1,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：暴击率 +10%"
       },
       {
@@ -280,7 +280,7 @@ module.exports = {
         "cap": 0.2,
         "range": 6,
         "width": 0.8,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：向敌方阵地发射 6 格射线的毁灭光束，命中直线上所有敌方队伍（每22秒自动释放）"
       }
     ],
@@ -322,7 +322,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_bonus",
         "value": 0.12,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：伤害加成 +12%"
       },
       {
@@ -332,7 +332,7 @@ module.exports = {
         "kind": "passive",
         "type": "attack_bonus",
         "value": 0.12,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：攻击力加成 +12%"
       },
       {
@@ -344,7 +344,7 @@ module.exports = {
         "cooldown": 20,
         "power": 0.55,
         "cap": 0.35,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：对最近的敌方队伍造成 55% 自身战力的爆发伤害（每20秒自动释放，最多消灭35%兵力）"
       }
     ],
@@ -386,7 +386,7 @@ module.exports = {
         "kind": "passive",
         "type": "armor_pierce",
         "value": 0.5,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：无视目标 50% 护甲"
       },
       {
@@ -396,7 +396,7 @@ module.exports = {
         "kind": "passive",
         "type": "crit_damage",
         "value": 0.3,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：暴击伤害 +30%"
       },
       {
@@ -408,7 +408,7 @@ module.exports = {
         "cooldown": 18,
         "speedMult": 3,
         "duration": 3,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：行军速度提升至 3 倍持续 3 秒，快速突进战场（每18秒自动释放）"
       }
     ],
@@ -450,7 +450,7 @@ module.exports = {
         "kind": "passive",
         "type": "spell_damage",
         "value": 0.2,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：法术伤害加成 +20%"
       },
       {
@@ -460,7 +460,7 @@ module.exports = {
         "kind": "passive",
         "type": "crit_bonus",
         "value": 0.1,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：暴击率 +10%"
       },
       {
@@ -473,7 +473,7 @@ module.exports = {
         "power": 0.35,
         "radius": 2.5,
         "cap": 0.18,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：对 2.5 格内所有敌方队伍各造成 35% 自身战力的范围伤害（每26秒自动释放）"
       }
     ],
@@ -515,7 +515,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_bonus",
         "value": 0.12,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：伤害加成 +12%"
       },
       {
@@ -525,7 +525,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_reflect",
         "value": 0.2,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：反弹 20% 受到的伤害"
       },
       {
@@ -539,7 +539,7 @@ module.exports = {
         "cap": 0.2,
         "length": 4,
         "width": 1.2,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：向敌方阵地方向贯穿 4 格直线上所有敌方队伍，各造成 30% 战力伤害（每24秒自动释放）"
       }
     ],
@@ -581,7 +581,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_bonus",
         "value": 0.12,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：伤害加成 +12%"
       },
       {
@@ -591,7 +591,7 @@ module.exports = {
         "kind": "passive",
         "type": "attack_bonus",
         "value": 0.12,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：攻击力加成 +12%"
       },
       {
@@ -605,7 +605,7 @@ module.exports = {
         "cap": 0.2,
         "length": 4,
         "width": 1.2,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：向敌方阵地方向贯穿 4 格直线上所有敌方队伍，各造成 30% 战力伤害（每24秒自动释放）"
       }
     ],
@@ -647,7 +647,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_bonus",
         "value": 0.12,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：伤害加成 +12%"
       },
       {
@@ -657,7 +657,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_reflect",
         "value": 0.2,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：反弹 20% 受到的伤害"
       },
       {
@@ -669,7 +669,7 @@ module.exports = {
         "cooldown": 25,
         "duration": 4,
         "radius": 3,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：嘲讽 3 格内敌方队伍 4 秒，强制其攻击本队（每25秒自动释放）"
       }
     ],
@@ -711,7 +711,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_reflect",
         "value": 0.2,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：反弹 20% 受到的伤害"
       },
       {
@@ -721,7 +721,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_bonus",
         "value": 0.12,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：伤害加成 +12%"
       },
       {
@@ -733,7 +733,7 @@ module.exports = {
         "cooldown": 20,
         "power": 0.55,
         "cap": 0.35,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：对最近的敌方队伍造成 55% 自身战力的爆发伤害（每20秒自动释放，最多消灭35%兵力）"
       }
     ],
@@ -775,7 +775,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_reflect",
         "value": 0.2,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：反弹 20% 受到的伤害"
       },
       {
@@ -785,7 +785,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_bonus",
         "value": 0.12,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：伤害加成 +12%"
       },
       {
@@ -797,7 +797,7 @@ module.exports = {
         "cooldown": 18,
         "speedMult": 3,
         "duration": 3,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：行军速度提升至 3 倍持续 3 秒，快速突进战场（每18秒自动释放）"
       }
     ],
@@ -839,7 +839,7 @@ module.exports = {
         "kind": "passive",
         "type": "armor_pierce",
         "value": 0.5,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：无视目标 50% 护甲"
       },
       {
@@ -849,7 +849,7 @@ module.exports = {
         "kind": "passive",
         "type": "crit_bonus",
         "value": 0.1,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：暴击率 +10%"
       },
       {
@@ -863,7 +863,7 @@ module.exports = {
         "cap": 0.2,
         "length": 4,
         "width": 1.2,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：向敌方阵地方向贯穿 4 格直线上所有敌方队伍，各造成 30% 战力伤害（每24秒自动释放）"
       }
     ],
@@ -905,7 +905,7 @@ module.exports = {
         "kind": "passive",
         "type": "spell_damage",
         "value": 0.2,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：法术伤害加成 +20%"
       },
       {
@@ -915,7 +915,7 @@ module.exports = {
         "kind": "passive",
         "type": "crit_damage",
         "value": 0.3,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：暴击伤害 +30%"
       },
       {
@@ -929,7 +929,7 @@ module.exports = {
         "cap": 0.2,
         "length": 4,
         "width": 1.2,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：向敌方阵地方向贯穿 4 格直线上所有敌方队伍，各造成 30% 战力伤害（每24秒自动释放）"
       }
     ],
@@ -971,7 +971,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_bonus",
         "value": 0.12,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：伤害加成 +12%"
       },
       {
@@ -981,7 +981,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_reduction",
         "value": 0.1,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：受到伤害减少 10%"
       },
       {
@@ -993,7 +993,7 @@ module.exports = {
         "cooldown": 20,
         "power": 0.55,
         "cap": 0.35,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：对最近的敌方队伍造成 55% 自身战力的爆发伤害（每20秒自动释放，最多消灭35%兵力）"
       }
     ],
@@ -1035,7 +1035,7 @@ module.exports = {
         "kind": "passive",
         "type": "attack_bonus",
         "value": 0.12,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：攻击力加成 +12%"
       },
       {
@@ -1045,7 +1045,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_bonus",
         "value": 0.12,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：伤害加成 +12%"
       },
       {
@@ -1057,7 +1057,7 @@ module.exports = {
         "cooldown": 20,
         "power": 0.55,
         "cap": 0.35,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：对最近的敌方队伍造成 55% 自身战力的爆发伤害（每20秒自动释放，最多消灭35%兵力）"
       }
     ],
@@ -1099,7 +1099,7 @@ module.exports = {
         "kind": "passive",
         "type": "crit_bonus",
         "value": 0.1,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：暴击率 +10%"
       },
       {
@@ -1109,7 +1109,7 @@ module.exports = {
         "kind": "passive",
         "type": "armor_pierce",
         "value": 0.5,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：无视目标 50% 护甲"
       },
       {
@@ -1121,7 +1121,7 @@ module.exports = {
         "cooldown": 18,
         "speedMult": 3,
         "duration": 3,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：行军速度提升至 3 倍持续 3 秒，快速突进战场（每18秒自动释放）"
       }
     ],
@@ -1163,7 +1163,7 @@ module.exports = {
         "kind": "passive",
         "type": "armor_pierce",
         "value": 0.5,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：无视目标 50% 护甲"
       },
       {
@@ -1173,7 +1173,7 @@ module.exports = {
         "kind": "passive",
         "type": "crit_bonus",
         "value": 0.1,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：暴击率 +10%"
       },
       {
@@ -1187,7 +1187,7 @@ module.exports = {
         "cap": 0.2,
         "length": 4,
         "width": 1.2,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：向敌方阵地方向贯穿 4 格直线上所有敌方队伍，各造成 30% 战力伤害（每24秒自动释放）"
       }
     ],
@@ -1229,7 +1229,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_bonus",
         "value": 0.12,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：伤害加成 +12%"
       },
       {
@@ -1239,7 +1239,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_reduction",
         "value": 0.1,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：受到伤害减少 10%"
       },
       {
@@ -1251,7 +1251,7 @@ module.exports = {
         "cooldown": 30,
         "ratio": 0.25,
         "maxWarriors": 30,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：召唤一支相当于本队 25% 兵力的援军（上限30人，每30秒自动释放）"
       }
     ],
@@ -1293,7 +1293,7 @@ module.exports = {
         "kind": "passive",
         "type": "crit_bonus",
         "value": 0.1,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：暴击率 +10%"
       },
       {
@@ -1303,7 +1303,7 @@ module.exports = {
         "kind": "passive",
         "type": "armor_pierce",
         "value": 0.5,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：无视目标 50% 护甲"
       },
       {
@@ -1317,7 +1317,7 @@ module.exports = {
         "cap": 0.2,
         "range": 6,
         "width": 0.8,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：向敌方阵地发射 6 格射线的毁灭光束，命中直线上所有敌方队伍（每22秒自动释放）"
       }
     ],
@@ -1359,7 +1359,7 @@ module.exports = {
         "kind": "passive",
         "type": "spell_damage",
         "value": 0.2,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：法术伤害加成 +20%"
       },
       {
@@ -1369,7 +1369,7 @@ module.exports = {
         "kind": "passive",
         "type": "crit_damage",
         "value": 0.3,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：暴击伤害 +30%"
       },
       {
@@ -1383,7 +1383,7 @@ module.exports = {
         "cap": 0.2,
         "length": 4,
         "width": 1.2,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：向敌方阵地方向贯穿 4 格直线上所有敌方队伍，各造成 30% 战力伤害（每24秒自动释放）"
       }
     ],
@@ -1425,7 +1425,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_reflect",
         "value": 0.2,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：反弹 20% 受到的伤害"
       },
       {
@@ -1435,7 +1435,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_bonus",
         "value": 0.12,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：伤害加成 +12%"
       },
       {
@@ -1447,7 +1447,7 @@ module.exports = {
         "cooldown": 25,
         "duration": 4,
         "radius": 3,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：嘲讽 3 格内敌方队伍 4 秒，强制其攻击本队（每25秒自动释放）"
       }
     ],
@@ -1489,7 +1489,7 @@ module.exports = {
         "kind": "passive",
         "type": "attack_bonus",
         "value": 0.12,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：攻击力加成 +12%"
       },
       {
@@ -1499,7 +1499,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_bonus",
         "value": 0.12,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：伤害加成 +12%"
       },
       {
@@ -1511,7 +1511,7 @@ module.exports = {
         "cooldown": 20,
         "power": 0.55,
         "cap": 0.35,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：对最近的敌方队伍造成 55% 自身战力的爆发伤害（每20秒自动释放，最多消灭35%兵力）"
       }
     ],
@@ -1553,7 +1553,7 @@ module.exports = {
         "kind": "passive",
         "type": "armor_pierce",
         "value": 0.5,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：无视目标 50% 护甲"
       },
       {
@@ -1563,7 +1563,7 @@ module.exports = {
         "kind": "passive",
         "type": "execute_bonus",
         "value": 0.4,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：残血(≤50%)时攻击 +40%"
       },
       {
@@ -1577,7 +1577,7 @@ module.exports = {
         "cap": 0.2,
         "range": 6,
         "width": 0.8,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：向敌方阵地发射 6 格射线的毁灭光束，命中直线上所有敌方队伍（每22秒自动释放）"
       }
     ],
@@ -1619,7 +1619,7 @@ module.exports = {
         "kind": "passive",
         "type": "crit_bonus",
         "value": 0.1,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：暴击率 +10%"
       },
       {
@@ -1629,7 +1629,7 @@ module.exports = {
         "kind": "passive",
         "type": "splash",
         "value": 0.3,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：溅射伤害 +30%"
       },
       {
@@ -1641,7 +1641,7 @@ module.exports = {
         "cooldown": 30,
         "ratio": 0.25,
         "maxWarriors": 30,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：召唤一支相当于本队 25% 兵力的援军（上限30人，每30秒自动释放）"
       }
     ],
@@ -1683,7 +1683,7 @@ module.exports = {
         "kind": "passive",
         "type": "attack_bonus",
         "value": 0.12,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：攻击力加成 +12%"
       },
       {
@@ -1693,7 +1693,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_bonus",
         "value": 0.12,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：伤害加成 +12%"
       },
       {
@@ -1705,7 +1705,7 @@ module.exports = {
         "cooldown": 18,
         "speedMult": 3,
         "duration": 3,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：行军速度提升至 3 倍持续 3 秒，快速突进战场（每18秒自动释放）"
       }
     ],
@@ -1747,7 +1747,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_bonus",
         "value": 0.12,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：伤害加成 +12%"
       },
       {
@@ -1757,7 +1757,7 @@ module.exports = {
         "kind": "passive",
         "type": "attack_bonus",
         "value": 0.12,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：攻击力加成 +12%"
       },
       {
@@ -1769,7 +1769,7 @@ module.exports = {
         "cooldown": 20,
         "power": 0.55,
         "cap": 0.35,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：对最近的敌方队伍造成 55% 自身战力的爆发伤害（每20秒自动释放，最多消灭35%兵力）"
       }
     ],
@@ -1811,7 +1811,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_reflect",
         "value": 0.2,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：反弹 20% 受到的伤害"
       },
       {
@@ -1821,7 +1821,7 @@ module.exports = {
         "kind": "passive",
         "type": "attack_bonus",
         "value": 0.12,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：攻击力加成 +12%"
       },
       {
@@ -1833,7 +1833,7 @@ module.exports = {
         "cooldown": 20,
         "power": 0.55,
         "cap": 0.35,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：对最近的敌方队伍造成 55% 自身战力的爆发伤害（每20秒自动释放，最多消灭35%兵力）"
       }
     ],
@@ -1875,7 +1875,7 @@ module.exports = {
         "kind": "passive",
         "type": "crit_bonus",
         "value": 0.1,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：暴击率 +10%"
       },
       {
@@ -1885,7 +1885,7 @@ module.exports = {
         "kind": "passive",
         "type": "spell_damage",
         "value": 0.2,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：法术伤害加成 +20%"
       },
       {
@@ -1897,7 +1897,7 @@ module.exports = {
         "cooldown": 30,
         "ratio": 0.25,
         "maxWarriors": 30,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：召唤一支相当于本队 25% 兵力的援军（上限30人，每30秒自动释放）"
       }
     ],
@@ -1939,7 +1939,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_bonus",
         "value": 0.12,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：伤害加成 +12%"
       },
       {
@@ -1949,7 +1949,7 @@ module.exports = {
         "kind": "passive",
         "type": "attack_bonus",
         "value": 0.12,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：攻击力加成 +12%"
       },
       {
@@ -1961,7 +1961,7 @@ module.exports = {
         "cooldown": 25,
         "duration": 4,
         "radius": 3,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：嘲讽 3 格内敌方队伍 4 秒，强制其攻击本队（每25秒自动释放）"
       }
     ],
@@ -2003,7 +2003,7 @@ module.exports = {
         "kind": "passive",
         "type": "crit_damage",
         "value": 0.3,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：暴击伤害 +30%"
       },
       {
@@ -2013,7 +2013,7 @@ module.exports = {
         "kind": "passive",
         "type": "spell_damage",
         "value": 0.2,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：法术伤害加成 +20%"
       },
       {
@@ -2026,7 +2026,7 @@ module.exports = {
         "power": 0.35,
         "radius": 2.5,
         "cap": 0.18,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：对 2.5 格内所有敌方队伍各造成 35% 自身战力的范围伤害（每26秒自动释放）"
       }
     ],
@@ -2068,7 +2068,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_bonus",
         "value": 0.12,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：伤害加成 +12%"
       },
       {
@@ -2078,7 +2078,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_reflect",
         "value": 0.2,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：反弹 20% 受到的伤害"
       },
       {
@@ -2090,7 +2090,7 @@ module.exports = {
         "cooldown": 18,
         "speedMult": 3,
         "duration": 3,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：行军速度提升至 3 倍持续 3 秒，快速突进战场（每18秒自动释放）"
       }
     ],
@@ -2132,7 +2132,7 @@ module.exports = {
         "kind": "passive",
         "type": "attack_bonus",
         "value": 0.12,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：攻击力加成 +12%"
       },
       {
@@ -2142,7 +2142,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_reflect",
         "value": 0.2,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：反弹 20% 受到的伤害"
       },
       {
@@ -2154,7 +2154,7 @@ module.exports = {
         "cooldown": 20,
         "power": 0.55,
         "cap": 0.35,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：对最近的敌方队伍造成 55% 自身战力的爆发伤害（每20秒自动释放，最多消灭35%兵力）"
       }
     ],
@@ -2196,7 +2196,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_bonus",
         "value": 0.12,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：伤害加成 +12%"
       },
       {
@@ -2206,7 +2206,7 @@ module.exports = {
         "kind": "passive",
         "type": "attack_bonus",
         "value": 0.12,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：攻击力加成 +12%"
       },
       {
@@ -2218,7 +2218,7 @@ module.exports = {
         "cooldown": 25,
         "duration": 4,
         "radius": 3,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：嘲讽 3 格内敌方队伍 4 秒，强制其攻击本队（每25秒自动释放）"
       }
     ],
@@ -2260,7 +2260,7 @@ module.exports = {
         "kind": "passive",
         "type": "spell_damage",
         "value": 0.2,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：法术伤害加成 +20%"
       },
       {
@@ -2270,7 +2270,7 @@ module.exports = {
         "kind": "passive",
         "type": "crit_bonus",
         "value": 0.1,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：暴击率 +10%"
       },
       {
@@ -2284,7 +2284,7 @@ module.exports = {
         "cap": 0.2,
         "range": 6,
         "width": 0.8,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：向敌方阵地发射 6 格射线的毁灭光束，命中直线上所有敌方队伍（每22秒自动释放）"
       }
     ],
@@ -2326,7 +2326,7 @@ module.exports = {
         "kind": "passive",
         "type": "attack_bonus",
         "value": 0.12,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：攻击力加成 +12%"
       },
       {
@@ -2336,7 +2336,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_reflect",
         "value": 0.2,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：反弹 20% 受到的伤害"
       },
       {
@@ -2348,7 +2348,7 @@ module.exports = {
         "cooldown": 18,
         "speedMult": 3,
         "duration": 3,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：行军速度提升至 3 倍持续 3 秒，快速突进战场（每18秒自动释放）"
       }
     ],
@@ -2390,7 +2390,7 @@ module.exports = {
         "kind": "passive",
         "type": "crit_damage",
         "value": 0.3,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：暴击伤害 +30%"
       },
       {
@@ -2400,7 +2400,7 @@ module.exports = {
         "kind": "passive",
         "type": "spell_damage",
         "value": 0.2,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：法术伤害加成 +20%"
       },
       {
@@ -2412,7 +2412,7 @@ module.exports = {
         "cooldown": 20,
         "power": 0.55,
         "cap": 0.35,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：对最近的敌方队伍造成 55% 自身战力的爆发伤害（每20秒自动释放，最多消灭35%兵力）"
       }
     ],
@@ -2454,7 +2454,7 @@ module.exports = {
         "kind": "passive",
         "type": "attack_bonus",
         "value": 0.12,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：攻击力加成 +12%"
       },
       {
@@ -2464,7 +2464,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_bonus",
         "value": 0.12,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：伤害加成 +12%"
       },
       {
@@ -2476,7 +2476,7 @@ module.exports = {
         "cooldown": 30,
         "ratio": 0.25,
         "maxWarriors": 30,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：召唤一支相当于本队 25% 兵力的援军（上限30人，每30秒自动释放）"
       }
     ],
@@ -2518,7 +2518,7 @@ module.exports = {
         "kind": "passive",
         "type": "attack_bonus",
         "value": 0.12,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：攻击力加成 +12%"
       },
       {
@@ -2528,7 +2528,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_reduction",
         "value": 0.1,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：受到伤害减少 10%"
       },
       {
@@ -2542,7 +2542,7 @@ module.exports = {
         "cap": 0.2,
         "length": 4,
         "width": 1.2,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：向敌方阵地方向贯穿 4 格直线上所有敌方队伍，各造成 30% 战力伤害（每24秒自动释放）"
       }
     ],
@@ -2584,7 +2584,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_reflect",
         "value": 0.2,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：反弹 20% 受到的伤害"
       },
       {
@@ -2594,7 +2594,7 @@ module.exports = {
         "kind": "passive",
         "type": "attack_bonus",
         "value": 0.12,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：攻击力加成 +12%"
       },
       {
@@ -2606,7 +2606,7 @@ module.exports = {
         "cooldown": 25,
         "duration": 4,
         "radius": 3,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：嘲讽 3 格内敌方队伍 4 秒，强制其攻击本队（每25秒自动释放）"
       }
     ]
@@ -2650,7 +2650,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_bonus",
         "value": 0.12,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：伤害加成 +12%"
       },
       {
@@ -2660,7 +2660,7 @@ module.exports = {
         "kind": "passive",
         "type": "attack_bonus",
         "value": 0.12,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：攻击力加成 +12%"
       },
       {
@@ -2672,7 +2672,7 @@ module.exports = {
         "cooldown": 25,
         "duration": 4,
         "radius": 3,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：嘲讽 3 格内敌方队伍 4 秒，强制其攻击本队（每25秒自动释放）"
       }
     ],
@@ -2714,7 +2714,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_bonus",
         "value": 0.12,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：伤害加成 +12%"
       },
       {
@@ -2724,7 +2724,7 @@ module.exports = {
         "kind": "passive",
         "type": "attack_bonus",
         "value": 0.12,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：攻击力加成 +12%"
       },
       {
@@ -2736,7 +2736,7 @@ module.exports = {
         "cooldown": 18,
         "speedMult": 3,
         "duration": 3,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：行军速度提升至 3 倍持续 3 秒，快速突进战场（每18秒自动释放）"
       }
     ],
@@ -2778,7 +2778,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_reflect",
         "value": 0.2,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：反弹 20% 受到的伤害"
       },
       {
@@ -2788,7 +2788,7 @@ module.exports = {
         "kind": "passive",
         "type": "attack_bonus",
         "value": 0.12,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：攻击力加成 +12%"
       },
       {
@@ -2800,7 +2800,7 @@ module.exports = {
         "cooldown": 30,
         "ratio": 0.25,
         "maxWarriors": 30,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：召唤一支相当于本队 25% 兵力的援军（上限30人，每30秒自动释放）"
       }
     ],
@@ -2842,7 +2842,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_bonus",
         "value": 0.12,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：伤害加成 +12%"
       },
       {
@@ -2852,7 +2852,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_reflect",
         "value": 0.2,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：反弹 20% 受到的伤害"
       },
       {
@@ -2864,7 +2864,7 @@ module.exports = {
         "cooldown": 18,
         "speedMult": 3,
         "duration": 3,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：行军速度提升至 3 倍持续 3 秒，快速突进战场（每18秒自动释放）"
       }
     ],
@@ -2906,7 +2906,7 @@ module.exports = {
         "kind": "passive",
         "type": "attack_bonus",
         "value": 0.12,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：攻击力加成 +12%"
       },
       {
@@ -2916,7 +2916,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_reduction",
         "value": 0.1,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：受到伤害减少 10%"
       },
       {
@@ -2928,7 +2928,7 @@ module.exports = {
         "cooldown": 18,
         "speedMult": 3,
         "duration": 3,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：行军速度提升至 3 倍持续 3 秒，快速突进战场（每18秒自动释放）"
       }
     ],
@@ -2970,7 +2970,7 @@ module.exports = {
         "kind": "passive",
         "type": "attack_bonus",
         "value": 0.12,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：攻击力加成 +12%"
       },
       {
@@ -2980,7 +2980,7 @@ module.exports = {
         "kind": "passive",
         "type": "crit_damage",
         "value": 0.3,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：暴击伤害 +30%"
       },
       {
@@ -2994,7 +2994,7 @@ module.exports = {
         "cap": 0.2,
         "length": 4,
         "width": 1.2,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：向敌方阵地方向贯穿 4 格直线上所有敌方队伍，各造成 30% 战力伤害（每24秒自动释放）"
       }
     ],
@@ -3036,7 +3036,7 @@ module.exports = {
         "kind": "passive",
         "type": "attack_bonus",
         "value": 0.12,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：攻击力加成 +12%"
       },
       {
@@ -3046,7 +3046,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_reduction",
         "value": 0.1,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：受到伤害减少 10%"
       },
       {
@@ -3058,7 +3058,7 @@ module.exports = {
         "cooldown": 30,
         "ratio": 0.25,
         "maxWarriors": 30,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：召唤一支相当于本队 25% 兵力的援军（上限30人，每30秒自动释放）"
       }
     ],
@@ -3100,7 +3100,7 @@ module.exports = {
         "kind": "passive",
         "type": "attack_bonus",
         "value": 0.12,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：攻击力加成 +12%"
       },
       {
@@ -3110,7 +3110,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_reduction",
         "value": 0.1,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：受到伤害减少 10%"
       },
       {
@@ -3122,7 +3122,7 @@ module.exports = {
         "cooldown": 30,
         "ratio": 0.25,
         "maxWarriors": 30,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：召唤一支相当于本队 25% 兵力的援军（上限30人，每30秒自动释放）"
       }
     ],
@@ -3164,7 +3164,7 @@ module.exports = {
         "kind": "passive",
         "type": "attack_bonus",
         "value": 0.12,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：攻击力加成 +12%"
       },
       {
@@ -3174,7 +3174,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_reflect",
         "value": 0.2,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：反弹 20% 受到的伤害"
       },
       {
@@ -3186,7 +3186,7 @@ module.exports = {
         "cooldown": 30,
         "ratio": 0.25,
         "maxWarriors": 30,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：召唤一支相当于本队 25% 兵力的援军（上限30人，每30秒自动释放）"
       }
     ],
@@ -3228,7 +3228,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_reflect",
         "value": 0.2,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：反弹 20% 受到的伤害"
       },
       {
@@ -3238,7 +3238,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_reduction",
         "value": 0.1,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：受到伤害减少 10%"
       },
       {
@@ -3252,7 +3252,7 @@ module.exports = {
         "cap": 0.2,
         "length": 4,
         "width": 1.2,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：向敌方阵地方向贯穿 4 格直线上所有敌方队伍，各造成 30% 战力伤害（每24秒自动释放）"
       }
     ],
@@ -3294,7 +3294,7 @@ module.exports = {
         "kind": "passive",
         "type": "crit_bonus",
         "value": 0.1,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：暴击率 +10%"
       },
       {
@@ -3304,7 +3304,7 @@ module.exports = {
         "kind": "passive",
         "type": "spell_damage",
         "value": 0.2,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：法术伤害加成 +20%"
       },
       {
@@ -3316,7 +3316,7 @@ module.exports = {
         "cooldown": 30,
         "ratio": 0.25,
         "maxWarriors": 30,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：召唤一支相当于本队 25% 兵力的援军（上限30人，每30秒自动释放）"
       }
     ],
@@ -3358,7 +3358,7 @@ module.exports = {
         "kind": "passive",
         "type": "spell_damage",
         "value": 0.2,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：法术伤害加成 +20%"
       },
       {
@@ -3368,7 +3368,7 @@ module.exports = {
         "kind": "passive",
         "type": "crit_bonus",
         "value": 0.1,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：暴击率 +10%"
       },
       {
@@ -3381,7 +3381,7 @@ module.exports = {
         "power": 0.35,
         "radius": 2.5,
         "cap": 0.18,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：对 2.5 格内所有敌方队伍各造成 35% 自身战力的范围伤害（每26秒自动释放）"
       }
     ],
@@ -3423,7 +3423,7 @@ module.exports = {
         "kind": "passive",
         "type": "attack_bonus",
         "value": 0.12,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：攻击力加成 +12%"
       },
       {
@@ -3433,7 +3433,7 @@ module.exports = {
         "kind": "passive",
         "type": "crit_bonus",
         "value": 0.1,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：暴击率 +10%"
       },
       {
@@ -3445,7 +3445,7 @@ module.exports = {
         "cooldown": 20,
         "power": 0.55,
         "cap": 0.35,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：对最近的敌方队伍造成 55% 自身战力的爆发伤害（每20秒自动释放，最多消灭35%兵力）"
       }
     ],
@@ -3487,7 +3487,7 @@ module.exports = {
         "kind": "passive",
         "type": "armor_pierce",
         "value": 0.5,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：无视目标 50% 护甲"
       },
       {
@@ -3497,7 +3497,7 @@ module.exports = {
         "kind": "passive",
         "type": "crit_bonus",
         "value": 0.1,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：暴击率 +10%"
       },
       {
@@ -3511,7 +3511,7 @@ module.exports = {
         "cap": 0.2,
         "length": 4,
         "width": 1.2,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：向敌方阵地方向贯穿 4 格直线上所有敌方队伍，各造成 30% 战力伤害（每24秒自动释放）"
       }
     ],
@@ -3553,7 +3553,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_reflect",
         "value": 0.2,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：反弹 20% 受到的伤害"
       },
       {
@@ -3563,7 +3563,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_reduction",
         "value": 0.1,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：受到伤害减少 10%"
       },
       {
@@ -3575,7 +3575,7 @@ module.exports = {
         "cooldown": 20,
         "power": 0.55,
         "cap": 0.35,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：对最近的敌方队伍造成 55% 自身战力的爆发伤害（每20秒自动释放，最多消灭35%兵力）"
       }
     ],
@@ -3617,7 +3617,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_reflect",
         "value": 0.2,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：反弹 20% 受到的伤害"
       },
       {
@@ -3627,7 +3627,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_bonus",
         "value": 0.12,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：伤害加成 +12%"
       },
       {
@@ -3639,7 +3639,7 @@ module.exports = {
         "cooldown": 25,
         "duration": 4,
         "radius": 3,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：嘲讽 3 格内敌方队伍 4 秒，强制其攻击本队（每25秒自动释放）"
       }
     ],
@@ -3681,7 +3681,7 @@ module.exports = {
         "kind": "passive",
         "type": "attack_bonus",
         "value": 0.12,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：攻击力加成 +12%"
       },
       {
@@ -3691,7 +3691,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_bonus",
         "value": 0.12,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：伤害加成 +12%"
       },
       {
@@ -3703,7 +3703,7 @@ module.exports = {
         "cooldown": 25,
         "duration": 4,
         "radius": 3,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：嘲讽 3 格内敌方队伍 4 秒，强制其攻击本队（每25秒自动释放）"
       }
     ],
@@ -3745,7 +3745,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_reduction",
         "value": 0.1,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：受到伤害减少 10%"
       },
       {
@@ -3755,7 +3755,7 @@ module.exports = {
         "kind": "passive",
         "type": "post_battle_heal",
         "value": 0.1,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：战斗后回复 10% 初始兵力"
       },
       {
@@ -3769,7 +3769,7 @@ module.exports = {
         "cap": 0.2,
         "length": 4,
         "width": 1.2,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：向敌方阵地方向贯穿 4 格直线上所有敌方队伍，各造成 30% 战力伤害（每24秒自动释放）"
       }
     ],
@@ -3811,7 +3811,7 @@ module.exports = {
         "kind": "passive",
         "type": "crit_bonus",
         "value": 0.1,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：暴击率 +10%"
       },
       {
@@ -3821,7 +3821,7 @@ module.exports = {
         "kind": "passive",
         "type": "armor_pierce",
         "value": 0.5,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：无视目标 50% 护甲"
       },
       {
@@ -3835,7 +3835,7 @@ module.exports = {
         "cap": 0.2,
         "length": 4,
         "width": 1.2,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：向敌方阵地方向贯穿 4 格直线上所有敌方队伍，各造成 30% 战力伤害（每24秒自动释放）"
       }
     ],
@@ -3877,7 +3877,7 @@ module.exports = {
         "kind": "passive",
         "type": "attack_bonus",
         "value": 0.12,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：攻击力加成 +12%"
       },
       {
@@ -3887,7 +3887,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_reflect",
         "value": 0.2,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：反弹 20% 受到的伤害"
       },
       {
@@ -3899,7 +3899,7 @@ module.exports = {
         "cooldown": 30,
         "ratio": 0.25,
         "maxWarriors": 30,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：召唤一支相当于本队 25% 兵力的援军（上限30人，每30秒自动释放）"
       }
     ],
@@ -3941,7 +3941,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_reduction",
         "value": 0.1,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：受到伤害减少 10%"
       },
       {
@@ -3951,7 +3951,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_bonus",
         "value": 0.12,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：伤害加成 +12%"
       },
       {
@@ -3963,7 +3963,7 @@ module.exports = {
         "cooldown": 20,
         "power": 0.55,
         "cap": 0.35,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：对最近的敌方队伍造成 55% 自身战力的爆发伤害（每20秒自动释放，最多消灭35%兵力）"
       }
     ],
@@ -4005,7 +4005,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_bonus",
         "value": 0.12,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：伤害加成 +12%"
       },
       {
@@ -4015,7 +4015,7 @@ module.exports = {
         "kind": "passive",
         "type": "attack_bonus",
         "value": 0.12,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：攻击力加成 +12%"
       },
       {
@@ -4027,7 +4027,7 @@ module.exports = {
         "cooldown": 30,
         "ratio": 0.25,
         "maxWarriors": 30,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：召唤一支相当于本队 25% 兵力的援军（上限30人，每30秒自动释放）"
       }
     ],
@@ -4069,7 +4069,7 @@ module.exports = {
         "kind": "passive",
         "type": "attack_bonus",
         "value": 0.12,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：攻击力加成 +12%"
       },
       {
@@ -4079,7 +4079,7 @@ module.exports = {
         "kind": "passive",
         "type": "damage_reduction",
         "value": 0.1,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：受到伤害减少 10%"
       },
       {
@@ -4091,7 +4091,7 @@ module.exports = {
         "cooldown": 20,
         "power": 0.55,
         "cap": 0.35,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：对最近的敌方队伍造成 55% 自身战力的爆发伤害（每20秒自动释放，最多消灭35%兵力）"
       }
     ],
@@ -4133,7 +4133,7 @@ module.exports = {
         "kind": "passive",
         "type": "crit_damage",
         "value": 0.3,
-        "unlockLevel": 6,
+        "unlockLevel": 4,
         "desc": "全体被动：暴击伤害 +30%"
       },
       {
@@ -4143,7 +4143,7 @@ module.exports = {
         "kind": "passive",
         "type": "spell_damage",
         "value": 0.2,
-        "unlockLevel": 12,
+        "unlockLevel": 8,
         "desc": "全体被动：法术伤害加成 +20%"
       },
       {
@@ -4155,7 +4155,7 @@ module.exports = {
         "cooldown": 20,
         "power": 0.55,
         "cap": 0.35,
-        "unlockLevel": 18,
+        "unlockLevel": 12,
         "desc": "主动技能：对最近的敌方队伍造成 55% 自身战力的爆发伤害（每20秒自动释放，最多消灭35%兵力）"
       }
     ]

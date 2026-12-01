@@ -63,10 +63,10 @@ console.log('=== 测试1: 单兵战力随等级/品质增长 ===');
   const q4 = PowerSystem.calculateUnitPower('paladin', 1);        // 紫
   assert(q4 > q1, `紫品质圣骑士(${q4}) > 白品质剑士(${q1}) 品质乘数生效`);
 
-  // 技能随等级解锁（Lv6/12 解锁紫被动）→ 战力跳升
-  const p5 = PowerSystem.calculateUnitPower('swordsman', 5);
-  const p6 = PowerSystem.calculateUnitPower('swordsman', 6);
-  assert(p6 - p5 > 25, `Lv5→Lv6 解锁技能带来额外战力(${p5}→${p6})`);
+  // 技能随等级解锁（方案二 Lv4/8 解锁紫被动）→ 战力跳升
+  const p5 = PowerSystem.calculateUnitPower('swordsman', 3);
+  const p6 = PowerSystem.calculateUnitPower('swordsman', 4);
+  assert(p6 - p5 > 25, `Lv3→Lv4 解锁技能带来额外战力(${p5}→${p6})`);
 
   // 射程加成：弓箭手(射程2) 有射程分
   assert(PowerSystem.calculateUnitPower('archer', 1) > 0, '远程兵种战力正常');

@@ -142,7 +142,8 @@ function grantBattleRewards(isWin, difficulty = 'normal') {
   if (isWin) {
     // 胜利奖励：金币和星尘
     totalGold = 80 + Math.floor(Math.random() * 40); // 80-120
-    totalStardust = 3 + Math.floor(Math.random() * 3); // 3-5
+    // 2026-12-01 生命周期方案二：胜利星尘 3~5（均值4）→ 5~7（均值6），与云端 settle-core 双写同步
+    totalStardust = 5 + Math.floor(Math.random() * 3); // 5-7
     // 连胜额外奖励
     if (profile.pvpWinStreak >= 3) {
       totalStardust += 2;
@@ -193,7 +194,8 @@ function grantPvpRewards(isWin, oppTrophies = null) {
 
   if (isWin) {
     totalGold = 80 + Math.floor(Math.random() * 40); // 80-120
-    totalStardust = 3 + Math.floor(Math.random() * 3); // 3-5
+    // 2026-12-01 生命周期方案二：胜利星尘 3~5（均值4）→ 5~7（均值6），与云端 settle-core 双写同步
+    totalStardust = 5 + Math.floor(Math.random() * 3); // 5-7
     if (profile.pvpWinStreak >= 3) { totalStardust += 2; totalGold += 20; }
     if (profile.pvpWinStreak >= 5) { totalStardust += 3; totalGold += 30; }
   } else {

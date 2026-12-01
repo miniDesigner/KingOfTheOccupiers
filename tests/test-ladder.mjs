@@ -94,17 +94,17 @@ console.log('=== 测试2: 胜负奖杯增减 ===');
     return s / n;
   };
   const avgEasy = avg('easy'), avgNormal = avg('normal'), avgHard = avg('hard'), avgNightmare = avg('nightmare');
-  assert(avgEasy >= 18 && avgEasy <= 24, `easy胜场均+${avgEasy.toFixed(1)}(18-24)`);
-  assert(avgNightmare >= 45 && avgNightmare <= 55, `nightmare胜场均+${avgNightmare.toFixed(1)}(45-55)`);
+  assert(avgEasy >= 11 && avgEasy <= 14, `easy胜场均+${avgEasy.toFixed(1)}(11-14，方案二 ×0.6)`);
+  assert(avgNightmare >= 27 && avgNightmare <= 33, `nightmare胜场均+${avgNightmare.toFixed(1)}(27-33，方案二 ×0.6)`);
   assert(avgEasy < avgNormal && avgNormal < avgHard && avgHard < avgNightmare, '胜利奖杯随难度递增');
   // 失败：难度越高扣得越少
   const lEasy = Ladder.calcTrophyChange(false, 'easy', 0).delta;
   const lNightmare = Ladder.calcTrophyChange(false, 'nightmare', 0).delta;
-  assert(lEasy === -22 && lNightmare === -15, `失败扣除 easy=${lEasy} nightmare=${lNightmare}（输强敌扣得少）`);
+  assert(lEasy === -13 && lNightmare === -9, `失败扣除 easy=${lEasy} nightmare=${lNightmare}（方案二 ×0.6，输强敌扣得少）`);
   // 连胜加成
-  assert(Ladder.calcTrophyChange(true, 'normal', 5).streakBonus === 15, '5连胜加成+15（封顶）');
-  assert(Ladder.calcTrophyChange(true, 'normal', 10).streakBonus === 15, '10连胜加成仍+15（封顶）');
-  assert(Ladder.calcTrophyChange(true, 'normal', 1).streakBonus === 3, '1连胜加成+3');
+  assert(Ladder.calcTrophyChange(true, 'normal', 5).streakBonus === 9, '5连胜加成+9（封顶，方案二 ×0.6）');
+  assert(Ladder.calcTrophyChange(true, 'normal', 10).streakBonus === 9, '10连胜加成仍+9（封顶）');
+  assert(Ladder.calcTrophyChange(true, 'normal', 1).streakBonus === 2, '1连胜加成+2（方案二 ×0.6）');
 }
 
 // ============ 3. 结算与保段保护 ============
@@ -114,7 +114,7 @@ console.log('=== 测试3: 天梯结算 + 保段保护 ===');
   // 失败下限0
   pf.trophies = 10;
   Ladder.settle(pf, false, 'easy');
-  assert(pf.trophies === 0, '10杯失败easy(-22) → 停在0');
+  assert(pf.trophies === 0, '10杯失败easy(-13) → 停在0');
   // 保段：段底失败不跌出段位
   pf.trophies = 200; pf.claimedTierRewards = [];
   Ladder.settle(pf, false, 'normal');
@@ -122,12 +122,12 @@ console.log('=== 测试3: 天梯结算 + 保段保护 ===');
   assert(pf.trophies >= Ladder.TIERS[1].min, '未跌破白银下限');
   // 段中失败可扣但不跌破段位下限
   pf.trophies = 210;
-  Ladder.settle(pf, false, 'normal'); // -20 → 190 → 保护到200
-  assert(pf.trophies === 200, '210杯失败(-20) → 保护至段底200');
+  Ladder.settle(pf, false, 'normal'); // -12 → 198 → 保护到200
+  assert(pf.trophies === 200, '210杯失败(-12) → 保护至段底200');
   // 最高奖杯同步
   pf.trophies = 205; pf.highestTrophies = 0;
   Ladder.settle(pf, true, 'normal');
-  assert(pf.highestTrophies >= 205 + 26, `highestTrophies随胜利刷新(${pf.highestTrophies})`);
+  assert(pf.highestTrophies >= 205 + 16, `highestTrophies随胜利刷新(${pf.highestTrophies})`);
 }
 
 // ============ 4. 晋段一次性奖励 ============
@@ -135,7 +135,7 @@ console.log('=== 测试4: 晋段奖励（终身一次） ===');
 {
   const pf = new PlayerProfile();
   pf.gold = 0; pf.stardust = 0; pf.diamond = 0;
-  // 199 → 胜利至少+18 → 跨200白银
+  // 199 → 胜利至少+11 → 跨200白银
   pf.trophies = 199;
   const r1 = Ladder.settle(pf, true, 'easy');
   assert(r1.tierUp === true, `199杯胜利跨段(tierUp=${r1.tierUp})`);
@@ -147,7 +147,7 @@ console.log('=== 测试4: 晋段奖励（终身一次） ===');
   const before = pf.gold;
   Ladder.settle(pf, true, 'easy');
   assert(pf.gold === before, '重复晋段不重复发奖励');
-  // 跨多段逐段发放：1950 nightmare胜 +55+15 → 超1900王者，只跨王者1档
+  // 跨多段逐段发放：1895 nightmare胜 +33+9 → 超1900王者，只跨王者1档
   const pf2 = new PlayerProfile();
   pf2.gold = 0; pf2.diamond = 0;
   pf2.trophies = 1895; pf2.pvpWinStreak = 5;

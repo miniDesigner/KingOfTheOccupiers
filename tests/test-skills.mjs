@@ -70,9 +70,9 @@ console.log('=== 测试0: skills.json 配置完整性 ===');
 {
   const cfg = JSON.parse(rf(ROOT + 'config/skills.json', 'utf-8'));
   const rules = cfg.unlockRules || {};
-  assert(rules.maxUnitLevel === 20, 'unlockRules.maxUnitLevel = 20');
-  assert(rules.unlockLevels?.purple1 === 6 && rules.unlockLevels?.purple2 === 12 && rules.unlockLevels?.orange === 18,
-    '解锁轴 6/12/18');
+  assert(rules.maxUnitLevel === 12, 'unlockRules.maxUnitLevel = 12（方案二：兵种上限 20→12）');
+  assert(rules.unlockLevels?.purple1 === 4 && rules.unlockLevels?.purple2 === 8 && rules.unlockLevels?.orange === 12,
+    '解锁轴 4/8/12');
   assert(rules.orangeQualityAutoUnlock === 5, '橙色品质自动解锁阈值 = 5');
 
   const unitIds = Object.keys(cfg.units || {});
@@ -89,9 +89,9 @@ console.log('=== 测试0: skills.json 配置完整性 ===');
     if (blues.length !== 3 || purples.length !== 2 || oranges.length !== 1) { structureOk = false; return; }
     if (blues.some((s) => s.kind !== 'passive' || s.unlockLevel !== 1)) { structureOk = false; return; }
     const pLevels = purples.map((s) => s.unlockLevel).sort((a, b) => a - b);
-    if (pLevels[0] !== 6 || pLevels[1] !== 12 || purples.some((s) => s.kind !== 'passive')) { structureOk = false; return; }
+    if (pLevels[0] !== 4 || pLevels[1] !== 8 || purples.some((s) => s.kind !== 'passive')) { structureOk = false; return; }
     const o = oranges[0];
-    if (o.kind !== 'active' || o.unlockLevel !== 18 || !ACTIVE_TYPES.includes(o.type)) { structureOk = false; return; }
+    if (o.kind !== 'active' || o.unlockLevel !== 12 || !ACTIVE_TYPES.includes(o.type)) { structureOk = false; return; }
     actives[o.type] = (actives[o.type] || 0) + 1;
     if (!(o.cooldown > 0)) paramOk = false;
     if (['single', 'aoe', 'pierce', 'ray'].includes(o.type) && !(o.power > 0 && o.cap > 0)) paramOk = false;
@@ -104,7 +104,7 @@ console.log('=== 测试0: skills.json 配置完整性 ===');
   };
   for (const id of unitIds) checkList(cfg.units[id], id);
   for (const id of raceIds) checkList(cfg.raceUnits[id], id);
-  assert(structureOk, '全部 64 单位结构: 3蓝(被动·默认) + 2紫(被动·Lv6/12) + 1橙(主动·Lv18)');
+  assert(structureOk, '全部 64 单位结构: 3蓝(被动·默认) + 2紫(被动·Lv4/8) + 1橙(主动·Lv12)');
   assert(paramOk, '主动技能参数完整: cooldown/power/cap/radius 均为正');
   assert(Object.keys(actives).length === 7, `7 类主动类型全覆盖 (实际 ${Object.keys(actives).length} 种)`);
 
@@ -115,31 +115,30 @@ console.log('=== 测试0: skills.json 配置完整性 ===');
 }
 
 // ============ 1. 玩家解锁规则 ============
-console.log('=== 测试1: 玩家兵种解锁规则（等级 6/12/18 + 品质≥5） ===');
+console.log('=== 测试1: 玩家兵种解锁规则（等级 4/8/12 + 品质≥5） ===');
 {
   const cnt = (lv, q) => SkillSystem.getUnitSkillList('swordsman', lv, q).length;
   assert(cnt(1, 1) === 3, 'Lv1 品质1: 仅3蓝');
-  assert(cnt(5, 1) === 3, 'Lv5 品质1: 仍3蓝(紫1未解锁)');
-  assert(cnt(6, 1) === 4, 'Lv6 品质1: +紫1 = 4');
-  assert(cnt(11, 1) === 4, 'Lv11 品质1: 仍4(紫2未解锁)');
-  assert(cnt(12, 1) === 5, 'Lv12 品质1: +紫2 = 5');
-  assert(cnt(17, 1) === 5, 'Lv17 品质1: 仍5(橙未解锁)');
-  assert(cnt(18, 1) === 6, 'Lv18 品质1: 全解锁 6');
-  assert(cnt(20, 1) === 6, 'Lv20: 全解锁 6');
+  assert(cnt(3, 1) === 3, 'Lv3 品质1: 仍3蓝(紫1未解锁)');
+  assert(cnt(4, 1) === 4, 'Lv4 品质1: +紫1 = 4');
+  assert(cnt(7, 1) === 4, 'Lv7 品质1: 仍4(紫2未解锁)');
+  assert(cnt(8, 1) === 5, 'Lv8 品质1: +紫2 = 5');
+  assert(cnt(11, 1) === 5, 'Lv11 品质1: 仍5(橙未解锁)');
+  assert(cnt(12, 1) === 6, 'Lv12 满级: 全解锁 6');
 
   // 橙色主动品质自动解锁（紫仍按等级解锁 → Lv1 为 3蓝+1橙=4）
   const q5 = SkillSystem.getUnitSkillList('swordsman', 1, 5);
   assert(q5.length === 4, '品质5 Lv1: 3蓝+橙色主动默认解锁 = 4');
   assert(q5.filter((s) => s.kind === 'active').length === 1, '品质5 Lv1: 恰好1个主动');
   assert(SkillSystem.getUnitSkillList('swordsman', 1, 4).length === 3, '品质4 Lv1: 橙色不自动解锁 → 3');
-  assert(SkillSystem.getUnitSkillList('swordsman', 6, 5).length === 5, '品质5 Lv6: 3蓝+紫1+橙 = 5');
+  assert(SkillSystem.getUnitSkillList('swordsman', 4, 5).length === 5, '品质5 Lv4: 3蓝+紫1+橙 = 5');
 
   // 等级下限保护
   assert(SkillSystem.getUnitSkillList('swordsman', 0, 1).length === 3, 'Lv0 兜底为 Lv1 → 3');
   assert(SkillSystem.getUnitSkillList('swordsman', -5, 1).length === 3, '负等级兜底 → 3');
 
   // 未知兵种
-  assert(SkillSystem.getUnitSkillList('nonexistent', 20, 5).length === 0, '未知兵种 → 空表');
+  assert(SkillSystem.getUnitSkillList('nonexistent', 12, 5).length === 0, '未知兵种 → 空表');
 
   // 全量表（UI用）
   assert(SkillSystem.getAllUnitSkills('swordsman')?.length === 6, 'getAllUnitSkills 返回全量6条');
@@ -615,8 +614,8 @@ console.log('=== 测试13: 伤害模型边界 ===');
 // ============ 14. 等级上限导出 ============
 console.log('=== 测试14: 等级上限与技能轴耦合 ===');
 {
-  assert(MAX_UNIT_LEVEL === 20, 'MAX_UNIT_LEVEL = 20');
-  assert([6, 12, 18].every((lv) => lv < MAX_UNIT_LEVEL), '技能轴 6/12/18 全部落在 20 级以内');
+  assert(MAX_UNIT_LEVEL === 12, 'MAX_UNIT_LEVEL = 12（方案二：兵种版本终点）');
+  assert([4, 8, 12].every((lv) => lv <= MAX_UNIT_LEVEL), '技能轴 4/8/12 全部落在 12 级以内（满级全解锁）');
 }
 
 console.log(`\n========== 结果: ${passed} 通过, ${failed} 失败 ==========`);

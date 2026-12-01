@@ -89,14 +89,14 @@ const DEPLOY_CFG = ConfigLoader.get('deployables');
 const DEFAULT_DEP = DEPLOY_CFG.defaultDeployment;
 
 // ========== 玩家进度档位（模拟不同阶段的账号） ==========
-// 兵种等级与技能解锁轴耦合: Lv1=仅3蓝 / Lv6+紫1 / Lv12+紫2 / Lv18+橙主动
+// 兵种等级与技能解锁轴耦合: Lv1=仅3蓝 / Lv4+紫1 / Lv8+紫2 / Lv12+橙主动（2026-12-01 方案二）
 const PROFILE_PRESETS = {
   // 新号: 默认上阵，兵种全部1级（仅蓝色被动）
   fresh: { unitLevel: 1, deployUnits: DEFAULT_DEP.units, synLevel: 1, bldLevel: 1 },
-  // 中期: 兵种8级（3蓝+紫1），羁绊3级，建筑2级
+  // 中期: 兵种8级（3蓝+紫1+紫2），羁绊3级，建筑2级
   mid: { unitLevel: 8, deployUnits: DEFAULT_DEP.units, synLevel: 3, bldLevel: 2 },
-  // 后期: 兵种20级满级（全技能含橙色主动），羁绊5级，建筑满级
-  late: { unitLevel: 20, deployUnits: DEFAULT_DEP.units, synLevel: 5, bldLevel: 3 },
+  // 后期: 兵种12级满级（当前上限，全技能含橙色主动），羁绊5级，建筑满级
+  late: { unitLevel: DeploymentSys.MAX_UNIT_LEVEL, deployUnits: DEFAULT_DEP.units, synLevel: 5, bldLevel: 3 },
 };
 
 function setupProfile(presetName) {

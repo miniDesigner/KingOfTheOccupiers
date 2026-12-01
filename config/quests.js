@@ -36,7 +36,7 @@ module.exports = {
       "target": 1,
       "reward": {
         "gold": 150,
-        "stardust": 5
+        "stardust": 8
       }
     },
     {
@@ -46,7 +46,7 @@ module.exports = {
       "target": 50,
       "reward": {
         "gold": 100,
-        "stardust": 3
+        "stardust": 4
       }
     },
     {
@@ -56,7 +56,7 @@ module.exports = {
       "target": 20,
       "reward": {
         "gold": 120,
-        "stardust": 3
+        "stardust": 4
       }
     },
     {
@@ -66,7 +66,7 @@ module.exports = {
       "target": 30,
       "reward": {
         "gold": 150,
-        "stardust": 5
+        "stardust": 8
       }
     },
     {
@@ -87,7 +87,7 @@ module.exports = {
       "reward": {
         "gold": 200,
         "diamond": 30,
-        "stardust": 10
+        "stardust": 15
       }
     },
     {
@@ -97,7 +97,7 @@ module.exports = {
       "target": 1,
       "reward": {
         "gold": 100,
-        "stardust": 5
+        "stardust": 8
       }
     },
     {
@@ -107,7 +107,7 @@ module.exports = {
       "target": 1,
       "reward": {
         "gold": 100,
-        "stardust": 5
+        "stardust": 8
       }
     }
   ],

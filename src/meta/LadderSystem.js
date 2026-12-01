@@ -28,21 +28,32 @@ export const TIERS = [
 
 // ==================== 奖杯增减表 ====================
 // 胜利获得区间 / 失败固定扣除（输给强敌惩罚轻，鼓励向上挑战）
-const WIN_GAIN = {
+// 2026-12-01 生命周期方案二：段位推进放慢，胜负增益同步 ×0.6。
+//   背景：原设计段位 45~60 天封顶（每局净增 4~15 杯），之后 30~45 天完全没有段位目标。
+//   关键修正：必须胜负同步缩放——若只缩胜利增益，青铜胜率平衡线会从 48.6% 抬到 63.6%，
+//   反而把新手卡死在青铜（与修 GROWTH_SCALE 的初衷相悖）。同步缩放保持平衡线不变，
+//   只把封顶时间从 ~60 天推迟到 ~100 天，让段位目标覆盖整个 90 天周期。
+const TROPHY_PACE_SCALE = 0.6;
+const WIN_GAIN_BASE = {
   easy:      [18, 24],
   normal:    [26, 32],
   hard:      [34, 40],
   nightmare: [45, 55],
 };
-const LOSS_PENALTY = {
+const LOSS_PENALTY_BASE = {
   easy: 22,
   normal: 20,
   hard: 18,
   nightmare: 15,
 };
-// 连胜加成：每 1 连胜 +3，上限 +15
-const STREAK_BONUS_PER = 3;
-const STREAK_BONUS_MAX = 15;
+const WIN_GAIN = Object.fromEntries(
+  Object.entries(WIN_GAIN_BASE).map(([k, [lo, hi]]) =>
+    [k, [Math.round(lo * TROPHY_PACE_SCALE), Math.round(hi * TROPHY_PACE_SCALE)]]));
+const LOSS_PENALTY = Object.fromEntries(
+  Object.entries(LOSS_PENALTY_BASE).map(([k, v]) => [k, Math.round(v * TROPHY_PACE_SCALE)]));
+// 连胜加成同步缩放：原每连胜 +3 / 上限 +15 → +2 / +9
+const STREAK_BONUS_PER = Math.round(3 * TROPHY_PACE_SCALE);
+const STREAK_BONUS_MAX = Math.round(15 * TROPHY_PACE_SCALE);
 
 // ==================== 赛季配置 ====================
 export const SEASON_DAYS = 7;

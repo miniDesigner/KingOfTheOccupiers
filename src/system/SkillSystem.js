@@ -29,7 +29,9 @@ const TILE_GAP = Math.sqrt(3);
 const DIFFICULTY_TIERS = { easy: 0, normal: 1, hard: 2, nightmare: 3 };
 
 // 技能 unlockLevel → 档位序号
-const UNLOCK_TIER = { 1: 0, 6: 1, 12: 2, 18: 3 };
+// 2026-12-01 生命周期方案二：技能轴 Lv6/12/18 → Lv4/8/12，此映射同步前移，
+// 否则新解锁等级 4/8 查表落回默认 0（仅蓝），敌方种族技能解锁全乱。
+const UNLOCK_TIER = { 1: 0, 4: 1, 8: 2, 12: 3 };
 
 export class SkillSystem {
   // ========== 战斗上下文（每局重置） ==========
@@ -85,7 +87,7 @@ export class SkillSystem {
    * @param {number} unitQuality - 兵种品质(1-6)
    * @returns {Array} 已解锁技能数组（可能为空）
    */
-  static getUnitSkillList(unitId, level = 1, unitQuality = 1) {
+  static getUnitSkillList(unitId, level = 1, unitQuality = 1, unlockLevelMap = null) {
     const all = this.getAllUnitSkills(unitId);
     if (!all) return [];
 
@@ -96,7 +98,11 @@ export class SkillSystem {
     return all.filter((s) => {
       if ((s.unlockLevel || 1) <= 1) return true; // 蓝色默认解锁
       if (s.kind === 'active' && (unitQuality || 1) >= orangeAutoQ) return true; // 高品质兵种默认解锁橙色主动
-      return lv >= (s.unlockLevel || 1);
+      // 2026-12-01 技能轴作用域拆分：玩家轴 4/8/12 配合 Lv12 上限；
+      // AI 侧传旧轴映射（4→6, 8→12, 12→18），避免玩家轴前移把 AI 全难度档一起加强，
+      // 否则 easy 的 Lv3~5 槽位会提前吃到紫1，吃掉前提项刚修好的新手胜率。
+      const required = unlockLevelMap?.[s.unlockLevel] ?? s.unlockLevel;
+      return lv >= (required || 1);
     });
   }
 

@@ -4,9 +4,12 @@
  * 生成 config/skills.json：
  *   - 40 玩家兵种（deployables.json units）× 6 技能 = 240
  *   - 24 敌方种族单位（races.json 6种族 × 4级）× 6 技能 = 144
- *   每兵种 6 技能 = 蓝色被动×3（默认解锁）+ 紫色被动×2（Lv6/Lv12 解锁）+ 橙色主动×1（Lv18 解锁）
+ *   每兵种 6 技能 = 蓝色被动×3（默认解锁）+ 紫色被动×2 + 橙色主动×1
  *
  * 命名与类型选择均由 unitId 的 FNV-1a 哈希驱动，同输入必产出同输出。
+ *
+ * 2026-12-01 生命周期方案二：兵种等级上限 20→12，技能解锁轴 Lv6/12/18 → Lv4/8/12，
+ * 使满级恰好解锁全部技能（原 Lv18 节点在 Lv12 上限下永远不可达）。
  *
  * 用法：node tools/gen-skills.mjs
  */
@@ -17,6 +20,10 @@ import { dirname, join } from 'path';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
+
+// 技能解锁轴与等级上限（方案二：满级 Lv12 解锁全部 6 技能）
+const MAX_UNIT_LEVEL = 12;
+const UNLOCK_LEVELS = { purple1: 4, purple2: 8, orange: 12 };
 
 const deployables = JSON.parse(readFileSync(join(ROOT, 'config/deployables.json'), 'utf8'));
 const races = JSON.parse(readFileSync(join(ROOT, 'config/races.json'), 'utf8'));
@@ -245,7 +252,7 @@ function genUnitSkills(key, unitCfg) {
       type: def.type,
       value: def.value,
       ...(def.count !== undefined ? { count: def.count } : {}),
-      unlockLevel: i === 0 ? 6 : 12,
+      unlockLevel: i === 0 ? UNLOCK_LEVELS.purple1 : UNLOCK_LEVELS.purple2,
       desc: passiveDesc(def),
     });
   });
@@ -258,7 +265,7 @@ function genUnitSkills(key, unitCfg) {
     kind: 'active',
     type: activeType,
     ...activeParams,
-    unlockLevel: 18,
+    unlockLevel: UNLOCK_LEVELS.orange,
     desc: activeDesc(activeType, activeParams),
   });
 
@@ -291,16 +298,16 @@ for (const [race, rd] of Object.entries(races)) {
 const output = {
   _doc: [
     '兵种技能配置表（由 tools/gen-skills.mjs 确定性生成，勿手改——改生成脚本后重跑）',
-    '结构：每个兵种 6 技能 = 蓝色被动×3(默认解锁) + 紫色被动×2(Lv6/Lv12解锁) + 橙色主动×1(Lv18解锁)',
+    '结构：每个兵种 6 技能 = 蓝色被动×3(默认解锁) + 紫色被动×2(Lv4/Lv8解锁) + 橙色主动×1(Lv12解锁)',
     '品质对应：3=稀有(蓝) 4=史诗(紫) 5=传说(橙)；主动技能战斗中冷却到了自动定时释放',
-    '玩家兵种解锁：蓝默认 / 紫 Lv.6、Lv.12 / 橙 Lv.18（兵种品质≥5 默认解锁橙色主动）',
+    '玩家兵种解锁：蓝默认 / 紫 Lv.4、Lv.8 / 橙 Lv.12（兵种品质≥5 默认解锁橙色主动）',
     '敌方种族单位解锁（按AI难度档位）：easy=仅蓝色 / normal=+紫1 / hard=+紫2 / nightmare=全解锁',
     'units: 玩家兵种（key=deployables.json unitId）；raceUnits: 敌方种族单位（key=种族_兵营等级）',
   ].join('\n'),
   unlockRules: {
-    maxUnitLevel: 20,
+    maxUnitLevel: MAX_UNIT_LEVEL,
     orangeQualityAutoUnlock: 5,
-    unlockLevels: { purple1: 6, purple2: 12, orange: 18 },
+    unlockLevels: UNLOCK_LEVELS,
   },
   enemyDifficultyTiers: { easy: 0, normal: 1, hard: 2, nightmare: 3 },
   units,
@@ -339,7 +346,9 @@ for (const [key, skills] of [...Object.entries(units), ...Object.entries(raceUni
   if (purples.length !== 2) { console.error(`❌ ${key}: 紫色被动 ${purples.length} ≠ 2`); issues++; }
   if (oranges.length !== 1 || oranges[0].quality !== 5) { console.error(`❌ ${key}: 橙色主动异常`); issues++; }
   const ul = skills.map((s) => s.unlockLevel);
-  if (ul.filter((x) => x === 6).length !== 1 || ul.filter((x) => x === 12).length !== 1 || ul.filter((x) => x === 18).length !== 1) {
+  if (ul.filter((x) => x === UNLOCK_LEVELS.purple1).length !== 1 ||
+      ul.filter((x) => x === UNLOCK_LEVELS.purple2).length !== 1 ||
+      ul.filter((x) => x === UNLOCK_LEVELS.orange).length !== 1) {
     console.error(`❌ ${key}: 解锁档位异常 [${ul}]`); issues++;
   }
   // 技能名同兵种内不重复
@@ -347,4 +356,4 @@ for (const [key, skills] of [...Object.entries(units), ...Object.entries(raceUni
   if (new Set(names).size !== names.length) { console.error(`❌ ${key}: 技能名重复`); issues++; }
 }
 if (issues > 0) { console.error(`❌ 校验失败：${issues} 处问题`); process.exit(1); }
-console.log(`✅ 结构校验通过（每兵种 3蓝+2紫+1橙，解锁档位 1/1/1/6/12/18，命名无重复）`);
+console.log(`✅ 结构校验通过（每兵种 3蓝+2紫+1橙，解锁档位 1/1/1/${UNLOCK_LEVELS.purple1}/${UNLOCK_LEVELS.purple2}/${UNLOCK_LEVELS.orange}，命名无重复）`);

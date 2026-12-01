@@ -12,7 +12,7 @@
  */
 
 import ConfigLoader from '../data/ConfigLoader.js';
-import { getUnitStats, MAX_UNIT_LEVEL } from './DeploymentSystem.js';
+import { getUnitStats, MAX_UNIT_LEVEL, GROWTH_SCALE_AI } from './DeploymentSystem.js';
 import { getTier } from './LadderSystem.js';
 import { battleRandom } from '../utils/rng.js';
 
@@ -120,22 +120,22 @@ export function getLobbyPowerInfo(profile) {
 
 // ==================== 段位战力参考带 ====================
 // 与 TIERS 一一对应（青铜→王者）：该段位玩家的期望战力
-// 2026-11-26 重标（养成数值审查 + M0-1 方案A 提收益后）：旧带 [2000..11500] 双端失准——
-// 旧注释「羁绊/建筑/科技满≈11000+」失效：羁绊 2026-09-09 已废弃(战力归零)。
-// GROWTH_SCALE 0.07→0.30 后双锚静态实算：
-//   新玩家默认阵容(6兵Lv1+建筑Lv1) ≈ 1728 战力 → 青铜锚 1700
-//   满配(6兵Lv20 Q6≈3180 + 建筑540 + 科技4240) ≈ 7960 → 王者锚 7600(≈满配×0.95)
-// 8 段按公比 1.239 等比分布。段位带与 AI 难度已解耦(2026-09-09)，下调只影响大厅 ratio 显示。
-// 注：此带基于静态推演(L2)，需真实满配账号战力分布实测后校准。
+// 2026-12-01 二次重标（生命周期方案二：兵种上限 Lv20→12 + 技能轴前移）：
+// 用埋点实测双锚（tests/telemetry-growth.mjs）替代静态推演：
+//   新玩家默认阵容(6兵Lv1+建筑Lv1) = 2,173 战力（实测）→ 青铜锚 2,173（ratio=1.00，不再开局超段）
+//   满配(6兵Lv12 Q6 全技能≈3,221 + 建筑满 600 + 科技满 4,240) = 8,061 → 王者锚 7,650(≈满配×0.95)
+// 8 段按公比 (7650/2173)^(1/7)≈1.197 等比分布，取整。
+// 旧带 [1700..7600] 基于 Lv20 上限静态推算，新上限下新玩家会 ratio=1.28 开局超段。
+// 段位带与 AI 难度已解耦(2026-09-09)，重标只影响大厅 ratio 显示，零战斗风险。
 export const TIER_POWER_REFERENCE = [
-  1700,  // 青铜 ≈ 新玩家默认阵容
-  2100,  // 白银
-  2600,  // 黄金
-  3200,  // 铂金
-  4000,  // 钻石
-  5000,  // 大师
-  6100,  // 宗师
-  7600,  // 王者 ≈ 满配×0.95
+  2173,  // 青铜 ≈ 新玩家实测战力（ratio 1.00）
+  2600,  // 白银
+  3100,  // 黄金
+  3700,  // 铂金
+  4400,  // 钻石
+  5300,  // 大师
+  6400,  // 宗师
+  7650,  // 王者 ≈ Lv12 满配 8,061 × 0.95
 ];
 
 // ==================== 段位电脑（AI）设定 ====================
@@ -201,6 +201,14 @@ export function getTierAiSettings(trophies, rand = battleRandom) {
 const DIFFICULTY_MAX_QUALITY = { easy: 2, normal: 3, hard: 5, nightmare: 6 };
 /** 难度 → 兵种等级基准（AI 兵种强度主轴，养成模拟：相当于 AI 把兵种养到了多少级） */
 const DIFFICULTY_BASE_LEVEL = { easy: 3, normal: 6, hard: 10, nightmare: 14 };
+/**
+ * AI 技能解锁轴映射（2026-12-01 作用域拆分，与 GROWTH_SCALE_AI 同构）
+ * 玩家轴 Lv4/8/12 配合兵种上限 Lv12；AI 等级基准 3/6/10/14 + 槽位浮动 0/+1/-1/+2。
+ * 若共用玩家轴，easy 的 Lv4/5 槽位提前解锁紫1、hard 的 Lv12 槽位提前解锁橙主动，
+ * 全难度档 AI 被系统性抬高（实测 fresh 36.7%→31.3%、easy 73.3%→60%）。
+ * 故 AI 侧沿用旧轴 6/12/18，玩家侧成长反馈不受影响。
+ */
+export const AI_UNLOCK_LEVEL_MAP = { 4: 6, 8: 12, 12: 18 };
 /** 槽位等级离散度：4 个槽位围绕基准上下浮动（兵营随机选兵时等级有差异） */
 const SLOT_LEVEL_OFFSETS = [0, 1, -1, 2];
 /** AI 上阵槽位数（对应兵营等级 1~4；大本营固定用 units[1]） */
@@ -249,7 +257,9 @@ export function generateAiDeployment(difficulty = 'normal', fixedUnits = null, r
   for (let i = 0; i < AI_DEPLOY_SLOTS; i++) {
     const unitId = pool[i % pool.length];
     const lvl = clamp(lvlAxis + SLOT_LEVEL_OFFSETS[i], 1, MAX_UNIT_LEVEL);
-    const stats = getUnitStats(unitId, lvl);
+    // 2026-12-01 作用域修正：AI 侧用 GROWTH_SCALE_AI=0.07，不再与玩家共享 0.30，
+    // 修复新手 Lv1 零收益、AI Lv3~16 吃满导致的 fresh 胜率 fail。
+    const stats = getUnitStats(unitId, lvl, GROWTH_SCALE_AI, AI_UNLOCK_LEVEL_MAP);
     if (stats) units[i + 1] = stats;
   }
 
@@ -264,5 +274,6 @@ export default {
   getLobbyPowerInfo,
   getTierAiSettings,
   generateAiDeployment,
+  AI_UNLOCK_LEVEL_MAP,
   TIER_POWER_REFERENCE,
 };
