@@ -17,8 +17,11 @@ CF_DIR="$(cd "$(dirname "$0")" && pwd)"
 GAME_FUNCS=(login getProfile putProfile settle)
 GAME_SHARED=(LadderSystem.js db.js settle-core.js)
 # GM 指令分发（平台 /api/gm/open，appKey 仅服务端持有）
+# 2026-12-02 方案A：gmDispatcher 已改为 PostgreSQL/PostgREST 执行端，
+# 部署环境必须是 mini-management-d0flwzdnf201202a（Nodejs20.19），
+# 不再依赖 wx-server-sdk 文档库；store-pg.js 位于函数目录内随包上传。
 GM_FUNCS=(gmDispatcher)
-GM_SHARED=(db.js gm-config.js gm-core.js)
+GM_SHARED=(db.js pg-db.js gm-config.js gm-core.js)
 
 # 1. 同步 shared 到各函数（单一 source of truth = cloudfunctions/shared/）
 echo "▶ 同步 shared/ 到各函数..."
