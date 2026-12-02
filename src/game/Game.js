@@ -25,7 +25,7 @@ import { SynergySystem } from '../system/SynergySystem.js';
 import { SkillSystem } from '../system/SkillSystem.js';
 import { InputSystem } from '../system/InputSystem.js';
 import { clampSafeArea } from '../system/SafeArea.js';
-import { RenderSystem, SUBPAGE_TAB_Y, SUBPAGE_TAB_H, subpageTabY, subpageClipBottom, TECH_NODES_Y, complianceButtonLayout, wxAuthPromptLayout } from '../system/RenderSystem.js';
+import { RenderSystem, SUBPAGE_TAB_Y, SUBPAGE_TAB_H, subpageTabY, subpageClipBottom, TECH_NODES_Y, complianceButtonLayout } from '../system/RenderSystem.js';
 import { ArtSystem } from '../system/ArtSystem.js';
 import { FontSystem } from '../system/FontSystem.js';
 import { SCREEN_BG, LOADING_BG, RESULT_BG,
@@ -205,10 +205,8 @@ export class Game {
     // 微信原生用户资料按钮（UserInfoButton 是覆盖在 Canvas 上的原生层，必须随面板开关创建/销毁）
     this._wxProfileButton = null;
     this._wxProfileButtonKey = '';
-    // 登录后的资料授权引导（微信禁止代码自动弹授权框，只能弹引导卡让玩家点原生按钮）
-    this._wxAuthPromptOpen = false;
-    this._wxAuthPromptButton = null;
-    this._wxAuthPromptChecked = false;
+    // 登录后自动申请微信资料授权（走 requirePrivacyAuthorize 系统弹窗，无需点游戏内按钮）
+    this._wxAutoAuthChecked = false;
 
     // 系统返回键支持（浏览器 history 占位层 / 微信 Android 返回键）
     this._backEnabled = false;    // 是否启用（浏览器环境自动启用）
@@ -699,11 +697,6 @@ export class Game {
     const complianceStatus = ComplianceSystem.getStatus();
     if (complianceStatus.needsNotice || complianceStatus.blocked) {
       this._handleComplianceTap(screenX, screenY, complianceStatus);
-      return;
-    }
-    // 登录资料授权引导：原生按钮由微信层自己处理点击，这里只处理「跳过」
-    if (this._wxAuthPromptOpen) {
-      this._handleWxAuthPromptTap(screenX, screenY);
       return;
     }
     // P38：新手引导激活时，遮罩（高亮区以外）的点击一律吞掉。
@@ -2195,97 +2188,44 @@ export class Game {
   }
 
   /**
-   * 登录后请求微信资料授权。
-   * 微信不允许代码自动弹出授权框：这里只在适龄提示确认后弹「引导卡」，
-   * 真正的授权仍须玩家点原生 UserInfoButton。
+   * 登录后自动申请微信资料授权。
+   * 走微信隐私合规弹窗（wx.requirePrivacyAuthorize）：MP 后台把「昵称、头像」
+   * 列为必要隐私项并开启隐私授权弹窗后，微信会在启动时自动弹系统框，
+   * 玩家同意后 wx.getUserInfo 可直接取到资料，无需玩家点游戏内按钮。
+   * 若未拿到（后台未配置 / 玩家拒绝），静默降级，账号面板仍保留原生按钮兜底。
    */
   async _maybeAutoRequestWxProfile() {
-    if (this._wxAuthPromptChecked) return;
+    if (this._wxAutoAuthChecked) return;
     if (!WxUserProfile.isSupported()) return;
     const cs = ComplianceSystem.getStatus();
     if (cs.needsNotice || cs.blocked) return; // 等适龄提示确认后再试
-    if (WxUserProfile.isPromptDismissed()) return;
     const prof = ProfileManager.get();
     if (prof && prof.userInfo && prof.userInfo.nickName) return; // 已授权过
 
-    this._wxAuthPromptChecked = true;
-    const auth = await WxUserProfile.getAuthorizationState();
-    if (auth.authorized) {
-      const fresh = await WxUserProfile.fetchAuthorizedUserProfile();
-      if (fresh && fresh.nickName !== '微信用户') {
-        this._onWxAuthPromptAuthorized(fresh);
-        return;
-      }
-    }
-    const privacyOk = await WxUserProfile.ensurePrivacyAuthorized();
-    if (!privacyOk) {
-      this._wxAuthPromptChecked = false;
-      this.showToast('请先同意隐私保护指引', 1.8);
+    this._wxAutoAuthChecked = true;
+    let info = null;
+    // 已授权 scope.userInfo → 直接静默取
+    try {
+      const auth = await WxUserProfile.getAuthorizationState();
+      if (auth.authorized) info = await WxUserProfile.fetchAuthorizedUserProfile();
+    } catch (e) { /* 静默降级 */ }
+    if (info && info.nickName !== '微信用户') {
+      this._applyAutoWxProfile(info);
       return;
     }
-    this._wxAuthPromptOpen = true;
-    this._syncWxAuthPromptButton();
+    // 未授权 → 主动拉起隐私/资料授权弹窗（系统级，无需玩家点游戏内按钮）
+    try {
+      const ok = await WxUserProfile.ensurePrivacyAuthorized();
+      if (!ok) return; // 玩家拒绝或环境不支持，静默降级
+      info = await WxUserProfile.fetchAuthorizedUserProfile();
+    } catch (e) { return; }
+    if (info && info.nickName !== '微信用户') this._applyAutoWxProfile(info);
   }
 
-  /** 同步登录授权引导卡上的原生按钮（几何变化/开关时重建） */
-  _syncWxAuthPromptButton() {
-    if (!this._wxAuthPromptOpen || !WxUserProfile.isSupported()) {
-      this._destroyWxAuthPromptButton();
-      return;
-    }
-    const L = wxAuthPromptLayout(this.screenWidth, this.screenHeight);
-    const key = `${Math.round(L.auth.x)}|${Math.round(L.auth.y + (this.safeAreaTop || 0))}|${Math.round(L.auth.w)}|${Math.round(L.auth.h)}`;
-    if (key === this._wxAuthPromptButtonKey) return;
-    this._destroyWxAuthPromptButton();
-    this._wxAuthPromptButtonKey = key;
-    this._wxAuthPromptButton = WxUserProfile.createAuthorizeButton({
-      rect: L.auth,
-      safeAreaTop: this.safeAreaTop || 0,
-      text: '授权微信昵称头像',
-      onSuccess: (info) => this._onWxAuthPromptAuthorized(info),
-      onFail: (err) => {
-        const msg = err && err.code === 'cancelled'
-          ? '已取消微信资料授权'
-          : `微信资料授权未完成：${String((err && err.message) || '').slice(0, 36)}`;
-        this.showToast(msg, 1.8);
-        if (err && err.code === 'cancelled') this._closeWxAuthPrompt(true);
-      },
-    });
-  }
-
-  _destroyWxAuthPromptButton() {
-    if (this._wxAuthPromptButton) {
-      try { this._wxAuthPromptButton.destroy(); } catch (e) { /* ignore */ }
-    }
-    this._wxAuthPromptButton = null;
-    this._wxAuthPromptButtonKey = '';
-  }
-
-  _closeWxAuthPrompt(markDismissed) {
-    this._wxAuthPromptOpen = false;
-    this._destroyWxAuthPromptButton();
-    if (markDismissed) WxUserProfile.markPromptDismissed();
-  }
-
-  /** 引导卡点击：只处理「跳过」，授权区由微信原生按钮接管 */
-  _handleWxAuthPromptTap(x, y) {
-    const L = wxAuthPromptLayout(this.screenWidth, this.screenHeight);
-    const hit = (r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
-    if (hit(L.skip)) {
-      this.audioManager.playButtonClick();
-      this._closeWxAuthPrompt(true);
-      return;
-    }
-    if (hit(L.auth) && !this._wxAuthPromptButton) {
-      this.showToast('请在微信客户端完成资料授权', 1.6);
-    }
-  }
-
-  _onWxAuthPromptAuthorized(info) {
+  /** 自动授权成功：写入档案并同步云存档 */
+  _applyAutoWxProfile(info) {
     ProfileManager.setWxUserInfo(info);
     this.syncProfile();
-    this.audioManager.playButtonClick();
-    this._closeWxAuthPrompt(true);
     this.showToast(`微信资料已授权：${(info && info.nickName) || '微信用户'}`, 1.8);
   }
 
@@ -3519,7 +3459,6 @@ export class Game {
   render(dt) {
     // 微信原生用户资料按钮随账号面板开关/几何变化同步；必须早于这一帧的画面提交
     this._syncWxProfileButton();
-    this._syncWxAuthPromptButton();
 
     // 系统返回键：界面层状态变化时同步 history 占位层
     // （从主大厅进入任何界面/窗口 push 一层；回到主大厅 replace 清标记，
@@ -3706,8 +3645,6 @@ export class Game {
       mailClaimable: MailSystem.claimableCount(profile),
       // 合规提示层：适龄提示 / 实名引导 / 未成年人时长与时段管控（前端状态）
       compliance: ComplianceSystem.getStatus(),
-      // 登录后微信资料授权引导（原生按钮由 Game 在 Canvas 上层管理）
-      wxAuthPrompt: { open: this._wxAuthPromptOpen },
     };
     this.renderSystem.render(gameState, this.inputSystem, dt);
     // 在最上层绘制 Toast 提示

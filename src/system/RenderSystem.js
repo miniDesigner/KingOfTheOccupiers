@@ -77,21 +77,6 @@ export function complianceButtonLayout(screenW, screenH, index) {
   return { x: (screenW - bw) / 2, y: firstY + index * (bh + gap), w: bw, h: bh };
 }
 
-// === 登录微信资料授权引导层布局（_drawWxAuthPrompt 与 Game._handleWxAuthPromptTap 共用） ===
-export function wxAuthPromptLayout(screenW, screenH) {
-  const w = Math.min(324, screenW - 48);
-  const h = 232;
-  const x = (screenW - w) / 2;
-  const y = Math.round(screenH * 0.26);
-  const bw = w - 44;
-  return {
-    card: { x, y, w, h },
-    // 微信原生 UserInfoButton 盖在 auth 矩形上；canvas 只留位、不画同位置文字。
-    auth: { x: x + 22, y: y + 116, w: bw, h: 46 },
-    skip: { x: x + 22, y: y + 172, w: bw, h: 38 },
-  };
-}
-
 // 水印占位图总闸（P0 收口）：effects/*、ui/*、tiles/*、buildings/* 前缀的素材均为
 // 带「特效/界面/地块/建筑 + 编号参数表」的粉紫水印占位图，无正式美术。它们通过
 // _artHex/_artBuilding/_artFx 等直连通道绕过装饰层过滤，把水印贴到棋盘/建筑/引导层。
@@ -1848,10 +1833,6 @@ export class RenderSystem {
     // 合规提示层：适龄提示 / 未成年人拦截，画在设置窗口之上、安全区包裹之内
     if (gameState.compliance && (gameState.compliance.needsNotice || gameState.compliance.blocked)) {
       this._drawComplianceOverlay(gameState);
-    }
-    // 登录资料授权引导层：合规提示确认后才可能出现，画在最上层模态里
-    if (gameState.wxAuthPrompt && gameState.wxAuthPrompt.open) {
-      this._drawWxAuthPrompt(gameState);
     }
     // 顶栏在「资源栏暗条 / 模态遮罩」之后统一重绘一次，保证标题永远位于所有顶部遮罩之前。
     // 之前仅在 _modalDimActive 时才重绘，导致常驻的资源栏暗条（_drawResourceBar 的 0.55 深条）
@@ -7792,42 +7773,6 @@ export class RenderSystem {
       ctx.fillText('实名认证引导', w / 2, sub.y + sub.h / 2);
     }
 
-    ctx.restore();
-  }
-
-  /**
-   * 登录后的微信资料授权引导层。
-   * 微信不允许代码自动弹出授权框：必须玩家主动点原生 UserInfoButton。
-   * 这里只画卡片与「跳过」，授权按钮区域由 Game._syncWxAuthPromptButton 在原生层覆盖。
-   */
-  _drawWxAuthPrompt() {
-    const { ctx } = this;
-    const w = this.screenWidth;
-    const h = this.screenHeight;
-    const L = wxAuthPromptLayout(w, h);
-
-    this._modalDimActive = true;
-    ctx.save();
-    ctx.fillStyle = 'rgba(8,15,30,0.72)';
-    ctx.fillRect(0, 0, w, h);
-    this._modalShell(L.card, null, '微信资料授权', { showClose: false });
-
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = '13px sans-serif';
-    ctx.fillStyle = NIGHT.body;
-    ctx.fillText('授权后显示你的微信昵称和头像', w / 2, L.card.y + 76);
-    ctx.font = '11px sans-serif';
-    ctx.fillStyle = NIGHT.hint;
-    ctx.fillText('仅用于游戏内展示，不授权也能正常游玩', w / 2, L.card.y + 99);
-
-    // 原生按钮覆盖区：这里只垫底色，文案由微信原生按钮绘制
-    this._cardBg(L.auth, { r: 10, tint: '#FFD23F', border: 'rgba(43,74,111,0.35)' });
-
-    this._cardBg(L.skip, { r: 10, tintGradient: NIGHT.cardSoft, tint: NIGHT.solid, border: NIGHT.border });
-    ctx.fillStyle = NIGHT.body;
-    ctx.font = 'bold 13px sans-serif';
-    ctx.fillText('暂不授权，稍后再说', w / 2, L.skip.y + L.skip.h / 2);
     ctx.restore();
   }
 
