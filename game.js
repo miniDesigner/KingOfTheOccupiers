@@ -90,6 +90,20 @@ const _isWxBoot = typeof wx !== 'undefined' && typeof wx.cloud === 'object'
   && typeof wx.cloud.callFunction === 'function' && typeof wx.cloud.init === 'function';
 globalThis.TK_CLOUD_ENABLED = _isWxBoot;
 
+// ============ 1.6 开发/体验版自动开 vConsole（正式版关闭） ============
+// 真机预览验收隐私弹窗需要看 [Cloud]/[WxUserProfile] 日志；不必每次在手机
+// 右上角「... → 打开调试」手动开。envVersion: develop=预览、trial=体验版、release=正式版。
+// 正式版必须关闭：vConsole 有性能开销且会暴露内部日志。
+if (typeof wx !== 'undefined' && typeof wx.setEnableDebug === 'function') {
+  try {
+    const acct = typeof wx.getAccountInfoSync === 'function' ? wx.getAccountInfoSync() : null;
+    const envVersion = acct && acct.miniProgram && acct.miniProgram.envVersion;
+    wx.setEnableDebug({ enableDebug: envVersion === 'develop' || envVersion === 'trial' });
+  } catch (e) {
+    // 老基础库不支持 getAccountInfoSync / setEnableDebug 时静默跳过，不阻断启动
+  }
+}
+
 // ============ 2. 分包下载进度页（只用主包资源） ============
 // boot/loading.jpg 是 assets/bg/loading_art.jpg 的同图副本，尺寸 <350KB 留在主包。
 // 注册进 ArtSystem 的独立路径根，这样加载页与正式加载页共用同一套 cover 绘制。

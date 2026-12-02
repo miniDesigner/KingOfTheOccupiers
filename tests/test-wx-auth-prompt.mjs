@@ -35,5 +35,11 @@ assert(!/_destroyWxAuthPromptButton/.test(entrySrc), '入口 onHide 不再引用
 assert(/wx\.requirePrivacyAuthorize/.test(wxSrc), '底层走 requirePrivacyAuthorize 系统弹窗');
 assert(/wx\.getUserInfo/.test(wxSrc), '已授权时走 getUserInfo 静默刷新');
 
+// 真机预览自动开 vConsole，正式版必须关闭
+assert(/wx\.setEnableDebug/.test(entrySrc), '入口接入 setEnableDebug 调试开关');
+assert(/wx\.getAccountInfoSync/.test(entrySrc) && /envVersion/.test(entrySrc), '按 envVersion 区分预览/体验/正式版');
+assert(/envVersion === 'develop' \|\| envVersion === 'trial'/.test(entrySrc), '仅 develop/trial 开启，release 自动关闭');
+assert(/try \{[\s\S]{0,320}wx\.setEnableDebug[\s\S]{0,240}catch \(e\)/.test(entrySrc), '老基础库不支持时静默降级，不阻断启动');
+
 console.log(`\n结果: ${pass} 通过 / ${fail} 失败`);
 if (fail) process.exitCode = 1;
