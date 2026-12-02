@@ -1,49 +1,70 @@
 #!/usr/bin/env bash
-# cloudfunctions/deploy.sh — 一键部署所有云函数
+# cloudfunctions/deploy.sh — 云函数 shared 同步 / 部署入口
 #
-# 用法（在 territory-king-developer/ 根目录下）：
-#   bash cloudfunctions/deploy.sh [函数名]
-#     - 不带参数：部署全部 5 个函数
-#     - 带参数：只部署指定函数（如 bash cloudfunctions/deploy.sh settle）
+# ⚠️ 两套环境，两套凭证，禁止混用：
+#   1) 游戏云环境 cloud1-d2gaze6uy943b06ab（微信云开发，自带文档数据库）
+#      - 云函数：login / getProfile / putProfile / settle / initCollections
+#      - 由微信开发者工具 CLI 部署，登录态属于小程序账号；本脚本的 tcb 账号看不到它。
+#      - 部署清单见 docs/project/游戏云环境部署清单-2026-12-02.md
+#   2) 平台云环境 mini-management-d0flwzdnf201202a（PostgreSQL-only）
+#      - 云函数：gmDispatcher（GM 工单拉取/执行/ack）
+#      - 由 tcb CLI 在平台账号下部署；绝不部署到游戏云环境。
 #
-# 关键：先复制 shared/ 到各函数目录（腾讯云函数只打包自身目录），再 tcb fn deploy。
-# 依赖：@cloudbase/cli 已登录（tcb login）。
+# 用法：
+#   bash cloudfunctions/deploy.sh          # 默认 game：仅同步游戏函数 shared，打印部署命令
+#   bash cloudfunctions/deploy.sh game     # 同上
+#   bash cloudfunctions/deploy.sh gm       # 同步 GM shared 并部署 gmDispatcher（平台环境）
+#
+# 说明：云函数只打包自身目录，shared/ 必须先复制到各函数目录。
 
 set -euo pipefail
 
 CF_DIR="$(cd "$(dirname "$0")" && pwd)"
+MODE="${1:-game}"
 
-# 游戏侧函数（openid 鉴权，不需要 password/token）
 GAME_FUNCS=(login getProfile putProfile settle)
 GAME_SHARED=(LadderSystem.js db.js settle-core.js)
-# GM 指令分发（平台 /api/gm/open，appKey 仅服务端持有）
-# 2026-12-02 方案A：gmDispatcher 已改为 PostgreSQL/PostgREST 执行端，
-# 部署环境必须是 mini-management-d0flwzdnf201202a（Nodejs20.19），
-# 不再依赖 wx-server-sdk 文档库；store-pg.js 位于函数目录内随包上传。
-GM_FUNCS=(gmDispatcher)
-GM_SHARED=(db.js pg-db.js gm-config.js gm-core.js)
+GAME_ALL=(login getProfile putProfile settle initCollections)
 
-# 1. 同步 shared 到各函数（单一 source of truth = cloudfunctions/shared/）
-echo "▶ 同步 shared/ 到各函数..."
+GM_FUNCS=(gmDispatcher)
+GM_SHARED=(pg-db.js gm-config.js gm-core.js)
+
+echo "▶ 同步游戏函数 shared/ ..."
 for fn in "${GAME_FUNCS[@]}"; do
   mkdir -p "$CF_DIR/$fn/shared"
   for f in "${GAME_SHARED[@]}"; do cp "$CF_DIR/shared/$f" "$CF_DIR/$fn/shared/"; done
 done
-for fn in "${GM_FUNCS[@]}"; do
-  mkdir -p "$CF_DIR/$fn/shared"
-  for f in "${GM_SHARED[@]}"; do cp "$CF_DIR/shared/$f" "$CF_DIR/$fn/shared/"; done
-done
-echo "✓ shared 同步完成"
+echo "✓ 游戏函数 shared 同步完成（single source of truth = cloudfunctions/shared/）"
 
-# 2. 部署
-if [ $# -ge 1 ]; then
-  echo "▶ 部署函数: $1"
-  tcb fn deploy "$1" --force
-else
-  for fn in "${GAME_FUNCS[@]}" "${GM_FUNCS[@]}" initCollections; do
-    echo "▶ 部署函数: $fn"
-    tcb fn deploy "$fn" --force
-  done
+if [ "$MODE" = "game" ]; then
+  echo ""
+  echo "游戏云环境请用微信开发者工具 CLI 部署（tcb 账号跨账号看不到该环境）："
+  echo "  E:\\微信web开发者工具\\cli.bat cloud functions deploy \\"
+  echo "    --env cloud1-d2gaze6uy943b06ab --names ${GAME_ALL[*]} \\"
+  echo "    --remote-npm-install --project \"<项目根>\" --port 44044"
+  echo "详见 docs/project/游戏云环境部署清单-2026-12-02.md"
+  exit 0
 fi
 
-echo "✓ 全部完成"
+if [ "$MODE" = "gm" ]; then
+  echo "▶ 同步 GM 函数 shared/ ..."
+  for fn in "${GM_FUNCS[@]}"; do
+    mkdir -p "$CF_DIR/$fn/shared"
+    for f in "${GM_SHARED[@]}"; do cp "$CF_DIR/shared/$f" "$CF_DIR/$fn/shared/"; done
+  done
+  echo "✓ GM shared 同步完成"
+  echo ""
+  echo "⚠️  确认 tcb 已登录平台账号、cloudbaserc.json 指向 mini-management-d0flwzdnf201202a。"
+  echo "⚠️  gmDispatcher 只能部署到平台 PG 环境，禁止部署到游戏云环境。"
+  read -r -p "确认后输入 yes 继续部署: " ans
+  if [ "$ans" != "yes" ]; then
+    echo "已取消"
+    exit 0
+  fi
+  tcb fn deploy gmDispatcher --force
+  echo "✓ gmDispatcher 部署完成"
+  exit 0
+fi
+
+echo "用法: bash cloudfunctions/deploy.sh [game|gm]" >&2
+exit 2
