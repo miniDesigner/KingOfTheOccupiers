@@ -327,18 +327,89 @@ export function settingsSplitRect(rowRect, side, splitGap = 10) {
 export const ANNOUNCE_UI = {
   panelW: 320, contentPadX: 16, listTop: 60,
   dateH: 16, titleH: 20, lineH: 18, bodyGap: 4, itemGap: 12, bottomPad: 18,
-  maxPanelH: 560, closeSize: 30,
+  maxPanelH: 560, closeSize: 30, titleFontPx: 14, bodyFontPx: 12,
 };
 
-/** 公告面板矩形：高度按每条正文行数自适应，封顶 maxPanelH / 屏幕高-40 */
+/** 单字符宽度估算（em 倍数）：无 ctx 的纯函数，布局与渲染共用同一套折行结果 */
+function announceCharWidthEm(ch) {
+  const cp = ch.codePointAt(0);
+  if (cp > 0xFFFF) return 1.15; // emoji / 代理对，按整体算一个宽字符
+  if (/[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF\u3000-\u303F]/.test(ch)) return 1.0;
+  if (ch === ' ') return 0.3;
+  if (/[0-9A-Z]/.test(ch)) return 0.62;
+  if (/[a-z]/.test(ch)) return 0.55;
+  return 0.85; // 箭头、其它符号
+}
+
+/**
+ * 公告文本按内容像素宽度折行（保守估算 1.06 倍，确保真实 Canvas 不越界）。
+ * 用 Array.from 按 Unicode code point 迭代，避免把 emoji 代理对切成半个字符。
+ */
+export function wrapAnnounceText(text, maxW, fontPx, continuationPrefix = '') {
+  const src = Array.from(String(text || ''));
+  const lines = [];
+  let cur = '';
+  let w = 0;
+  let lineIndex = 0;
+  const safety = 1.06;
+  const unit = (ch) => announceCharWidthEm(ch) * fontPx * safety;
+  const measure = (s) => Array.from(s).reduce((sum, ch) => sum + unit(ch), 0);
+  const prefixW = measure(continuationPrefix);
+  const pushLine = (s) => {
+    lines.push(lineIndex > 0 ? continuationPrefix + s : s);
+    lineIndex++;
+  };
+  for (const ch of src) {
+    const avail = maxW - (lineIndex > 0 ? prefixW : 0);
+    if (cur && w + unit(ch) > avail) {
+      // 断点优先落在箭头/标点/空格后（最多回退 5 字），避免拆开「大师」这类词
+      const chars = Array.from(cur);
+      let breakAt = 0;
+      for (let i = chars.length - 1; i >= Math.max(0, chars.length - 5); i--) {
+        if (/[\s→：:，,。、（(「『]/.test(chars[i])) { breakAt = i + 1; break; }
+      }
+      if (breakAt > 0 && breakAt < chars.length) {
+        pushLine(chars.slice(0, breakAt).join(''));
+        cur = chars.slice(breakAt).join('');
+        w = measure(cur);
+      } else {
+        pushLine(cur);
+        cur = '';
+        w = 0;
+      }
+    }
+    cur += ch;
+    w += unit(ch);
+  }
+  if (cur) pushLine(cur);
+  return lines.length ? lines : [''];
+}
+
+/** 预处理公告条目：标题/正文按宽度折行，并记录每条占用高度 */
+export function prepareAnnounceItems(list) {
+  const L = ANNOUNCE_UI;
+  const contentW = L.panelW - L.contentPadX * 2;
+  const items = (Array.isArray(list) ? list : []).map((it) => {
+    const titleLines = wrapAnnounceText(it.title || '', contentW, L.titleFontPx, '　').slice(0, 2);
+    const bodyLines = (Array.isArray(it.lines) ? it.lines : [])
+      .flatMap((line) => wrapAnnounceText('· ' + line, contentW, L.bodyFontPx, '　'));
+    const h = L.dateH + titleLines.length * L.titleH + L.bodyGap + bodyLines.length * L.lineH;
+    return { ...it, _titleLines: titleLines, _bodyLines: bodyLines, _h: h };
+  });
+  return { items, contentW };
+}
+
+/** 公告面板矩形：高度按折行后实际行数自适应，封顶 maxPanelH / 屏幕高-40 */
 export function announcePanelLayout(list, screenW, screenH) {
   const L = ANNOUNCE_UI;
-  const items = Array.isArray(list) ? list : [];
-  const heights = items.map((it) => L.dateH + L.titleH + L.bodyGap + (it.lines || []).length * L.lineH);
-  const contentH = heights.reduce((s, v) => s + v, 0) + Math.max(0, items.length - 1) * L.itemGap;
+  const { items, contentW } = prepareAnnounceItems(list);
+  const contentH = items.reduce((s, v) => s + v._h, 0) + Math.max(0, items.length - 1) * L.itemGap;
   const needH = L.listTop + contentH + L.bottomPad;
   const aH = Math.min(L.maxPanelH, screenH - 40, needH);
-  return { x: (screenW - L.panelW) / 2, y: (screenH - aH) / 2, w: L.panelW, h: aH };
+  return {
+    x: (screenW - L.panelW) / 2, y: (screenH - aH) / 2,
+    w: L.panelW, h: aH, items, contentW,
+  };
 }
 
 /** 公告面板关闭按钮矩形 */

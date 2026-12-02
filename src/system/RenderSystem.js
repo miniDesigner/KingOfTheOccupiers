@@ -1366,6 +1366,23 @@ export class RenderSystem {
   }
 
   /**
+   * 按当前字体真实宽度裁文本并加省略号（按 Unicode code point 迭代，emoji 不被劈开）。
+   * 作为公告折行的最后兜底：布局层已按保守估算折行，这里防御字体度量差异。
+   */
+  _clipTextByWidth(text, maxW) {
+    const { ctx } = this;
+    const src = String(text || '');
+    if (typeof ctx.measureText !== 'function' || ctx.measureText(src).width <= maxW) return src;
+    const chars = Array.from(src);
+    let out = '';
+    for (const ch of chars) {
+      if (ctx.measureText(out + ch + '…').width > maxW) break;
+      out += ch;
+    }
+    return out + '…';
+  }
+
+  /**
    * 空态提示：居中图标 + 主文案 + 可选副文案（列表为空 / 未解锁 / 无数据）。
    * @param {number} cx @param {number} cy 图标中心
    * @param {string} text 主文案
@@ -7401,15 +7418,18 @@ export class RenderSystem {
     });
 
     const contentX = panel.x + L.contentPadX;
-    const contentW = panel.w - L.contentPadX * 2;
+    const contentW = panel.contentW;
     const bottomLimit = panel.y + panel.h - 12;
     let iy = panel.y + L.listTop;
     let shown = 0;
 
-    for (let k = 0; k < list.length; k++) {
-      const item = list[k];
-      const lines = Array.isArray(item.lines) ? item.lines : [];
-      const thisH = L.dateH + L.titleH + L.bodyGap + lines.length * L.lineH;
+    // 用布局层预处理后的折行结果，渲染与命中共源，文字不再画出面板
+    const items = panel.items;
+    for (let k = 0; k < items.length; k++) {
+      const item = items[k];
+      const titleLines = item._titleLines;
+      const bodyLines = item._bodyLines;
+      const thisH = item._h;
       if (iy + thisH > bottomLimit) break; // 面板放不下，底部用提示汇总
 
       // 分隔线：第 2 条起，位于条目上沿 -itemGap/2
@@ -7426,22 +7446,22 @@ export class RenderSystem {
       ctx.textAlign = 'left';
       ctx.fillStyle = NIGHT.hint;
       ctx.font = '11px sans-serif';
-      ctx.fillText(item.date || '', contentX, iy + L.dateH / 2);
+      ctx.fillText(this._clipTextByWidth(item.date || '', contentW), contentX, iy + L.dateH / 2);
 
-      // 标题：14px 亮色粗体，与日期形成两级视觉层级
+      // 标题：14px 亮色粗体，与日期形成两级视觉层级；超宽折行而非字符数截断
       ctx.fillStyle = NIGHT.title;
-      ctx.font = 'bold 14px sans-serif';
-      const title = item.title || '';
-      ctx.fillText(title.length > 22 ? title.slice(0, 22) + '…' : title,
-        contentX, iy + L.dateH + L.titleH / 2);
+      ctx.font = `bold ${L.titleFontPx}px sans-serif`;
+      for (let ti = 0; ti < titleLines.length; ti++) {
+        ctx.fillText(this._clipTextByWidth(titleLines[ti], contentW),
+          contentX, iy + L.dateH + ti * L.titleH + L.titleH / 2);
+      }
 
-      // 正文：12px body 色（对比度 ≥ 4.5:1），行距 18（8px 基线）
+      // 正文：12px body 色（对比度 ≥ 4.5:1），行距 18（8px 基线），按宽度折行完整展示
       ctx.fillStyle = NIGHT.body;
-      ctx.font = '12px sans-serif';
-      let ly = iy + L.dateH + L.titleH + L.bodyGap + L.lineH / 2;
-      for (const line of lines) {
-        const txt = '· ' + line;
-        ctx.fillText(txt.length > 30 ? txt.slice(0, 30) + '…' : txt, contentX, ly);
+      ctx.font = `${L.bodyFontPx}px sans-serif`;
+      let ly = iy + L.dateH + titleLines.length * L.titleH + L.bodyGap + L.lineH / 2;
+      for (const line of bodyLines) {
+        ctx.fillText(this._clipTextByWidth(line, contentW), contentX, ly);
         ly += L.lineH;
       }
 
@@ -7449,11 +7469,12 @@ export class RenderSystem {
       shown++;
     }
 
-    if (shown < list.length) {
+    if (shown < items.length) {
       ctx.textAlign = 'center';
       ctx.fillStyle = NIGHT.hint;
       ctx.font = '11px sans-serif';
-      ctx.fillText(`··· 另有 ${list.length - shown} 条公告，请从设置重新打开`, w / 2, panel.y + panel.h - 12);
+      const tip = `··· 另有 ${items.length - shown} 条公告，请从设置重新打开`;
+      ctx.fillText(this._clipTextByWidth(tip, panel.w - 24), w / 2, panel.y + panel.h - 12);
     }
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';

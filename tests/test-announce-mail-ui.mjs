@@ -44,6 +44,7 @@ Object.defineProperty(global, 'navigator', { value: { userAgent: 'node-test' }, 
 global.performance = { now: () => Date.now() };
 global.alert = noop;
 global.Audio = class { constructor() { this.volume = 1; } play() { return Promise.resolve(); } pause() {} addEventListener() {} };
+const { wrapAnnounceText, prepareAnnounceItems } = await import('../src/system/Layout.js');
 const { readFileSync: rf, existsSync } = await import('node:fs');
 const { fileURLToPath: fURL } = await import('node:url');
 const ROOT = fURL(new URL('..', import.meta.url));
@@ -217,6 +218,26 @@ console.log('=== 测试8c: 公告布局几何（8px 网格 / 自适应高度 / �
   assert(game._announceOpen === true, '点公告面板内不关闭');
   game._handleSettingsTap(5, h - 5);
   assert(game._announceOpen === false, '点公告面板外关闭（用 announcePanel 命中）');
+}
+
+console.log('=== 测试8d: 公告长文本按宽度折行（不越出面板） ===');
+{
+  const L = Game.ANNOUNCE_LAYOUT;
+  const contentW = L.panelW - L.contentPadX * 2;
+  const longLine = '🏆 8大段位：青铜→白银→黄金→铂金→钻石→大师→宗师→王者';
+  const wrapped = wrapAnnounceText('· ' + longLine, contentW, L.bodyFontPx, '　');
+  assert(wrapped.length >= 2, `长中文行折成 ${wrapped.length} 行`);
+  assert(wrapped.slice(1).every((line) => line.startsWith('　')), '续行带全角空格缩进（不与新条目混淆）');
+  const loneSurrogate = (s) => Array.from(s).some((ch) => {
+    const cp = ch.codePointAt(0);
+    return cp >= 0xD800 && cp <= 0xDFFF;
+  });
+  assert(wrapped.every((line) => !loneSurrogate(line)), 'emoji 代理对未被折行劈开');
+  const short = [{ date: '', title: '短', lines: ['短行'] }];
+  const long = [{ date: '', title: '短', lines: [longLine] }];
+  assert(Game.announcePanel(long, w, h).h > Game.announcePanel(short, w, h).h, '长行折行后面板自动增高');
+  const prepared = prepareAnnounceItems(long);
+  assert(prepared.items[0]._bodyLines.length > 1, '预处理结果含折行后正文（渲染/命中共源）');
 }
 
 console.log('=== 测试9: 渲染冒烟（设置/公告/邮箱三态） ===');
