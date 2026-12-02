@@ -1672,7 +1672,11 @@ export class Game {
   _handleComplianceTap(screenX, screenY, status) {
     const w = this.screenWidth;
     const h = this.screenHeight;
-    const innerY = screenY - this.safeAreaTop;
+    // 注意：InputSystem.onTileClick 已在入口把屏幕坐标反推为 inner 坐标
+    // （y - safeAreaTop，见本文件 ~99 行）。这里不能再扣一次，否则有安全区的
+    // 机型上按钮命中区整体上移 safeAreaTop，「已知悉，进入游戏」点不中，
+    // 表现为清数据后适龄提示弹窗永远无法关闭。
+    const innerY = screenY;
     const hit = (r) => screenX >= r.x && screenX <= r.x + r.w && innerY >= r.y && innerY <= r.y + r.h;
     const main = complianceButtonLayout(w, h, 1);
 

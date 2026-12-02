@@ -147,5 +147,28 @@ console.log('=== 测试6: 设置窗口新增合规入口 ===');
   assert(ComplianceSystem.getStatus().minorMode === before, '再次点击恢复原状态');
 }
 
+console.log('=== 测试7: 安全区下适龄提示按钮可点中（不二次扣减 safeAreaTop）===');
+{
+  const safeArea = { top: 44, bottom: 34, left: 0, right: 0 };
+  const game = new Game(canvasStub, ctxProxy, 400, 700, safeArea);
+  const main = complianceButtonLayout(game.screenWidth, game.screenHeight, 1);
+  const origGetStatus = ComplianceSystem.getStatus;
+  const origAccept = ComplianceSystem.acceptNotice;
+  let accepted = 0;
+  ComplianceSystem.getStatus = () => ({ ...origGetStatus(), needsNotice: true, noticeAccepted: false });
+  ComplianceSystem.acceptNotice = () => { accepted++; };
+  try {
+    game.showToast = noop;
+    // InputSystem.onTileClick 传入的已经是 inner 坐标（y - safeAreaTop）
+    game.handleScreenClick(main.x + main.w / 2, main.y + main.h / 2);
+    assert(accepted === 1, `safeAreaTop=${safeArea.top} 时点「已知悉，进入游戏」可确认`);
+    game.handleScreenClick(main.x + main.w / 2, main.y + main.h / 2 - safeArea.top);
+    assert(accepted === 1, '偏移一个安全区高度的位置不再误命中按钮');
+  } finally {
+    ComplianceSystem.getStatus = origGetStatus;
+    ComplianceSystem.acceptNotice = origAccept;
+  }
+}
+
 console.log(`\n结果: ${passed} 通过, ${failed} 失败`);
 process.exit(failed > 0 ? 1 : 0);
