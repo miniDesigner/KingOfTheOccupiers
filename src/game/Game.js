@@ -45,7 +45,7 @@ import { syncRaces, RACES } from '../data/races.js';
 import ConfigLoader from '../data/ConfigLoader.js';
 import { pixelToHex, hexToPixel } from '../world/HexMath.js';
 import { setBattleRng, createRng } from '../utils/rng.js';
-import { rowItemWidth, rowStartX, techNodeWidth, techTabWidth, TECH_NODE_H, ladderBarWidth, LAYOUT_DESIGN_MAX, LAYOUT_MIN, lobbyFuncBtnRect as layoutFuncBtnRect, lobbyFuncBottom, lobbyPlayerCardRect as layoutPlayerCardRect, lobbySeasonTop, lobbySeasonCombo as layoutSeasonCombo, lobbyDeployCardY as layoutDeployCardY, lobbyDeployLabelY as layoutDeployLabelY } from '../system/Layout.js';
+import { rowItemWidth, rowStartX, techNodeWidth, techTabWidth, TECH_NODE_H, ladderBarWidth, LAYOUT_DESIGN_MAX, LAYOUT_MIN, lobbyFuncBtnRect as layoutFuncBtnRect, lobbyFuncBottom, lobbyPlayerCardRect as layoutPlayerCardRect, lobbySeasonTop, lobbySeasonCombo as layoutSeasonCombo, lobbyDeployCardY as layoutDeployCardY, lobbyDeployLabelY as layoutDeployLabelY, settingsSplitRect } from '../system/Layout.js';
 
 // 局外养成系统
 import ProfileManager from '../meta/ProfileManager.js';
@@ -926,12 +926,13 @@ export class Game {
   static get SETTINGS_LAYOUT() {
     return {
       panelW: 290,
-      panelH: 490,  // 7 行：音效/音乐/震动/公告/邮箱/实名认证/青少年模式（原 6 行 432）
+      panelH: 432,  // 6 行：音效/音乐/震动/(公告|邮箱并排)/实名认证/青少年模式
       rowW: 232,
       rowH: 44,
       rowGap: 14,
       rowStartOffset: 64, // 面板顶到第一行的距离（含标题）
       closeSize: 30,
+      splitGap: 10, // 第 3 行「公告」「邮箱」两个半宽按钮的水平间距
     };
   }
 
@@ -946,7 +947,7 @@ export class Game {
     };
   }
 
-  /** 设置窗口第 i 行按钮矩形（0=音效 1=音乐 2=震动 3=公告 4=邮箱 5=实名认证 6=青少年模式） */
+  /** 设置窗口第 i 行按钮矩形（0=音效 1=音乐 2=震动 3=公告|邮箱并排 4=实名认证 5=青少年模式） */
   static settingsRowRect(i, screenW, screenH) {
     const L = Game.SETTINGS_LAYOUT;
     const p = Game.settingsPanel(screenW, screenH);
@@ -956,6 +957,14 @@ export class Game {
       w: L.rowW,
       h: L.rowH,
     };
+  }
+
+  /** 第 3 行左右并排半宽按钮矩形（side: 'left'=公告 / 'right'=邮箱）
+   * 与 RenderSystem._drawSettingsOverlay 同源，点击命中与绘制共用此函数。
+   */
+  static settingsSplitRowRect(side, screenW, screenH) {
+    const L = Game.SETTINGS_LAYOUT;
+    return settingsSplitRect(Game.settingsRowRect(3, screenW, screenH), side, L.splitGap);
   }
 
   /** 设置窗口关闭按钮矩形（面板右上角） */
@@ -1774,8 +1783,8 @@ export class Game {
       return;
     }
 
-    // 行按钮：0=音效 1=音乐 2=震动 3=公告 4=邮箱 5=实名认证 6=青少年模式
-    for (let i = 0; i < 7; i++) {
+    // 行按钮：0=音效 1=音乐 2=震动 3=公告|邮箱并排 4=实名认证 5=青少年模式
+    for (let i = 0; i < 6; i++) {
       const r = Game.settingsRowRect(i, w, h);
       if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) {
         const profile = ProfileManager.get();
@@ -1796,19 +1805,22 @@ export class Game {
           ProfileManager.save();
           this.showToast(this.audioManager.hapticEnabled ? '📳 震动已开启' : '📴 震动已关闭', 1.2);
         } else if (i === 3) {
+          // 左半 = 公告，右半 = 邮箱（命中矩形与绘制共用 settingsSplitRowRect）
+          const left = Game.settingsSplitRowRect('left', w, h);
           this.audioManager.playButtonClick();
-          this._announceOpen = true;
+          if (x <= left.x + left.w) {
+            this._announceOpen = true;
+          } else {
+            this._mailOpen = true;
+            this._mailScroll = 0;
+          }
         } else if (i === 4) {
-          this.audioManager.playButtonClick();
-          this._mailOpen = true;
-          this._mailScroll = 0;
-        } else if (i === 5) {
           this.audioManager.playButtonClick();
           const st = ComplianceSystem.getStatus();
           this.showToast(st.identity === 'minor'
             ? '已标记为未成年人（本地声明，非服务端核验）'
             : '实名核验需服务端接口，当前为前端引导态', 2.4);
-        } else if (i === 6) {
+        } else if (i === 5) {
           this.audioManager.playButtonClick();
           const on = ComplianceSystem.toggleMinorMode();
           this.showToast(on ? '青少年模式已开启（30分钟/日，限定时段）' : '青少年模式已关闭', 2.2);

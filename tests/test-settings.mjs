@@ -139,9 +139,9 @@ console.log('=== 测试5: 背景音乐开关切换 + 持久化 ===');
   assert(game.audioManager.bgmEnabled === before, '音乐开关切回');
 }
 
-console.log('=== 测试6: 公告按钮 → 公告子窗口 ===');
+console.log('=== 测试6: 公告按钮（第3行左半）→ 公告子窗口 ===');
 {
-  const r3 = rowRect(3); // 0=音效 1=音乐 2=震动 3=公告
+  const r3 = Game.settingsSplitRowRect('left', w, h); // 第3行左半=公告
   game.handleScreenClick(r3.x + 20, r3.y + r3.h / 2);
   assert(game._announceOpen === true, '公告窗口打开');
   assert(game._settingsOpen === true, '设置窗口保持打开');
@@ -167,7 +167,7 @@ console.log('=== 测试6b: 震动开关切换 ===');
 console.log('=== 测试7: 公告窗口关闭 ===');
 {
   // 重新打开公告（测试6b 已重置为关闭态）
-  const r3 = rowRect(3);
+  const r3 = Game.settingsSplitRowRect('left', w, h);
   game.handleScreenClick(r3.x + 20, r3.y + r3.h / 2);
   assert(game._announceOpen === true, '重新打开公告');
   game.handleScreenClick(10, h - 10); // 面板外

@@ -301,3 +301,20 @@ export function resourceBarLayout(values, screenW, safeRight = 217) {
   if (clusterW > maxClusterW) clusterW = maxClusterW;
   return { ...cur, clusterW, maxChars, wide };
 }
+
+/**
+ * 设置窗口第 3 行「公告 | 邮箱」并排半宽按钮几何。
+ * 渲染（RenderSystem._drawSettingsOverlay）与点击命中（Game._handleSettingsTap）
+ * 共用此纯函数，避免两边各写一份拆分算法导致命中/绘制错位。
+ *
+ * @param {{x:number,y:number,w:number,h:number}} rowRect 第 3 行整行矩形
+ * @param {'left'|'right'} side 'left'=公告，'right'=邮箱
+ * @param {number} splitGap 两半按钮之间的水平间距
+ * @returns {{x:number,y:number,w:number,h:number}} 半宽按钮矩形
+ */
+export function settingsSplitRect(rowRect, side, splitGap = 10) {
+  const halfW = (rowRect.w - splitGap) / 2;
+  return side === 'right'
+    ? { x: rowRect.x + halfW + splitGap, y: rowRect.y, w: halfW, h: rowRect.h }
+    : { x: rowRect.x, y: rowRect.y, w: halfW, h: rowRect.h };
+}

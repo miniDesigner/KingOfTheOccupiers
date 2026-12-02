@@ -23,7 +23,7 @@ import { drawArtLayer, BATTLE_TONE_BY_LAYOUT, BG_BY_SCREEN, TERRITORY_EDGE,
   pick_unitDetail, pick_buildingDetail,
   pick_tutorialDots, pick_btnHover,
   iconKey, ICON_NAMES } from './ArtLayer.js';
-import { rowItemWidth, rowStartX, adaptiveFontSize, techNodeWidth, techTabWidth, TECH_NODE_H, TECH_NODE_PAD, ladderBarWidth, resourceBarLayout, LAYOUT_DESIGN_MAX, LAYOUT_MIN, DEPLOY_UNIT_SLOT_H, lobbyDeployCardH, lobbyFuncBtnRect, lobbyPlayerCardRect, lobbySeasonCombo, lobbyDeployCardY, lobbyDeployLabelY } from './Layout.js';
+import { rowItemWidth, rowStartX, adaptiveFontSize, techNodeWidth, techTabWidth, TECH_NODE_H, TECH_NODE_PAD, ladderBarWidth, resourceBarLayout, LAYOUT_DESIGN_MAX, LAYOUT_MIN, DEPLOY_UNIT_SLOT_H, lobbyDeployCardH, lobbyFuncBtnRect, lobbyPlayerCardRect, lobbySeasonCombo, lobbyDeployCardY, lobbyDeployLabelY, settingsSplitRect } from './Layout.js';
 // 安全区常量的单一真相源在 SafeArea.js，这里 re-export 保持既有引用兼容
 export { SAFE_AREA_MAX } from './SafeArea.js';
 
@@ -7288,8 +7288,8 @@ export class RenderSystem {
     const { ctx } = this;
     const w = this.screenWidth;
     const h = this.screenHeight;
-    // = Game.SETTINGS_LAYOUT（7 行：音效/音乐/震动/公告/邮箱/实名认证/青少年模式）
-    const L = { panelW: 290, panelH: 490, rowW: 232, rowH: 44, rowGap: 14, rowStartOffset: 64, closeSize: 30 };
+    // = Game.SETTINGS_LAYOUT（6 行：音效/音乐/震动/(公告|邮箱并排)/实名认证/青少年模式）
+    const L = { panelW: 290, panelH: 432, rowW: 232, rowH: 44, rowGap: 14, rowStartOffset: 64, closeSize: 30, splitGap: 10 };
 
     // 半透明遮罩（顶栏由 renderScreen 在遮罩后原样重绘，不再画半透明假图标）
     this._modalDimActive = true;
@@ -7361,7 +7361,7 @@ export class RenderSystem {
       iconPrefix: ART_PREFIXES.hud, iconName: 'setting',
     });
 
-    // 行按钮：0=音效 1=音乐 2=震动 3=公告 4=实名认证 5=青少年模式
+    // 行按钮：0=音效 1=音乐 2=震动 3=公告|邮箱并排 4=实名认证 5=青少年模式
     const st = gameState.compliance || {};
     const rows = [
       { label: '音效', on: gameState.audioSfxEnabled !== false, icon: 'music' },
@@ -7369,12 +7369,10 @@ export class RenderSystem {
       { label: '震动', on: gameState.audioHapticEnabled !== false, icon: 'vibrate' },
     ];
     const plainRows = {
-      3: '公告',
-      4: '邮箱',
-      5: st.identity === 'minor' ? '实名认证 · 未成年人' : (st.identity === 'adult' ? '实名认证 · 成人' : '实名认证'),
-      6: st.minorMode ? '青少年模式 · 已开启' : '青少年模式 · 已关闭',
+      4: st.identity === 'minor' ? '实名认证 · 未成年人' : (st.identity === 'adult' ? '实名认证 · 成人' : '实名认证'),
+      5: st.minorMode ? '青少年模式 · 已开启' : '青少年模式 · 已关闭',
     };
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < 6; i++) {
       const r = { x: (w - L.rowW) / 2, y: p.y + L.rowStartOffset + i * (L.rowH + L.rowGap), w: L.rowW, h: L.rowH };
 
       if (i < 3) {
@@ -7382,18 +7380,34 @@ export class RenderSystem {
         this._modalToggleRow(r, rows[i].label, rows[i].on, {
           iconPrefix: ART_PREFIXES.setting, iconName: rows[i].icon,
         });
-      } else {
-        // 次按钮：公告 / 邮箱 / 实名认证 / 青少年模式（夜色卡 + 正式图标）
-        this._cardBg(r, { r: 12, tintGradient: NIGHT.cardSoft, tint: NIGHT.solid, border: NIGHT.border });
-        if (i === 3) this._artIcon(ART_PREFIXES.quest, 'daily', r.x + 30, r.y + r.h / 2, 18, 0.95);
-        if (i === 4) this._artIcon(ART_PREFIXES.setting, 'notify', r.x + 30, r.y + r.h / 2, 18, 0.95);
-        // 邮箱未读 / 可领红点提示
-        if (i === 4 && (gameState.mailUnread > 0 || gameState.mailClaimable > 0)) {
-          ctx.beginPath();
-          ctx.arc(r.x + r.w - 18, r.y + r.h / 2, 5, 0, Math.PI * 2);
-          ctx.fillStyle = '#F87171';
-          ctx.fill();
+      } else if (i === 3) {
+        // 第 3 行：公告（左半）与邮箱（右半）并排。几何与命中共用 Layout.settingsSplitRect
+        const halves = [
+          { r: settingsSplitRect(r, 'left', L.splitGap), label: '公告', iconPrefix: ART_PREFIXES.quest, iconName: 'daily', badge: false },
+          { r: settingsSplitRect(r, 'right', L.splitGap), label: '邮箱', iconPrefix: ART_PREFIXES.setting, iconName: 'notify',
+            badge: (gameState.mailUnread > 0 || gameState.mailClaimable > 0) },
+        ];
+        for (const half of halves) {
+          const hr = half.r;
+          this._cardBg(hr, { r: 12, tintGradient: NIGHT.cardSoft, tint: NIGHT.solid, border: NIGHT.border });
+          this._artIcon(half.iconPrefix, half.iconName, hr.x + 18, hr.y + hr.h / 2, 18, 0.95);
+          // 邮箱未读 / 可领红点提示（半宽按钮右上角）
+          if (half.badge) {
+            ctx.beginPath();
+            ctx.arc(hr.x + hr.w - 12, hr.y + 10, 5, 0, Math.PI * 2);
+            ctx.fillStyle = '#F87171';
+            ctx.fill();
+          }
+          ctx.fillStyle = NIGHT.body;
+          ctx.font = 'bold 14px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(half.label, hr.x + hr.w / 2 + 8, hr.y + hr.h / 2);
+          ctx.textBaseline = 'alphabetic';
         }
+      } else {
+        // 次按钮：实名认证 / 青少年模式（夜色卡）
+        this._cardBg(r, { r: 12, tintGradient: NIGHT.cardSoft, tint: NIGHT.solid, border: NIGHT.border });
         ctx.fillStyle = NIGHT.body;
         ctx.font = 'bold 15px sans-serif';
         ctx.textAlign = 'center';

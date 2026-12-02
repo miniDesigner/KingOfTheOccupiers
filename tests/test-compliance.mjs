@@ -134,15 +134,15 @@ console.log('=== 测试6: 设置窗口新增合规入口 ===');
   const game = new Game(canvasStub, ctxProxy, 400, 700);
   await game.start();
   const S = Game.SETTINGS_LAYOUT;
-  assert(S.panelH === 490, '设置面板扩展到 7 行高度 490（新增邮箱行）');
-  const r5 = Game.settingsRowRect(6, 400, 700); // 7 行后青少年模式移到第 6 行
+  assert(S.panelH === 432, '设置面板 6 行高度 432（公告/邮箱并排）');
+  const r5 = Game.settingsRowRect(5, 400, 700); // 6 行后青少年模式在第 5 行
   const p = Game.settingsPanel(400, 700);
   assert(r5.y + r5.h <= p.y + p.h, '青少年模式行在面板内');
 
   const before = ComplianceSystem.getStatus().minorMode;
   game._settingsOpen = true;
   game._handleSettingsTap(r5.x + 20, r5.y + 20);
-  assert(ComplianceSystem.getStatus().minorMode === !before, '点击第 6 行切换青少年模式');
+  assert(ComplianceSystem.getStatus().minorMode === !before, '点击第 5 行切换青少年模式');
   game._handleSettingsTap(r5.x + 20, r5.y + 20);
   assert(ComplianceSystem.getStatus().minorMode === before, '再次点击恢复原状态');
 }

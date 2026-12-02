@@ -1,4 +1,4 @@
-// 测试: 公告 + 邮箱系统界面（设置 7 行入口 / 邮箱开关互斥 / 附件领取不走重复 / 每日弹窗守卫 / 渲染冒烟）
+// 测试: 公告 + 邮箱系统界面（设置 6 行入口、公告/邮箱并排半宽 / 邮箱开关互斥 / 附件领取不走重复 / 每日弹窗守卫 / 渲染冒烟）
 const noop = () => {};
 const ctxProxy = new Proxy({}, {
   get: (t, p) => {
@@ -76,28 +76,37 @@ console.log('=== 测试1: 每日弹窗守卫（node-test 不自动弹） ===');
   assert(ProfileManager.get().lastAnnouncePopupDate === null, '测试环境不写弹窗日期');
 }
 
-console.log('=== 测试2: 设置窗口 7 行布局 ===');
+console.log('=== 测试2: 设置窗口 6 行布局 + 公告/邮箱并排几何 ===');
 {
   const S = Game.SETTINGS_LAYOUT;
-  assert(S.panelH === 490, `面板高度 ${S.panelH}`);
+  assert(S.panelH === 432, `面板高度 ${S.panelH}`);
   const p = Game.settingsPanel(w, h);
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < 6; i++) {
     const r = rowRect(i);
     assert(r.y >= p.y && r.y + r.h <= p.y + p.h, `第${i}行在面板内`);
   }
   // 行不重叠
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 5; i++) {
     assert(rowRect(i).y + rowRect(i).h <= rowRect(i + 1).y, `行${i}/${i + 1}不重叠`);
   }
+  // 第 3 行左右半宽：同 y、各占一半、留 splitGap 间距、都在整行内
+  const row3 = rowRect(3);
+  const left = Game.settingsSplitRowRect('left', w, h);
+  const right = Game.settingsSplitRowRect('right', w, h);
+  assert(left.y === row3.y && right.y === row3.y && left.h === row3.h && right.h === row3.h, '左右半宽与第3行同高同 y');
+  assert(left.w === right.w && left.w < row3.w / 2 + 1, `左右等宽且不足整行(${left.w})`);
+  assert(right.x - (left.x + left.w) === S.splitGap, `左右间距=${S.splitGap}`);
+  assert(left.x >= row3.x && right.x + right.w <= row3.x + row3.w, '左右半宽不超出第3行');
 }
 
-console.log('=== 测试3: 邮箱入口行（第4行）→ 打开邮箱子窗口 ===');
+console.log('=== 测试3: 邮箱入口（第3行右半）→ 打开邮箱子窗口 ===');
 {
   game.handleLobbyClick(w - 27, 25); // 打开设置
   assert(game._settingsOpen === true, '设置窗口打开');
-  const r4 = rowRect(4);
+  const r4 = Game.settingsSplitRowRect('right', w, h);
   game.handleScreenClick(r4.x + 20, r4.y + r4.h / 2);
   assert(game._mailOpen === true, '邮箱子窗口打开');
+  assert(game._announceOpen === false, '点右半不会误开公告');
   assert(game._mailScroll === 0, '邮箱滚动归零');
   // 邮箱打开期间点设置音效行不误触发
   const sfxBefore = game.audioManager.sfxEnabled;
@@ -137,16 +146,18 @@ console.log('=== 测试5: 邮箱翻页与关闭 ===');
   assert(game._settingsOpen === true, '关闭邮箱后设置仍打开');
 }
 
-console.log('=== 测试6: 公告入口仍可用（第3行）+ 行索引后移正确 ===');
+console.log('=== 测试6: 公告入口（第3行左半）+ 行索引调整正确 ===');
 {
-  const r3 = rowRect(3);
+  const r3 = Game.settingsSplitRowRect('left', w, h);
   game.handleScreenClick(r3.x + 20, r3.y + r3.h / 2);
   assert(game._announceOpen === true, '公告子窗口打开');
+  assert(game._mailOpen === false, '点左半不会误开邮箱');
   game.handleScreenClick(5, h - 5);
   assert(game._announceOpen === false, '公告关闭');
-  // 实名认证/青少年模式行已后移到 5/6，不再与邮箱冲突
-  const r5 = rowRect(5), r6 = rowRect(6);
-  assert(r5.y < r6.y, '实名认证(5)在青少年模式(6)之上');
+  // 实名认证/青少年模式在第 4/5 行
+  const r4 = rowRect(4), r5 = rowRect(5);
+  assert(r4.y < r5.y, '实名认证(4)在青少年模式(5)之上');
+  assert(rowRect(3).y + rowRect(3).h <= r4.y, '并排行(3)不压实名认证(4)');
 }
 
 console.log('=== 测试7: 返回键逐层关闭（邮箱→公告→设置） ===');
