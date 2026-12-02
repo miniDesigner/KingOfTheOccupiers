@@ -2,7 +2,9 @@
  * 平台 GM 指令对接契约测试
  *
  * 指令 code/fields 对齐 2026-12-02 平台线上 capabilities 实测：mail / grant / ban。
- * v3.10 增补：config:* 配置类 action、code 规范、fields/options 校验、appSecret 不下发。
+ * v3.10 增补：config:* 配置类 action、code 规范、fields/options 校验。
+ * 2026-12-02 15:00 口径：全部 8 action 统一 appKey 鉴权（appSecret 已取消）；
+ *   批次 B 六条指令（reset_daily/tutorial/grant_unit/set_field/season/pass_grant）补齐执行逻辑。
  * 覆盖：开关与风险分级 / playerIds 解析 / 校验拦截 / 存档作用 / 批量与幂等 / ack。
  * 不访问平台、不加载 wx-server-sdk。
  */
@@ -39,17 +41,20 @@ test('配置：GM 开放接口端点/appKey 与平台 v3.10 对齐', () => {
   assert.match(cfg.GM_OPEN_URL, /\.service\.tcloudbase\.com/, 'v3.10 新域名');
   assert.equal(cfg.APP_KEY, 'app_kotc_613f11');
   assert.equal(cfg.EXECUTIONS_COLLECTION, 'gm_executions');
-  assert.deepEqual(Object.keys(cfg.COMMANDS).sort(), ['ban', 'grant', 'mail']);
+  assert.deepEqual(Object.keys(cfg.COMMANDS).sort(), [
+    'ban', 'grant', 'grant_unit', 'mail', 'pass_grant',
+    'reset_daily', 'reset_tutorial', 'season', 'set_field',
+  ]);
 });
 
-// === v3.10：GM 指令配置权下放 ===
-test('v3.10：8 个 action 分层，config:* 需 appSecret 且无默认值', () => {
+// === v3.10：GM 指令配置权下放；12-02 平台改为 appKey-only ===
+test('v3.10：8 个 action 统一 appKey 鉴权（appSecret 已取消）', () => {
   assert.deepEqual(cfg.READ_ACTIONS, ['ping', 'capabilities', 'pull', 'ack']);
   assert.deepEqual(cfg.CONFIG_ACTIONS, ['config:list', 'config:save', 'config:delete', 'config:sync']);
   assert.equal(cfg.READ_ACTIONS.length + cfg.CONFIG_ACTIONS.length, 8, '线上 ping.actions=8');
   for (const a of cfg.CONFIG_ACTIONS) assert.equal(cfg.isConfigAction(a), true);
   for (const a of cfg.READ_ACTIONS) assert.equal(cfg.isConfigAction(a), false);
-  assert.equal(cfg.APP_SECRET, '', 'appSecret 不得硬编码，仅环境变量读取');
+  assert.equal(cfg.APP_SECRET, undefined, 'appSecret 已从配置移除，平台不再需要');
 });
 
 test('v3.10：指令定义校验——code 规范 / fields 类型 / options', () => {
@@ -273,4 +278,198 @@ test('执行器：校验失败不写执行记录，直接回写 failed', async (
   assert.equal(res.status, 'failed');
   assert.match(res.executeResult, /disabled/);
   assert.equal(store.map.size, 0);
+});
+
+// ==================== 批次 B：6 条新指令 ====================
+
+function validatedOf(order) {
+  const v = core.validateOrder(order);
+  assert.equal(v.ok, true, `校验应通过: ${v.reason || ''}`);
+  return v;
+}
+
+test('批次B：reset_daily 按 scope 清计数，保留货币/奖杯/兵种', () => {
+  const order = {
+    requestId: 'rev_b01', cmd: 'reset_daily', operator: 'ops',
+    params: { playerIds: 'acc_1', scope: ['ad', 'shop'], reason: '跨天 bug' },
+  };
+  const v = validatedOf(order);
+  const data = {
+    gold: 999, trophies: 1200, dailyAdWatched: { gacha: 3 }, lastAdDate: '2026-12-2',
+    shopDailyClaims: { p1: 2 }, shopDailyDate: '2026-12-2', lastShareDate: '2026-12-2',
+    collectedUnits: { swordsman: { level: 5, recruitCount: 2 } },
+  };
+  const r = core.applyToProfile(order, v, data);
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.profileData.dailyAdWatched, {});
+  assert.equal(r.profileData.lastAdDate, null);
+  assert.deepEqual(r.profileData.shopDailyClaims, {});
+  assert.equal(r.profileData.lastShareDate, '2026-12-2', '未选 share 不动');
+  assert.equal(r.profileData.gold, 999);
+  assert.equal(r.profileData.trophies, 1200);
+  assert.equal(r.profileData.collectedUnits.swordsman.level, 5);
+  assert.equal(data.dailyAdWatched.gacha, 3, '入参不可变');
+  assert.deepEqual(r.changes.resetDaily.scope, ['ad', 'shop']);
+});
+
+test('批次B：reset_daily 空 scope 视为全选；非法 scope 被拒', () => {
+  const all = validatedOf({ requestId: 'rev_b02', cmd: 'reset_daily', params: { playerIds: 'acc_1' } });
+  assert.deepEqual(all.resetScope.sort(), ['ad', 'share', 'shop']);
+  const bad = core.validateOrder({ requestId: 'rev_b03', cmd: 'reset_daily', params: { playerIds: 'acc_1', scope: ['bad'] } });
+  assert.equal(bad.ok, false);
+  assert.match(bad.reason, /unsupported reset scope/);
+});
+
+test('批次B：reset_tutorial 只把 tutorialStep 归零', () => {
+  const order = { requestId: 'rev_b04', cmd: 'reset_tutorial', params: { playerIds: 'acc_1', reason: '卡引导' } };
+  const v = validatedOf(order);
+  const r = core.applyToProfile(order, v, { tutorialStep: 3, gold: 500, trophies: 100 });
+  assert.equal(r.profileData.tutorialStep, 0);
+  assert.equal(r.profileData.gold, 500);
+  assert.equal(r.profileData.trophies, 100);
+  assert.deepEqual(r.changes.tutorialStep, { from: 3, to: 0 });
+});
+
+test('批次B：grant_unit 白名单/等级校验 + 不降级保护', () => {
+  const order = {
+    requestId: 'rev_b05', cmd: 'grant_unit',
+    params: { playerIds: 'acc_1', unitId: 'PALADIN', level: 8, reason: '活动补偿' },
+  };
+  const v = validatedOf(order);
+  assert.equal(v.unitId, 'paladin', 'unitId 归一化小写');
+  const fresh = core.applyToProfile(order, v, { collectedUnits: { swordsman: { level: 1, recruitCount: 0 } } });
+  assert.equal(fresh.profileData.collectedUnits.paladin.level, 8);
+  assert.equal(fresh.profileData.collectedUnits.paladin.recruitCount, 0);
+  assert.equal(fresh.changes.grantUnit.kept, false);
+
+  const lower = core.applyToProfile(order, v, { collectedUnits: { paladin: { level: 11, recruitCount: 3 } } });
+  assert.equal(lower.profileData.collectedUnits.paladin.level, 11, '已有更高等级不降级');
+  assert.equal(lower.profileData.collectedUnits.paladin.recruitCount, 3);
+  assert.equal(lower.changes.grantUnit.kept, true);
+
+  assert.equal(core.validateOrder({ requestId: 'x', cmd: 'grant_unit', params: { playerIds: 'a', unitId: 'nonexist', level: 2 } }).ok, false);
+  assert.equal(core.validateOrder({ requestId: 'x', cmd: 'grant_unit', params: { playerIds: 'a', unitId: 'archer', level: 20 } }).ok, false, 'Lv20 旧口径被拒');
+});
+
+test('批次B：set_field 白名单/禁改字段 + 字段级双人复核', () => {
+  const plain = core.validateOrder({
+    requestId: 'rev_b06', cmd: 'set_field', operator: 'ops',
+    params: { playerIds: 'a', field: 'nickname', value: '新名字', reason: '客诉改名' },
+  });
+  assert.equal(plain.ok, true, 'nickname 免复核');
+
+  const needDual = core.validateOrder({
+    requestId: 'rev_b07', cmd: 'set_field', operator: 'ops',
+    params: { playerIds: 'a', field: 'trophies', value: 1500, reason: '奖杯错乱' },
+  });
+  assert.equal(needDual.ok, false);
+  assert.match(needDual.reason, /dual approval required/);
+
+  const withDual = core.validateOrder({
+    requestId: 'rev_b08', cmd: 'set_field', operator: 'ops', approver: 'lead', workOrder: 'GM-WO-20261202-001',
+    params: { playerIds: 'a', field: 'trophies', value: 1500, reason: '奖杯错乱' },
+  });
+  assert.equal(withDual.ok, true);
+  const r = core.applyToProfile({ requestId: 'rev_b08' }, withDual, { trophies: 300, gold: 100 });
+  assert.equal(r.profileData.trophies, 1500);
+  assert.deepEqual(r.changes.setField, { field: 'trophies', before: 300, after: 1500 });
+
+  for (const f of ['gold', 'diamond', 'stardust', 'collectedUnits', 'deployment', 'uid']) {
+    assert.equal(core.validateOrder({
+      requestId: 'x', cmd: 'set_field', operator: 'ops', approver: 'lead', workOrder: 'GM-WO-20261202-001',
+      params: { playerIds: 'a', field: f, value: 1 },
+    }).ok, false, `${f} 必须禁改`);
+  }
+  assert.equal(core.validateOrder({
+    requestId: 'x', cmd: 'set_field', operator: 'ops', approver: 'lead', workOrder: 'GM-WO-20261202-001',
+    params: { playerIds: 'a', field: 'trophies', value: 999999 },
+  }).ok, false, '奖杯越界被拒');
+});
+
+test('批次B：set_field 支持 battlePass 嵌套路径', () => {
+  const order = {
+    requestId: 'rev_b09', cmd: 'set_field', operator: 'ops', approver: 'lead', workOrder: 'GM-WO-20261202-002',
+    params: { playerIds: 'a', field: 'battlePass.level', value: 30, reason: '补发' },
+  };
+  const v = validatedOf(order);
+  const r = core.applyToProfile(order, v, { battlePass: { level: 0, exp: 0, premium: false } });
+  assert.equal(r.profileData.battlePass.level, 30);
+  assert.equal(r.profileData.battlePass.premium, false);
+  assert.equal(r.profileData.battlePass.exp, 0);
+});
+
+test('批次B：season adjust_trophies 只上不下最高奖杯；force_settle 软重置 0.6', () => {
+  const base = { operator: 'ops', approver: 'lead', workOrder: 'GM-WO-20261202-003' };
+  const adj = {
+    requestId: 'rev_b10', cmd: 'season', ...base,
+    params: { playerIds: 'a', action: 'adjust_trophies', value: 800, reason: '赛季补偿' },
+  };
+  const va = validatedOf(adj);
+  const a = core.applyToProfile(adj, va, { trophies: 2000, highestTrophies: 2500, seasonNumber: 4 });
+  assert.equal(a.profileData.trophies, 800);
+  assert.equal(a.profileData.highestTrophies, 2500, '最高奖杯不被改低抹掉');
+
+  const force = {
+    requestId: 'rev_b11', cmd: 'season', ...base,
+    params: { playerIds: 'a', action: 'force_settle', reason: '赛季卡死' },
+  };
+  const vf = validatedOf(force);
+  const f = core.applyToProfile(force, vf, { trophies: 1000, highestTrophies: 1800, seasonNumber: 4, seasonHistory: [] });
+  assert.equal(f.profileData.trophies, 600, '1000 × 0.6');
+  assert.equal(f.profileData.highestTrophies, 600);
+  assert.equal(f.profileData.seasonNumber, 5);
+  assert.equal(f.profileData.seasonHistory.length, 1);
+  assert.equal(f.profileData.seasonHistory[0].highestTrophies, 1800);
+  assert.equal(f.profileData.seasonHistory[0].gmForced, true);
+  assert.match(f.changes.season.reward, /no reward/);
+});
+
+test('批次B：pass_grant premium/level + 双人复核 + 非法 grantType 拒绝', () => {
+  const base = { operator: 'ops', approver: 'lead', workOrder: 'GM-WO-20261202-004' };
+  const pre = {
+    requestId: 'rev_b12', cmd: 'pass_grant', ...base,
+    params: { playerIds: 'a', grantType: 'premium', reason: '付费补发' },
+  };
+  const vp = validatedOf(pre);
+  const p = core.applyToProfile(pre, vp, { battlePass: { level: 10, exp: 0, premium: false } });
+  assert.equal(p.profileData.battlePass.premium, true);
+  assert.equal(p.profileData.battlePass.level, 10);
+
+  const lvl = {
+    requestId: 'rev_b13', cmd: 'pass_grant', ...base,
+    params: { playerIds: 'a', grantType: 'level', level: 50, reason: '等级补发' },
+  };
+  const vl = validatedOf(lvl);
+  const l = core.applyToProfile(lvl, vl, { battlePass: { level: 10, exp: 0, premium: false } });
+  assert.equal(l.profileData.battlePass.level, 50);
+
+  assert.equal(core.validateOrder({
+    requestId: 'x', cmd: 'pass_grant', ...base,
+    params: { playerIds: 'a', grantType: 'hack' },
+  }).ok, false);
+  assert.equal(core.validateOrder({
+    requestId: 'x', cmd: 'pass_grant', operator: 'ops',
+    params: { playerIds: 'a', grantType: 'premium' },
+  }).ok, false, '付费权益必须双人复核');
+});
+
+test('批次B：season/pass_grant 高风险双人复核门槛（enabled=true 但单人下单被拒）', () => {
+  for (const cmd of ['season', 'pass_grant']) {
+    assert.equal(cfg.COMMANDS[cmd].enabled, true, '批次B一起执行：指令可用');
+    assert.equal(cfg.COMMANDS[cmd].risk, 'high');
+    const solo = core.validateOrder({
+      requestId: 'x', cmd, operator: 'ops',
+      params: { playerIds: 'a', action: 'adjust_trophies', value: 100, grantType: 'premium' },
+    });
+    assert.equal(solo.ok, false, `${cmd} 单人下单必须被拒`);
+    assert.match(solo.reason, /dual approval required/);
+  }
+});
+
+test('批次B：兵种白名单与 Lv12 上限常量正确', () => {
+  assert.equal(cfg.UNIT_IDS.length, 40, '40 兵种白名单');
+  assert.equal(cfg.UNIT_ID_SET.has('archdragon'), true);
+  assert.equal(cfg.UNIT_ID_SET.has('dragonling'), true);
+  assert.equal(cfg.MAX_UNIT_LEVEL, 12, 'Lv12 口径，禁用旧 Lv20');
+  assert.equal(cfg.TROPHIES_CAP, 99999);
 });

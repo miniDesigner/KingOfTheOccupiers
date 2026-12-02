@@ -1,17 +1,18 @@
 /**
  * 云函数 gmDispatcher — 小程序数据管理平台 GM 指令对接（服务端）
  *
- * 协议：项目资产《小程序接入数据平台说明》v3.10 §3.6（2026-12-02）
+ * 协议：项目资产《小程序接入数据平台说明》v3.10 §3.6（2026-12-02 15:00 口径更新）
  *   POST https://mini-management-d0flwzdnf201202a.service.tcloudbase.com/api/gm/open
- *   读取/执行（appKey）：ping / capabilities / pull / ack
- *   配置（appKey + appSecret）：config:list / config:save / config:delete / config:sync
+ *   全部 8 个 action 统一 appKey 鉴权（平台已取消 appSecret）：
+ *     ping / capabilities / pull / ack
+ *     config:list / config:save / config:delete / config:sync
  *
  * 入参 event.action：
  *   ping / capabilities / pull / dispatch / status   （同旧版）
  *   config:list / config:save / config:delete / config:sync  （v3.10 新增，指令配置权）
  *
  * 安全：
- *   - appKey/appSecret 仅服务端环境变量读取，不下发客户端；appSecret 无默认值
+ *   - appKey 仅服务端环境变量读取，不下发客户端；appSecret 已取消（不再读取/下发）
  *   - config:* 属高危写操作：仅 TK_GM_ADMIN_OPENIDS 白名单 openid 可调用（禁止定时触发）
  *   - dispatch 仅允许定时触发（无 OPENID）或管理员白名单 openid
  *   - 配置变更写 gm_execution_audit 留痕（action=config:*，不落玩家数据）
@@ -29,7 +30,7 @@ const core = require('./shared/gm-core.js');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
 
-/** 调用平台 /api/gm/open（Node 16 无全局 fetch，用 https）；config:* 自动带 appSecret */
+/** 调用平台 /api/gm/open（Node 16 无全局 fetch，用 https）；全部 action 统一 appKey 鉴权 */
 function callPlatform(action, payload = {}) {
   return new Promise((resolve, reject) => {
     let url;
@@ -39,17 +40,8 @@ function callPlatform(action, payload = {}) {
       reject(new Error('invalid GM_OPEN_URL'));
       return;
     }
-    const isConfig = cfg.isConfigAction(action);
-    if (isConfig && !cfg.APP_SECRET) {
-      reject(new Error('appSecret missing: set TK_GM_APP_SECRET (v3.10 config actions require dual credentials)'));
-      return;
-    }
-    const body = JSON.stringify({
-      action,
-      appKey: cfg.APP_KEY,
-      ...(isConfig ? { appSecret: cfg.APP_SECRET } : {}),
-      ...payload,
-    });
+    // 2026-12-02 平台改口径：全部 action 只用 appKey，不再需要 appSecret
+    const body = JSON.stringify({ action, appKey: cfg.APP_KEY, ...payload });
     const req = https.request({
       hostname: url.hostname,
       port: url.port || 443,
@@ -226,7 +218,7 @@ exports.main = async (event = {}) => {
         })),
       };
     }
-    // === v3.10 配置类 action（指令集由我方设定；appSecret 只从服务端环境变量读取） ===
+    // === v3.10 配置类 action（指令集由我方设定；全部 action 统一 appKey 鉴权） ===
     if (action === 'config:list') {
       const res = await callPlatform('config:list');
       return { ok: true, action, commands: res.commands || res.data || [], platform: res };

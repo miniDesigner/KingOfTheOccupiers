@@ -12,6 +12,7 @@
 
 const {
   getCommand, CURRENCY_MAP, MAX_PLAYERS_PER_ORDER, WORK_ORDER_RE,
+  UNIT_ID_SET, MAX_UNIT_LEVEL, TROPHIES_CAP, SET_FIELD_RULES, SET_FIELD_FORBIDDEN,
 } = require('./gm-config.js');
 
 const DEFAULT_EXECUTOR = 'tk-gmDispatcher';
@@ -57,6 +58,15 @@ function validateOrder(order, options = {}) {
   let changeType = 'grant';
   let banType = 'login';
   let unban = false;
+  // 批次 B 解析结果
+  let resetScope = [];
+  let unitId = '';
+  let unitLevel = 0;
+  let setField = '';
+  let setValue = null;
+  let seasonAction = '';
+  let seasonValue = 0;
+  let grantType = '';
 
   if (code === 'grant') {
     const rawCurrency = String(p.currency || 'coin').trim().toLowerCase();
@@ -91,9 +101,85 @@ function validateOrder(order, options = {}) {
     return { ok: false, reason: 'missing mail title', requestId, cmd };
   }
 
-  // 钻石/星尘等同直接发币；ban 涉及账号管控 —— 均要求双人复核 + 工单号
+  // === 批次 B 校验 ===
+  if (code === 'reset_daily') {
+    const raw = p.scope;
+    if (raw === undefined || raw === null || raw === '' || (Array.isArray(raw) && raw.length === 0)) {
+      resetScope = cmd.scopeValues.slice(); // 空 = 全选
+    } else {
+      resetScope = (Array.isArray(raw) ? raw : String(raw).split(/[,，;；]/))
+        .map((s) => String(s).trim()).filter(Boolean);
+      const bad = resetScope.find((s) => !cmd.scopeValues.includes(s));
+      if (bad) return { ok: false, reason: `unsupported reset scope: ${bad}`, requestId, cmd };
+      resetScope = [...new Set(resetScope)];
+    }
+  }
+
+  if (code === 'grant_unit') {
+    unitId = String(p.unitId || '').trim().toLowerCase();
+    if (!UNIT_ID_SET.has(unitId)) {
+      return { ok: false, reason: `unknown unitId: ${unitId}`, requestId, cmd };
+    }
+    unitLevel = Number(p.level);
+    if (!Number.isInteger(unitLevel) || unitLevel < 1 || unitLevel > MAX_UNIT_LEVEL) {
+      return { ok: false, reason: `level must be integer 1~${MAX_UNIT_LEVEL}`, requestId, cmd };
+    }
+  }
+
+  if (code === 'set_field') {
+    setField = String(p.field || '').trim();
+    if (SET_FIELD_FORBIDDEN.some((prefix) => setField === prefix || setField.startsWith(prefix + '.'))) {
+      return { ok: false, reason: `field forbidden: ${setField}`, requestId, cmd };
+    }
+    const rule = SET_FIELD_RULES[setField];
+    if (!rule) return { ok: false, reason: `field not whitelisted: ${setField}`, requestId, cmd };
+    if (rule.type === 'int') {
+      setValue = Number(p.value);
+      if (!Number.isInteger(setValue) || setValue < rule.min || setValue > rule.max) {
+        return { ok: false, reason: `field ${setField} out of range [${rule.min}, ${rule.max}]`, requestId, cmd };
+      }
+    } else {
+      setValue = String(p.value == null ? '' : p.value).trim();
+      if (setValue.length < rule.min || setValue.length > rule.max) {
+        return { ok: false, reason: `field ${setField} string length out of range`, requestId, cmd };
+      }
+    }
+  }
+
+  if (code === 'season') {
+    seasonAction = String(p.action || '').trim().toLowerCase();
+    if (!['adjust_trophies', 'force_settle'].includes(seasonAction)) {
+      return { ok: false, reason: `unsupported season action: ${seasonAction}`, requestId, cmd };
+    }
+    if (seasonAction === 'adjust_trophies') {
+      seasonValue = Number(p.value);
+      if (!Number.isInteger(seasonValue) || seasonValue < 0 || seasonValue > TROPHIES_CAP) {
+        return { ok: false, reason: `trophies out of range [0, ${TROPHIES_CAP}]`, requestId, cmd };
+      }
+    }
+  }
+
+  if (code === 'pass_grant') {
+    grantType = String(p.grantType || '').trim().toLowerCase();
+    if (!['premium', 'level'].includes(grantType)) {
+      return { ok: false, reason: `unsupported grantType: ${grantType}`, requestId, cmd };
+    }
+    if (grantType === 'level') {
+      unitLevel = Number(p.level);
+      if (!Number.isInteger(unitLevel) || unitLevel < 0 || unitLevel > 9999) {
+        return { ok: false, reason: 'pass level must be integer 0~9999', requestId, cmd };
+      }
+    }
+  }
+
+  // 钻石/星尘等同直接发币；ban/赛季/通行证涉及账号或付费管控 —— 均要求双人复核 + 工单号
+  // set_field 特殊：按字段级 rule.dual 决定（nickname/tutorialStep 免复核，奖杯/通行证需复核）
   const sensitiveGrant = code === 'grant' && cmd.dualApprovalCurrencies.includes(currencyKey);
-  if (cmd.dualApproval || sensitiveGrant) {
+  const sensitiveSetField = code === 'set_field' && !!SET_FIELD_RULES[setField].dual;
+  const needDual = code === 'set_field'
+    ? sensitiveSetField
+    : (cmd.dualApproval || sensitiveGrant);
+  if (needDual) {
     if (!operator || !approver) return { ok: false, reason: 'dual approval required', requestId, cmd };
     if (operator === approver) return { ok: false, reason: 'self approval rejected', requestId, cmd };
     if (!WORK_ORDER_RE.test(workOrder)) {
@@ -104,6 +190,7 @@ function validateOrder(order, options = {}) {
   return {
     ok: true, requestId, cmd, params: p, playerIds,
     currencyKey, amount, changeType, banType, unban,
+    resetScope, unitId, unitLevel, setField, setValue, seasonAction, seasonValue, grantType,
     operator, approver, workOrder,
   };
 }
@@ -155,6 +242,94 @@ function applyToProfile(order, validated, profileData, options = {}) {
   } else if (code === 'ban') {
     next.accountStatus = validated.unban ? 'active' : 'banned';
     changes.accountStatus = { from: data.accountStatus || 'active', to: next.accountStatus };
+  } else if (code === 'reset_daily') {
+    const scope = validated.resetScope || [];
+    const cleared = {};
+    if (scope.includes('ad')) {
+      cleared.dailyAdWatched = data.dailyAdWatched || {};
+      cleared.lastAdDate = data.lastAdDate || null;
+      next.dailyAdWatched = {};
+      next.lastAdDate = null;
+    }
+    if (scope.includes('shop')) {
+      cleared.shopDailyClaims = data.shopDailyClaims || {};
+      cleared.shopDailyDate = data.shopDailyDate || null;
+      next.shopDailyClaims = {};
+      next.shopDailyDate = null;
+    }
+    if (scope.includes('share')) {
+      cleared.lastShareDate = data.lastShareDate || null;
+      next.lastShareDate = null;
+    }
+    changes.resetDaily = { scope, before: cleared };
+  } else if (code === 'reset_tutorial') {
+    const from = data.tutorialStep === undefined ? null : data.tutorialStep;
+    next.tutorialStep = 0;
+    changes.tutorialStep = { from, to: 0 };
+  } else if (code === 'grant_unit') {
+    const units = data.collectedUnits && typeof data.collectedUnits === 'object'
+      ? { ...data.collectedUnits } : {};
+    const id = validated.unitId;
+    const prev = units[id];
+    if (prev && Number(prev.level || 1) > validated.unitLevel) {
+      // 已收集且等级更高：不降级，保护养成投入
+      changes.grantUnit = { unitId: id, from: prev.level, to: prev.level, kept: true };
+    } else {
+      units[id] = { level: validated.unitLevel, recruitCount: (prev && prev.recruitCount) || 0 };
+      next.collectedUnits = units;
+      changes.grantUnit = { unitId: id, from: prev ? prev.level : null, to: validated.unitLevel, kept: false };
+    }
+  } else if (code === 'set_field') {
+    const path = validated.setField;
+    const parts = path.split('.');
+    let cur = next;
+    for (let i = 0; i < parts.length - 1; i++) {
+      if (!cur[parts[i]] || typeof cur[parts[i]] !== 'object') cur[parts[i]] = {};
+      cur = cur[parts[i]];
+    }
+    const leaf = parts[parts.length - 1];
+    const before = cur[leaf];
+    cur[leaf] = validated.setValue;
+    changes.setField = { field: path, before, after: validated.setValue };
+  } else if (code === 'season') {
+    const action = validated.seasonAction;
+    if (action === 'adjust_trophies') {
+      const from = Number(data.trophies) || 0;
+      next.trophies = validated.seasonValue;
+      // 最高奖杯只上不下：避免改低后抹掉历史最高（结算依据）
+      next.highestTrophies = Math.max(Number(data.highestTrophies) || 0, next.trophies);
+      changes.season = { action, trophies: { from, to: next.trophies }, highestTrophies: next.highestTrophies };
+    } else if (action === 'force_settle') {
+      // 对齐 LadderSystem.checkSeasonEnd：软重置 0.6、写赛季历史、编号+1（不发奖，避免重复结算）
+      const SOFT_RESET_RATIO = 0.6;
+      const highest = Number(data.highestTrophies) || Number(data.trophies) || 0;
+      const resetTo = Math.max(0, Math.floor((Number(data.trophies) || 0) * SOFT_RESET_RATIO));
+      next.trophies = resetTo;
+      next.highestTrophies = resetTo;
+      const history = Array.isArray(data.seasonHistory) ? data.seasonHistory.slice() : [];
+      history.push({
+        season: Number(data.seasonNumber) || 1,
+        highestTrophies: highest,
+        tierLabel: '', tierIcon: '', rewards: {},
+        resetTo, gmForced: true, workOrder: validated.workOrder || '',
+      });
+      next.seasonHistory = history;
+      next.seasonNumber = (Number(data.seasonNumber) || 1) + 1;
+      next.seasonStart = dateCN(nowMs);
+      changes.season = { action, highestBefore: highest, resetTo, seasonNumber: next.seasonNumber, reward: 'none (GM forced, no reward)' };
+    }
+  } else if (code === 'pass_grant') {
+    const bp = data.battlePass && typeof data.battlePass === 'object'
+      ? { ...data.battlePass } : { level: 0, exp: 0, premium: false, claimed: { free: [], premium: [] } };
+    if (validated.grantType === 'premium') {
+      bp.premium = true;
+      changes.passGrant = { grantType: 'premium', to: true };
+    } else {
+      const from = bp.level || 0;
+      bp.level = validated.unitLevel;
+      changes.passGrant = { grantType: 'level', from, to: bp.level };
+    }
+    next.battlePass = bp;
   } else {
     return { ok: false, reason: `unsupported cmd: ${code}` };
   }
