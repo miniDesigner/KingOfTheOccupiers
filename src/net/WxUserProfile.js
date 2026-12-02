@@ -15,6 +15,7 @@
 
 const PRIVACY_DESC = '用于展示玩家昵称头像';
 const DEFAULT_BUTTON_TEXT = '授权/更新微信资料';
+const PROMPT_DISMISSED_KEY = 'tk_wx_auth_prompt_dismissed';
 
 /** 当前环境是否具备小游戏原生用户信息按钮 */
 export function isSupported() {
@@ -52,6 +53,18 @@ function callWx(name, options = {}) {
       fail: (err) => reject(err),
     });
   });
+}
+
+/** 登录引导弹窗是否已被玩家跳过（本机一次性，不上传） */
+export function isPromptDismissed() {
+  if (typeof wx === 'undefined' || !wx || typeof wx.getStorageSync !== 'function') return false;
+  try { return !!wx.getStorageSync(PROMPT_DISMISSED_KEY); } catch (e) { return false; }
+}
+
+/** 标记登录引导弹窗已跳过；之后仍可在账号面板里主动授权 */
+export function markPromptDismissed() {
+  if (typeof wx === 'undefined' || !wx || typeof wx.setStorageSync !== 'function') return;
+  try { wx.setStorageSync(PROMPT_DISMISSED_KEY, true); } catch (e) { /* ignore */ }
 }
 
 /** 是否已授权 scope.userInfo（无 API 时视为未授权，不阻断游戏） */
@@ -151,9 +164,15 @@ export function createAuthorizeButton({ rect, safeAreaTop = 0, onSuccess, onFail
   try {
     button.onTap((res) => {
       if (destroyed) return;
-      const ok = res && typeof res.errMsg === 'string' && res.errMsg.indexOf(':ok') > -1;
+      const raw = res && typeof res.errMsg === 'string' ? res.errMsg : '';
+      const ok = raw.indexOf(':ok') > -1;
       if (!ok) {
-        if (typeof onFail === 'function') onFail({ code: 'cancelled', message: res && res.errMsg || '用户取消授权' });
+        // 取消/拒绝 / 隐私未同意 / 接口不可用 要区分开，
+        // 否则玩家一拒绝就误报「取消」，排障时拿不到微信原始错误。
+        const refused = /cancel|deny|refuse|reject/i.test(raw);
+        const code = refused ? 'cancelled' : 'failed';
+        console.warn('[WxUserProfile] authorize not ok:', raw || '(empty errMsg)');
+        if (typeof onFail === 'function') onFail({ code, message: raw || '用户取消授权', raw });
         return;
       }
       const info = normalizeUserProfile(res.userInfo);
@@ -181,6 +200,8 @@ export function createAuthorizeButton({ rect, safeAreaTop = 0, onSuccess, onFail
 export default {
   isSupported,
   normalizeUserProfile,
+  isPromptDismissed,
+  markPromptDismissed,
   getAuthorizationState,
   ensurePrivacyAuthorized,
   fetchAuthorizedUserProfile,

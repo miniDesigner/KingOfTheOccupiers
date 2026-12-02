@@ -194,6 +194,9 @@ function bootstrap() {
       if (globalThis.__game && typeof globalThis.__game._destroyWxProfileButton === 'function') {
         globalThis.__game._destroyWxProfileButton();
       }
+      if (globalThis.__game && typeof globalThis.__game._destroyWxAuthPromptButton === 'function') {
+        globalThis.__game._destroyWxAuthPromptButton();
+      }
     });
   }
 
