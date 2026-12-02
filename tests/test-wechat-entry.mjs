@@ -187,6 +187,9 @@ console.log('\n=== 3. 被动分享注册（右上角菜单） ===');
 console.log('\n=== 4. Android 物理返回键 ===');
 {
   check('wx.onKeyDown 已注册', typeof keyHandler === 'function');
+  // 前置：本测试聚焦返回键链路，清除「每日首次登录自动弹公告」覆盖层，
+  // 让返回键从大厅基准态开始（弹窗自身的返回键关闭由 test-announce-mail-ui 覆盖）。
+  if (game) { game._announceOpen = false; game._mailOpen = false; game._settingsOpen = false; }
   if (typeof keyHandler === 'function') {
     // 4a. 大厅 → tryBack 返回 'none' → exitMiniProgram
     game.screenState = 'lobby';

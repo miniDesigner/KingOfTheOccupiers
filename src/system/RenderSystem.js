@@ -1810,6 +1810,9 @@ export class RenderSystem {
     if (gameState.settingsOpen || gameState.announceOpen) {
       this._drawSettingsOverlay(gameState);
     }
+    if (gameState.mailOpen) {
+      this._drawMailOverlay(gameState);
+    }
     // 合规提示层：适龄提示 / 未成年人拦截，画在设置窗口之上、安全区包裹之内
     if (gameState.compliance && (gameState.compliance.needsNotice || gameState.compliance.blocked)) {
       this._drawComplianceOverlay(gameState);
@@ -7285,8 +7288,8 @@ export class RenderSystem {
     const { ctx } = this;
     const w = this.screenWidth;
     const h = this.screenHeight;
-    // = Game.SETTINGS_LAYOUT（6 行：多出实名认证 / 青少年模式）
-    const L = { panelW: 290, panelH: 432, rowW: 232, rowH: 44, rowGap: 14, rowStartOffset: 64, closeSize: 30 };
+    // = Game.SETTINGS_LAYOUT（7 行：音效/音乐/震动/公告/邮箱/实名认证/青少年模式）
+    const L = { panelW: 290, panelH: 490, rowW: 232, rowH: 44, rowGap: 14, rowStartOffset: 64, closeSize: 30 };
 
     // 半透明遮罩（顶栏由 renderScreen 在遮罩后原样重绘，不再画半透明假图标）
     this._modalDimActive = true;
@@ -7299,35 +7302,52 @@ export class RenderSystem {
     // === 公告子窗口 ===
     if (gameState.announceOpen) {
       const list = gameState.announcements || [];
-      const itemH = 86;
       const aW = 300;
-      const aH = Math.min(h - 30, 76 + list.length * itemH + 16);
+      const maxAH = h - 30;
+      // 每条高度按实际正文行数动态计算（标题 18 + 每行 16 + 条间留白 12），
+      // 避免旧版固定 itemH=86 导致 5 行正文压到下一条标题（2026-12-02 实拍发现）。
+      const itemHeights = list.map((item) => 18 + (item.lines || []).length * 16 + 12);
+      const needAH = 76 + itemHeights.reduce((s, v) => s + v, 0) + 16;
+      const aH = Math.min(maxAH, needAH);
       const ax = (w - aW) / 2;
       const ay = (h - aH) / 2;
 
-      // 面板：统一 ModalShell 云白皮肤（几何 ax/ay/aW/aH 不变，只换容器）
+      // 面板：统一 ModalShell 云白皮肤
       const acb = { x: ax + aW - L.closeSize - 8, y: ay + 8, w: L.closeSize, h: L.closeSize };
       this._modalShell({ x: ax, y: ay, w: aW, h: aH }, acb, '公告', {
         iconPrefix: ART_PREFIXES.quest, iconName: 'daily',
       });
 
-      // 公告条目（浅色三级文字，压在夜色 ModalShell 内）
+      // 公告条目（浅色三级文字，压在夜色 ModalShell 内）；超出面板的条目不绘制
       ctx.textAlign = 'center';
       let iy = ay + 56;
-      for (const item of list) {
+      const bottomLimit = ay + aH - 14;
+      let shown = 0;
+      for (let k = 0; k < list.length; k++) {
+        const item = list[k];
+        const thisH = itemHeights[k];
+        if (iy + thisH > bottomLimit) break; // 面板放不下，后面用提示汇总
         ctx.textAlign = 'left';
         ctx.fillStyle = NIGHT.title;
         ctx.font = 'bold 13px sans-serif';
-        ctx.fillText(`${item.date}  ${item.title}`, ax + 14, iy);
+        const head = `${item.date}  ${item.title}`;
+        ctx.fillText(head.length > 30 ? head.slice(0, 30) + '…' : head, ax + 14, iy);
         ctx.fillStyle = NIGHT.hint;
         ctx.font = '11px sans-serif';
         let ly = iy + 18;
         for (const line of (item.lines || [])) {
-          ctx.fillText('· ' + line, ax + 16, ly);
+          const txt = '· ' + line;
+          ctx.fillText(txt.length > 34 ? txt.slice(0, 34) + '…' : txt, ax + 16, ly);
           ly += 16;
         }
         ctx.textAlign = 'center';
-        iy += itemH;
+        iy += thisH;
+        shown++;
+      }
+      if (shown < list.length) {
+        ctx.fillStyle = NIGHT.hint;
+        ctx.font = '10px sans-serif';
+        ctx.fillText(`··· 另有 ${list.length - shown} 条公告`, w / 2, ay + aH - 16);
       }
       return;
     }
@@ -7350,10 +7370,11 @@ export class RenderSystem {
     ];
     const plainRows = {
       3: '公告',
-      4: st.identity === 'minor' ? '实名认证 · 未成年人' : (st.identity === 'adult' ? '实名认证 · 成人' : '实名认证'),
-      5: st.minorMode ? '青少年模式 · 已开启' : '青少年模式 · 已关闭',
+      4: '邮箱',
+      5: st.identity === 'minor' ? '实名认证 · 未成年人' : (st.identity === 'adult' ? '实名认证 · 成人' : '实名认证'),
+      6: st.minorMode ? '青少年模式 · 已开启' : '青少年模式 · 已关闭',
     };
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 7; i++) {
       const r = { x: (w - L.rowW) / 2, y: p.y + L.rowStartOffset + i * (L.rowH + L.rowGap), w: L.rowW, h: L.rowH };
 
       if (i < 3) {
@@ -7362,9 +7383,17 @@ export class RenderSystem {
           iconPrefix: ART_PREFIXES.setting, iconName: rows[i].icon,
         });
       } else {
-        // 次按钮：公告 / 实名认证 / 青少年模式（夜色卡 + 正式图标）
+        // 次按钮：公告 / 邮箱 / 实名认证 / 青少年模式（夜色卡 + 正式图标）
         this._cardBg(r, { r: 12, tintGradient: NIGHT.cardSoft, tint: NIGHT.solid, border: NIGHT.border });
         if (i === 3) this._artIcon(ART_PREFIXES.quest, 'daily', r.x + 30, r.y + r.h / 2, 18, 0.95);
+        if (i === 4) this._artIcon(ART_PREFIXES.setting, 'notify', r.x + 30, r.y + r.h / 2, 18, 0.95);
+        // 邮箱未读 / 可领红点提示
+        if (i === 4 && (gameState.mailUnread > 0 || gameState.mailClaimable > 0)) {
+          ctx.beginPath();
+          ctx.arc(r.x + r.w - 18, r.y + r.h / 2, 5, 0, Math.PI * 2);
+          ctx.fillStyle = '#F87171';
+          ctx.fill();
+        }
         ctx.fillStyle = NIGHT.body;
         ctx.font = 'bold 15px sans-serif';
         ctx.textAlign = 'center';
@@ -7379,6 +7408,110 @@ export class RenderSystem {
     ctx.font = '10px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('占地之王 v1.7 · 设置自动保存', w / 2, p.y + p.h - 16);
+  }
+
+  /**
+   * 绘制邮箱子窗口（系统邮件列表 + 附件一次性领取 + 翻页）
+   * 几何全部来自 Game.MAIL_LAYOUT（与 _handleMailTap 同源）
+   */
+  _drawMailOverlay(gameState) {
+    const { ctx } = this;
+    const w = this.screenWidth;
+    const h = this.screenHeight;
+    const L = { panelW: 320, panelH: 420, rowH: 66, rowGap: 8, visibleRows: 4, listTop: 56, btnW: 62, btnH: 28, closeSize: 30 };
+    const p = { x: (w - L.panelW) / 2, y: (h - L.panelH) / 2, w: L.panelW, h: L.panelH };
+    const cb = { x: p.x + p.w - L.closeSize - 8, y: p.y + 8, w: L.closeSize, h: L.closeSize };
+
+    this._modalDimActive = true;
+    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+    ctx.fillRect(0, 0, w, h);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    this._modalShell(p, cb, '邮箱', { iconPrefix: ART_PREFIXES.setting, iconName: 'notify' });
+
+    const mails = Array.isArray(gameState.mails) ? gameState.mails : [];
+    const scroll = gameState.mailScroll || 0;
+    const totalPages = Math.max(1, Math.ceil(mails.length / L.visibleRows));
+    const curPage = Math.floor(scroll / L.visibleRows) + 1;
+
+    if (mails.length === 0) {
+      ctx.fillStyle = NIGHT.hint;
+      ctx.font = '13px sans-serif';
+      ctx.fillText('暂无邮件', w / 2, p.y + p.h / 2);
+      return;
+    }
+
+    for (let i = 0; i < L.visibleRows; i++) {
+      const idx = scroll + i;
+      const mail = mails[idx];
+      if (!mail) break;
+      const r = { x: p.x + 10, y: p.y + L.listTop + i * (L.rowH + L.rowGap), w: p.w - 20, h: L.rowH };
+
+      // 卡片底：未读用明黄弱边高亮，已读用普通夜色卡
+      const unread = !mail.read;
+      this._cardBg(r, {
+        r: 10,
+        tintGradient: unread ? ['rgba(78,66,36,0.94)', 'rgba(40,34,20,0.97)'] : NIGHT.cardSoft,
+        tint: unread ? 'rgba(40,34,20,0.97)' : NIGHT.solid,
+        border: unread ? UI_THEME.gold : NIGHT.borderDim,
+        ...(unread ? { edge: UI_THEME.gold } : {}),
+      });
+
+      // 标题行：发件人 + 日期 + 未读圆点
+      ctx.textAlign = 'left';
+      ctx.fillStyle = unread ? UI_THEME.gold : NIGHT.title;
+      ctx.font = 'bold 13px sans-serif';
+      const titleText = `${unread ? '● ' : ''}${mail.title || '邮件'}`;
+      ctx.fillText(titleText.length > 18 ? titleText.slice(0, 18) + '…' : titleText, r.x + 10, r.y + 15);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = NIGHT.hint;
+      ctx.font = '10px sans-serif';
+      ctx.fillText(mail.date || '', r.x + r.w - 8, r.y + 14);
+
+      // 正文首行摘要
+      ctx.textAlign = 'left';
+      ctx.fillStyle = NIGHT.body;
+      ctx.font = '11px sans-serif';
+      const firstLine = (mail.body && mail.body[0]) || '';
+      ctx.fillText(firstLine.length > 24 ? firstLine.slice(0, 24) + '…' : firstLine, r.x + 10, r.y + 33);
+
+      // 附件按钮
+      const rewards = mail.rewards || {};
+      const hasReward = Object.keys(rewards).length > 0;
+      const btn = { x: r.x + r.w - L.btnW - 8, y: r.y + r.h - L.btnH - 6, w: L.btnW, h: L.btnH };
+      if (hasReward) {
+        const claimed = !!mail.claimed;
+        this._cardBg(btn, {
+          r: 8,
+          tint: claimed ? 'rgba(40,64,102,0.5)' : UI_THEME.gold,
+          tintGradient: claimed ? null : [UI_THEME.gold, UI_THEME.goldDeep],
+          border: claimed ? NIGHT.borderDim : UI_THEME.goldDeep,
+          flat: true,
+        });
+        ctx.fillStyle = claimed ? NIGHT.hint : UI_THEME.ink;
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(claimed ? '已领取' : '领取', btn.x + btn.w / 2, btn.y + btn.h / 2 + 1);
+      }
+      ctx.textAlign = 'center';
+    }
+
+    // 翻页：上一页 / 下一页 + 页码
+    const prev = { x: p.x + 10, y: p.y + p.h - 40, w: 60, h: 28 };
+    const next = { x: p.x + p.w - 70, y: p.y + p.h - 40, w: 60, h: 28 };
+    const canPrev = scroll > 0;
+    const canNext = (scroll + L.visibleRows) < mails.length;
+    this._cardBg(prev, { r: 8, tintGradient: NIGHT.cardSoft, tint: NIGHT.solid, border: canPrev ? NIGHT.border : NIGHT.borderDim, flat: true });
+    this._cardBg(next, { r: 8, tintGradient: NIGHT.cardSoft, tint: NIGHT.solid, border: canNext ? NIGHT.border : NIGHT.borderDim, flat: true });
+    ctx.fillStyle = canPrev ? NIGHT.title : NIGHT.hint;
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('‹ 上页', prev.x + prev.w / 2, prev.y + prev.h / 2);
+    ctx.fillStyle = canNext ? NIGHT.title : NIGHT.hint;
+    ctx.fillText('下页 ›', next.x + next.w / 2, next.y + next.h / 2);
+    ctx.fillStyle = NIGHT.hint;
+    ctx.font = '11px sans-serif';
+    ctx.fillText(`${curPage} / ${totalPages}`, w / 2, p.y + p.h - 26);
   }
 
   /**

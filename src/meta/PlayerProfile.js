@@ -106,6 +106,13 @@ export class PlayerProfile {
     // 0~4: 引导进行中的步骤；-1: 已完成；null: 旧档默认视为完成
     this.tutorialStep = 0;
 
+    // === 邮箱系统（系统邮件 + 附件奖励，一次性领取；见 MailSystem） ===
+    // [{ id, title, sender, date, body[], rewards{currency:amount}, claimed, read, source }]
+    this.mails = [];
+
+    // === 公告系统（每日首次登录自动弹窗日期，YYYY-M-D） ===
+    this.lastAnnouncePopupDate = null;
+
     // === 设置（音效/背景音乐开关等，设置窗口读写） ===
     this.settings = { sfx: true, bgm: true, haptic: true };
   }
@@ -167,6 +174,8 @@ export class PlayerProfile {
       shopDailyClaims: JSON.parse(JSON.stringify(this.shopDailyClaims || {})),
       shopDailyDate: this.shopDailyDate || null,
       tutorialStep: this.tutorialStep === undefined ? 0 : this.tutorialStep,
+      mails: JSON.parse(JSON.stringify(this.mails || [])),
+      lastAnnouncePopupDate: this.lastAnnouncePopupDate || null,
       settings: this.settings ? { ...this.settings } : { sfx: true, bgm: true, haptic: true },
     };
   }
@@ -203,6 +212,9 @@ export class PlayerProfile {
       profile.nickname = PlayerProfile.generateDefaultNickname();
     }
     if (!profile.settings) profile.settings = { sfx: true, bgm: true, haptic: true };
+    // 邮箱 / 公告（旧档补空，由 MailSystem.ensureMails 幂等注入系统邮件）
+    if (!Array.isArray(profile.mails)) profile.mails = [];
+    if (profile.lastAnnouncePopupDate === undefined) profile.lastAnnouncePopupDate = null;
     // 天梯段位（旧档默认青铜0杯）
     if (profile.trophies === undefined) profile.trophies = 0;
     if (profile.highestTrophies === undefined) profile.highestTrophies = profile.trophies || 0;

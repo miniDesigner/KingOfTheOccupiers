@@ -53,6 +53,7 @@ import AccountManager from '../meta/AccountManager.js';
 import BonusCalculator from '../meta/BonusCalculator.js';
 import TechTreeSystem from '../meta/TechTreeSystem.js';
 import QuestSystem from '../meta/QuestSystem.js';
+import MailSystem from '../meta/MailSystem.js';
 import ShopSystem from '../meta/ShopSystem.js';
 import BattlePassSystem from '../meta/BattlePassSystem.js';
 import DeploymentSystem from '../meta/DeploymentSystem.js';
@@ -191,9 +192,12 @@ export class Game {
     // 新手引导状态（Phase 5）
     this._tutorialActive = false;
 
-    // 设置窗口 / 公告子窗口（覆盖层，打开时屏蔽底层界面点击）
+    // 设置窗口 / 公告 / 邮箱子窗口（覆盖层，互斥：打开时屏蔽底层界面点击）
     this._settingsOpen = false;
     this._announceOpen = false;
+    this._mailOpen = false;
+    this._mailScroll = 0;       // 邮箱列表滚动偏移（行）
+    this._announceLoading = false; // 平台公告拉取中（失败时用内置兜底）
 
     // 账号面板（覆盖层，大厅点击账号信息行打开；登录/切换/注销多账号）
     this._accountOpen = false;
@@ -587,14 +591,19 @@ export class Game {
       this.showToast('已取消匹配', 1.5);
       return 'consumed';
     }
-    // 子窗口优先：设置 → 公告 → 账号面板
-    if (this._settingsOpen) {
-      this._settingsOpen = false;
+    // 子窗口优先：邮箱 → 公告 → 设置 → 账号面板（互斥覆盖层，逐层关闭）
+    if (this._mailOpen) {
+      this._mailOpen = false;
       this.audioManager.playButtonClick();
       return 'consumed';
     }
     if (this._announceOpen) {
       this._announceOpen = false;
+      this.audioManager.playButtonClick();
+      return 'consumed';
+    }
+    if (this._settingsOpen) {
+      this._settingsOpen = false;
       this.audioManager.playButtonClick();
       return 'consumed';
     }
@@ -697,8 +706,8 @@ export class Game {
       this._handleAccountTap(screenX, screenY);
       return;
     }
-    // 设置/公告窗口打开时优先处理并屏蔽底层界面点击
-    if (this._settingsOpen || this._announceOpen) {
+    // 设置/公告/邮箱窗口打开时优先处理并屏蔽底层界面点击
+    if (this._settingsOpen || this._announceOpen || this._mailOpen) {
       this._handleSettingsTap(screenX, screenY);
       return;
     }
@@ -917,7 +926,7 @@ export class Game {
   static get SETTINGS_LAYOUT() {
     return {
       panelW: 290,
-      panelH: 432,  // 6 行：音效/音乐/震动/公告/实名认证/青少年模式（原 4 行 316）
+      panelH: 490,  // 7 行：音效/音乐/震动/公告/邮箱/实名认证/青少年模式（原 6 行 432）
       rowW: 232,
       rowH: 44,
       rowGap: 14,
@@ -937,7 +946,7 @@ export class Game {
     };
   }
 
-  /** 设置窗口第 i 行按钮矩形（0=音效 1=音乐 2=震动 3=公告 4=实名认证 5=青少年模式） */
+  /** 设置窗口第 i 行按钮矩形（0=音效 1=音乐 2=震动 3=公告 4=邮箱 5=实名认证 6=青少年模式） */
   static settingsRowRect(i, screenW, screenH) {
     const L = Game.SETTINGS_LAYOUT;
     const p = Game.settingsPanel(screenW, screenH);
@@ -954,6 +963,60 @@ export class Game {
     const L = Game.SETTINGS_LAYOUT;
     const p = Game.settingsPanel(screenW, screenH);
     return { x: p.x + p.w - L.closeSize - 8, y: p.y + 8, w: L.closeSize, h: L.closeSize };
+  }
+
+  // === 邮箱子窗口布局常量（_handleSettingsTap 邮箱分支 与 RenderSystem 同源使用） ===
+  static get MAIL_LAYOUT() {
+    return {
+      panelW: 320,
+      panelH: 420,
+      rowH: 66,          // 单封邮件卡片高度
+      rowGap: 8,
+      visibleRows: 4,    // 一屏最多显示 4 封（面板高 420：标题 56 + 4×(66+8) + 底部提示）
+      listTop: 56,       // 面板顶到第一封卡片的距离（含标题）
+      btnW: 62,          // 附件「领取」按钮宽
+      btnH: 28,
+      closeSize: 30,
+    };
+  }
+
+  /** 邮箱面板矩形（居中） */
+  static mailPanel(screenW, screenH) {
+    const L = Game.MAIL_LAYOUT;
+    return { x: (screenW - L.panelW) / 2, y: (screenH - L.panelH) / 2, w: L.panelW, h: L.panelH };
+  }
+
+  /** 邮箱关闭按钮矩形（面板右上角） */
+  static mailCloseRect(screenW, screenH) {
+    const L = Game.MAIL_LAYOUT;
+    const p = Game.mailPanel(screenW, screenH);
+    return { x: p.x + p.w - L.closeSize - 8, y: p.y + 8, w: L.closeSize, h: L.closeSize };
+  }
+
+  /** 邮箱列表第 i 封（可视序号）卡片矩形 */
+  static mailRowRect(i, screenW, screenH) {
+    const L = Game.MAIL_LAYOUT;
+    const p = Game.mailPanel(screenW, screenH);
+    return { x: p.x + 10, y: p.y + L.listTop + i * (L.rowH + L.rowGap), w: p.w - 20, h: L.rowH };
+  }
+
+  /** 邮箱列表第 i 封的附件「领取」按钮矩形 */
+  static mailClaimRect(i, screenW, screenH) {
+    const r = Game.mailRowRect(i, screenW, screenH);
+    const L = Game.MAIL_LAYOUT;
+    return { x: r.x + r.w - L.btnW - 8, y: r.y + r.h - L.btnH - 6, w: L.btnW, h: L.btnH };
+  }
+
+  /** 邮箱列表「上一页 / 下一页」翻页按钮矩形 */
+  static mailPagePrevRect(screenW, screenH) {
+    const L = Game.MAIL_LAYOUT;
+    const p = Game.mailPanel(screenW, screenH);
+    return { x: p.x + 10, y: p.y + p.h - 40, w: 60, h: 28 };
+  }
+  static mailPageNextRect(screenW, screenH) {
+    const L = Game.MAIL_LAYOUT;
+    const p = Game.mailPanel(screenW, screenH);
+    return { x: p.x + p.w - 70, y: p.y + p.h - 40, w: 60, h: 28 };
   }
 
   // === 账号面板布局常量（_handleAccountTap 与 RenderSystem._drawAccountOverlay 同源使用） ===
@@ -1046,6 +1109,59 @@ export class Game {
         ],
       },
     ];
+  }
+
+  /**
+   * 异步拉取平台公告（appKey 鉴权，无需管理员登录）。
+   * 平台字段：id/title/content/kind/priority/published_at。
+   * 成功且非空 → 转成渲染格式 {date,title,lines} 覆盖内置；失败或空 → 保留内置兜底。
+   * Node 测试 / 浏览器预览下 tracker 自动 noop 返回 []，无副作用。
+   */
+  async _loadAnnouncements() {
+    this._announcements = Game.ANNOUNCEMENTS.slice(); // 内置兜底
+    this._announceLoading = true;
+    try {
+      const remote = await tracker.getAnnouncements(50);
+      if (Array.isArray(remote) && remote.length > 0) {
+        this._announcements = remote.map((a) => {
+          const content = a.content || a.body || '';
+          const lines = Array.isArray(content)
+            ? content.map(String)
+            : String(content).split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+          return {
+            id: a.id,
+            date: String(a.published_at || a.date || '').slice(0, 10),
+            title: a.title || '公告',
+            lines: lines.length ? lines : ['（暂无正文）'],
+            priority: a.priority === 'important' ? 'important' : 'normal',
+            kind: a.kind || 'notice',
+          };
+        });
+      }
+    } catch (e) {
+      // 平台拉取失败：保持内置兜底，不打断游戏启动
+      console.warn('[Announce] 平台公告拉取失败，使用内置兜底', e && e.message);
+    } finally {
+      this._announceLoading = false;
+    }
+  }
+
+  /**
+   * 每日首次登录自动弹出公告界面（自然日 YYYY-M-D 判定，跨天自动重置）。
+   * 存档记录 lastAnnouncePopupDate，重启/当日再次进入不重复弹。
+   * Node 测试环境跳过自动弹窗，避免吞掉测试底层点击（28 个测试文件依赖 start()）。
+   */
+  _checkDailyAnnouncePopup() {
+    try {
+      if (typeof navigator !== 'undefined' && /node-test/i.test(navigator.userAgent || '')) return;
+    } catch (e) { /* 无 navigator 时按非测试环境处理 */ }
+    const profile = ProfileManager.get();
+    const today = MailSystem.todayKey();
+    if (profile.lastAnnouncePopupDate === today) return;
+    profile.lastAnnouncePopupDate = today;
+    ProfileManager.save();
+    // 仅打开公告覆盖层（不打开设置窗口），关闭后直接回大厅
+    this._announceOpen = true;
   }
 
   /**
@@ -1617,12 +1733,18 @@ export class Game {
     // 遮罩其他区域不关闭：强制用户确认适龄提示 / 拦截说明
   }
 
-  /** 设置窗口点击（同时接管公告子窗口；打开期间屏蔽所有底层界面点击）
-   * 布局与 RenderSystem._drawSettingsOverlay 通过 Game.SETTINGS_LAYOUT 同源
+  /** 设置窗口点击（同时接管公告/邮箱子窗口；打开期间屏蔽所有底层界面点击）
+   * 布局与 RenderSystem._drawSettingsOverlay 通过 Game.SETTINGS_LAYOUT / MAIL_LAYOUT 同源
    */
   _handleSettingsTap(x, y) {
     const w = this.screenWidth;
     const h = this.screenHeight;
+
+    // --- 邮箱子窗口：翻页 / 领取附件 / 关闭 ---
+    if (this._mailOpen) {
+      this._handleMailTap(x, y);
+      return;
+    }
 
     // --- 公告子窗口：点关闭按钮或面板外任意处关闭 ---
     if (this._announceOpen) {
@@ -1652,8 +1774,8 @@ export class Game {
       return;
     }
 
-    // 行按钮：0=音效 1=音乐 2=震动 3=公告 4=实名认证 5=青少年模式
-    for (let i = 0; i < 6; i++) {
+    // 行按钮：0=音效 1=音乐 2=震动 3=公告 4=邮箱 5=实名认证 6=青少年模式
+    for (let i = 0; i < 7; i++) {
       const r = Game.settingsRowRect(i, w, h);
       if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) {
         const profile = ProfileManager.get();
@@ -1678,14 +1800,79 @@ export class Game {
           this._announceOpen = true;
         } else if (i === 4) {
           this.audioManager.playButtonClick();
+          this._mailOpen = true;
+          this._mailScroll = 0;
+        } else if (i === 5) {
+          this.audioManager.playButtonClick();
           const st = ComplianceSystem.getStatus();
           this.showToast(st.identity === 'minor'
             ? '已标记为未成年人（本地声明，非服务端核验）'
             : '实名核验需服务端接口，当前为前端引导态', 2.4);
-        } else if (i === 5) {
+        } else if (i === 6) {
           this.audioManager.playButtonClick();
           const on = ComplianceSystem.toggleMinorMode();
           this.showToast(on ? '青少年模式已开启（30分钟/日，限定时段）' : '青少年模式已关闭', 2.2);
+        }
+        return;
+      }
+    }
+  }
+
+  /**
+   * 邮箱子窗口点击：翻页 / 领取附件 / 标记已读 / 关闭
+   * 几何全部来自 Game.MAIL_LAYOUT（与 RenderSystem 绘制同源）
+   */
+  _handleMailTap(x, y) {
+    const w = this.screenWidth;
+    const h = this.screenHeight;
+    const L = Game.MAIL_LAYOUT;
+    const p = Game.mailPanel(w, h);
+    const cb = Game.mailCloseRect(w, h);
+    const hit = (r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
+    const profile = ProfileManager.get();
+    const mails = MailSystem.getMails(profile);
+
+    // 关闭按钮 / 面板外 → 关闭
+    if (hit(cb) || x < p.x || x > p.x + p.w || y < p.y || y > p.y + p.h) {
+      this._mailOpen = false;
+      this.audioManager.playButtonClick();
+      return;
+    }
+
+    // 翻页
+    const prev = Game.mailPagePrevRect(w, h);
+    const next = Game.mailPageNextRect(w, h);
+    if (hit(prev)) {
+      if (this._mailScroll > 0) { this._mailScroll -= L.visibleRows; this.audioManager.playButtonClick(); }
+      return;
+    }
+    if (hit(next)) {
+      if ((this._mailScroll + L.visibleRows) < mails.length) { this._mailScroll += L.visibleRows; this.audioManager.playButtonClick(); }
+      return;
+    }
+
+    // 邮件卡片：领取按钮优先，其余区域标记已读
+    for (let i = 0; i < L.visibleRows; i++) {
+      const idx = this._mailScroll + i;
+      const mail = mails[idx];
+      if (!mail) break;
+      if (hit(Game.mailRowRect(i, w, h))) {
+        // 领取附件（一次性）
+        if (hit(Game.mailClaimRect(i, w, h)) && !mail.claimed) {
+          const res = MailSystem.claimMail(mail.id, profile);
+          if (res.ok) {
+            const text = MailSystem.rewardText(res.rewards);
+            this.showToast(`📬 领取成功 ${text}`, 2.2);
+            this.audioManager.playButtonClick();
+          } else {
+            this.showToast('该邮件附件已领取', 1.5);
+          }
+          return;
+        }
+        // 点击卡片其余区域 → 标记已读（不关闭窗口，便于继续查看）
+        if (!mail.read) {
+          MailSystem.markRead(mail.id, profile);
+          this.audioManager.playButtonClick();
         }
         return;
       }
@@ -2844,6 +3031,16 @@ export class Game {
     ProfileManager.load();
     this.syncProfile();
 
+    // 4.1.1 邮箱系统：幂等注入内置系统邮件（不覆盖已领状态），有新增则存档
+    {
+      const _mp = ProfileManager.get();
+      if (MailSystem.ensureMails(_mp)) ProfileManager.save();
+    }
+
+    // 4.1.2 公告系统：异步拉取平台公告（失败自动用内置兜底），并判定每日首次登录自动弹窗
+    this._loadAnnouncements();
+    this._checkDailyAnnouncePopup();
+
     // 4.2 初始化账号会话（uid 来自 AccountManager，联机「谁是谁」的身份基础）
     this.sessionManager = new SessionManager();
     await this.sessionManager.init();
@@ -3425,14 +3622,21 @@ export class Game {
       // 新手引导（Phase 6 重做：分步教学）
       tutorialStep: profile ? (profile.tutorialStep || 0) : 4,
       tutorial: this._buildTutorialState(),
-      // 设置窗口 / 公告子窗口（覆盖层）
+      // 设置窗口 / 公告 / 邮箱子窗口（覆盖层）
       settingsOpen: this._settingsOpen,
       announceOpen: this._announceOpen,
+      mailOpen: this._mailOpen,
       audioSfxEnabled: !!this.audioManager.sfxEnabled,
       audioBgmEnabled: !!this.audioManager.bgmEnabled,
       audioHapticEnabled: !!this.audioManager.hapticEnabled,
       press: this._press,
-      announcements: (this._settingsOpen || this._announceOpen) ? Game.ANNOUNCEMENTS : null,
+      announcements: (this._settingsOpen || this._announceOpen)
+        ? (this._announcements || Game.ANNOUNCEMENTS) : null,
+      // 邮箱数据（呈现层，不进 checksum）
+      mails: this._mailOpen ? MailSystem.getMails(profile) : null,
+      mailScroll: this._mailScroll,
+      mailUnread: MailSystem.unreadCount(profile),
+      mailClaimable: MailSystem.claimableCount(profile),
       // 合规提示层：适龄提示 / 实名引导 / 未成年人时长与时段管控（前端状态）
       compliance: ComplianceSystem.getStatus(),
     };

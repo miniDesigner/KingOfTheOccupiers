@@ -1,0 +1,200 @@
+// 测试: 公告 + 邮箱系统界面（设置 7 行入口 / 邮箱开关互斥 / 附件领取不走重复 / 每日弹窗守卫 / 渲染冒烟）
+const noop = () => {};
+const ctxProxy = new Proxy({}, {
+  get: (t, p) => {
+    if (p === 'canvas') return canvasStub;
+    return (...args) => {
+      if (p === 'measureText') return { width: 50 };
+      if (p === 'createLinearGradient' || p === 'createRadialGradient') return { addColorStop: noop };
+      return undefined;
+    };
+  },
+  set: () => true,
+});
+const canvasStub = {
+  width: 400, height: 700, style: {},
+  getContext: () => ctxProxy,
+  addEventListener: noop, removeEventListener: noop,
+  getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 700 }),
+};
+global.document = {
+  getElementById: () => canvasStub,
+  addEventListener: noop, removeEventListener: noop,
+  createElement: () => canvasStub,
+  body: { appendChild: noop, removeChild: noop },
+  hidden: false,
+};
+global.window = {
+  innerWidth: 400, innerHeight: 700, devicePixelRatio: 1,
+  addEventListener: noop, removeEventListener: noop,
+  requestAnimationFrame: () => 0, cancelAnimationFrame: noop,
+  AudioContext: class {},
+  location: { href: 'http://127.0.0.1:8890/preview/index.html', reload: noop },
+};
+global.requestAnimationFrame = () => 0;
+global.localStorage = { _d: {}, getItem(k) { return this._d[k] ?? null; }, setItem(k, v) { this._d[k] = String(v); }, removeItem(k) { delete this._d[k]; } };
+global.wx = {
+  shareAppMessage: noop,
+  createInnerAudioContext() {
+    return { src: '', loop: false, volume: 1, play: noop, pause: noop, stop: noop, seek: noop, destroy: noop, onEnded: noop, onError: noop, onCanplay: noop };
+  },
+};
+// 关键：Node 测试环境标识，触发 Game 每日弹窗守卫
+Object.defineProperty(global, 'navigator', { value: { userAgent: 'node-test' }, configurable: true });
+global.performance = { now: () => Date.now() };
+global.alert = noop;
+global.Audio = class { constructor() { this.volume = 1; } play() { return Promise.resolve(); } pause() {} addEventListener() {} };
+const { readFileSync: rf, existsSync } = await import('node:fs');
+const { fileURLToPath: fURL } = await import('node:url');
+const ROOT = fURL(new URL('..', import.meta.url));
+global.fetch = async (path) => {
+  const file = ROOT + path.replace('../', '');
+  if (!existsSync(file)) return { ok: false, status: 404, json: async () => { throw new Error('404 ' + path); } };
+  return { ok: true, status: 200, json: async () => JSON.parse(rf(file, 'utf-8')) };
+};
+
+let passed = 0, failed = 0;
+function assert(cond, msg) {
+  if (cond) { passed++; console.log(`  ✅ ${msg}`); }
+  else { failed++; console.log(`  ❌ ${msg}`); }
+}
+
+const { Game } = await import('../src/game/Game.js');
+const ProfileManager = (await import('../src/meta/ProfileManager.js')).default;
+const MailSystem = (await import('../src/meta/MailSystem.js')).default;
+
+const game = new Game(canvasStub, ctxProxy, 400, 700);
+await game.start();
+ProfileManager.get().tutorialStep = 4;
+ProfileManager.save();
+const w = game.screenWidth, h = game.screenHeight;
+const rowRect = (i) => Game.settingsRowRect(i, w, h);
+
+console.log('=== 测试1: 每日弹窗守卫（node-test 不自动弹） ===');
+{
+  assert(game._announceOpen === false, 'Node 测试环境不自动弹公告');
+  assert(ProfileManager.get().lastAnnouncePopupDate === null, '测试环境不写弹窗日期');
+}
+
+console.log('=== 测试2: 设置窗口 7 行布局 ===');
+{
+  const S = Game.SETTINGS_LAYOUT;
+  assert(S.panelH === 490, `面板高度 ${S.panelH}`);
+  const p = Game.settingsPanel(w, h);
+  for (let i = 0; i < 7; i++) {
+    const r = rowRect(i);
+    assert(r.y >= p.y && r.y + r.h <= p.y + p.h, `第${i}行在面板内`);
+  }
+  // 行不重叠
+  for (let i = 0; i < 6; i++) {
+    assert(rowRect(i).y + rowRect(i).h <= rowRect(i + 1).y, `行${i}/${i + 1}不重叠`);
+  }
+}
+
+console.log('=== 测试3: 邮箱入口行（第4行）→ 打开邮箱子窗口 ===');
+{
+  game.handleLobbyClick(w - 27, 25); // 打开设置
+  assert(game._settingsOpen === true, '设置窗口打开');
+  const r4 = rowRect(4);
+  game.handleScreenClick(r4.x + 20, r4.y + r4.h / 2);
+  assert(game._mailOpen === true, '邮箱子窗口打开');
+  assert(game._mailScroll === 0, '邮箱滚动归零');
+  // 邮箱打开期间点设置音效行不误触发
+  const sfxBefore = game.audioManager.sfxEnabled;
+  game.handleScreenClick(rowRect(0).x + 20, rowRect(0).y + 20);
+  assert(game.audioManager.sfxEnabled === sfxBefore, '邮箱期间设置行不误触发');
+}
+
+console.log('=== 测试4: 邮箱附件领取（一次性、发币） ===');
+{
+  const profile = ProfileManager.get();
+  profile.mails = [];
+  MailSystem.ensureMails(profile);
+  // 第 0 行是排序后的第一封（按日期/ id），取实际邮件而非模板第 0 项
+  const firstMail = MailSystem.getMails(profile)[0];
+  const rewardGold = firstMail.rewards.gold || 0;
+  const goldBefore = profile.gold;
+  const claim = Game.mailClaimRect(0, w, h);
+  game.handleScreenClick(claim.x + claim.w / 2, claim.y + claim.h / 2);
+  assert(profile.gold === goldBefore + rewardGold, '点击领取按钮发放金币');
+  assert(profile.mails.find((m) => m.id === firstMail.id).claimed === true, '领取状态写入存档');
+  const goldAfter = profile.gold;
+  game.handleScreenClick(claim.x + claim.w / 2, claim.y + claim.h / 2);
+  assert(profile.gold === goldAfter, '重复点击不重复发币');
+}
+
+console.log('=== 测试5: 邮箱翻页与关闭 ===');
+{
+  const next = Game.mailPageNextRect(w, h);
+  const prev = Game.mailPagePrevRect(w, h);
+  game.handleScreenClick(next.x + next.w / 2, next.y + next.h / 2);
+  assert(game._mailScroll >= 0, '翻页后 scroll 合法');
+  game.handleScreenClick(prev.x + prev.w / 2, prev.y + prev.h / 2);
+  assert(game._mailScroll === 0, '上一页回到顶部');
+  const cb = Game.mailCloseRect(w, h);
+  game.handleScreenClick(cb.x + 5, cb.y + 5);
+  assert(game._mailOpen === false, '关闭邮箱');
+  assert(game._settingsOpen === true, '关闭邮箱后设置仍打开');
+}
+
+console.log('=== 测试6: 公告入口仍可用（第3行）+ 行索引后移正确 ===');
+{
+  const r3 = rowRect(3);
+  game.handleScreenClick(r3.x + 20, r3.y + r3.h / 2);
+  assert(game._announceOpen === true, '公告子窗口打开');
+  game.handleScreenClick(5, h - 5);
+  assert(game._announceOpen === false, '公告关闭');
+  // 实名认证/青少年模式行已后移到 5/6，不再与邮箱冲突
+  const r5 = rowRect(5), r6 = rowRect(6);
+  assert(r5.y < r6.y, '实名认证(5)在青少年模式(6)之上');
+}
+
+console.log('=== 测试7: 返回键逐层关闭（邮箱→公告→设置） ===');
+{
+  game._settingsOpen = true; game._announceOpen = false; game._mailOpen = true;
+  assert(game.tryBack() === 'consumed' && game._mailOpen === false, '返回键先关邮箱');
+  game._announceOpen = true;
+  assert(game.tryBack() === 'consumed' && game._announceOpen === false, '再关公告');
+  assert(game.tryBack() === 'consumed' && game._settingsOpen === false, '再关设置');
+}
+
+console.log('=== 测试8: 公告数据源（内置兜底） ===');
+{
+  await game._loadAnnouncements();
+  assert(Array.isArray(game._announcements) && game._announcements.length > 0, '公告数组非空（内置兜底）');
+  const first = game._announcements[0];
+  assert(first.title && Array.isArray(first.lines), '公告字段结构正确 {title,lines}');
+}
+
+console.log('=== 测试8b: 公告动态高度（5 行正文不压标题） ===');
+{
+  let ok = true, err = '';
+  try {
+    // 构造一条 5 行正文的公告（旧版固定 itemH=86 会溢出压到下一条）
+    game._announcements = [
+      { date: '2026-08-29', title: '测试长公告', lines: ['行1', '行2', '行3', '行4', '行5'] },
+      { date: '2026-08-28', title: '第二条', lines: ['要点'] },
+    ];
+    game._settingsOpen = false;
+    game._announceOpen = true;
+    game.render(0.016); // 动态高度计算 + 面板重算，不抛错即通过
+  } catch (e) { ok = false; err = e.message; }
+  assert(ok, `长正文公告渲染无异常${err ? '（' + err + '）' : ''}`);
+}
+
+console.log('=== 测试9: 渲染冒烟（设置/公告/邮箱三态） ===');
+{
+  let ok = true;
+  try {
+    game.screenState = 'lobby';
+    game._settingsOpen = true; game._announceOpen = false; game._mailOpen = false;
+    game.render(0.016);
+    game._announceOpen = true; game.render(0.016);
+    game._announceOpen = false; game._mailOpen = true; game.render(0.016);
+    game._mailOpen = false; game._settingsOpen = false;
+  } catch (e) { ok = false; console.log('    异常:', e.message, e.stack); }
+  assert(ok, '三种覆盖层渲染无异常');
+}
+
+console.log(`\n结果: ${passed} 通过, ${failed} 失败`);
+process.exit(failed > 0 ? 1 : 0);
