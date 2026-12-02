@@ -44,11 +44,34 @@ function computeRedundantColumns(data, powerOverride) {
 }
 
 // ==================== 集合容错 ====================
-// 微信云开发首次调用时集合可能尚未建立：where().get() 会抛 -502005 collection not exists，
-// 而 add() 会自动建集合。这里对「查询」统一吞掉该错误返回空，让 login 首次可自动建 accounts。
+// 微信云开发不会自动建集合：where().get() 与 add() 都会抛 -502005 collection not exists。
+// 因此写操作前显式 createCollection（已存在则忽略），查询则吞掉该错误返回空。
+function errText(err) {
+  return String((err && (err.errMsg || err.message)) || err || '');
+}
+
 function isCollectionMissing(err) {
-  const msg = String((err && (err.errMsg || err.message)) || err || '');
-  return /collection not exists|collection.*not.*exist|集合不存在|502005/i.test(msg);
+  return /collection not exists|collection.*not.*exist|集合不存在|502005/i.test(errText(err));
+}
+
+function isCollectionExists(err) {
+  return /already exists|collection.*exists|集合已存在|已存在/i.test(errText(err));
+}
+
+const _ensuredCollections = new Set();
+
+/**
+ * 确保集合存在（幂等，进程内缓存）。
+ * 并发首次写入时多个请求可能同时建同一集合，除成功者外均报「已存在」，一并吞掉。
+ */
+async function ensureCollection(name) {
+  if (_ensuredCollections.has(name)) return;
+  try {
+    await db.createCollection(name);
+  } catch (e) {
+    if (!isCollectionExists(e)) throw e;
+  }
+  _ensuredCollections.add(name);
 }
 
 /** 安全查询：集合不存在时返回 []，其余错误照抛 */
@@ -79,6 +102,7 @@ async function getAccountById(id) {
 
 /** 创建账号（openid 唯一，accountId 业务主键） */
 async function createAccount({ accountId, uid, openid, nickname }) {
+  await ensureCollection(COLLECTIONS.accounts);
   const now = Date.now();
   const doc = {
     accountId,
@@ -142,6 +166,7 @@ async function upsertProfile(accountId, data, expectedVersion = -1) {
     return { ok: true, version: nextVersion };
   }
   const nextVersion = 1;
+  await ensureCollection(COLLECTIONS.profiles);
   await db.collection(COLLECTIONS.profiles).add({
     data: { accountId, data, version: nextVersion, updatedAt: Date.now() },
   });
@@ -156,6 +181,7 @@ async function writeProfileAuthoritative(accountId, data) {
   if (existing) {
     await col.where({ accountId }).update({ data: { data, version: nextVersion, updatedAt: Date.now() } });
   } else {
+    await ensureCollection(COLLECTIONS.profiles);
     await col.add({ data: { accountId, data, version: nextVersion, updatedAt: Date.now() } });
   }
   return nextVersion;
@@ -164,13 +190,14 @@ async function writeProfileAuthoritative(accountId, data) {
 // ==================== match_records ====================
 
 async function insertMatch({ accountId, mode, result, opp = null, trophiesDelta = 0 }) {
+  await ensureCollection(COLLECTIONS.matchRecords);
   await db.collection(COLLECTIONS.matchRecords).add({
     data: { accountId, mode, result, opp, trophiesDelta, createdAt: Date.now() },
   });
 }
 
 module.exports = {
-  db, _, COLLECTIONS,
+  db, _, COLLECTIONS, ensureCollection,
   getAccountByOpenid, getAccountById, createAccount, touchLogin, syncRedundantColumns,
   getProfile, upsertProfile, writeProfileAuthoritative,
   insertMatch,
