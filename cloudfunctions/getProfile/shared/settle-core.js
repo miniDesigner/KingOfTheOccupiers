@@ -24,7 +24,7 @@ function grantBattleRewards(p, isWin) {
   let totalGold, totalStardust;
   if (isWin) {
     totalGold = 80 + Math.floor(Math.random() * 40);
-    totalStardust = 3 + Math.floor(Math.random() * 3);
+    totalStardust = 5 + Math.floor(Math.random() * 3); // 2026-12-01 方案二：胜利星尘 3~5→5~7，与客户端 grantBattleRewards 双写同步
     if ((p.pvpWinStreak || 0) >= 3) { totalStardust += 2; totalGold += 20; }
     if ((p.pvpWinStreak || 0) >= 5) { totalStardust += 3; totalGold += 30; }
   } else {
