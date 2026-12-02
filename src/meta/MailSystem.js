@@ -166,6 +166,28 @@ export function claimMail(mailId, profile = ProfileManager.get()) {
   return { ok: true, rewards };
 }
 
+/**
+ * 一键领取：把当前所有未领取且有奖励的邮件一次性结算。
+ * 复用 claimMail 的逐封结算口径（写档、标记已读、货币发放），避免另起一套逻辑。
+ * @returns {object} { ok:boolean, count:number, rewards:object }
+ */
+export function claimAll(profile = ProfileManager.get()) {
+  const claimable = ensureArray(profile).filter(
+    (m) => m && !m.claimed && m.rewards && Object.keys(m.rewards).length > 0,
+  );
+  const merged = {};
+  let count = 0;
+  for (const mail of claimable) {
+    const res = claimMail(mail.id, profile);
+    if (!res.ok) continue;
+    count++;
+    for (const [currency, amount] of Object.entries(res.rewards)) {
+      merged[currency] = (merged[currency] || 0) + amount;
+    }
+  }
+  return { ok: count > 0, count, rewards: merged };
+}
+
 export default {
   todayKey,
   SYSTEM_MAILS,
@@ -177,4 +199,5 @@ export default {
   claimableCount,
   markRead,
   claimMail,
+  claimAll,
 };

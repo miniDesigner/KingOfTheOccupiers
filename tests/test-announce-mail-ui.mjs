@@ -124,7 +124,7 @@ console.log('=== 测试4: 邮箱附件领取（一次性、发币） ===');
   const firstMail = MailSystem.getMails(profile)[0];
   const rewardGold = firstMail.rewards.gold || 0;
   const goldBefore = profile.gold;
-  const claim = Game.mailClaimRect(0, w, h);
+  const claim = Game.mailClaimRect(0, game._mailScroll, w, h);
   game.handleScreenClick(claim.x + claim.w / 2, claim.y + claim.h / 2);
   assert(profile.gold === goldBefore + rewardGold, '点击领取按钮发放金币');
   assert(profile.mails.find((m) => m.id === firstMail.id).claimed === true, '领取状态写入存档');
@@ -133,14 +133,43 @@ console.log('=== 测试4: 邮箱附件领取（一次性、发币） ===');
   assert(profile.gold === goldAfter, '重复点击不重复发币');
 }
 
-console.log('=== 测试5: 邮箱翻页与关闭 ===');
+console.log('=== 测试5: 邮箱连续滚动（输入回调 + 上界 clamp） ===');
 {
-  const next = Game.mailPageNextRect(w, h);
-  const prev = Game.mailPagePrevRect(w, h);
-  game.handleScreenClick(next.x + next.w / 2, next.y + next.h / 2);
-  assert(game._mailScroll >= 0, '翻页后 scroll 合法');
-  game.handleScreenClick(prev.x + prev.w / 2, prev.y + prev.h / 2);
-  assert(game._mailScroll === 0, '上一页回到顶部');
+  game.screenState = 'lobby';
+  game._settingsOpen = true; game._mailOpen = true; game._announceOpen = false;
+  game.render(0.016); // render 内按当前覆盖层注册滚动回调
+  const mails = MailSystem.getMails(ProfileManager.get());
+  const maxScroll = Game.mailMaxScroll(mails.length, w, h);
+  assert(typeof game.inputSystem.onMenuScroll === 'function', '邮箱打开时注册滚动回调');
+  game.inputSystem.onMenuScroll(120);
+  assert(game._mailScroll === Math.min(maxScroll, 120), `滚轮向下按像素推进(${game._mailScroll})`);
+  game.inputSystem.onMenuScroll(maxScroll + 500);
+  assert(game._mailScroll === maxScroll, '滚动上界 clamp 到最后一封贴底');
+  game.inputSystem.onMenuScroll(-2000);
+  assert(game._mailScroll === 0, '反向滚动回到顶部');
+  const p = Game.mailPanel(w, h);
+  const all = Game.mailClaimAllRect(w, h);
+  assert(all.x >= p.x && all.x + all.w <= p.x + p.w && all.y + all.h <= p.y + p.h,
+    '一键领取按钮在面板内');
+}
+
+console.log('=== 测试5b: 一键领取（批量结算 + 不重复） ===');
+{
+  const profile = ProfileManager.get();
+  profile.mails = [];
+  MailSystem.ensureMails(profile);
+  const goldBefore = profile.gold;
+  const all = Game.mailClaimAllRect(w, h);
+  game.handleScreenClick(all.x + all.w / 2, all.y + all.h / 2);
+  assert(profile.mails.every((m) => m.claimed), '所有邮件附件一次性领取');
+  assert(profile.gold > goldBefore, '一键领取发放货币');
+  const goldAfter = profile.gold;
+  game.handleScreenClick(all.x + all.w / 2, all.y + all.h / 2);
+  assert(profile.gold === goldAfter, '重复点击一键领取不重复发币');
+}
+
+console.log('=== 测试5c: 邮箱关闭 ===');
+{
   const cb = Game.mailCloseRect(w, h);
   game.handleScreenClick(cb.x + 5, cb.y + 5);
   assert(game._mailOpen === false, '关闭邮箱');

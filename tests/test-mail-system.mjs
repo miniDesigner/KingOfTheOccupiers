@@ -150,5 +150,22 @@ console.log('=== 测试7: 奖励文案 ===');
   assert(text.includes('金币×500') && text.includes('钻石×200'), `奖励文案 ${text}`);
 }
 
+console.log('=== 测试8: 一键领取（批量结算 + 幂等） ===');
+{
+  profile.mails = [];
+  MailSystem.ensureMails(profile);
+  const before = { gold: profile.gold, diamond: profile.diamond, stardust: profile.stardust };
+  const expect = { gold: 500, diamond: 200, stardust: 150 };
+  const res = MailSystem.claimAll(profile);
+  assert(res.ok === true && res.count === 2, `批量领取 ${res.count} 封`);
+  assert(profile.gold === before.gold + expect.gold, '金币按汇总发放');
+  assert(profile.diamond === before.diamond + expect.diamond, '钻石按汇总发放');
+  assert(profile.stardust === before.stardust + expect.stardust, '星尘按汇总发放');
+  assert(profile.mails.every((m) => m.claimed), '全部邮件标记为已领');
+  const again = MailSystem.claimAll(profile);
+  assert(again.ok === false && again.count === 0, '重复一键领取返回无可领');
+  assert(profile.gold === before.gold + expect.gold, '重复一键领取不重复发币');
+}
+
 console.log(`\n结果: ${passed} 通过, ${failed} 失败`);
 process.exit(failed > 0 ? 1 : 0);

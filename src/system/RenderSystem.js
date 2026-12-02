@@ -23,7 +23,7 @@ import { drawArtLayer, BATTLE_TONE_BY_LAYOUT, BG_BY_SCREEN, TERRITORY_EDGE,
   pick_unitDetail, pick_buildingDetail,
   pick_tutorialDots, pick_btnHover,
   iconKey, ICON_NAMES } from './ArtLayer.js';
-import { rowItemWidth, rowStartX, adaptiveFontSize, techNodeWidth, techTabWidth, TECH_NODE_H, TECH_NODE_PAD, ladderBarWidth, resourceBarLayout, LAYOUT_DESIGN_MAX, LAYOUT_MIN, DEPLOY_UNIT_SLOT_H, lobbyDeployCardH, lobbyFuncBtnRect, lobbyPlayerCardRect, lobbySeasonCombo, lobbyDeployCardY, lobbyDeployLabelY, settingsSplitRect, ANNOUNCE_UI, announcePanelLayout, announceCloseLayout } from './Layout.js';
+import { rowItemWidth, rowStartX, adaptiveFontSize, techNodeWidth, techTabWidth, TECH_NODE_H, TECH_NODE_PAD, ladderBarWidth, resourceBarLayout, LAYOUT_DESIGN_MAX, LAYOUT_MIN, DEPLOY_UNIT_SLOT_H, lobbyDeployCardH, lobbyFuncBtnRect, lobbyPlayerCardRect, lobbySeasonCombo, lobbyDeployCardY, lobbyDeployLabelY, settingsSplitRect, ANNOUNCE_UI, announcePanelLayout, announceCloseLayout, MAIL_UI, mailPanelLayout, mailClipLayout, mailRowLayout, mailClaimLayout, mailClaimAllLayout, mailScrollBarLayout, mailMaxScroll } from './Layout.js';
 // 安全区常量的单一真相源在 SafeArea.js，这里 re-export 保持既有引用兼容
 export { SAFE_AREA_MAX } from './SafeArea.js';
 
@@ -7481,15 +7481,15 @@ export class RenderSystem {
   }
 
   /**
-   * 绘制邮箱子窗口（系统邮件列表 + 附件一次性领取 + 翻页）
-   * 几何全部来自 Game.MAIL_LAYOUT（与 _handleMailTap 同源）
+   * 绘制邮箱子窗口（系统邮件列表 + 连续滚动 + 单封/一键领取）
+   * 几何全部来自 Layout.js 的 MAIL_UI（与 Game._handleMailTap 同源）
    */
   _drawMailOverlay(gameState) {
     const { ctx } = this;
     const w = this.screenWidth;
     const h = this.screenHeight;
-    const L = { panelW: 320, panelH: 420, rowH: 66, rowGap: 8, visibleRows: 4, listTop: 56, btnW: 62, btnH: 28, closeSize: 30 };
-    const p = { x: (w - L.panelW) / 2, y: (h - L.panelH) / 2, w: L.panelW, h: L.panelH };
+    const L = MAIL_UI;
+    const p = mailPanelLayout(w, h);
     const cb = { x: p.x + p.w - L.closeSize - 8, y: p.y + 8, w: L.closeSize, h: L.closeSize };
 
     this._modalDimActive = true;
@@ -7501,9 +7501,8 @@ export class RenderSystem {
     this._modalShell(p, cb, '邮箱', { iconPrefix: ART_PREFIXES.setting, iconName: 'notify' });
 
     const mails = Array.isArray(gameState.mails) ? gameState.mails : [];
-    const scroll = gameState.mailScroll || 0;
-    const totalPages = Math.max(1, Math.ceil(mails.length / L.visibleRows));
-    const curPage = Math.floor(scroll / L.visibleRows) + 1;
+    const scrollY = gameState.mailScroll || 0;
+    const clip = mailClipLayout(w, h);
 
     if (mails.length === 0) {
       // 空态：图标 + 主提示 + 副说明（有信息量，避免纯文字悬在空白面板中央）
@@ -7517,11 +7516,15 @@ export class RenderSystem {
       return;
     }
 
-    for (let i = 0; i < L.visibleRows; i++) {
-      const idx = scroll + i;
-      const mail = mails[idx];
-      if (!mail) break;
-      const r = { x: p.x + 10, y: p.y + L.listTop + i * (L.rowH + L.rowGap), w: p.w - 20, h: L.rowH };
+    // 列表按可视区裁剪：连续滚动时卡片只在裁剪区内绘制，不越标题带/底栏
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(clip.x, clip.y, clip.w, clip.h);
+    ctx.clip();
+    for (let i = 0; i < mails.length; i++) {
+      const mail = mails[i];
+      const r = mailRowLayout(i, scrollY, w, h);
+      if (r.y + r.h < clip.y || r.y > clip.y + clip.h) continue;
 
       // 卡片底：未读用明黄弱边 + 左侧强调条，已读用普通夜色卡（层级区分不靠单一颜色）
       const unread = !mail.read;
@@ -7541,7 +7544,7 @@ export class RenderSystem {
       // 附件按钮（先算几何，正文摘要按其左边界避让，消除文字压按钮）
       const rewards = mail.rewards || {};
       const hasReward = Object.keys(rewards).length > 0;
-      const btn = { x: r.x + r.w - L.btnW - 10, y: r.y + r.h - L.btnH - 8, w: L.btnW, h: L.btnH };
+      const btn = mailClaimLayout(i, scrollY, w, h);
       const textRight = hasReward ? btn.x - 8 : r.x + r.w - 10;
 
       // 标题行：未读圆点 + 标题（左），短日期 MM-DD（右）
@@ -7549,7 +7552,7 @@ export class RenderSystem {
       ctx.fillStyle = unread ? UI_THEME.gold : NIGHT.body;
       ctx.font = 'bold 13px sans-serif';
       const titleText = `${unread ? '● ' : ''}${mail.title || '邮件'}`;
-      ctx.fillText(titleText.length > 14 ? titleText.slice(0, 14) + '…' : titleText, r.x + 12, r.y + 19);
+      ctx.fillText(this._clipTextByWidth(titleText, textRight - (r.x + 12)), r.x + 12, r.y + 19);
       ctx.textAlign = 'right';
       ctx.fillStyle = NIGHT.hint;
       ctx.font = '11px sans-serif';
@@ -7564,11 +7567,7 @@ export class RenderSystem {
       ctx.font = '12px sans-serif';
       const firstLine = (mail.body && mail.body[0]) || '';
       const maxLineW = textRight - (r.x + 12);
-      let summary = firstLine.length > 22 ? firstLine.slice(0, 22) + '…' : firstLine;
-      while (ctx.measureText && ctx.measureText(summary).width > maxLineW && summary.length > 2) {
-        summary = summary.slice(0, -2) + '…';
-      }
-      ctx.fillText(summary, r.x + 12, r.y + 42);
+      ctx.fillText(this._clipTextByWidth(firstLine, maxLineW), r.x + 12, r.y + 42);
 
       // 领取按钮（金色主行动 / 已领取弱化）
       if (hasReward) {
@@ -7587,22 +7586,32 @@ export class RenderSystem {
       }
       ctx.textAlign = 'center';
     }
+    ctx.restore();
 
-    // 翻页：上一页 / 下一页 + 页码
-    const prev = { x: p.x + 10, y: p.y + p.h - 40, w: 60, h: 28 };
-    const next = { x: p.x + p.w - 70, y: p.y + p.h - 40, w: 60, h: 28 };
-    const canPrev = scroll > 0;
-    const canNext = (scroll + L.visibleRows) < mails.length;
-    this._cardBg(prev, { r: 8, tintGradient: NIGHT.cardSoft, tint: NIGHT.solid, border: canPrev ? NIGHT.border : NIGHT.borderDim, flat: true });
-    this._cardBg(next, { r: 8, tintGradient: NIGHT.cardSoft, tint: NIGHT.solid, border: canNext ? NIGHT.border : NIGHT.borderDim, flat: true });
-    ctx.fillStyle = canPrev ? NIGHT.title : NIGHT.hint;
+    // 右侧滚动条：仅列表超一屏时出现，滑块位置随连续滚动同步
+    if (mailMaxScroll(mails.length, w, h) > 0) {
+      const sb = mailScrollBarLayout(mails.length, scrollY, w, h);
+      ctx.fillStyle = NIGHT.borderDim;
+      ctx.fillRect(sb.track.x, sb.track.y, sb.track.w, sb.track.h);
+      ctx.fillStyle = UI_THEME.gold;
+      ctx.fillRect(sb.thumb.x, sb.thumb.y, sb.thumb.w, sb.thumb.h);
+    }
+
+    // 一键领取：批量结算所有未领附件（无可领时弱化但仍占位，保持布局稳定）
+    const claimable = mails.filter((m) => m && !m.claimed && m.rewards && Object.keys(m.rewards).length > 0).length;
+    const allBtn = mailClaimAllLayout(w, h);
+    this._cardBg(allBtn, {
+      r: 8,
+      tint: claimable > 0 ? UI_THEME.gold : 'rgba(40,64,102,0.5)',
+      tintGradient: claimable > 0 ? [UI_THEME.gold, UI_THEME.goldDeep] : null,
+      border: claimable > 0 ? UI_THEME.goldDeep : NIGHT.borderDim,
+      flat: true,
+    });
+    ctx.fillStyle = claimable > 0 ? UI_THEME.ink : NIGHT.hint;
     ctx.font = 'bold 12px sans-serif';
-    ctx.fillText('‹ 上页', prev.x + prev.w / 2, prev.y + prev.h / 2);
-    ctx.fillStyle = canNext ? NIGHT.title : NIGHT.hint;
-    ctx.fillText('下页 ›', next.x + next.w / 2, next.y + next.h / 2);
-    ctx.fillStyle = NIGHT.hint;
-    ctx.font = '11px sans-serif';
-    ctx.fillText(`${curPage} / ${totalPages}`, w / 2, p.y + p.h - 26);
+    ctx.textAlign = 'center';
+    ctx.fillText(claimable > 0 ? `⚡ 一键领取（${claimable}）` : '✓ 已全部领取',
+      allBtn.x + allBtn.w / 2, allBtn.y + allBtn.h / 2 + 1);
   }
 
   /**

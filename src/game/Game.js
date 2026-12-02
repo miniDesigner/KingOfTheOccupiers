@@ -45,7 +45,7 @@ import { syncRaces, RACES } from '../data/races.js';
 import ConfigLoader from '../data/ConfigLoader.js';
 import { pixelToHex, hexToPixel } from '../world/HexMath.js';
 import { setBattleRng, createRng } from '../utils/rng.js';
-import { rowItemWidth, rowStartX, techNodeWidth, techTabWidth, TECH_NODE_H, ladderBarWidth, LAYOUT_DESIGN_MAX, LAYOUT_MIN, lobbyFuncBtnRect as layoutFuncBtnRect, lobbyFuncBottom, lobbyPlayerCardRect as layoutPlayerCardRect, lobbySeasonTop, lobbySeasonCombo as layoutSeasonCombo, lobbyDeployCardY as layoutDeployCardY, lobbyDeployLabelY as layoutDeployLabelY, settingsSplitRect, ANNOUNCE_UI, announcePanelLayout, announceCloseLayout } from '../system/Layout.js';
+import { rowItemWidth, rowStartX, techNodeWidth, techTabWidth, TECH_NODE_H, ladderBarWidth, LAYOUT_DESIGN_MAX, LAYOUT_MIN, lobbyFuncBtnRect as layoutFuncBtnRect, lobbyFuncBottom, lobbyPlayerCardRect as layoutPlayerCardRect, lobbySeasonTop, lobbySeasonCombo as layoutSeasonCombo, lobbyDeployCardY as layoutDeployCardY, lobbyDeployLabelY as layoutDeployLabelY, settingsSplitRect, ANNOUNCE_UI, announcePanelLayout, announceCloseLayout, MAIL_UI, mailPanelLayout, mailCloseLayout, mailClipLayout, mailRowLayout, mailClaimLayout, mailClaimAllLayout, mailMaxScroll } from '../system/Layout.js';
 
 // 局外养成系统
 import ProfileManager from '../meta/ProfileManager.js';
@@ -196,7 +196,7 @@ export class Game {
     this._settingsOpen = false;
     this._announceOpen = false;
     this._mailOpen = false;
-    this._mailScroll = 0;       // 邮箱列表滚动偏移（行）
+    this._mailScroll = 0;       // 邮箱列表滚动偏移（像素，连续滚动）
     this._announceLoading = false; // 平台公告拉取中（失败时用内置兜底）
 
     // 账号面板（覆盖层，大厅点击账号信息行打开；登录/切换/注销多账号）
@@ -979,59 +979,14 @@ export class Game {
   static announcePanel(list, screenW, screenH) { return announcePanelLayout(list, screenW, screenH); }
   static announceCloseRect(list, screenW, screenH) { return announceCloseLayout(list, screenW, screenH); }
 
-  // === 邮箱子窗口布局常量（_handleSettingsTap 邮箱分支 与 RenderSystem 同源使用） ===
-  static get MAIL_LAYOUT() {
-    return {
-      panelW: 320,
-      panelH: 420,
-      rowH: 66,          // 单封邮件卡片高度
-      rowGap: 8,
-      visibleRows: 4,    // 一屏最多显示 4 封（面板高 420：标题 56 + 4×(66+8) + 底部提示）
-      listTop: 56,       // 面板顶到第一封卡片的距离（含标题）
-      btnW: 62,          // 附件「领取」按钮宽
-      btnH: 28,
-      closeSize: 30,
-    };
-  }
-
-  /** 邮箱面板矩形（居中） */
-  static mailPanel(screenW, screenH) {
-    const L = Game.MAIL_LAYOUT;
-    return { x: (screenW - L.panelW) / 2, y: (screenH - L.panelH) / 2, w: L.panelW, h: L.panelH };
-  }
-
-  /** 邮箱关闭按钮矩形（面板右上角） */
-  static mailCloseRect(screenW, screenH) {
-    const L = Game.MAIL_LAYOUT;
-    const p = Game.mailPanel(screenW, screenH);
-    return { x: p.x + p.w - L.closeSize - 8, y: p.y + 8, w: L.closeSize, h: L.closeSize };
-  }
-
-  /** 邮箱列表第 i 封（可视序号）卡片矩形 */
-  static mailRowRect(i, screenW, screenH) {
-    const L = Game.MAIL_LAYOUT;
-    const p = Game.mailPanel(screenW, screenH);
-    return { x: p.x + 10, y: p.y + L.listTop + i * (L.rowH + L.rowGap), w: p.w - 20, h: L.rowH };
-  }
-
-  /** 邮箱列表第 i 封的附件「领取」按钮矩形 */
-  static mailClaimRect(i, screenW, screenH) {
-    const r = Game.mailRowRect(i, screenW, screenH);
-    const L = Game.MAIL_LAYOUT;
-    return { x: r.x + r.w - L.btnW - 8, y: r.y + r.h - L.btnH - 6, w: L.btnW, h: L.btnH };
-  }
-
-  /** 邮箱列表「上一页 / 下一页」翻页按钮矩形 */
-  static mailPagePrevRect(screenW, screenH) {
-    const L = Game.MAIL_LAYOUT;
-    const p = Game.mailPanel(screenW, screenH);
-    return { x: p.x + 10, y: p.y + p.h - 40, w: 60, h: 28 };
-  }
-  static mailPageNextRect(screenW, screenH) {
-    const L = Game.MAIL_LAYOUT;
-    const p = Game.mailPanel(screenW, screenH);
-    return { x: p.x + p.w - 70, y: p.y + p.h - 40, w: 60, h: 28 };
-  }
+  // === 邮箱子窗口布局（单一真相源在 Layout.js，RenderSystem 与 Game 共用） ===
+  static get MAIL_LAYOUT() { return MAIL_UI; }
+  static mailPanel(screenW, screenH) { return mailPanelLayout(screenW, screenH); }
+  static mailCloseRect(screenW, screenH) { return mailCloseLayout(screenW, screenH); }
+  static mailRowRect(i, scrollY, screenW, screenH) { return mailRowLayout(i, scrollY, screenW, screenH); }
+  static mailClaimRect(i, scrollY, screenW, screenH) { return mailClaimLayout(i, scrollY, screenW, screenH); }
+  static mailClaimAllRect(screenW, screenH) { return mailClaimAllLayout(screenW, screenH); }
+  static mailMaxScroll(count, screenW, screenH) { return mailMaxScroll(count, screenW, screenH); }
 
   // === 账号面板布局常量（_handleAccountTap 与 RenderSystem._drawAccountOverlay 同源使用） ===
   static get ACCOUNT_LAYOUT() {
@@ -1837,18 +1792,18 @@ export class Game {
   }
 
   /**
-   * 邮箱子窗口点击：翻页 / 领取附件 / 标记已读 / 关闭
-   * 几何全部来自 Game.MAIL_LAYOUT（与 RenderSystem 绘制同源）
+   * 邮箱子窗口点击：一键领取 / 单封领取 / 标记已读 / 关闭
+   * 几何全部来自 Layout.js 的 MAIL_UI（与 RenderSystem 绘制同源）
    */
   _handleMailTap(x, y) {
     const w = this.screenWidth;
     const h = this.screenHeight;
-    const L = Game.MAIL_LAYOUT;
     const p = Game.mailPanel(w, h);
     const cb = Game.mailCloseRect(w, h);
     const hit = (r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
     const profile = ProfileManager.get();
     const mails = MailSystem.getMails(profile);
+    const scrollY = this._mailScroll || 0;
 
     // 关闭按钮 / 面板外 → 关闭
     if (hit(cb) || x < p.x || x > p.x + p.w || y < p.y || y > p.y + p.h) {
@@ -1857,26 +1812,27 @@ export class Game {
       return;
     }
 
-    // 翻页
-    const prev = Game.mailPagePrevRect(w, h);
-    const next = Game.mailPageNextRect(w, h);
-    if (hit(prev)) {
-      if (this._mailScroll > 0) { this._mailScroll -= L.visibleRows; this.audioManager.playButtonClick(); }
-      return;
-    }
-    if (hit(next)) {
-      if ((this._mailScroll + L.visibleRows) < mails.length) { this._mailScroll += L.visibleRows; this.audioManager.playButtonClick(); }
+    // 一键领取（所有未领取附件）
+    if (hit(Game.mailClaimAllRect(w, h))) {
+      const res = MailSystem.claimAll(profile);
+      if (res.ok) {
+        this.showToast(`📬 已领取 ${res.count} 封 ${MailSystem.rewardText(res.rewards)}`, 2.4);
+        this.audioManager.playButtonClick();
+      } else {
+        this.showToast('暂无可领取的附件', 1.5);
+      }
       return;
     }
 
-    // 邮件卡片：领取按钮优先，其余区域标记已读
-    for (let i = 0; i < L.visibleRows; i++) {
-      const idx = this._mailScroll + i;
-      const mail = mails[idx];
-      if (!mail) break;
-      if (hit(Game.mailRowRect(i, w, h))) {
-        // 领取附件（一次性）
-        if (hit(Game.mailClaimRect(i, w, h)) && !mail.claimed) {
+    // 邮件卡片：连续滚动后按实际行位置命中，领取按钮优先，其余区域标记已读
+    const clip = mailClipLayout(w, h);
+    if (x < clip.x || x > clip.x + clip.w || y < clip.y || y > clip.y + clip.h) return;
+    for (let i = 0; i < mails.length; i++) {
+      const mail = mails[i];
+      const row = Game.mailRowRect(i, scrollY, w, h);
+      if (row.y + row.h < clip.y || row.y > clip.y + clip.h) continue;
+      if (hit(row)) {
+        if (hit(Game.mailClaimRect(i, scrollY, w, h)) && !mail.claimed) {
           const res = MailSystem.claimMail(mail.id, profile);
           if (res.ok) {
             const text = MailSystem.rewardText(res.rewards);
@@ -3512,13 +3468,23 @@ export class Game {
     } else if (this.screenState === 'shop') {
       metaMaxScroll = RenderSystem.shopMaxScroll(
         ShopSystem.getShopItems(), this.shopTab, this.screenWidth, this.screenHeight);
+    } else if (this._mailOpen) {
+      // 邮箱覆盖层：连续滚动上界由 Layout.js 统一计算（最后一张贴可视区底）
+      metaMaxScroll = Game.mailMaxScroll(
+        MailSystem.getMails(ProfileManager.get()).length, this.screenWidth, this.screenHeight);
     }
 
     // 设置输入系统模式
     this.inputSystem.cameraEnabled = (this.screenState === 'playing' && !this.paused);
-    this.inputSystem.onMenuScroll = (this.screenState === 'tech_panel' || this.screenState === 'shop' || this.screenState === 'quest' || this.screenState === 'achievement' || this.screenState === 'battle_pass')
+    const menuScrollable = this._mailOpen || this.screenState === 'tech_panel' || this.screenState === 'shop'
+      || this.screenState === 'quest' || this.screenState === 'achievement' || this.screenState === 'battle_pass';
+    this.inputSystem.onMenuScroll = menuScrollable
       ? (dy) => {
-          this.metaScrollY = Math.min(metaMaxScroll, Math.max(0, this.metaScrollY + dy));
+          if (this._mailOpen) {
+            this._mailScroll = Math.min(metaMaxScroll, Math.max(0, this._mailScroll + dy));
+          } else {
+            this.metaScrollY = Math.min(metaMaxScroll, Math.max(0, this.metaScrollY + dy));
+          }
         }
       : null;
 

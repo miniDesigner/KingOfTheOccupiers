@@ -418,3 +418,100 @@ export function announceCloseLayout(list, screenW, screenH) {
   const p = announcePanelLayout(list, screenW, screenH);
   return { x: p.x + p.w - L.closeSize - 8, y: p.y + 8, w: L.closeSize, h: L.closeSize };
 }
+
+/**
+ * 邮箱子窗口几何（滚动版 2026-12-02）。
+ * 与公告一样下沉到这里：RenderSystem 不 import Game，渲染与命中必须共用同一份几何。
+ * scrollY 为像素偏移（不再是整页行号），拖动/滚轮连续滚动，最后一张贴可视区底即停。
+ */
+export const MAIL_UI = {
+  panelW: 320, panelH: 420,
+  rowH: 66, rowGap: 8, visibleRows: 4, listTop: 56,
+  btnW: 62, btnH: 28, closeSize: 30,
+  claimAllW: 180, claimAllH: 30, claimAllBottom: 12,
+  scrollBarW: 3,
+};
+
+/** 邮箱面板矩形（居中） */
+export function mailPanelLayout(screenW, screenH) {
+  const L = MAIL_UI;
+  return {
+    x: (screenW - L.panelW) / 2,
+    y: (screenH - L.panelH) / 2,
+    w: L.panelW, h: L.panelH,
+  };
+}
+
+/** 邮箱关闭按钮矩形 */
+export function mailCloseLayout(screenW, screenH) {
+  const L = MAIL_UI;
+  const p = mailPanelLayout(screenW, screenH);
+  return { x: p.x + p.w - L.closeSize - 8, y: p.y + 8, w: L.closeSize, h: L.closeSize };
+}
+
+/** 可视化裁剪区（上下不越过标题带与一键领取按钮） */
+export function mailClipLayout(screenW, screenH) {
+  const L = MAIL_UI;
+  const p = mailPanelLayout(screenW, screenH);
+  const step = L.rowH + L.rowGap;
+  return {
+    x: p.x + 10,
+    y: p.y + L.listTop - 2,
+    w: p.w - 20,
+    h: L.visibleRows * step - L.rowGap + 4,
+  };
+}
+
+/** 第 index 封邮件卡片矩形（scrollY 像素偏移后） */
+export function mailRowLayout(index, scrollY, screenW, screenH) {
+  const L = MAIL_UI;
+  const p = mailPanelLayout(screenW, screenH);
+  return {
+    x: p.x + 10,
+    y: p.y + L.listTop + index * (L.rowH + L.rowGap) - (scrollY || 0),
+    w: p.w - 20,
+    h: L.rowH,
+  };
+}
+
+/** 第 index 封邮件的附件领取按钮矩形 */
+export function mailClaimLayout(index, scrollY, screenW, screenH) {
+  const L = MAIL_UI;
+  const r = mailRowLayout(index, scrollY, screenW, screenH);
+  return { x: r.x + r.w - L.btnW - 10, y: r.y + r.h - L.btnH - 8, w: L.btnW, h: L.btnH };
+}
+
+/** 一键领取按钮矩形（面板底部居中） */
+export function mailClaimAllLayout(screenW, screenH) {
+  const L = MAIL_UI;
+  const p = mailPanelLayout(screenW, screenH);
+  return {
+    x: p.x + (p.w - L.claimAllW) / 2,
+    y: p.y + p.h - L.claimAllH - L.claimAllBottom,
+    w: L.claimAllW, h: L.claimAllH,
+  };
+}
+
+/** 列表最大滚动像素：最后一张卡片贴可视区底即停 */
+export function mailMaxScroll(mailCount, screenW, screenH) {
+  const L = MAIL_UI;
+  const step = L.rowH + L.rowGap;
+  const contentH = Math.max(0, mailCount - 1) * step + L.rowH;
+  const viewH = (L.visibleRows - 1) * step + L.rowH;
+  return Math.max(0, contentH - viewH);
+}
+
+/** 右侧滚动条轨道/滑块（仅 maxScroll>0 时有意义） */
+export function mailScrollBarLayout(mailCount, scrollY, screenW, screenH) {
+  const L = MAIL_UI;
+  const clip = mailClipLayout(screenW, screenH);
+  const maxScroll = mailMaxScroll(mailCount, screenW, screenH);
+  const viewH = (L.visibleRows - 1) * (L.rowH + L.rowGap) + L.rowH;
+  const contentH = viewH + maxScroll;
+  const thumbH = Math.max(24, Math.round(viewH / contentH * clip.h));
+  const t = maxScroll > 0 ? Math.min(1, Math.max(0, (scrollY || 0) / maxScroll)) : 0;
+  return {
+    track: { x: clip.x + clip.w - 2, y: clip.y, w: L.scrollBarW, h: clip.h },
+    thumb: { x: clip.x + clip.w - 2, y: clip.y + t * (clip.h - thumbH), w: L.scrollBarW, h: thumbH },
+  };
+}
