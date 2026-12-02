@@ -189,3 +189,61 @@ test('关闭后停止上报', () => {
   assert.equal(tracker.track('app_launch'), false);
   assert.equal(tracker.getState().enabled, false);
 });
+
+// === 方案 A：微信昵称随埋点上报，供平台 upsert app_users ===
+test('setPlayerNickname 存在且授权后自动发 profile_sync', () => {
+  tracker.configure({ enabled: true, batchSize: 100 });
+  const before = requests.length;
+  assert.equal(tracker.setPlayerNickname('测试玩家', 'https://example.com/avatar.png'), true);
+  assert.equal(tracker.getState().hasNickname, true);
+  assert.equal(requests.length, before + 1); // setPlayerNickname 内部立即 flush
+  const body = JSON.parse(requests[requests.length - 1].data);
+  const sync = body.events.find(e => e.event === 'profile_sync');
+  assert.ok(sync, '应发出 profile_sync 事件');
+  assert.equal(sync.extra.nickname, '测试玩家');
+  assert.equal(sync.extra.avatar_url, 'https://example.com/avatar.png');
+  assert.equal(storage.tk_platform_nickname, '测试玩家');
+});
+
+test('已绑定昵称后所有事件 extra 自动带 nickname（未授权不注入）', () => {
+  tracker.track('heartbeat');
+  tracker.flush();
+  let body = JSON.parse(requests[requests.length - 1].data);
+  assert.equal(body.events[0].extra.nickname, '测试玩家');
+
+  // 空昵称/微信用户视为未授权，清除且不发同步事件
+  const before = requests.length;
+  assert.equal(tracker.setPlayerNickname('微信用户'), false);
+  assert.equal(tracker.getState().hasNickname, false);
+  tracker.track('heartbeat');
+  tracker.flush();
+  body = JSON.parse(requests[requests.length - 1].data);
+  assert.equal(body.events[0].extra && body.events[0].extra.nickname, undefined);
+  assert.equal(requests.length, before + 1);
+});
+
+test('flush 时为授权前入队的事件补 nickname（幂等覆盖）', () => {
+  tracker.setPlayerNickname('补绑昵称');
+  // 模拟：事件在绑定前入队、无 extra
+  tracker.configure({ batchSize: 100 });
+  tracker.track('level_pass', { level: 9 });
+  tracker.flush();
+  const body = JSON.parse(requests[requests.length - 1].data);
+  const ev = body.events.find(e => e.event === 'level_pass');
+  assert.equal(ev.extra.nickname, '补绑昵称');
+  assert.equal(ev.level, 9);
+});
+
+test('昵称超长截断且敏感键过滤仍生效', () => {
+  tracker.setPlayerNickname('A'.repeat(100));
+  tracker.track('heartbeat', { extra: { phone: '13800000000', password: 'x' } });
+  tracker.flush();
+  const body = JSON.parse(requests[requests.length - 1].data);
+  const ev = body.events.find(e => e.event === 'heartbeat');
+  assert.equal(ev.extra.nickname.length, 64);
+  assert.equal(ev.extra.phone, undefined);
+  assert.equal(ev.extra.password, undefined);
+  // 收尾：关闭开关与定时器，避免 Node 测试进程被 interval 挂住
+  tracker.stopHeartbeat();
+  tracker.configure({ enabled: false });
+});

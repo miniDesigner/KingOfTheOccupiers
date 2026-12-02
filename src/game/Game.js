@@ -2176,9 +2176,11 @@ export class Game {
     this._wxProfileButtonKey = '';
   }
 
-  /** 玩家点击原生授权按钮成功：写入档案 + 账号元数据 + 云存档 */
+  /** 玩家点击原生授权按钮成功：写入档案 + 账号元数据 + 云存档 + 埋点档案 */
   _onWxUserProfileAuthorized(info) {
     ProfileManager.setWxUserInfo(info);
+    // 方案 A：昵称随埋点上报，平台 upsert app_users 档案
+    tracker.setPlayerNickname(info && info.nickName, info && info.avatarUrl);
     this.syncProfile();
     this.audioManager.playButtonClick();
     const name = info && info.nickName ? info.nickName : '微信用户';
@@ -2222,9 +2224,10 @@ export class Game {
     if (info && info.nickName !== '微信用户') this._applyAutoWxProfile(info);
   }
 
-  /** 自动授权成功：写入档案并同步云存档 */
+  /** 自动授权成功：写入档案并同步云存档 + 埋点档案 */
   _applyAutoWxProfile(info) {
     ProfileManager.setWxUserInfo(info);
+    tracker.setPlayerNickname(info && info.nickName, info && info.avatarUrl);
     this.syncProfile();
     this.showToast(`微信资料已授权：${(info && info.nickName) || '微信用户'}`, 1.8);
   }
@@ -3037,6 +3040,11 @@ export class Game {
         const syncResult = await ProfileManager.syncFromCloud();
         if (syncResult && syncResult.source === 'cloud') {
           this.syncProfile();
+          // 云档里有已授权昵称时补绑埋点档案（本机缓存被清也能恢复）
+          const restored = ProfileManager.get();
+          if (restored && restored.userInfo && restored.userInfo.nickName) {
+            tracker.setPlayerNickname(restored.userInfo.nickName, restored.userInfo.avatarUrl);
+          }
           console.log('[Cloud] 已从云端恢复存档');
         }
       } catch (e) {

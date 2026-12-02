@@ -26,6 +26,9 @@ const EVENT_NAME_RE = /^[a-z_][a-z0-9_]{0,63}$/;
 const EXTRA_KEY_RE = /^[a-zA-Z][a-zA-Z0-9_]{0,31}$/;
 const SENSITIVE_KEY_RE = /pass(word)?|phone|mobile|idcard|id_card|token|secret|openid|unionid|email|credential/i;
 const REGISTER_FLAG_KEY = 'tk_platform_registered';
+// 微信资料授权后同步到平台的展示昵称（可选；不授权则为空，不影响埋点主链路）
+const NICKNAME_KEY = 'tk_platform_nickname';
+const AVATAR_KEY = 'tk_platform_avatar';
 const MAX_QUEUE = 200;
 
 // v3.1 新增的顶层字段白名单（官方 SDK 从 params 透传，平台入库按顶层字段统计）
@@ -38,6 +41,18 @@ let _timer = null;
 let _heartbeatTimer = null;
 let _flushing = false;
 let _hideHookBound = false;
+let _playerNickname = null;
+let _playerAvatar = null;
+
+/** 启动时恢复本机昵称缓存（授权状态跨会话保持，重进游戏无需重复授权） */
+function _restoreNickname() {
+  try {
+    const n = _storageGet(NICKNAME_KEY);
+    const a = _storageGet(AVATAR_KEY);
+    _playerNickname = typeof n === 'string' && n ? n.slice(0, 64) : null;
+    _playerAvatar = typeof a === 'string' && a ? a.slice(0, 256) : null;
+  } catch (e) { /* 缓存不可用视为未授权 */ }
+}
 
 /** 真微信运行时：有 wx.request，且不是浏览器预览 shim */
 function _isRealWx() {
@@ -104,6 +119,32 @@ function setPlayerId(id) {
 }
 
 /**
+ * 绑定已授权的微信展示昵称/头像（方案 A：昵称随埋点上报，平台 upsert app_users）。
+ * 未授权/撤回时传空字符串清除；持久化到本机，重进游戏无需重复授权。
+ * 注意：nickname/avatar_url 不属于敏感字段白名单拦截范围，仅作展示用途。
+ */
+function setPlayerNickname(nickname, avatarUrl = '') {
+  const name = typeof nickname === 'string' ? nickname.trim().slice(0, 64) : '';
+  const avatar = typeof avatarUrl === 'string' ? avatarUrl.trim().slice(0, 256) : '';
+  if (!name || name === '微信用户') {
+    _playerNickname = null;
+    _playerAvatar = null;
+    _storageSet(NICKNAME_KEY, '');
+    _storageSet(AVATAR_KEY, '');
+    return false;
+  }
+  _playerNickname = name;
+  _playerAvatar = avatar || null;
+  _storageSet(NICKNAME_KEY, name);
+  _storageSet(AVATAR_KEY, avatar);
+  // 授权后立刻发一条明确的资料同步事件，让平台无需等心跳即可建档。
+  // 后续所有事件（含心跳）也会自动带 nickname，平台侧upsert是幂等的。
+  track('profile_sync', { extra: { nickname: name, avatar_url: avatar } });
+  flush();
+  return true;
+}
+
+/**
  * 上报一个事件。玩家 ID 未就绪时事件留在队列，等 setPlayerId 后统一发送。
  * @param {string} event 事件名（小写下划线，见 v2.1 事件字典）
  * @param {object} [params] { level, scene, client_version, extra, session_id, channel,
@@ -123,7 +164,17 @@ function track(event, params = {}) {
   else if (_cfg.clientVersion) item.client_version = String(_cfg.clientVersion).slice(0, 32);
   if (params.level !== undefined && Number.isFinite(Number(params.level))) item.level = Number(params.level);
   if (typeof params.scene === 'string' && params.scene) item.scene = params.scene.slice(0, 64);
-  const extra = _sanitizeExtra(params.extra);
+  // 方案 A：把已授权的微信昵称/头像自动并入 extra，供平台 collectEvent upsert app_users。
+  // 未授权时不注入任何字段，平台档案保持空，不影响主链路。
+  let mergedExtra = params.extra;
+  if (_playerNickname && (!mergedExtra || typeof mergedExtra !== 'object' || Array.isArray(mergedExtra))) {
+    mergedExtra = {};
+  }
+  if (_playerNickname && mergedExtra && !mergedExtra.nickname) {
+    mergedExtra = { ...mergedExtra, nickname: _playerNickname };
+    if (_playerAvatar && !mergedExtra.avatar_url) mergedExtra.avatar_url = _playerAvatar;
+  }
+  const extra = _sanitizeExtra(mergedExtra);
   if (extra) item.extra = extra;
   // v3.1 顶层字段透传（金额单位分；amount 必须是整数）
   for (const key of PASSTHROUGH_KEYS) {
@@ -221,6 +272,12 @@ function flush() {
   // 否则看板拿不到 player_id 就无法做 DAU / 新增去重。
   for (const ev of batch) {
     if (!ev.player_id) ev.player_id = _playerId;
+    // 授权前的入口事件入队时可能还没昵称，发送前补一次（幂等覆盖）
+    if (_playerNickname) {
+      if (!ev.extra || typeof ev.extra !== 'object' || Array.isArray(ev.extra)) ev.extra = {};
+      if (!ev.extra.nickname) ev.extra.nickname = _playerNickname;
+      if (_playerAvatar && !ev.extra.avatar_url) ev.extra.avatar_url = _playerAvatar;
+    }
   }
   const payload = { appKey: _cfg.appKey, events: batch };
   _flushing = true;
@@ -274,18 +331,20 @@ function getState() {
     queueLength: _queue.length,
     flushing: _flushing,
     heartbeatActive: !!_heartbeatTimer,
+    hasNickname: !!_playerNickname,
   };
 }
 
+_restoreNickname();
 _ensureTimer();
 _bindHideHook();
 
 const api = {
-  track, registerOnce, setPlayerId, configure, flush, getState,
+  track, registerOnce, setPlayerId, setPlayerNickname, configure, flush, getState,
   trackAd, trackEconomy, startHeartbeat, stopHeartbeat, getAnnouncements,
 };
 export {
-  track, registerOnce, setPlayerId, configure, flush, getState,
+  track, registerOnce, setPlayerId, setPlayerNickname, configure, flush, getState,
   trackAd, trackEconomy, startHeartbeat, stopHeartbeat, getAnnouncements,
 };
 export default api;

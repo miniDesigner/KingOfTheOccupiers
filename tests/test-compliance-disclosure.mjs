@@ -30,8 +30,8 @@ const APPLICATION_DOCS = [
   '../docs/申报/README.md',
 ];
 
-test('隐私政策 V1.2 披露 openid 与云存档的采集方式', () => {
-  assert.match(PRIVACY, /版本：V1\.2/);
+test('隐私政策披露 openid 与云存档的采集方式', () => {
+  assert.match(PRIVACY, /版本：V1\.[23]/);
   assert.match(PRIVACY, /实际信息收集清单/);
   assert.match(PRIVACY, /云函数 `login` 通过 `wx\.cloud\.getWXContext\(\)\.OPENID` 获取/);
   assert.match(PRIVACY, /openid 仅用于账号标识/);
@@ -50,10 +50,19 @@ test('隐私政策披露可选微信资料与运营埋点，且不是实名认�
 });
 
 test('用户协议与隐私政策口径一致并交叉引用信息清单', () => {
-  assert.match(AGREEMENT, /版本：V1\.2/);
+  assert.match(AGREEMENT, /版本：V1\.[23]/);
   assert.match(AGREEMENT, /openid 仅作账号标识，不是实名认证/);
   assert.match(AGREEMENT, /本地存档 \+ 微信云开发存档/);
   assert.match(AGREEMENT, /隐私政策》第一条 1\.6「实际信息收集清单」/);
+});
+
+test('V1.3 披露昵称随运营事件上报、仅用于玩家档案展示（方案 A）', () => {
+  assert.match(PRIVACY, /版本：V1\.3/);
+  assert.match(PRIVACY, /运营平台玩家档案 `app_users\.nickname`/);
+  assert.match(PRIVACY, /不用于画像分析、不用于广告定向/);
+  assert.match(PRIVACY, /额外携带已授权的昵称与头像链接/);
+  assert.match(AGREEMENT, /版本：V1\.3/);
+  assert.match(AGREEMENT, /随运营事件上报至游戏自有运营平台/);
 });
 
 test('备案底稿的隐私指引包含账号标识、整份云存档与可选资料', () => {
