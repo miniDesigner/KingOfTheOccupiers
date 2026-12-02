@@ -1,0 +1,9 @@
+{
+  "name": "tk-clear-test-data",
+  "version": "1.0.0",
+  "description": "一次性测试数据清理：先备份到 *_bak_20261202 集合，再清空 accounts/profiles/match_records",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
