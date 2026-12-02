@@ -13,6 +13,7 @@ import { MarchGroup } from '../entity/MarchGroup.js';
 
 import { SessionManager } from '../net/SessionManager.js';
 import tracker from '../net/PlatformTracker.js';
+import WxUserProfile from '../net/WxUserProfile.js';
 
 import { EconomySystem } from '../system/EconomySystem.js';
 import { BuildSystem } from '../system/BuildSystem.js';
@@ -201,6 +202,9 @@ export class Game {
 
     // 账号面板（覆盖层，大厅点击账号信息行打开；登录/切换/注销多账号）
     this._accountOpen = false;
+    // 微信原生用户资料按钮（UserInfoButton 是覆盖在 Canvas 上的原生层，必须随面板开关创建/销毁）
+    this._wxProfileButton = null;
+    this._wxProfileButtonKey = '';
 
     // 系统返回键支持（浏览器 history 占位层 / 微信 Android 返回键）
     this._backEnabled = false;    // 是否启用（浏览器环境自动启用）
@@ -609,6 +613,7 @@ export class Game {
     }
     if (this._accountOpen) {
       this._accountOpen = false;
+      this._destroyWxProfileButton();
       this.audioManager.playButtonClick();
       return 'consumed';
     }
@@ -993,7 +998,7 @@ export class Game {
   static get ACCOUNT_LAYOUT() {
     return {
       panelW: 300,
-      panelH: 340,
+      panelH: 394, // 3 行账号 + 登录/注销/微信资料授权 3 个按钮
       rowH: 46,
       rowGap: 8,
       rowStartOffset: 54, // 面板顶到第一行账号的距离（含标题）
@@ -1036,6 +1041,14 @@ export class Game {
     const L = Game.ACCOUNT_LAYOUT;
     const p = Game.accountPanel(screenW, screenH);
     const y = p.y + L.rowStartOffset + L.maxRows * (L.rowH + L.rowGap) + L.btnGap + L.btnH + L.btnGap;
+    return { x: p.x + 16, y, w: p.w - 32, h: L.btnH };
+  }
+
+  /** 「授权/更新微信资料」按钮矩形（与 RenderSystem._drawAccountOverlay 同源） */
+  static accountWxProfileRect(screenW, screenH) {
+    const L = Game.ACCOUNT_LAYOUT;
+    const p = Game.accountPanel(screenW, screenH);
+    const y = p.y + L.rowStartOffset + L.maxRows * (L.rowH + L.rowGap) + L.btnGap + 2 * (L.btnH + L.btnGap);
     return { x: p.x + 16, y, w: p.w - 32, h: L.btnH };
   }
 
@@ -2122,12 +2135,14 @@ export class Game {
     const cb = Game.accountCloseRect(w, h);
     if (x >= cb.x && x <= cb.x + cb.w && y >= cb.y && y <= cb.y + cb.h) {
       this._accountOpen = false;
+      this._destroyWxProfileButton();
       this.audioManager.playButtonClick();
       return;
     }
     // 点击面板外 → 关闭
     if (x < p.x || x > p.x + p.w || y < p.y || y > p.y + p.h) {
       this._accountOpen = false;
+      this._destroyWxProfileButton();
       return;
     }
 
@@ -2233,6 +2248,57 @@ export class Game {
     this.audioManager.setBgmEnabled(s.bgm !== false);
     this.audioManager.hapticEnabled = s.haptic !== false;
     this._accountOpen = false;
+    this._destroyWxProfileButton();
+  }
+
+  /**
+   * 同步微信原生用户资料按钮。
+   * UserInfoButton 没有 update()，位置/面板状态一变就销毁重建；非微信环境完全无操作。
+   * 安全区方案 B：布局 rect 是内容区坐标，原生层需补 safeAreaTop。
+   */
+  _syncWxProfileButton() {
+    if (!WxUserProfile.isSupported()) return;
+    const rect = Game.accountWxProfileRect(this.screenWidth, this.screenHeight);
+    const top = this.safeAreaTop || 0;
+    const key = this._accountOpen
+      ? `on|${Math.round(rect.x)}|${Math.round(rect.y + top)}|${Math.round(rect.w)}|${Math.round(rect.h)}`
+      : 'off';
+    if (key === this._wxProfileButtonKey) return;
+    this._destroyWxProfileButton();
+    this._wxProfileButtonKey = key;
+    if (!this._accountOpen) return;
+
+    // 主动拉起隐私同意（平台弹窗组件/自定义弹窗均可）；拒绝时按钮 tap 会返回失败并提示。
+    WxUserProfile.ensurePrivacyAuthorized();
+    this._wxProfileButton = WxUserProfile.createAuthorizeButton({
+      rect,
+      safeAreaTop: top,
+      onSuccess: (info) => this._onWxUserProfileAuthorized(info),
+      onFail: (err) => {
+        const msg = err && err.code === 'cancelled' ? '已取消微信资料授权' : '微信资料授权未完成，请检查隐私授权';
+        this.showToast(msg, 1.8);
+      },
+    });
+  }
+
+  /** 销毁原生按钮；切号/关面板/切后台都要调用，避免原生层悬空在 Canvas 上 */
+  _destroyWxProfileButton() {
+    if (this._wxProfileButton) {
+      try { this._wxProfileButton.destroy(); } catch (e) { /* ignore */ }
+      this._wxProfileButton = null;
+    }
+    this._wxProfileButtonKey = '';
+  }
+
+  /** 玩家点击原生授权按钮成功：写入档案 + 账号元数据 + 云存档 */
+  _onWxUserProfileAuthorized(info) {
+    ProfileManager.setWxUserInfo(info);
+    this.syncProfile();
+    this.audioManager.playButtonClick();
+    const name = info && info.nickName ? info.nickName : '微信用户';
+    this.showToast(`微信资料已授权：${name}`, 1.8);
+    // 允许再次点击「更新微信资料」：下一帧按新几何重建按钮
+    this._destroyWxProfileButton();
   }
 
   /**
@@ -3460,6 +3526,9 @@ export class Game {
    * 渲染
    */
   render(dt) {
+    // 微信原生用户资料按钮随账号面板开关/几何变化同步；必须早于这一帧的画面提交
+    this._syncWxProfileButton();
+
     // 系统返回键：界面层状态变化时同步 history 占位层
     // （从主大厅进入任何界面/窗口 push 一层；回到主大厅 replace 清标记，
     //  保证浏览器后退键「先关界面、主大厅再按才退出页面」）
@@ -3619,8 +3688,9 @@ export class Game {
       } : null,
       // 玩家账号信息（大厅显示：昵称 + 本地账号 uid 尾号；呈现层数据，不进 checksum）
       accountInfo: (this.screenState === 'lobby' && profile) ? {
-        nickname: profile.nickname || '领主',
+        nickname: (profile.userInfo && profile.userInfo.nickName) || profile.nickname || '领主',
         uid: this.sessionManager ? this.sessionManager.getUID() : null,
+        wxAuthorized: !!(profile.userInfo && profile.userInfo.nickName),
       } : null,
       // 账号面板（大厅点击账号信息行打开；登录/切换/注销多账号；呈现层，不进 checksum）
       accountOpen: this._accountOpen,

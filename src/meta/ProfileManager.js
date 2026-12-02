@@ -8,6 +8,7 @@
 import { PlayerProfile } from './PlayerProfile.js';
 import { AccountManager } from './AccountManager.js';
 import { CloudClient } from '../net/CloudClient.js';
+import { normalizeUserProfile } from '../net/WxUserProfile.js';
 import { settle as ladderSettle, settlePvp as ladderSettlePvp, rewardText as ladderRewardText } from './LadderSystem.js';
 
 const STORAGE_KEY = 'territory_king_profile';
@@ -104,6 +105,24 @@ function save() {
       CloudClient.schedulePush({ uid, nickname: _currentProfile.nickname, data, power });
     }
   }
+}
+
+/**
+ * 写入微信授权资料（昵称/头像），同时同步账号元数据与云存档。
+ * 只在玩家主动授权后调用；未授权时传 null 可清空资料。
+ * @param {object|null} info WxUserProfile.normalizeUserProfile 的结果
+ * @param {{save?:boolean}} [options] save=false 用于云端恢复时合并，避免重复推送
+ */
+function setWxUserInfo(info, options = {}) {
+  if (!_currentProfile) load();
+  const normalized = normalizeUserProfile(info) || null;
+  _currentProfile.userInfo = normalized;
+  if (normalized && normalized.nickName) {
+    _currentProfile.nickname = normalized.nickName;
+  }
+  AccountManager.setUserInfo(normalized);
+  if (options.save !== false) save();
+  return _currentProfile;
 }
 
 /**
@@ -304,8 +323,12 @@ async function syncFromCloud() {
     const prof = await CloudClient.getProfile();
     if (prof && prof.data) {
       _currentProfile = PlayerProfile.fromJSON(prof.data);
-      // 云端 nickname 回写 profile（若不一致），让大厅昵称与后台/云端一致
-      if (loginRes && loginRes.nickname && _currentProfile.nickname !== loginRes.nickname) {
+      // 已授权微信昵称优先于 accounts.nickname：后者只在首次建号写入，不会随授权更新。
+      // 云存档 profiles.data.userInfo 才是玩家最新展示资料的真相源。
+      if (_currentProfile.userInfo && _currentProfile.userInfo.nickName) {
+        _currentProfile.nickname = _currentProfile.userInfo.nickName;
+        AccountManager.setUserInfo(_currentProfile.userInfo);
+      } else if (loginRes && loginRes.nickname && _currentProfile.nickname !== loginRes.nickname) {
         _currentProfile.nickname = loginRes.nickname;
       }
       save();
@@ -352,12 +375,12 @@ async function settleAuthoritative(isWin, mode, difficulty = 'normal', oppTrophi
 }
 
 export {
-  load, save, get, reset,
+  load, save, get, reset, setWxUserInfo,
   grantBattleRewards, grantPvpRewards, applyRecruits, checkRaceUnlock, isWxEnv,
   enableCloud, disableCloud, isCloudEnabled, syncFromCloud, settleAuthoritative,
 };
 export default {
-  load, save, get, reset,
+  load, save, get, reset, setWxUserInfo,
   grantBattleRewards, grantPvpRewards, applyRecruits, checkRaceUnlock, isWxEnv,
   enableCloud, disableCloud, isCloudEnabled, syncFromCloud, settleAuthoritative,
 };

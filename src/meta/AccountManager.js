@@ -4,7 +4,8 @@
  * 目标：支持「登录 / 切换 / 注销」多个本地账号，允许同一浏览器开两个账号做联机测试。
  *
  * 账号模型升级（取代原「单账号」模型）：
- *   - 每个账号 = 一份绑定数据：{ id, uid, nickname, createdAt }
+ *   - 每个账号 = 一份绑定数据：{ id, uid, nickname, createdAt, userInfo }
+ *     userInfo 为微信授权资料（nickName/avatarUrl），未授权为 null
  *   - 账号列表 + 当前账号指针存 `territory_king_accounts`
  *   - 每个账号的养成存档存 `territory_king_profile_<accountId>`（ProfileManager 动态 key）
  *   - uid 不再独立存 `territory_king_session`，而是账号元数据的一部分 → 解决「uid 与 profile 解耦」隐患
@@ -23,7 +24,7 @@ const LEGACY_SESSION_KEY = 'territory_king_session';
 
 export class AccountManager {
   static _store = null;   // 账号列表存储 { current, list }（init 后缓存）
-  static _current = null; // 当前账号对象 { id, uid, nickname, createdAt }
+  static _current = null; // 当前账号对象 { id, uid, nickname, createdAt, userInfo }
 
   /** 判断是否为微信环境（wx.setStorageSync 可用） */
   static isWxEnv() {
@@ -76,6 +77,18 @@ export class AccountManager {
     return '领主_' + suffix;
   }
 
+  /** 微信授权资料白名单（只存展示所需字段，不存 openid/unionId） */
+  static _normalizeUserInfo(info) {
+    if (!info || typeof info !== 'object') return null;
+    return {
+      nickName: typeof info.nickName === 'string' ? info.nickName : '',
+      avatarUrl: typeof info.avatarUrl === 'string' ? info.avatarUrl : '',
+      gender: Number(info.gender) || 0,
+      source: 'wx',
+      authorizedAt: Number(info.authorizedAt) || Date.now(),
+    };
+  }
+
   /** 某账号的 profile 存储 key（ProfileManager 动态 key 用） */
   static _profileKey(accountId) {
     return `territory_king_profile_${accountId}`;
@@ -108,7 +121,7 @@ export class AccountManager {
     const nickname = (legacyProfile && typeof legacyProfile.nickname === 'string' && legacyProfile.nickname)
       ? legacyProfile.nickname
       : AccountManager._defaultNickname();
-    const acc = { id: 'acc_default', uid, nickname, createdAt: Date.now() };
+    const acc = { id: 'acc_default', uid, nickname, createdAt: Date.now(), userInfo: null };
     const list = [acc];
 
     // 旧 profile 迁移到账号命名空间 key（数据不丢），并清理旧 key
@@ -169,7 +182,10 @@ export class AccountManager {
       AccountManager._current.uid = cloudUid;
       changed = true;
     }
-    if (identity.nickname && AccountManager._current.nickname !== identity.nickname) {
+    // 已授权微信资料的昵称优先：云端 accounts.nickname 只在首次建号写入，
+    // 不能用旧值回滚玩家后来授权的昵称（授权资料本身在 profiles.data.userInfo 里）。
+    const hasAuthorizedName = !!(AccountManager._current.userInfo && AccountManager._current.userInfo.nickName);
+    if (!hasAuthorizedName && identity.nickname && AccountManager._current.nickname !== identity.nickname) {
       AccountManager._current.nickname = identity.nickname;
       changed = true;
     }
@@ -179,10 +195,33 @@ export class AccountManager {
       if (item) {
         item.uid = AccountManager._current.uid;
         item.nickname = AccountManager._current.nickname;
+        item.userInfo = AccountManager._current.userInfo || null;
         if (AccountManager._current.legacyUid) item.legacyUid = AccountManager._current.legacyUid;
       }
       AccountManager._write(ACCOUNTS_KEY, AccountManager._store);
     }
+    return AccountManager._current;
+  }
+
+  /**
+   * 写入当前账号的微信授权资料（昵称同步到账号元数据与列表缓存）。
+   * @param {object|null} info 已归一化的 { nickName, avatarUrl, gender, authorizedAt }
+   * @returns {object|null} 更新后的当前账号
+   */
+  static setUserInfo(info) {
+    AccountManager._ensureInited();
+    if (!AccountManager._current) return null;
+    const normalized = AccountManager._normalizeUserInfo(info);
+    AccountManager._current.userInfo = normalized;
+    if (normalized && normalized.nickName) {
+      AccountManager._current.nickname = normalized.nickName;
+    }
+    const item = AccountManager._store.list.find(a => a.id === AccountManager._current.id);
+    if (item) {
+      item.userInfo = AccountManager._current.userInfo;
+      item.nickname = AccountManager._current.nickname;
+    }
+    AccountManager._write(ACCOUNTS_KEY, AccountManager._store);
     return AccountManager._current;
   }
 
@@ -205,6 +244,7 @@ export class AccountManager {
         ? nickname.trim()
         : AccountManager._defaultNickname(),
       createdAt: Date.now(),
+      userInfo: null,
     };
     AccountManager._store.list.push(acc);
     AccountManager._store.current = acc.id;
@@ -257,6 +297,7 @@ export class AccountManager {
           uid: AccountManager._generateUID(),
           nickname: AccountManager._defaultNickname(),
           createdAt: Date.now(),
+          userInfo: null,
         };
         store.list.push(fresh);
         store.current = fresh.id;

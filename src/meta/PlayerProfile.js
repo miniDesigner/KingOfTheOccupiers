@@ -11,6 +11,11 @@ export class PlayerProfile {
     // 昵称：新用户默认随机游客名「领主_XXXX」，可在设置/改名界面修改
     this.nickname = PlayerProfile.generateDefaultNickname();
 
+    // 微信用户资料（2026-12 授权接入）：{ nickName, avatarUrl, gender, source, authorizedAt }
+    // 只在玩家主动点击「授权/更新微信资料」后写入；未授权为 null。
+    // 该字段随 serialize() 进入云存档 profiles.data.userInfo，清本地后可恢复。
+    this.userInfo = null;
+
     // 存档结构版本（2026-11 玩法改造 v2：战力压缩+快节奏经营，见 fromJSON 迁移）
     this.schemaVersion = 2;
 
@@ -133,6 +138,9 @@ export class PlayerProfile {
     return {
       schemaVersion: this.schemaVersion || 1,
       nickname: this.nickname,
+      userInfo: this.userInfo && typeof this.userInfo === 'object'
+        ? { ...this.userInfo }
+        : null,
       gold: this.gold,
       diamond: this.diamond,
       stardust: this.stardust,
@@ -210,6 +218,23 @@ export class PlayerProfile {
     // 确保所有字段存在（兼容旧存档）
     if (!profile.nickname || typeof profile.nickname !== 'string') {
       profile.nickname = PlayerProfile.generateDefaultNickname();
+    }
+    // 微信资料为增量字段，旧档没有时为 null；字段损坏时不污染读取。
+    if (profile.userInfo && typeof profile.userInfo === 'object') {
+      const ui = profile.userInfo;
+      profile.userInfo = {
+        nickName: typeof ui.nickName === 'string' ? ui.nickName : '',
+        avatarUrl: typeof ui.avatarUrl === 'string' ? ui.avatarUrl : '',
+        gender: Number(ui.gender) || 0,
+        language: typeof ui.language === 'string' ? ui.language : '',
+        city: typeof ui.city === 'string' ? ui.city : '',
+        province: typeof ui.province === 'string' ? ui.province : '',
+        country: typeof ui.country === 'string' ? ui.country : '',
+        source: 'wx',
+        authorizedAt: Number(ui.authorizedAt) || 0,
+      };
+    } else {
+      profile.userInfo = null;
     }
     if (!profile.settings) profile.settings = { sfx: true, bgm: true, haptic: true };
     // 邮箱 / 公告（旧档补空，由 MailSystem.ensureMails 幂等注入系统邮件）

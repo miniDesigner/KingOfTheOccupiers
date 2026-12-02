@@ -186,6 +186,17 @@ function bootstrap() {
     wx.onHide(() => { CloudClient.flushPush(); });
   }
 
+  // ---- 切后台时销毁微信原生用户资料按钮 ----
+  // UserInfoButton 是覆盖在 Canvas 上的原生层，不会随 canvas 一起隐藏；
+  // 不在 onHide 清掉会残留到前台，出现「账号面板已关但按钮还在」。
+  if (typeof wx.onHide === 'function') {
+    wx.onHide(() => {
+      if (globalThis.__game && typeof globalThis.__game._destroyWxProfileButton === 'function') {
+        globalThis.__game._destroyWxProfileButton();
+      }
+    });
+  }
+
   return game;
 }
 
