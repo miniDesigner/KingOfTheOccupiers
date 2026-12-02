@@ -24,6 +24,11 @@
       "runtime": "Nodejs16.13"
     },
     {
+      "name": "gmDispatcher",
+      "timeout": 60,
+      "runtime": "Nodejs16.13"
+    },
+    {
       "name": "initCollections",
       "timeout": 10,
       "runtime": "Nodejs16.13"

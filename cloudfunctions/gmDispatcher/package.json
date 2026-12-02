@@ -1,0 +1,9 @@
+{
+  "name": "gm-dispatcher",
+  "version": "1.0.0",
+  "description": "平台 GM 指令拉取/幂等执行/回写（appKey 鉴权，仅服务端）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

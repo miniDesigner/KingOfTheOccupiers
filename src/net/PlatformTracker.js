@@ -1,7 +1,10 @@
 /**
  * PlatformTracker — 小程序数据管理平台埋点 SDK
  *
- * 协议依据：项目资产《小程序接入数据平台说明》v2.1 + 官方 client/tracker.js v3.1。
+ * 协议依据：项目资产《小程序接入数据平台说明》v3.9.1 + 官方 client/tracker.js v3.1。
+ *   v3.9.1 的看板 9 分页 / GM 指令定制 / 分层下拉均为管理端变化，上报事件与字段口径不变。
+ *   v3.8 起 GM 能力开放接口 /api/gm/open 由服务端 gmDispatcher 云函数对接，
+ *   本模块（客户端）只负责埋点 + 公告拉取，不暴露 GM 指令执行能力，避免 appKey 在客户端被滥用。
  * 本模块 = 官方 SDK 全能力 + 工程健壮性增强（不直接照搬官方 CommonJS 文件）：
  *   - 官方能力：app_launch/login 新口径、heartbeat 心跳、trackAd、trackEconomy、
  *     顶层 amount/currency/reason/session_id/channel/server_id 透传、getAnnouncements

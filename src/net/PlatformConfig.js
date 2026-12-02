@@ -1,13 +1,19 @@
 /**
  * 小程序数据管理平台 — 接入配置（运维配置，非游戏数值）
  *
- * 平台文档：项目资产《小程序接入数据平台说明》v2.1 / 2026-11-27
+ * 平台文档：项目资产《小程序接入数据平台说明》v3.9.1 / 2026-12-02
  * 看板：https://mini-management-d0flwzdnf201202a-1463521202.tcloudbaseapp.com/
  *
  * 2026-11-27 平台修复后正式启用：
  *   - 平台已在 tenants 表登记「占地之王」（租户 id=5，active），分配正式 appKey
  *   - 平台云函数已兼容旧口径，本模块同步升级到 v2.1 标准事件（app_launch/login）
  *   - appSecret 绝不写入客户端：仅服务端鉴权场景（公告管理/GM）使用，上报只需 appKey
+ *
+ * 2026-12-02 对齐平台 v3.9.1（接入方法更新）：
+ *   - 看板 9 分页 / GM 指令按小程序定制 / 小程序选择置顶（均为管理端变化，事件口径不变）
+ *   - v3.8 起 GM 能力开放接口 /api/gm/open（ping/capabilities/pull/ack，appKey 鉴权）
+ *   - GM 指令只允许服务端对接：cloudfunctions/gmDispatcher，客户端不直连高危接口
+ *   - 公告仍走 /api/announcements/public，已在 Game._loadAnnouncements() 接线
  *
  * 外部依赖状态（2026-11-27 收尾确认）：
  *   - 微信后台 request 合法域名已完成配置：
@@ -22,6 +28,8 @@ export default {
   appKey: 'app_kotc_613f11',
   reportUrl: 'https://mini-management-d0flwzdnf201202a-1463521202.ap-shanghai.app.tcloudbase.com/api/report',
   announcementUrl: 'https://mini-management-d0flwzdnf201202a-1463521202.ap-shanghai.app.tcloudbase.com/api/announcements/public',
+  // GM 开放接口端点仅用于文档/排障引用；客户端禁止直连，实际调用在 gmDispatcher 云函数。
+  gmOpenUrl: 'https://mini-management-d0flwzdnf201202a-1463521202.ap-shanghai.app.tcloudbase.com/api/gm/open',
   clientVersion: '1.0.0',
   batchSize: 20,
   flushIntervalMs: 3000,

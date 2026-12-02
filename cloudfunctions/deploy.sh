@@ -16,12 +16,19 @@ CF_DIR="$(cd "$(dirname "$0")" && pwd)"
 # 游戏侧函数（openid 鉴权，不需要 password/token）
 GAME_FUNCS=(login getProfile putProfile settle)
 GAME_SHARED=(LadderSystem.js db.js settle-core.js)
+# GM 指令分发（平台 /api/gm/open，appKey 仅服务端持有）
+GM_FUNCS=(gmDispatcher)
+GM_SHARED=(db.js gm-config.js gm-core.js)
 
 # 1. 同步 shared 到各函数（单一 source of truth = cloudfunctions/shared/）
 echo "▶ 同步 shared/ 到各函数..."
 for fn in "${GAME_FUNCS[@]}"; do
   mkdir -p "$CF_DIR/$fn/shared"
   for f in "${GAME_SHARED[@]}"; do cp "$CF_DIR/shared/$f" "$CF_DIR/$fn/shared/"; done
+done
+for fn in "${GM_FUNCS[@]}"; do
+  mkdir -p "$CF_DIR/$fn/shared"
+  for f in "${GM_SHARED[@]}"; do cp "$CF_DIR/shared/$f" "$CF_DIR/$fn/shared/"; done
 done
 echo "✓ shared 同步完成"
 
@@ -30,7 +37,7 @@ if [ $# -ge 1 ]; then
   echo "▶ 部署函数: $1"
   tcb fn deploy "$1" --force
 else
-  for fn in "${GAME_FUNCS[@]}" initCollections; do
+  for fn in "${GAME_FUNCS[@]}" "${GM_FUNCS[@]}" initCollections; do
     echo "▶ 部署函数: $fn"
     tcb fn deploy "$fn" --force
   done

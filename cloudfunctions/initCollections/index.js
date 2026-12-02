@@ -5,7 +5,8 @@
  *   或在云开发控制台「云函数 → initCollections → 测试」点一次。
  *
  * 行为：
- *   - 3 个集合：accounts / profiles / match_records
+ *   - 3 个游戏集合：accounts / profiles / match_records
+ *   - 2 个 GM 对接集合：gm_executions（requestId 幂等）/ gm_execution_audit（审计留痕）
  *   - 如果集合已存在，createCollection 会返回错误但不影响整体（被 catch 吸收）
  *   - 返回 { created: [...], existed: [...], failed: [...] } 方便排查
  *
@@ -18,6 +19,8 @@ const COLLECTIONS = [
   'accounts',
   'profiles',
   'match_records',
+  'gm_executions',
+  'gm_execution_audit',
 ];
 
 exports.main = async () => {
