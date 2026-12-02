@@ -2,7 +2,7 @@
  * MailSystem — 邮箱系统（局外系统邮件 + 附件奖励）
  *
  * 设计要点：
- * - 邮件存在 PlayerProfile.mails 中，随账号存档持久化（切换账号隔离、重启不丢）
+ * - 邮件存在 PlayerProfile.mails 中，随账号存档持久化（按 accountId 隔离、重启不丢）
  * - 附件奖励每封一次性：claimed 标记写档，重复领取返回 false
  * - 内置系统邮件（欢迎/版本/补偿）由 ensureMails() 幂等注入，不覆盖玩家已领状态
  * - 数据结构预留 GM 下发扩展：mail.id 唯一、rewards 用 currency→amount 字典、

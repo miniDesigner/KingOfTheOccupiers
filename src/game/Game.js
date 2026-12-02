@@ -200,7 +200,7 @@ export class Game {
     this._mailScroll = 0;       // 邮箱列表滚动偏移（像素，连续滚动）
     this._announceLoading = false; // 平台公告拉取中（失败时用内置兜底）
 
-    // 账号面板（覆盖层，大厅点击账号信息行打开；登录/切换/注销多账号）
+    // 微信账号面板（覆盖层，大厅点击账号信息行打开；仅展示登录身份与资料授权）
     this._accountOpen = false;
     // 微信原生用户资料按钮（UserInfoButton 是覆盖在 Canvas 上的原生层，必须随面板开关创建/销毁）
     this._wxProfileButton = null;
@@ -994,17 +994,15 @@ export class Game {
   static mailDeleteReadRect(screenW, screenH) { return mailDeleteReadLayout(screenW, screenH); }
   static mailMaxScroll(count, screenW, screenH) { return mailMaxScroll(count, screenW, screenH); }
 
-  // === 账号面板布局常量（_handleAccountTap 与 RenderSystem._drawAccountOverlay 同源使用） ===
+  // === 微信账号面板布局常量（_handleAccountTap 与 RenderSystem._drawAccountOverlay 同源使用） ===
+  // 玩家身份直接取微信 openid，面板不再提供本地登录/切换/注销入口。
   static get ACCOUNT_LAYOUT() {
     return {
       panelW: 300,
-      panelH: 394, // 3 行账号 + 登录/注销/微信资料授权 3 个按钮
-      rowH: 46,
-      rowGap: 8,
-      rowStartOffset: 54, // 面板顶到第一行账号的距离（含标题）
-      maxRows: 3,         // 账号列表最多显示行数（超出截断，提示见绘制）
+      panelH: 258,
+      rowH: 70,
+      rowStartOffset: 58,
       btnH: 46,
-      btnGap: 8,
       closeSize: 30,
     };
   }
@@ -1015,41 +1013,18 @@ export class Game {
     return { x: (screenW - L.panelW) / 2, y: (screenH - L.panelH) / 2, w: L.panelW, h: L.panelH };
   }
 
-  /** 账号面板第 i 行矩形 */
-  static accountRowRect(i, screenW, screenH) {
+  /** 当前微信账号卡片矩形 */
+  static accountCardRect(screenW, screenH) {
     const L = Game.ACCOUNT_LAYOUT;
     const p = Game.accountPanel(screenW, screenH);
-    return { x: p.x + 12, y: p.y + L.rowStartOffset + i * (L.rowH + L.rowGap), w: p.w - 24, h: L.rowH };
-  }
-
-  /** 账号行内「删除」小按钮矩形（非当前账号，右上角） */
-  static accountRowDeleteRect(i, screenW, screenH) {
-    const r = Game.accountRowRect(i, screenW, screenH);
-    return { x: r.x + r.w - 32, y: r.y + (r.h - 28) / 2, w: 28, h: 28 };
-  }
-
-  /** 「登录新账号」按钮矩形 */
-  static accountLoginRect(screenW, screenH) {
-    const L = Game.ACCOUNT_LAYOUT;
-    const p = Game.accountPanel(screenW, screenH);
-    const y = p.y + L.rowStartOffset + L.maxRows * (L.rowH + L.rowGap) + L.btnGap;
-    return { x: p.x + 16, y, w: p.w - 32, h: L.btnH };
-  }
-
-  /** 「注销当前账号」按钮矩形 */
-  static accountLogoutRect(screenW, screenH) {
-    const L = Game.ACCOUNT_LAYOUT;
-    const p = Game.accountPanel(screenW, screenH);
-    const y = p.y + L.rowStartOffset + L.maxRows * (L.rowH + L.rowGap) + L.btnGap + L.btnH + L.btnGap;
-    return { x: p.x + 16, y, w: p.w - 32, h: L.btnH };
+    return { x: p.x + 12, y: p.y + L.rowStartOffset, w: p.w - 24, h: L.rowH };
   }
 
   /** 「授权/更新微信资料」按钮矩形（与 RenderSystem._drawAccountOverlay 同源） */
   static accountWxProfileRect(screenW, screenH) {
     const L = Game.ACCOUNT_LAYOUT;
     const p = Game.accountPanel(screenW, screenH);
-    const y = p.y + L.rowStartOffset + L.maxRows * (L.rowH + L.rowGap) + L.btnGap + 2 * (L.btnH + L.btnGap);
-    return { x: p.x + 16, y, w: p.w - 32, h: L.btnH };
+    return { x: p.x + 16, y: p.y + L.panelH - L.btnH - 24, w: p.w - 32, h: L.btnH };
   }
 
   /** 账号面板关闭按钮矩形（右上角） */
@@ -2027,7 +2002,7 @@ export class Game {
       return;
     }
 
-    // 左上玩家信息卡（账号 + 战力合并框）→ 打开账号面板（登录/切换/注销）
+    // 左上玩家信息卡（账号 + 战力合并框）→ 打开微信账号面板
     const card = Game.lobbyPlayerCardRect(w);
     if (screenX >= card.x && screenX <= card.x + card.w &&
         screenY >= card.y && screenY <= card.y + card.h) {
@@ -2123,13 +2098,12 @@ export class Game {
   }
 
   /**
-   * 账号面板点击（登录 / 切换 / 注销 / 关闭）
+   * 微信账号面板点击：仅关闭 / 提示；身份由微信登录决定，不存在本地登录、切换与注销。
    */
   _handleAccountTap(x, y) {
     const w = this.screenWidth;
     const h = this.screenHeight;
     const p = Game.accountPanel(w, h);
-    const L = Game.ACCOUNT_LAYOUT;
 
     // 关闭按钮
     const cb = Game.accountCloseRect(w, h);
@@ -2146,109 +2120,13 @@ export class Game {
       return;
     }
 
-    const list = AccountManager.list();
-    const curId = AccountManager.getCurrentId();
-
-    // 账号行：删除按钮优先，其次整行切换
-    const rowCount = Math.min(list.length, L.maxRows);
-    for (let i = 0; i < rowCount; i++) {
-      const r = Game.accountRowRect(i, w, h);
-      if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) {
-        const acc = list[i];
-        if (acc.id === curId) {
-          this.showToast(`当前账号：${acc.nickname}`, 1.2);
-          return;
-        }
-        // 行内删除按钮 → 注销该账号
-        const del = Game.accountRowDeleteRect(i, w, h);
-        if (x >= del.x && x <= del.x + del.w && y >= del.y && y <= del.y + del.h) {
-          this.audioManager.playButtonClick();
-          this._logoutAccount(acc.id);
-          return;
-        }
-        // 整行 → 切换
-        this.audioManager.playButtonClick();
-        this._applyAccountSwitch(acc);
-        return;
-      }
-    }
-
-    // 「登录新账号」按钮
-    const loginRect = Game.accountLoginRect(w, h);
-    if (x >= loginRect.x && x <= loginRect.x + loginRect.w && y >= loginRect.y && y <= loginRect.y + loginRect.h) {
-      this.audioManager.playButtonClick();
-      this._loginNewAccount();
+    // 微信真机上该区域被原生 UserInfoButton 覆盖；浏览器预览点这里只给提示。
+    const pr = Game.accountWxProfileRect(w, h);
+    if (x >= pr.x && x <= pr.x + pr.w && y >= pr.y && y <= pr.y + pr.h) {
+      this.showToast(WxUserProfile.isSupported() ? '请在微信授权弹窗中确认' : '请在微信客户端打开以授权资料', 1.6);
       return;
     }
-
-    // 「注销当前账号」按钮
-    const logoutRect = Game.accountLogoutRect(w, h);
-    if (x >= logoutRect.x && x <= logoutRect.x + logoutRect.w && y >= logoutRect.y && y <= logoutRect.y + logoutRect.h) {
-      this.audioManager.playButtonClick();
-      this._logoutAccount(null);
-      return;
-    }
-  }
-
-  /**
-   * 切换账号：保存当前档 → 切换指针 → 重载新账号状态
-   */
-  _applyAccountSwitch(acc) {
-    if (!acc) return;
-    ProfileManager.save(); // 落盘当前账号未保存改动
-    AccountManager.switchTo(acc.id);
-    this._reloadAccountState();
-    this.showToast(`已切换账号：${acc.nickname}`, 1.6);
-  }
-
-  /**
-   * 登录新账号：新建账号 + 空档 + 更新会话
-   */
-  _loginNewAccount() {
-    ProfileManager.save();
-    const acc = AccountManager.login();
-    // 新账号空档：reset 会 save 到新账号命名空间 key；昵称对齐账号元数据
-    ProfileManager.reset();
-    ProfileManager.get().nickname = acc.nickname;
-    ProfileManager.save();
-    this._reloadAccountState();
-    this.showToast(`✅ 已创建并登录新账号：${acc.nickname}`, 2);
-  }
-
-  /**
-   * 注销账号：删除其数据；若注销的是当前账号 → 自动切到剩余账号并重载
-   * @param {string|null} accountId null = 注销当前账号
-   */
-  _logoutAccount(accountId) {
-    const currentId = AccountManager.getCurrentId();
-    const wasCurrent = (accountId || currentId) === currentId;
-    const removed = AccountManager.logout(accountId);
-    if (!removed) return;
-    if (wasCurrent) {
-      this._reloadAccountState();
-      this.showToast(`已注销「${removed.nickname}」，已切换账号`, 1.8);
-    } else {
-      this.showToast(`已注销「${removed.nickname}」`, 1.6);
-    }
-  }
-
-  /**
-   * 重载当前账号状态：profile + 会话 uid + 音频设置，并关闭面板
-   */
-  _reloadAccountState() {
-    ProfileManager.load();
-    this.syncProfile();
-    if (this.sessionManager) {
-      this.sessionManager.uid = AccountManager.getUID();
-      this.sessionManager.token = null;
-      this.sessionManager.openid = null;
-    }
-    const s = ProfileManager.get().settings || { sfx: true, bgm: true, haptic: true };
-    this.audioManager.setSfxEnabled(s.sfx !== false);
-    this.audioManager.setBgmEnabled(s.bgm !== false);
-    this.audioManager.hapticEnabled = s.haptic !== false;
-    this._accountOpen = false;
-    this._destroyWxProfileButton();
+    this.showToast('当前身份由微信账号登录，进度自动云端保存', 1.4);
   }
 
   /**
@@ -3692,10 +3570,8 @@ export class Game {
         uid: this.sessionManager ? this.sessionManager.getUID() : null,
         wxAuthorized: !!(profile.userInfo && profile.userInfo.nickName),
       } : null,
-      // 账号面板（大厅点击账号信息行打开；登录/切换/注销多账号；呈现层，不进 checksum）
+      // 微信账号面板（大厅点击账号信息行打开；仅展示，不进 checksum）
       accountOpen: this._accountOpen,
-      accountList: this._accountOpen ? AccountManager.list() : null,
-      currentAccountId: this._accountOpen ? AccountManager.getCurrentId() : null,
       // 新手引导（Phase 6 重做：分步教学）
       tutorialStep: profile ? (profile.tutorialStep || 0) : 4,
       tutorial: this._buildTutorialState(),

@@ -1,11 +1,12 @@
-// 多账号系统测试（登录 / 切换 / 注销）
+// 账号存储兼容层测试（玩家 UI 不再暴露登录 / 切换 / 注销）
 //
-// 验证 AccountManager 的完整账号生命周期 + ProfileManager/SessionManager 的命名空间改造：
-//   1. AccountManager 登录/切换/注销（浏览器 + 微信双环境）
+// 玩家身份直接绑定微信账号；AccountManager 的多账号 API 仅作历史档兼容与数据层测试保留。
+// 本文件验证：
+//   1. AccountManager 数据层登录/切换/注销（浏览器 + 微信双环境）
 //   2. 旧单账号数据迁移（territory_king_profile/session → 默认账号 acc_default）
-//   3. ProfileManager 多账号 key 隔离（不同账号读到自己独立的存档）
+//   3. ProfileManager 按 accountId 隔离（不同账号读到自己独立的存档）
 //   4. SessionManager 从 AccountManager 拿 uid
-//   5. Game 集成：start 后 uid 来自账号元数据；登录新账号 / 切换 / 注销后 profile 隔离
+//   5. Game 集成：uid 来自账号元数据；账号面板不再提供本地登录/切换/注销入口
 //
 // 用法: node tests/test-account-switch.mjs
 
@@ -294,25 +295,29 @@ console.log('\n=== Game 集成 ===');
   // start 后 uid 来自账号元数据
   eq(game.sessionManager.getUID(), AccountManager.getUID(), 'Game.sessionManager uid = AccountManager uid');
 
-  // 登录新账号 → 新空档
-  const oldUid = AccountManager.getUID();
-  game._loginNewAccount();
-  const newUid = AccountManager.getUID();
-  ok(newUid !== oldUid, '登录新账号后 uid 变化');
-  eq(game.sessionManager.uid, newUid, '登录新账号后 session uid 同步');
-  eq(PM.get().gold, 500, '新账号空档初始金币 500');
-  eq(AccountManager.list().length, 2, '登录后 2 账号');
+  // 账号面板不再暴露本地登录/切换/注销：实例方法与静态矩形全部移除
+  ok(typeof game._loginNewAccount !== 'function', '无登录新账号入口');
+  ok(typeof game._logoutAccount !== 'function', '无注销账号入口');
+  ok(typeof game._applyAccountSwitch !== 'function', '无切换账号入口');
+  ok(typeof Game.accountLoginRect !== 'function', '无登录按钮矩形');
+  ok(typeof Game.accountLogoutRect !== 'function', '无注销按钮矩形');
+  ok(typeof Game.accountRowRect !== 'function', '无可切换的账号行矩形');
+  ok(typeof Game.accountRowDeleteRect !== 'function', '无账号行删除矩形');
+  eq(Game.ACCOUNT_LAYOUT.panelH, 258, '微信账号面板为单账号紧凑布局');
 
-  // 切回默认账号 → 独立存档
-  game._applyAccountSwitch(AccountManager.list().find(a => a.id === 'acc_default'));
-  eq(AccountManager.getCurrentId(), 'acc_default', '切换回 default');
-  eq(game.sessionManager.uid, AccountManager.getUID(), '切换后 session uid 同步');
-
-  // 注销当前账号（default）→ 切到剩余
-  game._logoutAccount(null);
-  ok(AccountManager.getCurrentId() !== 'acc_default', '注销 default 后切到剩余账号');
-  eq(AccountManager.list().length, 1, '注销后剩 1 账号');
-  eq(game.sessionManager.uid, AccountManager.getUID(), '注销切换后 session uid 同步');
+  // 点击资料授权区与面板外，均不应产生账号变更
+  const uidBefore = AccountManager.getUID();
+  const countBefore = AccountManager.list().length;
+  game.showToast = noop;
+  game._accountOpen = true;
+  const pr = Game.accountWxProfileRect(400, 700);
+  game._handleAccountTap(pr.x + 4, pr.y + 4);
+  eq(AccountManager.getUID(), uidBefore, '点击资料授权区不改变 uid');
+  eq(AccountManager.list().length, countBefore, '点击资料授权区不新建账号');
+  game._handleAccountTap(Game.accountPanel(400, 700).x - 5, 10);
+  eq(game._accountOpen, false, '面板外点击关闭');
+  eq(AccountManager.list().length, countBefore, '关闭面板不产生账号变更');
+  eq(game.sessionManager.uid, AccountManager.getUID(), 'session uid 保持微信账号绑定值');
 }
 
 console.log(`\n=== 结果：${pass} 通过 / ${fail} 失败 ===`);

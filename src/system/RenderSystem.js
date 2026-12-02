@@ -7628,16 +7628,16 @@ export class RenderSystem {
   }
 
   /**
-   * 绘制账号面板（登录 / 切换 / 注销多账号）
+   * 绘制微信账号面板（身份来自微信登录；不再提供本地登录/切换/注销）
    */
   _drawAccountOverlay(gameState) {
     const { ctx } = this;
     const w = this.screenWidth;
     const h = this.screenHeight;
     // = Game.ACCOUNT_LAYOUT（与 Game.js 同源约定）
-    const L = { panelW: 300, panelH: 394, rowH: 46, rowGap: 8, rowStartOffset: 54, maxRows: 3, btnH: 46, btnGap: 8, closeSize: 30 };
+    const L = { panelW: 300, panelH: 258, rowH: 70, rowStartOffset: 58, btnH: 46, closeSize: 30 };
 
-    // 半透明遮罩（顶栏由 renderScreen 在遮罩后原样重绘，不再画半透明假图标）
+    // 半透明遮罩（顶栏由 renderScreen 在遮罩后原样重绘）
     this._modalDimActive = true;
     ctx.fillStyle = 'rgba(0,0,0,0.6)';
     ctx.fillRect(0, 0, w, h);
@@ -7646,87 +7646,40 @@ export class RenderSystem {
     ctx.textBaseline = 'middle';
 
     const p = { x: (w - L.panelW) / 2, y: (h - L.panelH) / 2, w: L.panelW, h: L.panelH };
-
-    // 面板 + 标题 + 关闭钮：统一 ModalShell 云白皮肤（几何来自 Game.ACCOUNT_LAYOUT，不变）
     const cb = { x: p.x + p.w - L.closeSize - 8, y: p.y + 8, w: L.closeSize, h: L.closeSize };
-    this._modalShell(p, cb, '账号', {
+    this._modalShell(p, cb, '微信账号', {
       iconPrefix: ART_PREFIXES.account, iconName: 'switch',
     });
 
-    // 账号列表
-    const list = gameState.accountList || [];
-    const curId = gameState.currentAccountId;
-    const rowCount = Math.min(list.length, L.maxRows);
-    for (let i = 0; i < rowCount; i++) {
-      const acc = list[i];
-      const r = { x: p.x + 12, y: p.y + L.rowStartOffset + i * (L.rowH + L.rowGap), w: p.w - 24, h: L.rowH };
-      const isCurrent = acc.id === curId;
+    // 唯一账号卡：身份由微信账号决定，不包含任何切换/删除操作
+    const info = gameState.accountInfo || {};
+    const displayName = info.nickname || '领主';
+    const tail = info.uid ? String(info.uid).slice(-6) : '—';
+    const r = { x: p.x + 12, y: p.y + L.rowStartOffset, w: p.w - 24, h: L.rowH };
+    this._cardBg(r, {
+      r: 12,
+      tintGradient: ['rgba(78,66,36,0.94)', 'rgba(40,34,20,0.97)'],
+      tint: 'rgba(40,34,20,0.97)',
+      border: UI_THEME.gold,
+      edge: UI_THEME.gold,
+      flat: true,
+    });
+    ctx.textAlign = 'left';
+    ctx.fillStyle = UI_THEME.gold;
+    ctx.font = 'bold 16px sans-serif';
+    ctx.fillText(displayName, r.x + 16, r.y + 24);
+    ctx.fillStyle = NIGHT.hint;
+    ctx.font = '11px sans-serif';
+    ctx.fillText(`微信账号 · ${info.wxAuthorized ? '已授权微信资料' : '未授权微信资料（可正常游玩）'} · ID ${tail}`, r.x + 16, r.y + 48);
 
-      // 夜色卡底：当前账号用明黄左侧竖条高亮，其余平面弱面（几何不变）
-      this._cardBg(r, {
-        r: 12,
-        tintGradient: isCurrent ? ['rgba(78,66,36,0.94)', 'rgba(40,34,20,0.97)'] : NIGHT.cardSoft,
-        tint: isCurrent ? 'rgba(40,34,20,0.97)' : NIGHT.solid,
-        border: isCurrent ? UI_THEME.gold : NIGHT.borderDim,
-        ...(isCurrent ? { edge: UI_THEME.gold } : {}),
-      });
-
-      // 昵称 + 账号尾号（浅色三级文字；已授权微信资料时优先展示微信昵称）
-      const displayName = (acc.userInfo && acc.userInfo.nickName) || acc.nickname;
-      ctx.textAlign = 'left';
-      ctx.fillStyle = isCurrent ? UI_THEME.gold : NIGHT.title;
-      ctx.font = 'bold 14px sans-serif';
-      ctx.fillText(displayName, r.x + 14, r.y + 16);
-      ctx.fillStyle = NIGHT.hint;
-      ctx.font = '11px sans-serif';
-      const tail = '账号尾号 ' + (acc.uid ? acc.uid.slice(-6) : '—');
-      ctx.fillText(tail + ((acc.userInfo && acc.userInfo.nickName) ? ' · 微信资料' : ''), r.x + 14, r.y + 32);
-
-      // 右侧操作区
-      if (isCurrent) {
-        ctx.textAlign = 'right';
-        ctx.fillStyle = ON_DARK.green;
-        ctx.font = 'bold 13px sans-serif';
-        ctx.fillText('✓ 当前', r.x + r.w - 14, r.y + r.h / 2);
-      } else {
-        // 删除按钮：深红底 + 珊瑚红 ✕（不用 emoji 🗑，几何 del 不变）
-        const del = { x: r.x + r.w - 32, y: r.y + (r.h - 28) / 2, w: 28, h: 28 };
-        this._cardBg(del, { r: 8, tint: 'rgba(92,24,34,0.92)', border: 'rgba(248,113,113,0.55)', flat: true });
-        ctx.fillStyle = '#FCA5A5';
-        ctx.font = 'bold 15px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('✕', del.x + del.w / 2, del.y + del.h / 2 + 1);
-        ctx.textBaseline = 'alphabetic';
-        // 切换提示
-        ctx.textAlign = 'right';
-        ctx.fillStyle = '#7FC9EC';
-        ctx.font = 'bold 12px sans-serif';
-        ctx.fillText('⇄ 切换', r.x + r.w - 42, r.y + r.h / 2);
-      }
-      ctx.textAlign = 'center';
-    }
-
-    // 账号数超出 maxRows 提示
-    if (list.length > L.maxRows) {
-      ctx.fillStyle = NIGHT.hint;
-      ctx.font = '10px sans-serif';
-      ctx.fillText(`…共 ${list.length} 个账号，仅显示前 ${L.maxRows} 个`, w / 2, p.y + L.rowStartOffset + L.maxRows * (L.rowH + L.rowGap) - 2);
-    }
-
-    // 「登录新账号」按钮：主 CTA 明黄（几何不变）
-    const loginRect = { x: p.x + 16, y: p.y + L.rowStartOffset + L.maxRows * (L.rowH + L.rowGap) + L.btnGap, w: p.w - 32, h: L.btnH };
-    this._primaryButton(loginRect, '登录新账号');
-
-    // 「注销当前账号」按钮：夜色卡 + 珊瑚红描边（几何不变）
-    const logoutRect = { x: p.x + 16, y: loginRect.y + L.btnH + L.btnGap, w: p.w - 32, h: L.btnH };
-    this._cardBg(logoutRect, { r: 12, tintGradient: NIGHT.cardSoft, tint: NIGHT.solid, border: 'rgba(248,113,113,0.55)', flat: true });
-    ctx.fillStyle = '#FCA5A5';
-    ctx.font = 'bold 15px sans-serif';
-    ctx.fillText('注销当前账号', w / 2, logoutRect.y + logoutRect.h / 2);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = NIGHT.hint;
+    ctx.font = '11px sans-serif';
+    ctx.fillText('玩家身份直接绑定微信账号，进度自动云端保存', w / 2, p.y + L.rowStartOffset + L.rowH + 18);
+    ctx.fillText('无需也不能在本游戏内注销或切换账号', w / 2, p.y + L.rowStartOffset + L.rowH + 36);
 
     // 「授权/更新微信资料」按钮：微信真机上会被同几何的原生 UserInfoButton 覆盖
-    const profileRect = { x: p.x + 16, y: logoutRect.y + L.btnH + L.btnGap, w: p.w - 32, h: L.btnH };
+    const profileRect = { x: p.x + 16, y: p.y + L.panelH - L.btnH - 24, w: p.w - 32, h: L.btnH };
     this._cardBg(profileRect, {
       r: 12,
       tintGradient: ['rgba(78,66,36,0.96)', 'rgba(42,36,22,0.98)'],
@@ -7736,7 +7689,6 @@ export class RenderSystem {
     });
     ctx.fillStyle = UI_THEME.gold;
     ctx.font = 'bold 15px sans-serif';
-    ctx.textAlign = 'center';
     ctx.fillText('授权/更新微信资料', w / 2, profileRect.y + profileRect.h / 2);
   }
 

@@ -35,12 +35,12 @@ check(rs.includes("this._drawCloseButton({ x: panelX + panelW - 35, y: panelY + 
 check(rs.includes('this._drawCloseButton(closeRect, { style: \'round\''),
   '统一模态壳关闭按钮已替换，closeRect 原样传入');
 
-console.log('=== 测试3: 不再有手绘关闭符号（删除按钮除外）===');
+console.log('=== 测试3: 不再有手绘关闭符号（微信账号面板无本地删除按钮）===');
 check(!rs.includes("ctx.fillText('×', closeX"), '招募/单位详情不再手绘 ×');
 check(!rs.includes("ctx.fillText('✕', panelX + panelW - 20"), '羁绊详情不再手绘 ✕');
 check(!rs.includes("ctx.fillText('✕', L.panelX + L.panelW - 20"), '建筑详情不再手绘 ✕');
 check(!rs.includes("ctx.fillText('✕', cx, cy + 1)"), '模态壳不再手绘 ✕');
-check(rs.includes("ctx.fillText('✕', del.x + del.w / 2"), '账号删除按钮 ✕ 保留（非关闭语义）');
+check(!rs.includes("ctx.fillText('✕', del.x + del.w / 2"), '账号面板不再有本地账号删除 ✕');
 check(rs.includes('o.showClose !== false'), '无关闭语义模态仍不画假按钮');
 
 console.log('=== 测试4: 资源已登记且图片可用 ===');
