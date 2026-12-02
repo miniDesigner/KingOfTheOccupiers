@@ -71,12 +71,29 @@ PANEL_EXTRA = {
     '适龄提示8+.png': (55, 210, 320, 500, '合规面板', PINK),
     '胜利结算.png': (35, 371, 360, 250, '结果卡', PINK),
     '失败结算.png': (35, 371, 360, 250, '结果卡', PINK),
+    # 公告 / 邮箱子窗口（2026-12-02 UI/UX 优化后截图）
+    '公告界面.png': (55, 255, 320, 400, '公告面板', PINK),
+    '邮箱界面.png': (55, 255, 320, 420, '邮箱面板', PINK),
 }
+
+# 公告 / 邮箱面板内部栅格（8px 基线：内容内边距 16、标题 28、列表行、底部翻页）
+ANNOUNCE_GRID = [
+    (55, 255, 320, 400, '公告面板 320×自适应', PINK),
+    (71, 315, 288, 330, '内容区 pad16', GREEN),
+    (71, 315, 288, 40, '标题 17px', CYAN),
+]
+MAIL_GRID = [
+    (55, 256, 320, 420, '邮箱面板 320×420', PINK),
+    (65, 312, 300, 320, '邮件列表区', GREEN),
+    (65, 312, 300, 74, '邮件卡片 66px', CYAN),
+    (65, 636, 300, 30, '翻页区', ORANGE),
+]
 
 L_SCALE_NAMES = {
     '布阵界面.png', '商店界面.png', '设置面板.png', '排行榜界面.png',
     '招募界面.png', '科技界面.png', '通行证界面.png', '任务界面.png',
     '成就界面.png', '胜利结算.png', '失败结算.png', '适龄提示8+.png',
+    '公告界面.png', '邮箱界面.png',
 }
 B_SCALE_NAMES = {'战斗初始棋盘.png', '战斗中期画面.png'}
 LOBBY_NAMES = {'大厅全景.png'}
@@ -90,6 +107,10 @@ def font(size: int):
 
 
 def spec_for(name: str):
+    if name == '公告界面.png':
+        return ANNOUNCE_GRID
+    if name == '邮箱界面.png':
+        return MAIL_GRID
     if name in L_SCALE_NAMES:
         spec = list(L_SCALE)
         if name in PANEL_EXTRA:

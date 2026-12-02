@@ -23,7 +23,7 @@ import { drawArtLayer, BATTLE_TONE_BY_LAYOUT, BG_BY_SCREEN, TERRITORY_EDGE,
   pick_unitDetail, pick_buildingDetail,
   pick_tutorialDots, pick_btnHover,
   iconKey, ICON_NAMES } from './ArtLayer.js';
-import { rowItemWidth, rowStartX, adaptiveFontSize, techNodeWidth, techTabWidth, TECH_NODE_H, TECH_NODE_PAD, ladderBarWidth, resourceBarLayout, LAYOUT_DESIGN_MAX, LAYOUT_MIN, DEPLOY_UNIT_SLOT_H, lobbyDeployCardH, lobbyFuncBtnRect, lobbyPlayerCardRect, lobbySeasonCombo, lobbyDeployCardY, lobbyDeployLabelY, settingsSplitRect } from './Layout.js';
+import { rowItemWidth, rowStartX, adaptiveFontSize, techNodeWidth, techTabWidth, TECH_NODE_H, TECH_NODE_PAD, ladderBarWidth, resourceBarLayout, LAYOUT_DESIGN_MAX, LAYOUT_MIN, DEPLOY_UNIT_SLOT_H, lobbyDeployCardH, lobbyFuncBtnRect, lobbyPlayerCardRect, lobbySeasonCombo, lobbyDeployCardY, lobbyDeployLabelY, settingsSplitRect, ANNOUNCE_UI, announcePanelLayout, announceCloseLayout } from './Layout.js';
 // 安全区常量的单一真相源在 SafeArea.js，这里 re-export 保持既有引用兼容
 export { SAFE_AREA_MAX } from './SafeArea.js';
 
@@ -7299,56 +7299,9 @@ export class RenderSystem {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    // === 公告子窗口 ===
+    // === 公告子窗口（独立绘制；几何来自 Game.ANNOUNCE_LAYOUT） ===
     if (gameState.announceOpen) {
-      const list = gameState.announcements || [];
-      const aW = 300;
-      const maxAH = h - 30;
-      // 每条高度按实际正文行数动态计算（标题 18 + 每行 16 + 条间留白 12），
-      // 避免旧版固定 itemH=86 导致 5 行正文压到下一条标题（2026-12-02 实拍发现）。
-      const itemHeights = list.map((item) => 18 + (item.lines || []).length * 16 + 12);
-      const needAH = 76 + itemHeights.reduce((s, v) => s + v, 0) + 16;
-      const aH = Math.min(maxAH, needAH);
-      const ax = (w - aW) / 2;
-      const ay = (h - aH) / 2;
-
-      // 面板：统一 ModalShell 云白皮肤
-      const acb = { x: ax + aW - L.closeSize - 8, y: ay + 8, w: L.closeSize, h: L.closeSize };
-      this._modalShell({ x: ax, y: ay, w: aW, h: aH }, acb, '公告', {
-        iconPrefix: ART_PREFIXES.quest, iconName: 'daily',
-      });
-
-      // 公告条目（浅色三级文字，压在夜色 ModalShell 内）；超出面板的条目不绘制
-      ctx.textAlign = 'center';
-      let iy = ay + 56;
-      const bottomLimit = ay + aH - 14;
-      let shown = 0;
-      for (let k = 0; k < list.length; k++) {
-        const item = list[k];
-        const thisH = itemHeights[k];
-        if (iy + thisH > bottomLimit) break; // 面板放不下，后面用提示汇总
-        ctx.textAlign = 'left';
-        ctx.fillStyle = NIGHT.title;
-        ctx.font = 'bold 13px sans-serif';
-        const head = `${item.date}  ${item.title}`;
-        ctx.fillText(head.length > 30 ? head.slice(0, 30) + '…' : head, ax + 14, iy);
-        ctx.fillStyle = NIGHT.hint;
-        ctx.font = '11px sans-serif';
-        let ly = iy + 18;
-        for (const line of (item.lines || [])) {
-          const txt = '· ' + line;
-          ctx.fillText(txt.length > 34 ? txt.slice(0, 34) + '…' : txt, ax + 16, ly);
-          ly += 16;
-        }
-        ctx.textAlign = 'center';
-        iy += thisH;
-        shown++;
-      }
-      if (shown < list.length) {
-        ctx.fillStyle = NIGHT.hint;
-        ctx.font = '10px sans-serif';
-        ctx.fillText(`··· 另有 ${list.length - shown} 条公告`, w / 2, ay + aH - 16);
-      }
+      this._drawAnnounceOverlay(gameState);
       return;
     }
 
@@ -7425,6 +7378,88 @@ export class RenderSystem {
   }
 
   /**
+   * 绘制公告子窗口（UI/UX 优化版 2026-12-02）
+   * 几何来自 Game.ANNOUNCE_LAYOUT（与 Game._handleSettingsTap 同源），
+   * 面板高度按正文行数自适应，日期/标题/正文三级字号分层，条目间发丝分隔线。
+   */
+  _drawAnnounceOverlay(gameState) {
+    const { ctx } = this;
+    const w = this.screenWidth;
+    const h = this.screenHeight;
+    const L = ANNOUNCE_UI;
+    const list = Array.isArray(gameState.announcements) ? gameState.announcements : [];
+    const panel = announcePanelLayout(list, w, h);
+    const cb = announceCloseLayout(list, w, h);
+
+    this._modalDimActive = true;
+    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+    ctx.fillRect(0, 0, w, h);
+    ctx.textBaseline = 'middle';
+
+    this._modalShell(panel, cb, '公告', {
+      iconPrefix: ART_PREFIXES.quest, iconName: 'daily',
+    });
+
+    const contentX = panel.x + L.contentPadX;
+    const contentW = panel.w - L.contentPadX * 2;
+    const bottomLimit = panel.y + panel.h - 12;
+    let iy = panel.y + L.listTop;
+    let shown = 0;
+
+    for (let k = 0; k < list.length; k++) {
+      const item = list[k];
+      const lines = Array.isArray(item.lines) ? item.lines : [];
+      const thisH = L.dateH + L.titleH + L.bodyGap + lines.length * L.lineH;
+      if (iy + thisH > bottomLimit) break; // 面板放不下，底部用提示汇总
+
+      // 分隔线：第 2 条起，位于条目上沿 -itemGap/2
+      if (k > 0) {
+        ctx.strokeStyle = NIGHT.borderDim;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(contentX, iy - L.itemGap / 2);
+        ctx.lineTo(contentX + contentW, iy - L.itemGap / 2);
+        ctx.stroke();
+      }
+
+      // 日期徽标：11px 弱提示色独立行（不再与标题挤在一行）
+      ctx.textAlign = 'left';
+      ctx.fillStyle = NIGHT.hint;
+      ctx.font = '11px sans-serif';
+      ctx.fillText(item.date || '', contentX, iy + L.dateH / 2);
+
+      // 标题：14px 亮色粗体，与日期形成两级视觉层级
+      ctx.fillStyle = NIGHT.title;
+      ctx.font = 'bold 14px sans-serif';
+      const title = item.title || '';
+      ctx.fillText(title.length > 22 ? title.slice(0, 22) + '…' : title,
+        contentX, iy + L.dateH + L.titleH / 2);
+
+      // 正文：12px body 色（对比度 ≥ 4.5:1），行距 18（8px 基线）
+      ctx.fillStyle = NIGHT.body;
+      ctx.font = '12px sans-serif';
+      let ly = iy + L.dateH + L.titleH + L.bodyGap + L.lineH / 2;
+      for (const line of lines) {
+        const txt = '· ' + line;
+        ctx.fillText(txt.length > 30 ? txt.slice(0, 30) + '…' : txt, contentX, ly);
+        ly += L.lineH;
+      }
+
+      iy += thisH + L.itemGap;
+      shown++;
+    }
+
+    if (shown < list.length) {
+      ctx.textAlign = 'center';
+      ctx.fillStyle = NIGHT.hint;
+      ctx.font = '11px sans-serif';
+      ctx.fillText(`··· 另有 ${list.length - shown} 条公告，请从设置重新打开`, w / 2, panel.y + panel.h - 12);
+    }
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+  }
+
+  /**
    * 绘制邮箱子窗口（系统邮件列表 + 附件一次性领取 + 翻页）
    * 几何全部来自 Game.MAIL_LAYOUT（与 _handleMailTap 同源）
    */
@@ -7450,9 +7485,14 @@ export class RenderSystem {
     const curPage = Math.floor(scroll / L.visibleRows) + 1;
 
     if (mails.length === 0) {
+      // 空态：图标 + 主提示 + 副说明（有信息量，避免纯文字悬在空白面板中央）
+      this._artIcon(ART_PREFIXES.setting, 'notify', w / 2, p.y + p.h / 2 - 30, 34, 0.5);
+      ctx.fillStyle = NIGHT.title;
+      ctx.font = 'bold 14px sans-serif';
+      ctx.fillText('暂无邮件', w / 2, p.y + p.h / 2 + 12);
       ctx.fillStyle = NIGHT.hint;
-      ctx.font = '13px sans-serif';
-      ctx.fillText('暂无邮件', w / 2, p.y + p.h / 2);
+      ctx.font = '11px sans-serif';
+      ctx.fillText('活动奖励与系统通知会送达这里', w / 2, p.y + p.h / 2 + 36);
       return;
     }
 
@@ -7462,7 +7502,7 @@ export class RenderSystem {
       if (!mail) break;
       const r = { x: p.x + 10, y: p.y + L.listTop + i * (L.rowH + L.rowGap), w: p.w - 20, h: L.rowH };
 
-      // 卡片底：未读用明黄弱边高亮，已读用普通夜色卡
+      // 卡片底：未读用明黄弱边 + 左侧强调条，已读用普通夜色卡（层级区分不靠单一颜色）
       const unread = !mail.read;
       this._cardBg(r, {
         r: 10,
@@ -7471,29 +7511,45 @@ export class RenderSystem {
         border: unread ? UI_THEME.gold : NIGHT.borderDim,
         ...(unread ? { edge: UI_THEME.gold } : {}),
       });
+      if (unread) {
+        // 左侧 4px 强调条：未读状态的第二重视觉线索（不只靠颜色）
+        ctx.fillStyle = UI_THEME.gold;
+        ctx.fillRect(r.x + 3, r.y + 12, 3, r.h - 24);
+      }
 
-      // 标题行：发件人 + 日期 + 未读圆点
-      ctx.textAlign = 'left';
-      ctx.fillStyle = unread ? UI_THEME.gold : NIGHT.title;
-      ctx.font = 'bold 13px sans-serif';
-      const titleText = `${unread ? '● ' : ''}${mail.title || '邮件'}`;
-      ctx.fillText(titleText.length > 18 ? titleText.slice(0, 18) + '…' : titleText, r.x + 10, r.y + 15);
-      ctx.textAlign = 'right';
-      ctx.fillStyle = NIGHT.hint;
-      ctx.font = '10px sans-serif';
-      ctx.fillText(mail.date || '', r.x + r.w - 8, r.y + 14);
-
-      // 正文首行摘要
-      ctx.textAlign = 'left';
-      ctx.fillStyle = NIGHT.body;
-      ctx.font = '11px sans-serif';
-      const firstLine = (mail.body && mail.body[0]) || '';
-      ctx.fillText(firstLine.length > 24 ? firstLine.slice(0, 24) + '…' : firstLine, r.x + 10, r.y + 33);
-
-      // 附件按钮
+      // 附件按钮（先算几何，正文摘要按其左边界避让，消除文字压按钮）
       const rewards = mail.rewards || {};
       const hasReward = Object.keys(rewards).length > 0;
-      const btn = { x: r.x + r.w - L.btnW - 8, y: r.y + r.h - L.btnH - 6, w: L.btnW, h: L.btnH };
+      const btn = { x: r.x + r.w - L.btnW - 10, y: r.y + r.h - L.btnH - 8, w: L.btnW, h: L.btnH };
+      const textRight = hasReward ? btn.x - 8 : r.x + r.w - 10;
+
+      // 标题行：未读圆点 + 标题（左），短日期 MM-DD（右）
+      ctx.textAlign = 'left';
+      ctx.fillStyle = unread ? UI_THEME.gold : NIGHT.body;
+      ctx.font = 'bold 13px sans-serif';
+      const titleText = `${unread ? '● ' : ''}${mail.title || '邮件'}`;
+      ctx.fillText(titleText.length > 14 ? titleText.slice(0, 14) + '…' : titleText, r.x + 12, r.y + 19);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = NIGHT.hint;
+      ctx.font = '11px sans-serif';
+      // 日期只保留 MM-DD，避免与标题挤压导致末位被裁（原 2026-12-2 截断）
+      const rawDate = String(mail.date || '');
+      const shortDate = rawDate.length >= 10 ? rawDate.slice(5) : rawDate;
+      ctx.fillText(shortDate, r.x + r.w - 10, r.y + 18);
+
+      // 正文首行摘要：12px body 色，右边界避开领取按钮
+      ctx.textAlign = 'left';
+      ctx.fillStyle = NIGHT.body;
+      ctx.font = '12px sans-serif';
+      const firstLine = (mail.body && mail.body[0]) || '';
+      const maxLineW = textRight - (r.x + 12);
+      let summary = firstLine.length > 22 ? firstLine.slice(0, 22) + '…' : firstLine;
+      while (ctx.measureText && ctx.measureText(summary).width > maxLineW && summary.length > 2) {
+        summary = summary.slice(0, -2) + '…';
+      }
+      ctx.fillText(summary, r.x + 12, r.y + 42);
+
+      // 领取按钮（金色主行动 / 已领取弱化）
       if (hasReward) {
         const claimed = !!mail.claimed;
         this._cardBg(btn, {
@@ -7504,7 +7560,7 @@ export class RenderSystem {
           flat: true,
         });
         ctx.fillStyle = claimed ? NIGHT.hint : UI_THEME.ink;
-        ctx.font = 'bold 12px sans-serif';
+        ctx.font = 'bold 11px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(claimed ? '已领取' : '领取', btn.x + btn.w / 2, btn.y + btn.h / 2 + 1);
       }

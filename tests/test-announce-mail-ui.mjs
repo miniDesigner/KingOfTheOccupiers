@@ -193,6 +193,32 @@ console.log('=== 测试8b: 公告动态高度（5 行正文不压标题） ===')
   assert(ok, `长正文公告渲染无异常${err ? '（' + err + '）' : ''}`);
 }
 
+console.log('=== 测试8c: 公告布局几何（8px 网格 / 自适应高度 / 命中同步） ===');
+{
+  const L = Game.ANNOUNCE_LAYOUT;
+  assert(L.panelW === 320 && L.contentPadX === 16, '公告面板宽 320、内容内边距 16（8px 基线）');
+  assert(L.dateH === 16 && L.titleH === 20 && L.lineH === 18, '日期/标题/正文行高 16/20/18');
+  const few = [{ date: '2026-08-28', title: '短公告', lines: ['要点'] }];
+  const many = [
+    { date: '2026-08-29', title: '长公告', lines: ['行1', '行2', '行3', '行4', '行5'] },
+    { date: '2026-08-28', title: '第二条', lines: ['要点'] },
+  ];
+  const p1 = Game.announcePanel(few, w, h);
+  const p2 = Game.announcePanel(many, w, h);
+  assert(p2.h > p1.h, `正文越多面板越高(${p1.h}→${p2.h})`);
+  assert(p1.x === p2.x && p1.w === p2.w && p1.w === 320, '面板左右居中且等宽');
+  assert(p1.y >= 0 && p1.y + p1.h <= h, '公告面板在屏内');
+  const cb = Game.announceCloseRect(many, w, h);
+  assert(cb.x > p2.x && cb.x + cb.w <= p2.x + p2.w && cb.y >= p2.y, '关闭按钮在面板右上角内');
+  // 命中同步：点面板外关闭、点面板内不关闭
+  game._settingsOpen = true; game._announceOpen = true; game._mailOpen = false;
+  game._announcements = many;
+  game._handleSettingsTap(p2.x + p2.w / 2, p2.y + p2.h / 2);
+  assert(game._announceOpen === true, '点公告面板内不关闭');
+  game._handleSettingsTap(5, h - 5);
+  assert(game._announceOpen === false, '点公告面板外关闭（用 announcePanel 命中）');
+}
+
 console.log('=== 测试9: 渲染冒烟（设置/公告/邮箱三态） ===');
 {
   let ok = true;

@@ -45,7 +45,7 @@ import { syncRaces, RACES } from '../data/races.js';
 import ConfigLoader from '../data/ConfigLoader.js';
 import { pixelToHex, hexToPixel } from '../world/HexMath.js';
 import { setBattleRng, createRng } from '../utils/rng.js';
-import { rowItemWidth, rowStartX, techNodeWidth, techTabWidth, TECH_NODE_H, ladderBarWidth, LAYOUT_DESIGN_MAX, LAYOUT_MIN, lobbyFuncBtnRect as layoutFuncBtnRect, lobbyFuncBottom, lobbyPlayerCardRect as layoutPlayerCardRect, lobbySeasonTop, lobbySeasonCombo as layoutSeasonCombo, lobbyDeployCardY as layoutDeployCardY, lobbyDeployLabelY as layoutDeployLabelY, settingsSplitRect } from '../system/Layout.js';
+import { rowItemWidth, rowStartX, techNodeWidth, techTabWidth, TECH_NODE_H, ladderBarWidth, LAYOUT_DESIGN_MAX, LAYOUT_MIN, lobbyFuncBtnRect as layoutFuncBtnRect, lobbyFuncBottom, lobbyPlayerCardRect as layoutPlayerCardRect, lobbySeasonTop, lobbySeasonCombo as layoutSeasonCombo, lobbyDeployCardY as layoutDeployCardY, lobbyDeployLabelY as layoutDeployLabelY, settingsSplitRect, ANNOUNCE_UI, announcePanelLayout, announceCloseLayout } from '../system/Layout.js';
 
 // 局外养成系统
 import ProfileManager from '../meta/ProfileManager.js';
@@ -974,6 +974,11 @@ export class Game {
     return { x: p.x + p.w - L.closeSize - 8, y: p.y + 8, w: L.closeSize, h: L.closeSize };
   }
 
+  // === 公告子窗口布局（单一真相源在 Layout.js，RenderSystem 与 Game 共用） ===
+  static get ANNOUNCE_LAYOUT() { return ANNOUNCE_UI; }
+  static announcePanel(list, screenW, screenH) { return announcePanelLayout(list, screenW, screenH); }
+  static announceCloseRect(list, screenW, screenH) { return announceCloseLayout(list, screenW, screenH); }
+
   // === 邮箱子窗口布局常量（_handleSettingsTap 邮箱分支 与 RenderSystem 同源使用） ===
   static get MAIL_LAYOUT() {
     return {
@@ -1755,10 +1760,11 @@ export class Game {
       return;
     }
 
-    // --- 公告子窗口：点关闭按钮或面板外任意处关闭 ---
+    // --- 公告子窗口：点关闭按钮或面板外任意处关闭（几何用 announcePanel 单一真相源） ---
     if (this._announceOpen) {
-      const p = Game.settingsPanel(w, h);
-      const cb = Game.settingsCloseRect(w, h);
+      const list = this._announcements || Game.ANNOUNCEMENTS;
+      const p = Game.announcePanel(list, w, h);
+      const cb = Game.announceCloseRect(list, w, h);
       const insidePanel = x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h;
       if (!insidePanel || (x >= cb.x && x <= cb.x + cb.w && y >= cb.y && y <= cb.y + cb.h)) {
         this._announceOpen = false;

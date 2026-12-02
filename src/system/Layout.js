@@ -318,3 +318,32 @@ export function settingsSplitRect(rowRect, side, splitGap = 10) {
     ? { x: rowRect.x + halfW + splitGap, y: rowRect.y, w: halfW, h: rowRect.h }
     : { x: rowRect.x, y: rowRect.y, w: halfW, h: rowRect.h };
 }
+
+/**
+ * 公告子窗口布局（UI/UX 优化 2026-12-02）。
+ * RenderSystem 不 import Game（循环依赖），公告几何下沉到这里做单一真相源，
+ * Game._handleSettingsTap 的公告命中与 RenderSystem._drawAnnounceOverlay 共用。
+ */
+export const ANNOUNCE_UI = {
+  panelW: 320, contentPadX: 16, listTop: 60,
+  dateH: 16, titleH: 20, lineH: 18, bodyGap: 4, itemGap: 12, bottomPad: 18,
+  maxPanelH: 560, closeSize: 30,
+};
+
+/** 公告面板矩形：高度按每条正文行数自适应，封顶 maxPanelH / 屏幕高-40 */
+export function announcePanelLayout(list, screenW, screenH) {
+  const L = ANNOUNCE_UI;
+  const items = Array.isArray(list) ? list : [];
+  const heights = items.map((it) => L.dateH + L.titleH + L.bodyGap + (it.lines || []).length * L.lineH);
+  const contentH = heights.reduce((s, v) => s + v, 0) + Math.max(0, items.length - 1) * L.itemGap;
+  const needH = L.listTop + contentH + L.bottomPad;
+  const aH = Math.min(L.maxPanelH, screenH - 40, needH);
+  return { x: (screenW - L.panelW) / 2, y: (screenH - aH) / 2, w: L.panelW, h: aH };
+}
+
+/** 公告面板关闭按钮矩形 */
+export function announceCloseLayout(list, screenW, screenH) {
+  const L = ANNOUNCE_UI;
+  const p = announcePanelLayout(list, screenW, screenH);
+  return { x: p.x + p.w - L.closeSize - 8, y: p.y + 8, w: L.closeSize, h: L.closeSize };
+}
