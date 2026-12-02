@@ -2,6 +2,7 @@
   "appid": "wxd68a1ef6432527b3",
   "projectname": "kingoftheoccupiers",
   "compileType": "game",
+  "cloudfunctionRoot": "cloudfunctions/",
   "setting": {
     "es6": true,
     "minified": false,
