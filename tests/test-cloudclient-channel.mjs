@@ -20,7 +20,7 @@ assert(src.includes('wx.cloud.callFunction'), '云函数调用通道已接入');
 assert(src.includes('wx.cloud.init'), '云环境 init 已接入');
 
 // 2. 云函数环境 ID 与 cloudbaserc 一致
-assert(src.includes('minigame-prod-d5g02fq8e40658692'), '云函数 envId 已写入');
+assert(src.includes('cloud1-d2gaze6uy943b06ab'), '云函数 envId 已写入');
 
 // 3. login 云函数分支：openid 免密无 token
 assert(src.includes("_callCloud('login'"), 'login 走云函数通道');

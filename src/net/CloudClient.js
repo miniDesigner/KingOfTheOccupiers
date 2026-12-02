@@ -18,7 +18,7 @@ const DEFAULT_BASE = 'http://127.0.0.1:8891';
 const TOKEN_KEY = 'territory_king_cloud_token';
 
 // 云函数环境 ID（与 cloudbaserc.json 的 envId 一致）
-const CLOUD_ENV_ID = 'minigame-prod-d5g02fq8e40658692';
+const CLOUD_ENV_ID = 'cloud1-d2gaze6uy943b06ab';
 
 let _base = DEFAULT_BASE;
 let _enabled = false;

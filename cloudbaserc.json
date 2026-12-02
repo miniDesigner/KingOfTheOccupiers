@@ -1,37 +1,37 @@
 {
   "version": "2.0",
-  "envId": "minigame-prod-d5g02fq8e40658692",
+  "envId": "cloud1-d2gaze6uy943b06ab",
   "functionRoot": "./cloudfunctions",
   "functions": [
     {
       "name": "login",
       "timeout": 5,
-      "runtime": "Nodejs16.13"
+      "runtime": "Nodejs20.19"
     },
     {
       "name": "getProfile",
       "timeout": 5,
-      "runtime": "Nodejs16.13"
+      "runtime": "Nodejs20.19"
     },
     {
       "name": "putProfile",
       "timeout": 5,
-      "runtime": "Nodejs16.13"
+      "runtime": "Nodejs20.19"
     },
     {
       "name": "settle",
       "timeout": 5,
-      "runtime": "Nodejs16.13"
+      "runtime": "Nodejs20.19"
     },
     {
       "name": "gmDispatcher",
       "timeout": 60,
-      "runtime": "Nodejs16.13"
+      "runtime": "Nodejs20.19"
     },
     {
       "name": "initCollections",
       "timeout": 10,
-      "runtime": "Nodejs16.13"
+      "runtime": "Nodejs20.19"
     }
   ],
   "ai": {
