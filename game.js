@@ -18,6 +18,7 @@ import { ArtSystem } from './src/system/ArtSystem.js';
 import ShareSystem from './src/meta/ShareSystem.js';
 import { normalizeSafeAreaUnit } from './src/system/SafeArea.js';
 import tracker from './src/net/PlatformTracker.js';
+import { CloudClient } from './src/net/CloudClient.js';
 
 // ============ 1. Canvas + 屏幕信息 ============
 const canvas = wx.createCanvas();
@@ -176,6 +177,13 @@ function bootstrap() {
         }
       }
     });
+  }
+
+  // ---- 切后台/锁屏时冲刷待推送的云存档 ----
+  // 存档走 800ms 防抖；玩家可能在防抖窗口内直接杀进程或清本地数据。
+  // 收到 onHide 立即发一次；仅微信云同步开启时注册，浏览器/Node 不受影响。
+  if (globalThis.TK_CLOUD_ENABLED && typeof wx.onHide === 'function') {
+    wx.onHide(() => { CloudClient.flushPush(); });
   }
 
   return game;
