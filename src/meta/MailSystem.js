@@ -188,6 +188,34 @@ export function claimAll(profile = ProfileManager.get()) {
   return { ok: count > 0, count, rewards: merged };
 }
 
+/**
+ * 删除已读邮件（保护未领附件）。
+ * 只删 read===true 且（已领取或无有效奖励）的邮件；
+ * 已读但未领附件的邮件保留，避免一键清掉玩家奖励。
+ * @returns {object} { ok:boolean, count:number, kept:number } kept=因未领附件而保留的已读数
+ */
+export function deleteRead(profile = ProfileManager.get()) {
+  const mails = ensureArray(profile);
+  const hasClaimableReward = (m) => !m.claimed && m.rewards
+    && Object.entries(m.rewards).some(([, amount]) => amount > 0);
+  const keep = [];
+  let count = 0;
+  let kept = 0;
+  for (const mail of mails) {
+    if (mail && mail.read && !hasClaimableReward(mail)) {
+      count++;
+      continue;
+    }
+    if (mail && mail.read) kept++;
+    keep.push(mail);
+  }
+  if (count > 0) {
+    profile.mails = keep;
+    ProfileManager.save();
+  }
+  return { ok: count > 0, count, kept };
+}
+
 export default {
   todayKey,
   SYSTEM_MAILS,
@@ -200,4 +228,5 @@ export default {
   markRead,
   claimMail,
   claimAll,
+  deleteRead,
 };

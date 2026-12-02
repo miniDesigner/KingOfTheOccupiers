@@ -167,5 +167,22 @@ console.log('=== 测试8: 一键领取（批量结算 + 幂等） ===');
   assert(profile.gold === before.gold + expect.gold, '重复一键领取不重复发币');
 }
 
+console.log('=== 测试9: 删除已读（保护未领附件） ===');
+{
+  profile.mails = [
+    { id: 'x1', title: '已读已领', date: '2026-12-01', body: ['x'], rewards: { gold: 1 }, claimed: true, read: true },
+    { id: 'x2', title: '已读无附件', date: '2026-12-01', body: ['x'], rewards: {}, claimed: false, read: true },
+    { id: 'x3', title: '已读未领', date: '2026-12-01', body: ['x'], rewards: { gold: 99 }, claimed: false, read: true },
+    { id: 'x4', title: '未读', date: '2026-12-01', body: ['x'], rewards: {}, claimed: false, read: false },
+  ];
+  const res = MailSystem.deleteRead(profile);
+  assert(res.ok === true && res.count === 2, `删除 ${res.count} 封可删已读`);
+  assert(res.kept === 1, '1 封已读因未领附件被保留');
+  assert(profile.mails.length === 2 && profile.mails.every((m) => ['x3', 'x4'].includes(m.id)),
+    '仅保留未领附件与未读邮件');
+  const again = MailSystem.deleteRead(profile);
+  assert(again.ok === false && again.count === 0, '重复删除返回无可删');
+}
+
 console.log(`\n结果: ${passed} 通过, ${failed} 失败`);
 process.exit(failed > 0 ? 1 : 0);

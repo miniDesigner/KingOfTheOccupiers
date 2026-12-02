@@ -45,7 +45,7 @@ import { syncRaces, RACES } from '../data/races.js';
 import ConfigLoader from '../data/ConfigLoader.js';
 import { pixelToHex, hexToPixel } from '../world/HexMath.js';
 import { setBattleRng, createRng } from '../utils/rng.js';
-import { rowItemWidth, rowStartX, techNodeWidth, techTabWidth, TECH_NODE_H, ladderBarWidth, LAYOUT_DESIGN_MAX, LAYOUT_MIN, lobbyFuncBtnRect as layoutFuncBtnRect, lobbyFuncBottom, lobbyPlayerCardRect as layoutPlayerCardRect, lobbySeasonTop, lobbySeasonCombo as layoutSeasonCombo, lobbyDeployCardY as layoutDeployCardY, lobbyDeployLabelY as layoutDeployLabelY, settingsSplitRect, ANNOUNCE_UI, announcePanelLayout, announceCloseLayout, MAIL_UI, mailPanelLayout, mailCloseLayout, mailClipLayout, mailRowLayout, mailClaimLayout, mailClaimAllLayout, mailMaxScroll } from '../system/Layout.js';
+import { rowItemWidth, rowStartX, techNodeWidth, techTabWidth, TECH_NODE_H, ladderBarWidth, LAYOUT_DESIGN_MAX, LAYOUT_MIN, lobbyFuncBtnRect as layoutFuncBtnRect, lobbyFuncBottom, lobbyPlayerCardRect as layoutPlayerCardRect, lobbySeasonTop, lobbySeasonCombo as layoutSeasonCombo, lobbyDeployCardY as layoutDeployCardY, lobbyDeployLabelY as layoutDeployLabelY, settingsSplitRect, ANNOUNCE_UI, announcePanelLayout, announceCloseLayout, MAIL_UI, mailPanelLayout, mailCloseLayout, mailClipLayout, mailRowLayout, mailClaimLayout, mailClaimAllLayout, mailDeleteReadLayout, mailMaxScroll } from '../system/Layout.js';
 
 // 局外养成系统
 import ProfileManager from '../meta/ProfileManager.js';
@@ -986,6 +986,7 @@ export class Game {
   static mailRowRect(i, scrollY, screenW, screenH) { return mailRowLayout(i, scrollY, screenW, screenH); }
   static mailClaimRect(i, scrollY, screenW, screenH) { return mailClaimLayout(i, scrollY, screenW, screenH); }
   static mailClaimAllRect(screenW, screenH) { return mailClaimAllLayout(screenW, screenH); }
+  static mailDeleteReadRect(screenW, screenH) { return mailDeleteReadLayout(screenW, screenH); }
   static mailMaxScroll(count, screenW, screenH) { return mailMaxScroll(count, screenW, screenH); }
 
   // === 账号面板布局常量（_handleAccountTap 与 RenderSystem._drawAccountOverlay 同源使用） ===
@@ -1820,6 +1821,22 @@ export class Game {
         this.audioManager.playButtonClick();
       } else {
         this.showToast('暂无可领取的附件', 1.5);
+      }
+      return;
+    }
+
+    // 删除已读：仅删已读且无待领附件，避免误删奖励
+    if (hit(Game.mailDeleteReadRect(w, h))) {
+      const res = MailSystem.deleteRead(profile);
+      if (res.ok) {
+        const left = MailSystem.getMails(profile);
+        this._mailScroll = Math.min(Game.mailMaxScroll(left.length, w, h), this._mailScroll || 0);
+        this.showToast(res.kept > 0
+          ? `✕ 已删除 ${res.count} 封已读（保留 ${res.kept} 封未领附件）`
+          : `✕ 已删除 ${res.count} 封已读`, 2.4);
+        this.audioManager.playButtonClick();
+      } else {
+        this.showToast('暂无可删除的已读邮件', 1.5);
       }
       return;
     }

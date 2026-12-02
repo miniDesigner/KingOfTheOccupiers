@@ -227,11 +227,13 @@ y=h-16   └──────────────────────�
 | 卡片标题行 | 卡片顶 +19，13px 粗体 | 未读圆点 + 标题；日期缩为 MM-DD 右对齐 |
 | 卡片摘要行 | 卡片顶 +42，12px 正文色 | 右边界避开领取按钮，防文字压按钮 |
 | 领取按钮 | 62×28，卡片右下 | 金色主行动 / 已领取弱化态 |
-| 一键领取 | 180×30，面板底居中 | "⚡ 一键领取（N）" 批量结算；无可领时弱化显示"✓ 已全部领取"，布局不跳 |
+| 底部双按钮 | 各 145×30，面板底并排，间距 10 | 左「⚡ 一键领取（N）」主行动金色，右「✕ 删除已读（N）」次要行动；无可操作项时弱化但保持占位，布局不跳 |
 
 **空态**：图标 + "暂无邮件" + 副说明"活动奖励与系统通知会送达这里"，避免纯文字悬在空白面板中央。
 
-**单一真相源**：几何在 `Layout.js` 的 `MAIL_UI` / `mailPanelLayout` / `mailRowLayout` / `mailClaimLayout` / `mailClaimAllLayout` / `mailMaxScroll`，`Game._handleMailTap` 与 `RenderSystem._drawMailOverlay` 共用（RenderSystem 不 import Game，共享几何必须下沉到 Layout.js）。批量领取复用 `MailSystem.claimAll()` 的逐封结算口径，不重复实现货币发放。
+**删除口径**：只删除「已读且（已领或无附件）」的邮件；已读但未领附件的邮件保留，避免一键清掉玩家奖励（删除后 toast 会提示保留数量）。批量领取复用 `MailSystem.claimAll()`、删除复用 `MailSystem.deleteRead()`，均不重复实现货币发放。
+
+**单一真相源**：几何在 `Layout.js` 的 `MAIL_UI` / `mailPanelLayout` / `mailRowLayout` / `mailClaimLayout` / `mailClaimAllLayout` / `mailDeleteReadLayout` / `mailMaxScroll`，`Game._handleMailTap` 与 `RenderSystem._drawMailOverlay` 共用（RenderSystem 不 import Game，共享几何必须下沉到 Layout.js）。
 
 ---
 
@@ -254,3 +256,4 @@ y=h-16   └──────────────────────�
 | 2026-12-02 | 新增公告/邮箱系统；设置第 3 行公告/邮箱并排半宽；公告/邮箱布局优化（三级字号层级、8px 网格、日期防截断、正文避按钮、空态引导）；新增 5.13/5.14 栅格小节与实拍截图；回归基线更新 145/145 |
 | 2026-12-02 | 修复公告长文本横向越出面板：改为共享宽度估算折行（断点优先箭头/标点、续行全角空格缩进），面板高度按折行行数自适应，渲染与命中共源；更新 5.13 说明与实拍截图；回归 145/145 |
 | 2026-12-02 | 邮箱去掉上页/下页按钮改连续滚动（触摸拖动 + 滚轮，右侧滚动条，末行贴底 clamp）；新增面板底部一键领取按钮（`MailSystem.claimAll()` 批量结算）；几何下沉 Layout.js；更新 5.14 说明与实拍截图；回归 145/145 |
+| 2026-12-02 | 邮箱底部改为「一键领取 + 删除已读」等宽并排双按钮；`MailSystem.deleteRead()` 只删已读且无待领附件，保护未领奖励；更新 5.14 口径与实拍；回归 145/145 |

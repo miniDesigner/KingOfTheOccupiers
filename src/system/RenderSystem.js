@@ -23,7 +23,7 @@ import { drawArtLayer, BATTLE_TONE_BY_LAYOUT, BG_BY_SCREEN, TERRITORY_EDGE,
   pick_unitDetail, pick_buildingDetail,
   pick_tutorialDots, pick_btnHover,
   iconKey, ICON_NAMES } from './ArtLayer.js';
-import { rowItemWidth, rowStartX, adaptiveFontSize, techNodeWidth, techTabWidth, TECH_NODE_H, TECH_NODE_PAD, ladderBarWidth, resourceBarLayout, LAYOUT_DESIGN_MAX, LAYOUT_MIN, DEPLOY_UNIT_SLOT_H, lobbyDeployCardH, lobbyFuncBtnRect, lobbyPlayerCardRect, lobbySeasonCombo, lobbyDeployCardY, lobbyDeployLabelY, settingsSplitRect, ANNOUNCE_UI, announcePanelLayout, announceCloseLayout, MAIL_UI, mailPanelLayout, mailClipLayout, mailRowLayout, mailClaimLayout, mailClaimAllLayout, mailScrollBarLayout, mailMaxScroll } from './Layout.js';
+import { rowItemWidth, rowStartX, adaptiveFontSize, techNodeWidth, techTabWidth, TECH_NODE_H, TECH_NODE_PAD, ladderBarWidth, resourceBarLayout, LAYOUT_DESIGN_MAX, LAYOUT_MIN, DEPLOY_UNIT_SLOT_H, lobbyDeployCardH, lobbyFuncBtnRect, lobbyPlayerCardRect, lobbySeasonCombo, lobbyDeployCardY, lobbyDeployLabelY, settingsSplitRect, ANNOUNCE_UI, announcePanelLayout, announceCloseLayout, MAIL_UI, mailPanelLayout, mailClipLayout, mailRowLayout, mailClaimLayout, mailClaimAllLayout, mailDeleteReadLayout, mailScrollBarLayout, mailMaxScroll } from './Layout.js';
 // 安全区常量的单一真相源在 SafeArea.js，这里 re-export 保持既有引用兼容
 export { SAFE_AREA_MAX } from './SafeArea.js';
 
@@ -7597,9 +7597,13 @@ export class RenderSystem {
       ctx.fillRect(sb.thumb.x, sb.thumb.y, sb.thumb.w, sb.thumb.h);
     }
 
-    // 一键领取：批量结算所有未领附件（无可领时弱化但仍占位，保持布局稳定）
+    // 底部双按钮：一键领取（主行动，左半）+ 删除已读（次要行动，右半），等宽并排
     const claimable = mails.filter((m) => m && !m.claimed && m.rewards && Object.keys(m.rewards).length > 0).length;
+    const deletable = mails.filter((m) => m && m.read && !(m.rewards
+      && Object.entries(m.rewards).some(([, a]) => a > 0) && !m.claimed)).length;
     const allBtn = mailClaimAllLayout(w, h);
+    const delBtn = mailDeleteReadLayout(w, h);
+
     this._cardBg(allBtn, {
       r: 8,
       tint: claimable > 0 ? UI_THEME.gold : 'rgba(40,64,102,0.5)',
@@ -7607,11 +7611,20 @@ export class RenderSystem {
       border: claimable > 0 ? UI_THEME.goldDeep : NIGHT.borderDim,
       flat: true,
     });
-    ctx.fillStyle = claimable > 0 ? UI_THEME.ink : NIGHT.hint;
+    this._cardBg(delBtn, {
+      r: 8,
+      tintGradient: NIGHT.cardSoft, tint: NIGHT.solid,
+      border: deletable > 0 ? NIGHT.border : NIGHT.borderDim,
+      flat: true,
+    });
     ctx.font = 'bold 12px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(claimable > 0 ? `⚡ 一键领取（${claimable}）` : '✓ 已全部领取',
+    ctx.fillStyle = claimable > 0 ? UI_THEME.ink : NIGHT.hint;
+    ctx.fillText(this._clipTextByWidth(claimable > 0 ? `⚡ 一键领取（${claimable}）` : '✓ 已全部领取', allBtn.w - 12),
       allBtn.x + allBtn.w / 2, allBtn.y + allBtn.h / 2 + 1);
+    ctx.fillStyle = deletable > 0 ? NIGHT.title : NIGHT.hint;
+    ctx.fillText(this._clipTextByWidth(deletable > 0 ? `✕ 删除已读（${deletable}）` : '✓ 无已读邮件', delBtn.w - 12),
+      delBtn.x + delBtn.w / 2, delBtn.y + delBtn.h / 2 + 1);
   }
 
   /**

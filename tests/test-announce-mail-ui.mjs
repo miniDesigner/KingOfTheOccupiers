@@ -168,6 +168,26 @@ console.log('=== 测试5b: 一键领取（批量结算 + 不重复） ===');
   assert(profile.gold === goldAfter, '重复点击一键领取不重复发币');
 }
 
+console.log('=== 测试5d: 删除已读（并排按钮 + 保护未领附件） ===');
+{
+  const profile = ProfileManager.get();
+  profile.mails = [
+    { id: 'd1', title: '已读已领', date: '2026-12-01', body: ['x'], rewards: { gold: 1 }, claimed: true, read: true },
+    { id: 'd2', title: '已读未领', date: '2026-12-01', body: ['x'], rewards: { gold: 99 }, claimed: false, read: true },
+    { id: 'd3', title: '未读', date: '2026-12-01', body: ['x'], rewards: {}, claimed: false, read: false },
+  ];
+  game.screenState = 'lobby';
+  game._settingsOpen = true; game._mailOpen = true; game._announceOpen = false;
+  const all = Game.mailClaimAllRect(w, h);
+  const del = Game.mailDeleteReadRect(w, h);
+  assert(all.x + all.w < del.x, '一键领取在左、删除已读在右，不重叠');
+  assert(Math.abs(all.w - del.w) < 1 && all.y === del.y, '两个按钮等宽同高并排');
+  game.handleScreenClick(del.x + del.w / 2, del.y + del.h / 2);
+  assert(!profile.mails.some((m) => m.id === 'd1'), '已读且已领的邮件被删除');
+  assert(profile.mails.some((m) => m.id === 'd2'), '已读但未领附件的邮件保留（不吞奖励）');
+  assert(profile.mails.some((m) => m.id === 'd3'), '未读邮件保留');
+}
+
 console.log('=== 测试5c: 邮箱关闭 ===');
 {
   const cb = Game.mailCloseRect(w, h);

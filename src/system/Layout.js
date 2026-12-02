@@ -428,7 +428,7 @@ export const MAIL_UI = {
   panelW: 320, panelH: 420,
   rowH: 66, rowGap: 8, visibleRows: 4, listTop: 56,
   btnW: 62, btnH: 28, closeSize: 30,
-  claimAllW: 180, claimAllH: 30, claimAllBottom: 12,
+  actionH: 30, actionBottom: 12, actionGap: 10,
   scrollBarW: 3,
 };
 
@@ -481,15 +481,26 @@ export function mailClaimLayout(index, scrollY, screenW, screenH) {
   return { x: r.x + r.w - L.btnW - 10, y: r.y + r.h - L.btnH - 8, w: L.btnW, h: L.btnH };
 }
 
-/** 一键领取按钮矩形（面板底部居中） */
-export function mailClaimAllLayout(screenW, screenH) {
+/** 面板底部动作行：一键领取（左半）+ 删除已读（右半），等宽并排 */
+function mailActionRow(screenW, screenH) {
   const L = MAIL_UI;
   const p = mailPanelLayout(screenW, screenH);
   return {
-    x: p.x + (p.w - L.claimAllW) / 2,
-    y: p.y + p.h - L.claimAllH - L.claimAllBottom,
-    w: L.claimAllW, h: L.claimAllH,
+    x: p.x + 10,
+    y: p.y + p.h - L.actionH - L.actionBottom,
+    w: p.w - 20,
+    h: L.actionH,
   };
+}
+
+/** 一键领取按钮矩形（底部左半） */
+export function mailClaimAllLayout(screenW, screenH) {
+  return settingsSplitRect(mailActionRow(screenW, screenH), 'left', MAIL_UI.actionGap);
+}
+
+/** 删除已读按钮矩形（底部右半） */
+export function mailDeleteReadLayout(screenW, screenH) {
+  return settingsSplitRect(mailActionRow(screenW, screenH), 'right', MAIL_UI.actionGap);
 }
 
 /** 列表最大滚动像素：最后一张卡片贴可视区底即停 */
