@@ -3011,12 +3011,10 @@ export class Game {
     //    必须先于 ProfileManager.load（其存储 key 依赖当前账号 id）和 SessionManager.init（uid 来自账号元数据）。
     AccountManager.init();
 
-    // 4.0 运营埋点：绑定稳定 uid 作为 player_id，并把入口暂存的 app_launch/login/register 一次性发出。
-    //     云端登录后 uid 会被替换为 accountId（acc_+openid），此处取到的是当时的最新值。
-    //     随后启动心跳（每 5 分钟）驱动看板「实时在线/峰值」；仅在真微信+启用时生效。
+    // 4.0 运营埋点初始化：player_id 绑定推迟到云端同步之后（见 4.3），
+    //     以确保用稳定的 accountId 而非本地游客 uid 上报，避免换设备断档。
+    //     入口暂存的 app_launch/login/register 事件会在此后统一 flush。
     //     埋点模块在 Node 测试/浏览器预览下自动 noop，不影响任何测试契约。
-    tracker.setPlayerId(AccountManager.getUID());
-    tracker.startHeartbeat();
 
     // 4.1 加载当前账号的玩家存档（key 已按当前账号命名空间）
     ProfileManager.load();
@@ -3036,19 +3034,27 @@ export class Game {
     this.sessionManager = new SessionManager();
     await this.sessionManager.init();
 
-    // 4.3 云同步（可选，默认关闭）：由 globalThis.TK_CLOUD_ENABLED 注入开启
-    //     开启后：登录找回账号 → 拉云端档覆盖本地（云端为真相）；云端无档则推本地备份。
+    // 4.3 云同步（微信环境开启，由 game.js 的 TK_CLOUD_ENABLED 注入）：
+    //     登录找回账号 → 拉云端档覆盖本地（云端为真相）；云端无档则推本地备份。
+    //     await 完成再绑定埋点 player_id，确保上报的是云端稳定 accountId。
     if (typeof globalThis !== 'undefined' && globalThis.TK_CLOUD_ENABLED) {
       ProfileManager.enableCloud(globalThis.TK_CLOUD_BASE || undefined);
-      ProfileManager.syncFromCloud()
-        .then(r => {
-          if (r && r.source === 'cloud') {
-            this.syncProfile();
-            console.log('[Cloud] 已从云端恢复存档');
-          }
-        })
-        .catch(e => console.warn('[Cloud] 初始同步失败', e));
+      try {
+        const syncResult = await ProfileManager.syncFromCloud();
+        if (syncResult && syncResult.source === 'cloud') {
+          this.syncProfile();
+          console.log('[Cloud] 已从云端恢复存档');
+        }
+      } catch (e) {
+        console.warn('[Cloud] 初始同步失败', e);
+      }
     }
+
+    // 4.3.1 运营埋点：用最终稳定 uid（云端账号为 accountId，本地为游客 uid）绑定 player_id，
+    //       并把入口暂存的 app_launch/login/register 一次性发出；随后启动心跳。
+    //       必须在 4.3 云同步之后，否则玩家身份切换会让历史埋点归因错位。
+    tracker.setPlayerId(AccountManager.getUID());
+    tracker.startHeartbeat();
 
     // 4.1 恢复音频设置（音效/背景音乐/震动开关，设置窗口保存）
     const savedSettings = ProfileManager.get().settings;

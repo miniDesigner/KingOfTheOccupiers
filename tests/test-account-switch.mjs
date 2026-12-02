@@ -192,6 +192,7 @@ console.log('\n=== bindCloudIdentity 云端权威身份 ===');
   setBrowserEnv();
   AccountManager.init(); // default
   const def = AccountManager.getCurrent();
+  const preBindUid = def.uid; // 绑定前的游客 uid，应保留为 legacyUid
 
   // 绑定云端身份：accountId 作为稳定 uid，nickname 以云端为准
   const bound = AccountManager.bindCloudIdentity({
@@ -202,6 +203,7 @@ console.log('\n=== bindCloudIdentity 云端权威身份 ===');
   eq(bound.uid, 'acc_oZIsFxv18lE7eSCsBkzWfKVYMWOk', '绑定后 uid 规范化为 accountId（忽略脏 uid）');
   eq(bound.nickname, '领主_484d', '绑定后 nickname 以云端为准');
   eq(AccountManager.getUID(), 'acc_oZIsFxv18lE7eSCsBkzWfKVYMWOk', 'getUID 返回稳定 accountId');
+  eq(bound.legacyUid, preBindUid, '首次云端绑定保留原 uid 为 legacyUid（埋点过渡对照）');
 
   // 幂等：重复绑定不产生脏变化
   AccountManager.bindCloudIdentity({ accountId: 'acc_oZIsFxv18lE7eSCsBkzWfKVYMWOk', nickname: '领主_484d' });

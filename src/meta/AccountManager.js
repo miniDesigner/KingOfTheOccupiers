@@ -161,6 +161,11 @@ export class AccountManager {
     const cloudUid = identity.accountId || identity.uid;
     let changed = false;
     if (cloudUid && AccountManager._current.uid !== cloudUid) {
+      // 保留首次云端绑定前的游客 uid 作为 legacyUid：埋点 player_id 过渡期可对照历史 DAU/留存，
+      // 避免 uid 切换当天把老玩家算成新增。只在首次绑定时写入，后续绑定不覆盖。
+      if (!AccountManager._current.legacyUid) {
+        AccountManager._current.legacyUid = AccountManager._current.uid;
+      }
       AccountManager._current.uid = cloudUid;
       changed = true;
     }
@@ -171,7 +176,11 @@ export class AccountManager {
     if (changed) {
       // 同步回账号列表缓存 + 落盘
       const item = AccountManager._store.list.find(a => a.id === AccountManager._current.id);
-      if (item) { item.uid = AccountManager._current.uid; item.nickname = AccountManager._current.nickname; }
+      if (item) {
+        item.uid = AccountManager._current.uid;
+        item.nickname = AccountManager._current.nickname;
+        if (AccountManager._current.legacyUid) item.legacyUid = AccountManager._current.legacyUid;
+      }
       AccountManager._write(ACCOUNTS_KEY, AccountManager._store);
     }
     return AccountManager._current;

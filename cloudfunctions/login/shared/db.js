@@ -43,19 +43,38 @@ function computeRedundantColumns(data, powerOverride) {
   return cols;
 }
 
+// ==================== 集合容错 ====================
+// 微信云开发首次调用时集合可能尚未建立：where().get() 会抛 -502005 collection not exists，
+// 而 add() 会自动建集合。这里对「查询」统一吞掉该错误返回空，让 login 首次可自动建 accounts。
+function isCollectionMissing(err) {
+  const msg = String((err && (err.errMsg || err.message)) || err || '');
+  return /collection not exists|collection.*not.*exist|集合不存在|502005/i.test(msg);
+}
+
+/** 安全查询：集合不存在时返回 []，其余错误照抛 */
+async function safeGet(collectionName, where, limit = 1) {
+  try {
+    const res = await db.collection(collectionName).where(where).limit(limit).get();
+    return res.data || [];
+  } catch (e) {
+    if (isCollectionMissing(e)) return [];
+    throw e;
+  }
+}
+
 // ==================== accounts ====================
 
 /** 按 openid 查账号 */
 async function getAccountByOpenid(openid) {
   if (!openid) return null;
-  const res = await db.collection(COLLECTIONS.accounts).where({ openid }).limit(1).get();
-  return res.data[0] || null;
+  const rows = await safeGet(COLLECTIONS.accounts, { openid });
+  return rows[0] || null;
 }
 
 /** 按 account_id 查账号 */
 async function getAccountById(id) {
-  const res = await db.collection(COLLECTIONS.accounts).where({ accountId: id }).limit(1).get();
-  return res.data[0] || null;
+  const rows = await safeGet(COLLECTIONS.accounts, { accountId: id });
+  return rows[0] || null;
 }
 
 /** 创建账号（openid 唯一，accountId 业务主键） */
@@ -97,8 +116,8 @@ async function syncRedundantColumns(accountId, data, powerOverride) {
 
 /** 读存档（返回 { version, data } 或 null） */
 async function getProfile(accountId) {
-  const res = await db.collection(COLLECTIONS.profiles).where({ accountId }).limit(1).get();
-  const row = res.data[0];
+  const rows = await safeGet(COLLECTIONS.profiles, { accountId });
+  const row = rows[0];
   if (!row) return null;
   return { version: row.version, data: row.data, updatedAt: row.updatedAt };
 }

@@ -80,20 +80,14 @@ canvas.width = screenWidth * pixelRatio;
 canvas.height = screenHeight * pixelRatio;
 ctx.scale(pixelRatio, pixelRatio);
 
-// ============ 1.5 云开发初始化（原型阶段：默认关闭） ============
-// 《占地之王》原型阶段走纯本地存档，不接云开发。
-// 保留此段代码供后续启用：玩法定型后创建新云环境，替换 env 并解开注释即可。
+// ============ 1.5 云开发初始化（2026-12-02 起：微信环境开启） ============
+// 游戏存档云环境 cloud1-d2gaze6uy943b06ab（微信开发者工具云开发控制台创建，自带文档库）。
+// 实际 wx.cloud.init 由 CloudClient._ensureCloudInit() 懒执行（env 见 src/net/CloudClient.js:21），
+// 这里只负责开关：真微信环境开启云同步，浏览器预览 / Node 测试保持关闭（保持本地存档 + 测试契约）。
 // 历史环境 ID（原占城先锋项目，勿复用，避免数据混淆）：minigame-prod-d5g02fq8e40658692
-//
-// if (typeof wx.cloud === 'object' && typeof wx.cloud.init === 'function') {
-//   try {
-//     wx.cloud.init({ env: '<新云环境ID>', traceUser: true });
-//     globalThis.TK_CLOUD_ENABLED = true;
-//   } catch (e) {
-//     console.warn('[boot] wx.cloud.init failed:', e && e.message || e);
-//   }
-// }
-globalThis.TK_CLOUD_ENABLED = false;
+const _isWxBoot = typeof wx !== 'undefined' && typeof wx.cloud === 'object'
+  && typeof wx.cloud.callFunction === 'function' && typeof wx.cloud.init === 'function';
+globalThis.TK_CLOUD_ENABLED = _isWxBoot;
 
 // ============ 2. 分包下载进度页（只用主包资源） ============
 // boot/loading.jpg 是 assets/bg/loading_art.jpg 的同图副本，尺寸 <350KB 留在主包。
