@@ -2,6 +2,7 @@
  * 平台 GM 指令对接契约测试
  *
  * 指令 code/fields 对齐 2026-12-02 平台线上 capabilities 实测：mail / grant / ban。
+ * v3.10 增补：config:* 配置类 action、code 规范、fields/options 校验、appSecret 不下发。
  * 覆盖：开关与风险分级 / playerIds 解析 / 校验拦截 / 存档作用 / 批量与幂等 / ack。
  * 不访问平台、不加载 wx-server-sdk。
  */
@@ -33,11 +34,49 @@ const GRANT = {
   },
 };
 
-test('配置：GM 开放接口端点/appKey 与平台 v3.9.1 对齐', () => {
+test('配置：GM 开放接口端点/appKey 与平台 v3.10 对齐', () => {
   assert.match(cfg.GM_OPEN_URL, /\/api\/gm\/open$/);
+  assert.match(cfg.GM_OPEN_URL, /\.service\.tcloudbase\.com/, 'v3.10 新域名');
   assert.equal(cfg.APP_KEY, 'app_kotc_613f11');
   assert.equal(cfg.EXECUTIONS_COLLECTION, 'gm_executions');
   assert.deepEqual(Object.keys(cfg.COMMANDS).sort(), ['ban', 'grant', 'mail']);
+});
+
+// === v3.10：GM 指令配置权下放 ===
+test('v3.10：8 个 action 分层，config:* 需 appSecret 且无默认值', () => {
+  assert.deepEqual(cfg.READ_ACTIONS, ['ping', 'capabilities', 'pull', 'ack']);
+  assert.deepEqual(cfg.CONFIG_ACTIONS, ['config:list', 'config:save', 'config:delete', 'config:sync']);
+  assert.equal(cfg.READ_ACTIONS.length + cfg.CONFIG_ACTIONS.length, 8, '线上 ping.actions=8');
+  for (const a of cfg.CONFIG_ACTIONS) assert.equal(cfg.isConfigAction(a), true);
+  for (const a of cfg.READ_ACTIONS) assert.equal(cfg.isConfigAction(a), false);
+  assert.equal(cfg.APP_SECRET, '', 'appSecret 不得硬编码，仅环境变量读取');
+});
+
+test('v3.10：指令定义校验——code 规范 / fields 类型 / options', () => {
+  assert.equal(cfg.validateCommandDefinitions([{ code: 'reset_daily', name: '重置每日', fields: [] }]).ok, true);
+  assert.match(cfg.validateCommandDefinitions([{ code: 'Bad-Code', name: 'x' }]).errors.join(), /code invalid/);
+  assert.match(cfg.validateCommandDefinitions([{ code: 'ok_code' }]).errors.join(), /name required/);
+  assert.match(cfg.validateCommandDefinitions([
+    { code: 'a_code', name: 'x', fields: [{ key: 'k', type: 'select' }] },
+  ]).errors.join(), /options required/);
+  assert.match(cfg.validateCommandDefinitions([
+    { code: 'a_code', name: 'x', fields: [{ key: 'k', type: 'switch' }] },
+  ]).errors.join(), /type invalid/);
+  assert.match(cfg.validateCommandDefinitions([
+    { code: 'dup', name: 'x' }, { code: 'dup', name: 'y' },
+  ]).errors.join(), /duplicate/);
+  assert.equal(cfg.validateCommandDefinitions([
+    { code: 'with_options', name: 'x', fields: [{
+      key: 'scope', type: 'checkbox',
+      options: [{ label: '广告', value: 'ad' }, { label: '商店', value: 'shop' }],
+    }] },
+  ]).ok, true);
+});
+
+test('v3.10：field 类型白名单覆盖 text/number/date/textarea/select/radio/checkbox', () => {
+  assert.deepEqual(cfg.FIELD_TYPES, ['text', 'number', 'date', 'textarea', 'select', 'radio', 'checkbox']);
+  assert.deepEqual(cfg.OPTION_FIELD_TYPES, ['select', 'radio', 'checkbox']);
+  assert.match(cfg.COMMAND_CODE_RE.source, /a-z/);
 });
 
 test('指令注册表与平台 capabilities 实测字段一致', () => {

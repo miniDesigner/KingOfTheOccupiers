@@ -1,19 +1,20 @@
 /**
  * 云函数 gmDispatcher — 小程序数据管理平台 GM 指令对接（服务端）
  *
- * 协议：项目资产《小程序接入数据平台说明》v3.9.1 §3.6
- *   POST /api/gm/open  action = ping | capabilities | pull | ack，appKey 鉴权。
+ * 协议：项目资产《小程序接入数据平台说明》v3.10 §3.6（2026-12-02）
+ *   POST https://mini-management-d0flwzdnf201202a.service.tcloudbase.com/api/gm/open
+ *   读取/执行（appKey）：ping / capabilities / pull / ack
+ *   配置（appKey + appSecret）：config:list / config:save / config:delete / config:sync
  *
  * 入参 event.action：
- *   ping          鉴权探测（返回 tenantId / actions）
- *   capabilities  拉取本小程序已登记的 GM 指令与 fields
- *   pull          只拉取待执行单，不执行（排障用）
- *   dispatch      拉取 → 按 requestId 幂等执行 → 逐条 ack（主流程，建议定时触发）
- *   status        查询本地执行记录（排障用）
+ *   ping / capabilities / pull / dispatch / status   （同旧版）
+ *   config:list / config:save / config:delete / config:sync  （v3.10 新增，指令配置权）
  *
  * 安全：
- *   - appKey 仅服务端使用（环境变量 TK_GM_APPKEY 优先），不下发客户端
- *   - dispatch 仅允许定时触发（无 OPENID）或 TK_GM_ADMIN_OPENIDS 白名单 openid
+ *   - appKey/appSecret 仅服务端环境变量读取，不下发客户端；appSecret 无默认值
+ *   - config:* 属高危写操作：仅 TK_GM_ADMIN_OPENIDS 白名单 openid 可调用（禁止定时触发）
+ *   - dispatch 仅允许定时触发（无 OPENID）或管理员白名单 openid
+ *   - 配置变更写 gm_execution_audit 留痕（action=config:*，不落玩家数据）
  *   - 高危指令默认 enabled=false，双人复核 + 工单号校验在 shared/gm-core.js
  *   - 每条指令执行前写 gm_executions(processing)，按 requestId 去重，防重复发放
  */
@@ -28,7 +29,7 @@ const core = require('./shared/gm-core.js');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
 
-/** 调用平台 /api/gm/open（Node 16 无全局 fetch，用 https） */
+/** 调用平台 /api/gm/open（Node 16 无全局 fetch，用 https）；config:* 自动带 appSecret */
 function callPlatform(action, payload = {}) {
   return new Promise((resolve, reject) => {
     let url;
@@ -38,7 +39,17 @@ function callPlatform(action, payload = {}) {
       reject(new Error('invalid GM_OPEN_URL'));
       return;
     }
-    const body = JSON.stringify({ action, appKey: cfg.APP_KEY, ...payload });
+    const isConfig = cfg.isConfigAction(action);
+    if (isConfig && !cfg.APP_SECRET) {
+      reject(new Error('appSecret missing: set TK_GM_APP_SECRET (v3.10 config actions require dual credentials)'));
+      return;
+    }
+    const body = JSON.stringify({
+      action,
+      appKey: cfg.APP_KEY,
+      ...(isConfig ? { appSecret: cfg.APP_SECRET } : {}),
+      ...payload,
+    });
     const req = https.request({
       hostname: url.hostname,
       port: url.port || 443,
@@ -162,6 +173,24 @@ exports.main = async (event = {}) => {
   if (action === 'dispatch' && !isTimer && !isAdmin) {
     return { ok: false, error: 'forbidden: dispatch requires timer or admin openid', statusCode: 403 };
   }
+  // v3.10：配置类为高危写操作，禁止定时触发（无主体）与非白名单 openid
+  if (cfg.isConfigAction(action) && !isAdmin) {
+    return { ok: false, error: 'forbidden: config actions require admin openid (no timer)', statusCode: 403 };
+  }
+
+  /** 配置变更审计留痕（不写玩家数据） */
+  const auditConfigChange = async (act, params) => {
+    await db.collection(cfg.AUDIT_COLLECTION).add({
+      data: {
+        requestId: `cfg_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+        cmd: act,
+        operator: OPENID || '',
+        params,
+        createdAt: Date.now(),
+        kind: 'config',
+      },
+    });
+  };
 
   try {
     if (action === 'ping') {
@@ -174,7 +203,21 @@ exports.main = async (event = {}) => {
       return {
         ok: true,
         action,
-        commands: remote,
+        commands: remote.map((c) => ({
+          code: c.code,
+          name: c.name,
+          description: c.description || '',
+          perm: c.perm || '',
+          source: c.source || 'platform',
+          fields: Array.isArray(c.fields) ? c.fields.map((f) => ({
+            key: f.key,
+            type: f.type,
+            label: f.label || '',
+            required: !!f.required,
+            default: f.default,
+            ...(Array.isArray(f.options) ? { options: f.options } : {}),
+          })) : [],
+        })),
         localRegistry: Object.keys(cfg.COMMANDS).map((k) => ({
           code: cfg.COMMANDS[k].code,
           risk: cfg.COMMANDS[k].risk,
@@ -183,6 +226,43 @@ exports.main = async (event = {}) => {
         })),
       };
     }
+    // === v3.10 配置类 action（指令集由我方设定；appSecret 只从服务端环境变量读取） ===
+    if (action === 'config:list') {
+      const res = await callPlatform('config:list');
+      return { ok: true, action, commands: res.commands || res.data || [], platform: res };
+    }
+    if (action === 'config:sync') {
+      const commands = Array.isArray(event.commands) ? event.commands : [];
+      const check = cfg.validateCommandDefinitions(commands);
+      if (!check.ok) {
+        return { ok: false, action, error: 'invalid command definitions', errors: check.errors, statusCode: 400 };
+      }
+      const res = await callPlatform('config:sync', { commands });
+      await auditConfigChange(action, { commandCodes: commands.map((c) => c.code) });
+      return { ok: true, action, synced: commands.length, platform: res };
+    }
+    if (action === 'config:save') {
+      const cmd = event.command || event.cmd || null;
+      if (!cmd || typeof cmd !== 'object') {
+        return { ok: false, action, error: 'command object required', statusCode: 400 };
+      }
+      const check = cfg.validateCommandDefinitions([cmd]);
+      if (!check.ok) {
+        return { ok: false, action, error: 'invalid command definition', errors: check.errors, statusCode: 400 };
+      }
+      const res = await callPlatform('config:save', cmd);
+      await auditConfigChange(action, { code: cmd.code, id: cmd.id || null });
+      return { ok: true, action, platform: res };
+    }
+    if (action === 'config:delete') {
+      if (!event.code && !event.id) {
+        return { ok: false, action, error: 'code or id required', statusCode: 400 };
+      }
+      const res = await callPlatform('config:delete', { code: event.code, id: event.id });
+      await auditConfigChange(action, { code: event.code || null, id: event.id || null });
+      return { ok: true, action, platform: res };
+    }
+
     if (action === 'pull') {
       const res = await callPlatform('pull', {
         status: event.status || 'approved',
