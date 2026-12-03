@@ -219,10 +219,14 @@ console.log('=== 测试7: 返回键逐层关闭（邮箱→公告→设置） ==
   assert(game.tryBack() === 'consumed' && game._settingsOpen === false, '再关设置');
 }
 
-console.log('=== 测试8: 公告数据源（内置兜底） ===');
+console.log('=== 测试8: 公告数据源（内置静态，平台公告消息暂不接入） ===');
 {
-  await game._loadAnnouncements();
-  assert(Array.isArray(game._announcements) && game._announcements.length > 0, '公告数组非空（内置兜底）');
+  game._initLocalAnnouncements();
+  assert(
+    JSON.stringify(game._announcements) === JSON.stringify(Game.ANNOUNCEMENTS),
+    '公告仅来自内置静态内容',
+  );
+  assert(Array.isArray(game._announcements) && game._announcements.length > 0, '公告数组非空');
   const first = game._announcements[0];
   assert(first.title && Array.isArray(first.lines), '公告字段结构正确 {title,lines}');
 }

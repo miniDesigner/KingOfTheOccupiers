@@ -7,11 +7,13 @@
  *   v3.10.8：新增 /api/user-fields/open 自定义玩家档案字段与 reportProfile()；
  *   v3.9.1 起的看板 9 分页 / GM 指令定制均为管理端变化，上报事件主口径不变。
  *   v3.8 起 GM 能力开放接口 /api/gm/open 由服务端 gmDispatcher 云函数对接，
- *   本模块（客户端）只负责埋点 + 公告拉取，不暴露 GM 指令执行能力，避免 appKey 在客户端被滥用。
+ *   本模块（客户端）只负责埋点，不暴露 GM 指令执行能力，避免 appKey 在客户端被滥用。
  * 本模块 = 官方 SDK 全能力 + 工程健壮性增强（不直接照搬官方 CommonJS 文件）：
  *   - 官方能力：app_launch/login 新口径、heartbeat 心跳、trackAd、trackEconomy、
- *     顶层 amount/currency/reason/session_id/channel/server_id 透传、getAnnouncements、
+ *     顶层 amount/currency/reason/session_id/channel/server_id 透传、
  *     platform/playerType 来源与类型、reportProfile 自定义档案字段（profile_report）
+ *   - 不接入：平台「公告消息」属于消息系统，游戏暂无消息系统，客户端不提供公告拉取能力；
+ *     游戏内公告界面使用 Game.ANNOUNCEMENTS 内置静态内容。
  *   - 增强点：enabled 开关、稳定 player_id 绑定后再发、
  *     extra 敏感键过滤（PIPL）、事件名校验、队列上限、切后台 flush
  *
@@ -367,27 +369,6 @@ function stopHeartbeat() {
   return false;
 }
 
-/** 拉取平台公告（已发布 + 全体），返回 Promise<公告数组>；失败返回空数组 */
-function getAnnouncements(limit = 50) {
-  if (!_cfg.enabled || !_isRealWx()) return Promise.resolve([]);
-  return new Promise((resolve) => {
-    try {
-      wx.request({
-        url: _cfg.announcementUrl,
-        method: 'POST',
-        header: { 'Content-Type': 'application/json' },
-        data: JSON.stringify({ appKey: _cfg.appKey, limit }),
-        success(res) {
-          if (res && res.statusCode === 200 && res.data && res.data.ok) {
-            resolve(Array.isArray(res.data.announcements) ? res.data.announcements : []);
-          } else resolve([]);
-        },
-        fail() { resolve([]); },
-      });
-    } catch (e) { resolve([]); }
-  });
-}
-
 /** 立即发送队列中的事件，返回本批条数；失败静默丢弃（埋点允许丢，不允许卡游戏） */
 function flush() {
   if (!_cfg.enabled || !_isRealWx() || _flushing || !_playerId || _queue.length === 0) return 0;
@@ -472,12 +453,12 @@ const api = {
   track, registerOnce, setPlayerId, setPlayerNickname, setPlatform, reportProfile,
   reportProfileDebounced, flushProfile, stopProfileSync,
   configure, flush, getState, trackAd, trackEconomy,
-  startHeartbeat, stopHeartbeat, getAnnouncements,
+  startHeartbeat, stopHeartbeat,
 };
 export {
   track, registerOnce, setPlayerId, setPlayerNickname, setPlatform, reportProfile,
   reportProfileDebounced, flushProfile, stopProfileSync,
   configure, flush, getState, trackAd, trackEconomy,
-  startHeartbeat, stopHeartbeat, getAnnouncements,
+  startHeartbeat, stopHeartbeat,
 };
 export default api;

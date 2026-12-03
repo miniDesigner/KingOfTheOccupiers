@@ -198,7 +198,7 @@ export class Game {
     this._announceOpen = false;
     this._mailOpen = false;
     this._mailScroll = 0;       // 邮箱列表滚动偏移（像素，连续滚动）
-    this._announceLoading = false; // 平台公告拉取中（失败时用内置兜底）
+    this._announcements = Game.ANNOUNCEMENTS.slice(); // 游戏内公告界面：内置静态内容
 
     // 微信账号面板（覆盖层，大厅点击账号信息行打开；仅展示登录身份与资料授权）
     this._accountOpen = false;
@@ -1072,38 +1072,11 @@ export class Game {
   }
 
   /**
-   * 异步拉取平台公告（appKey 鉴权，无需管理员登录）。
-   * 平台字段：id/title/content/kind/priority/published_at。
-   * 成功且非空 → 转成渲染格式 {date,title,lines} 覆盖内置；失败或空 → 保留内置兜底。
-   * Node 测试 / 浏览器预览下 tracker 自动 noop 返回 []，无副作用。
+   * 游戏内公告界面数据源：内置静态内容。
+   * 平台「公告消息」指消息系统，游戏目前没有消息系统，暂不接入；客户端不发任何公告请求。
    */
-  async _loadAnnouncements() {
-    this._announcements = Game.ANNOUNCEMENTS.slice(); // 内置兜底
-    this._announceLoading = true;
-    try {
-      const remote = await tracker.getAnnouncements(50);
-      if (Array.isArray(remote) && remote.length > 0) {
-        this._announcements = remote.map((a) => {
-          const content = a.content || a.body || '';
-          const lines = Array.isArray(content)
-            ? content.map(String)
-            : String(content).split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
-          return {
-            id: a.id,
-            date: String(a.published_at || a.date || '').slice(0, 10),
-            title: a.title || '公告',
-            lines: lines.length ? lines : ['（暂无正文）'],
-            priority: a.priority === 'important' ? 'important' : 'normal',
-            kind: a.kind || 'notice',
-          };
-        });
-      }
-    } catch (e) {
-      // 平台拉取失败：保持内置兜底，不打断游戏启动
-      console.warn('[Announce] 平台公告拉取失败，使用内置兜底', e && e.message);
-    } finally {
-      this._announceLoading = false;
-    }
+  _initLocalAnnouncements() {
+    this._announcements = Game.ANNOUNCEMENTS.slice();
   }
 
   /**
@@ -3057,8 +3030,8 @@ export class Game {
       if (MailSystem.ensureMails(_mp)) ProfileManager.save();
     }
 
-    // 4.1.2 公告系统：异步拉取平台公告（失败自动用内置兜底），并判定每日首次登录自动弹窗
-    this._loadAnnouncements();
+    // 4.1.2 公告系统：仅使用内置静态公告；平台公告消息（消息系统）暂不接入
+    this._initLocalAnnouncements();
     this._checkDailyAnnouncePopup();
 
     // 4.2 初始化账号会话（uid 来自 AccountManager，联机「谁是谁」的身份基础）

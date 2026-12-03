@@ -184,7 +184,7 @@ y=h-16   └──────────────────────�
 | --- | --- | --- | --- |
 | 设置 | `_settingsOpen` | `_drawSettingsOverlay()` | 大厅右上齿轮触发；6 行（公告/邮箱并排于第 3 行） |
 | 账号 | `_accountOpen` | `_drawAccountOverlay()` | 左上玩家卡触发；账号行两态 |
-| 公告 | `_announceOpen` | `_drawAnnounceOverlay()` | 每日首登自动弹 + 设置入口；平台公告 + 内置兜底 |
+| 公告 | `_announceOpen` | `_drawAnnounceOverlay()` | 每日首登自动弹 + 设置入口；仅内置静态公告（平台公告消息属消息系统，暂不接入） |
 | 邮箱 | `_mailOpen` | `_drawMailOverlay()` | 设置入口；系统邮件列表 + 附件一次性领取 |
 | 适龄提示 / 合规 | `ComplianceSystem` | `_drawComplianceOverlay()`（`:7507`） | 首次确认 + 青少年模式 + 时长管控 |
 | 匹配中 | `drawMatchOverlay` | `RenderSystem.drawMatchOverlay()`（`:7054`） | 异步匹配面板底 `BG-07` |
@@ -196,7 +196,7 @@ y=h-16   └──────────────────────�
 
 ### 5.13 公告界面 `announce`（2026-12-02 布局优化）
 
-从设置第 3 行左半进入，每日首次登录自动弹出；数据源为平台 `getAnnouncements()`，失败回退内置公告。
+从设置第 3 行左半进入，每日首次登录自动弹出；数据源为 `Game.ANNOUNCEMENTS` 内置静态内容。平台「公告消息」属于消息系统，不是本公告界面；游戏暂无消息系统，暂不接入平台公告消息。
 
 **面板栅格**（逻辑屏 430×932，安全区 top44/bottom34）：
 

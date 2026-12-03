@@ -3,7 +3,7 @@
  *
  * 验证：正式配置已启用 / v2.1 新口径 app_launch+login / 玩家ID绑定前后时序 /
  *       register 幂等 / 事件名校验 / 顶层 amount 与 extra 敏感字段过滤 /
- *       批量阈值 / 切后台 flush / trackAd / trackEconomy / 公告拉取
+ *       批量阈值 / 切后台 flush / trackAd / trackEconomy / 不接入平台公告消息
  * 真机网络由 mock wx.request 模拟，不访问平台。
  */
 
@@ -22,11 +22,7 @@ function _ok(res) {
 globalThis.wx = {
   request(opts) {
     requests.push(opts);
-    if (/announcements/.test(opts.url)) {
-      if (typeof opts.success === 'function') {
-        opts.success({ statusCode: 200, data: { ok: true, announcements: [{ id: 7, title: '测试公告' }] } });
-      }
-    } else _ok(opts);
+    _ok(opts);
   },
   getStorageSync(key) { return Object.prototype.hasOwnProperty.call(storage, key) ? storage[key] : ''; },
   setStorageSync(key, value) { storage[key] = value; },
@@ -43,7 +39,8 @@ test('正式配置：appKey 已替换、开关已启用、端点与心跳能力�
   assert.match(s.reportUrl, /\/api\/report$/);
   assert.equal(typeof tracker.startHeartbeat, 'function');
   assert.equal(typeof tracker.trackEconomy, 'function');
-  assert.equal(typeof tracker.getAnnouncements, 'function');
+  // 平台「公告消息」属消息系统，游戏暂无消息系统：客户端不暴露公告拉取能力
+  assert.equal(tracker.getAnnouncements, undefined);
   // 后续用例需要可控状态：先关掉
   tracker.configure({ enabled: false });
   assert.equal(tracker.getState().enabled, false);
@@ -175,13 +172,8 @@ test('心跳仅在真微信+启用时启动；当前 mock 无 __tkBrowser 故应
   assert.ok(requests.length > before);
 });
 
-test('getAnnouncements 用 appKey 鉴权并返回平台公告', async () => {
-  const anns = await tracker.getAnnouncements();
-  assert.equal(anns.length, 1);
-  assert.equal(anns[0].id, 7);
-  const annReq = requests[requests.length - 1];
-  assert.match(annReq.url, /announcements\/open$/);
-  assert.equal(JSON.parse(annReq.data).appKey, 'app_kotc_613f11');
+test('不向平台公告接口发起请求', () => {
+  assert.equal(requests.some((r) => /announcements/.test(r.url)), false);
 });
 
 test('关闭后停止上报', () => {

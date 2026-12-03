@@ -60,8 +60,12 @@ test('index.js：服务端按 appKey 反查租户，禁止外部传 tenant_id', 
   assert.match(src, /CLOUDBASE_API_KEY/);
 });
 
-test('客户端配置改走开放路由，不再请求 401 的 public 接口', () => {
+test('客户端不接入平台公告消息：不配置公告端点、不暴露公告拉取', () => {
   const src = readFileSync(path.join(root, 'src/net/PlatformConfig.js'), 'utf8');
-  assert.match(src, /\/api\/announcements\/open/);
-  assert.doesNotMatch(src, /\/api\/announcements\/public['"`]/);
+  assert.doesNotMatch(src, /announcementUrl\s*:/);
+  assert.doesNotMatch(src, /\/api\/announcements\/(open|public)['"`]/);
+  const tracker = readFileSync(path.join(root, 'src/net/PlatformTracker.js'), 'utf8');
+  assert.doesNotMatch(tracker, /function getAnnouncements/);
+  const backend = readFileSync(path.join(root, 'cloudfunctions/appAnnouncements/index.js'), 'utf8');
+  assert.match(backend, /预留能力/);
 });

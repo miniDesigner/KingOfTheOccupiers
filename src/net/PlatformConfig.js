@@ -22,7 +22,8 @@
  *     （ping.hint 原文「全部 action 统一用 appKey 鉴权，按租户隔离」，实测 config:list 仅 appKey 即 ok）
  *   - v3.10 指令配置权下放小程序：指令集/参数/选项由我方 config:sync 设定
  *   - GM 只在服务端对接：cloudfunctions/gmDispatcher；客户端不直连，凭证不入客户端
- *   - 公告改走 /api/announcements/open（平台 public 接口 401，见 2026-12-03 修复报告）
+ *   - ★ 2026-12-03 口径修正：平台「公告消息」属于消息系统，不是游戏内公告界面；
+ *     游戏目前没有消息系统，暂不接入平台公告消息（客户端不发公告请求）。
  *
  * 外部依赖状态（2026-11-27 收尾确认）：
  *   - 微信后台 request 合法域名已完成配置：
@@ -36,9 +37,8 @@ export default {
   // appKey 是上报凭证，官方做法就是填在 SDK 配置里；平台 2026-12-02 起已取消 appSecret。
   appKey: 'app_kotc_613f11',
   reportUrl: 'https://mini-management-d0flwzdnf201202a-1463521202.ap-shanghai.app.tcloudbase.com/api/report',
-  // 公告开放接口：平台 /api/announcements/public 实际要求管理员登录态（appKey 调用 401），
-  // 改走我方按 appKey 反查租户、只读 published 公告的开放路由。
-  announcementUrl: 'https://mini-management-d0flwzdnf201202a-1463521202.ap-shanghai.app.tcloudbase.com/api/announcements/open',
+  // 平台「公告消息」= 消息系统，游戏暂无消息系统，暂不接入；
+  // 游戏内公告界面只使用 Game.ANNOUNCEMENTS 内置静态内容，不配置 announcementUrl。
   // GM 开放接口端点仅用于文档/排障引用；客户端禁止直连，实际调用在 gmDispatcher 云函数。
   // v3.10 域名迁移：旧 .app.tcloudbase.com 仍兼容，统一使用 .service.tcloudbase.com。
   gmOpenUrl: 'https://mini-management-d0flwzdnf201202a.service.tcloudbase.com/api/gm/open',
