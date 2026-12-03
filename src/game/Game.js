@@ -2153,7 +2153,8 @@ export class Game {
    * v3.10.8：把玩家资源与局外进度作为自定义玩家档案字段上报。
    * fieldKey 需与平台 /api/user-fields/open fields:sync 配置一致；值走 events_raw.extra，
    * 派生玩家「建档」后写入 app_users.extra，运营可在档案维护里查看/编辑。
-   * 注意：档案维护里手工改资源只改平台档案镜像；真实增减必须走 GM grant 工单。
+   * 平台档案维护手工编辑 / GM 指令已通过 syncPlatformProfile 下发到微信云 profiles，
+   * 这里只负责把真实值继续上报平台，形成闭环。
    */
   _syncPlatformProfileFields(immediate = true) {
     if (typeof tracker.reportProfileDebounced !== 'function') return;
@@ -2179,6 +2180,37 @@ export class Game {
       if (typeof tracker.reportProfileDebounced !== 'function') return;
       tracker.reportProfileDebounced(snapshot, false);
     });
+  }
+
+  /**
+   * 在线拉取平台档案变更（运营手工编辑 / GM 指令）并刷新界面。
+   * 云函数侧已把变更权威写回微信云 profiles 并消费指令；这里只同步内存与本地档。
+   * 战斗中跳过本轮，避免结算途中资源被外部改写；战斗结束后下一轮立即补拉。
+   */
+  async _pullPlatformProfileChanges() {
+    if (typeof ProfileManager.syncPlatformProfile !== 'function') return { applied: {} };
+    const r = await ProfileManager.syncPlatformProfile();
+    const keys = Object.keys((r && r.applied) || {});
+    if (keys.length === 0) return r;
+    this.syncProfile();
+    this._syncPlatformProfileFields();
+    this.showToast('运营已更新您的资源', 2);
+    return r;
+  }
+
+  /** 启动在线轮询：每 10 秒检查一次平台下发的资源变更 */
+  _startPlatformProfilePolling() {
+    // 仅真微信云环境启用：非云环境（浏览器预览 / Node 测试）不起定时器，
+    // 否则持久 setInterval 会让测试进程无法退出。
+    if (!globalThis.TK_CLOUD_ENABLED) return;
+    if (this._platformProfileTimer) return;
+    this._platformProfileTimer = setInterval(() => {
+      if (!globalThis.TK_CLOUD_ENABLED) return;
+      if (this.screenState === 'battle' || this._asyncState === 'searching') return;
+      this._pullPlatformProfileChanges().catch((e) => {
+        console.warn('[Platform] poll profile changes failed:', e && e.message || e);
+      });
+    }, 10000);
   }
 
   /** 玩家点击原生授权按钮成功：写入档案 + 账号元数据 + 云存档 + 埋点档案 */
@@ -3052,6 +3084,13 @@ export class Game {
       } catch (e) {
         console.warn('[Cloud] 初始同步失败', e);
       }
+      // 4.3.1 平台运营/GM 下发的资源变更（含存量待下发指令）在云同步后立即应用。
+      // 放在 try 之外、云开关之内：即使 syncFromCloud 异常，独立的下发链路仍可自愈。
+      try {
+        await ProfileManager.syncPlatformProfile();
+      } catch (e) {
+        console.warn('[Cloud] 平台档案下发同步失败', e);
+      }
     }
 
     // 4.3.3 云同步尘埃落定后再做本地注入：邮箱系统邮件幂等补齐 + 每日公告弹窗判定。
@@ -3079,6 +3118,8 @@ export class Game {
     // 身份已稳定：此后局内资源变化都会节流上报到平台档案维护
     this._bindPlatformProfileAutoSync();
     tracker.startHeartbeat();
+    // 在线玩家也要拿到运营/GM 的资源变更：启动轮询（战斗中自动跳过）
+    this._startPlatformProfilePolling();
 
     // 4.1 恢复音频设置（音效/背景音乐/震动开关，设置窗口保存）
     const savedSettings = ProfileManager.get().settings;

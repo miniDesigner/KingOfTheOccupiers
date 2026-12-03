@@ -378,6 +378,45 @@ async function syncFromCloud() {
 }
 
 /**
+ * 拉取平台档案维护手工编辑 / GM 指令下发的资源变更并应用到当前存档。
+ * 只覆盖 5 个白名单字段，局外进度（兵种/任务/邮件等）不动。
+ * 云函数写回成功后会消费指令并解锁，因此后续局内变化照常上报平台。
+ * @returns {Promise<{applied: object, version?: number}>}
+ */
+async function syncPlatformProfile() {
+  if (!_cloudEnabled) return { applied: {} };
+  try {
+    const r = await CloudClient.syncPlatformProfile();
+    const applied = (r && r.applied) || {};
+    const keys = Object.keys(applied);
+    if (keys.length === 0) return { applied: {} };
+
+    if (!_currentProfile) load();
+    const map = {
+      gold: 'gold', diamond: 'diamond', stardust: 'stardust',
+      trophies: 'trophies', total_games: 'totalGames',
+    };
+    let changed = false;
+    for (const k of keys) {
+      const field = map[k];
+      if (!field) continue;
+      const n = Number(applied[k]);
+      if (!Number.isFinite(n) || n < 0) continue;
+      const v = Math.floor(n);
+      if (_currentProfile[field] !== v) {
+        _currentProfile[field] = v;
+        changed = true;
+      }
+    }
+    if (changed) save(); // 本地落盘 + 云推；云端已是新值，幂等
+    return { applied, version: r && r.version };
+  } catch (e) {
+    console.warn('[Cloud] syncPlatformProfile failed:', e && e.message || e);
+    return { applied: {} };
+  }
+}
+
+/**
  * 服务端权威结算（Phase C 防作弊核心）：
  * 只上报「胜负 + 模式 + 对手」，服务端用同款纯函数重算奖励，返回权威结果覆盖本地。
  * 失败抛错，调用方降级为本地结算。
@@ -407,10 +446,10 @@ async function settleAuthoritative(isWin, mode, difficulty = 'normal', oppTrophi
 export {
   load, save, get, reset, setWxUserInfo, addChangeListener,
   grantBattleRewards, grantPvpRewards, applyRecruits, checkRaceUnlock, isWxEnv,
-  enableCloud, disableCloud, isCloudEnabled, syncFromCloud, settleAuthoritative,
+  enableCloud, disableCloud, isCloudEnabled, syncFromCloud, syncPlatformProfile, settleAuthoritative,
 };
 export default {
   load, save, get, reset, setWxUserInfo, addChangeListener,
   grantBattleRewards, grantPvpRewards, applyRecruits, checkRaceUnlock, isWxEnv,
-  enableCloud, disableCloud, isCloudEnabled, syncFromCloud, settleAuthoritative,
+  enableCloud, disableCloud, isCloudEnabled, syncFromCloud, syncPlatformProfile, settleAuthoritative,
 };

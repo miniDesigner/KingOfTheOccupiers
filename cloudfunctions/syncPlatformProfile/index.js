@@ -1,0 +1,96 @@
+/**
+ * cloudfunctions/syncPlatformProfile — 平台档案变更下发到微信云存档
+ *
+ * 背景：运营管理平台档案编辑与 GM 工单只写平台 PG 的 app_users.extra，
+ *       而玩家真实存档在微信云 profiles；此前两侧没有任何回写通道，
+ *       导致平台显示值与游戏实际值长期分叉（实测 gold 15380 vs 1547）。
+ *
+ * 本函数由客户端启动时及在线轮询调用，链路：
+ *   1. wxContext.OPENID → accounts.accountId → player_id = wx_acc_<openid>
+ *   2. 读平台 PG app_user_extra_overrides 中 consumed_at IS NULL 的待下发指令
+ *   3. 把 5 个现行资源字段写入微信云 profiles（version+1，权威写回）+ accounts 冗余列
+ *   4. 写回成功后调 RPC consume_app_user_extra_override 消费指令并解锁，
+ *      使该字段恢复正常自动同步（玩家后续局内变化照常上报平台）
+ *
+ * 安全：
+ *   - 身份只来自 wxContext.OPENID，客户端不能指定 player_id / accountId，
+ *     避免越权改他人存档。
+ *   - service_role API Key 只存在于服务端 config.json / 环境变量，绝不下发客户端。
+ *   - 未知字段或非法值直接消费掉，避免脏数据卡死后续指令。
+ */
+'use strict';
+
+const cloud = require('wx-server-sdk');
+cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
+
+// pg-db.js 在 require 时读取环境变量，须先注入服务端凭证。
+let creds = {};
+try { creds = require('./config.json'); } catch (e) { creds = {}; }
+if (!process.env.CLOUDBASE_API_KEY && creds.CLOUDBASE_API_KEY) {
+  process.env.CLOUDBASE_API_KEY = creds.CLOUDBASE_API_KEY;
+}
+if (!process.env.ENV_ID && creds.ENV_ID) {
+  process.env.ENV_ID = creds.ENV_ID;
+}
+
+const dao = require('./shared/db.js');
+const pg = require('./shared/pg-db.js');
+const { applyOverrides } = require('./platform-sync-core.js');
+
+const TENANT_ID = 5;
+
+function eq(value) { return `eq.${String(value)}`; }
+
+exports.main = async () => {
+  const wxCtx = cloud.getWXContext();
+  const openid = wxCtx && wxCtx.OPENID;
+  if (!openid) return { ok: false, error: 'no openid' };
+
+  try {
+    const account = await dao.getAccountByOpenid(openid);
+    if (!account || !account.accountId) return { ok: false, error: 'account not found' };
+
+    const accountId = account.accountId;
+    const playerId = `wx_acc_${openid}`;
+
+    const rows = await pg.select('app_user_extra_overrides', {
+      tenant_id: eq(TENANT_ID),
+      player_id: eq(playerId),
+      consumed_at: 'is.null',
+      select: 'field_key,manual_value,source,updated_at',
+      limit: 50,
+    });
+    if (!Array.isArray(rows) || rows.length === 0) {
+      return { ok: true, applied: {}, version: null, data: null };
+    }
+
+    const prof = await dao.getProfile(accountId);
+    if (!prof) return { ok: false, error: 'cloud profile not found' };
+
+    const { data, applied, consumedKeys } = applyOverrides(prof.data, rows);
+
+    let version = prof.version;
+    if (Object.keys(applied).length > 0) {
+      version = await dao.writeProfileAuthoritative(accountId, data);
+      await dao.syncRedundantColumns(accountId, data, data.power);
+    }
+
+    if (consumedKeys.length > 0) {
+      await pg.rpc('consume_app_user_extra_override', {
+        p_tenant_id: TENANT_ID,
+        p_player_id: playerId,
+        p_field_keys: consumedKeys,
+      });
+    }
+
+    return {
+      ok: true,
+      applied,
+      consumed: consumedKeys,
+      version,
+      data: Object.keys(applied).length > 0 ? data : null,
+    };
+  } catch (e) {
+    return { ok: false, error: (e && e.message) || String(e) };
+  }
+};

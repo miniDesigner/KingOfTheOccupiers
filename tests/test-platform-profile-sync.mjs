@@ -1,0 +1,153 @@
+// 回归：平台档案编辑 / GM 指令下发后未在游戏中生效的跨存储桥接
+// 断点此前在平台 PG(app_users.extra) ↔ 微信云 profiles 之间，两侧没有任何同步通道。
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const { applyOverrides, toCount } = require('../cloudfunctions/syncPlatformProfile/platform-sync-core.js');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (p) => readFileSync(path.join(root, p), 'utf8');
+
+const migration = read('cloudbase/migrations/20261203172000_profile_extra_sync_command.sql');
+const bridgeSrc = read('cloudfunctions/syncPlatformProfile/index.js');
+const cloudSrc = read('src/net/CloudClient.js');
+const profileSrc = read('src/meta/ProfileManager.js');
+const gameSrc = read('src/game/Game.js');
+const gitignore = read('.gitignore');
+
+test('平台迁移把手工编辑与 GM 写回登记为待下发指令，并提供消费 RPC', () => {
+  assert.match(migration, /ADD COLUMN IF NOT EXISTS source text NOT NULL DEFAULT 'manual'/);
+  assert.match(migration, /ADD COLUMN IF NOT EXISTS consumed_at timestamptz/);
+  // 手工编辑由 BEFORE UPDATE 触发器登记
+  assert.match(migration, /CREATE OR REPLACE FUNCTION public\.capture_app_user_extra_manual_override/);
+  assert.match(migration, /source = 'manual'/);
+  // GM 写回显式登记，避免沿用「豁免手工锁 = 不下发」的旧语义
+  assert.match(migration, /CREATE OR REPLACE FUNCTION public\.gm_sync_app_user_extra/);
+  assert.match(migration, /source = 'gm'/);
+  // 下发成功后消费指令并解锁
+  assert.match(migration, /CREATE OR REPLACE FUNCTION public\.consume_app_user_extra_override/);
+  assert.match(migration, /DELETE FROM public\.app_user_extra_overrides/);
+  assert.match(migration, /GET DIAGNOSTICS n = ROW_COUNT/);
+});
+
+test('迁移只放行 5 个现行资源字段', () => {
+  const arrays = [...migration.matchAll(/unnest\(ARRAY\[([^\]]+)\]\)/g)].map(m => m[1]);
+  assert.ok(arrays.length >= 2, '捕获与 GM 写回都使用字段白名单');
+  for (const arr of arrays) {
+    assert.match(arr, /gold/);
+    assert.match(arr, /diamond/);
+    assert.match(arr, /stardust/);
+    assert.match(arr, /trophies/);
+    assert.match(arr, /total_games/);
+    assert.doesNotMatch(arr, /max_unlocked_level/i);
+  }
+});
+
+test('下发云函数身份只来自 wxContext.OPENID，客户端不能指定玩家', () => {
+  assert.match(bridgeSrc, /cloud\.getWXContext\(\)/);
+  assert.match(bridgeSrc, /const openid = wxCtx && wxCtx\.OPENID/);
+  assert.match(bridgeSrc, /dao\.getAccountByOpenid\(openid\)/);
+  assert.match(bridgeSrc, /wx_acc_\$\{openid\}/);
+  // 不得从 event 读取身份或玩家字段
+  assert.doesNotMatch(bridgeSrc, /event\.(playerId|player_id|accountId|account_id)/);
+});
+
+test('下发云函数只读待下发指令，写回成功后才消费', () => {
+  assert.match(bridgeSrc, /consumed_at: 'is\.null'/);
+  assert.match(bridgeSrc, /pg\.select\('app_user_extra_overrides'/);
+  const writeAt = bridgeSrc.indexOf('dao.writeProfileAuthoritative');
+  const consumeAt = bridgeSrc.indexOf("pg.rpc('consume_app_user_extra_override'");
+  assert.ok(writeAt > 0 && consumeAt > writeAt, '先写 profiles 再消费指令，失败时指令保留可重试');
+  assert.match(bridgeSrc, /dao\.syncRedundantColumns\(accountId, data/);
+});
+
+test('下发云函数映射 5 个字段并拒绝非法值', () => {
+  const coreSrc = read('cloudfunctions/syncPlatformProfile/platform-sync-core.js');
+  assert.match(coreSrc, /gold: 'gold'/);
+  assert.match(coreSrc, /diamond: 'diamond'/);
+  assert.match(coreSrc, /stardust: 'stardust'/);
+  assert.match(coreSrc, /trophies: 'trophies'/);
+  assert.match(coreSrc, /total_games: 'totalGames'/);
+  assert.match(bridgeSrc, /applyOverrides\(prof\.data, rows\)/);
+  assert.match(coreSrc, /Number\.isFinite\(n\)/);
+  // 未知字段/非法值必须消费掉，避免脏数据卡死队列
+  assert.match(coreSrc, /未知字段\/非法值：直接消费/);
+});
+
+test('客户端拉取下发结果后刷新版本基线，避免紧接着的推送 409', () => {
+  assert.match(cloudSrc, /async function syncPlatformProfile\(\)/);
+  assert.match(cloudSrc, /_callCloud\('syncPlatformProfile', \{\}\)/);
+  assert.match(cloudSrc, /if \(r && r\.data\) _rememberServer\(r, r\.data\)/);
+  assert.match(cloudSrc, /syncPlatformProfile,/);
+});
+
+test('ProfileManager 只覆盖 5 个白名单字段，不动局外进度', () => {
+  assert.match(profileSrc, /async function syncPlatformProfile\(\)/);
+  assert.match(profileSrc, /gold: 'gold', diamond: 'diamond', stardust: 'stardust'/);
+  assert.match(profileSrc, /trophies: 'trophies', total_games: 'totalGames'/);
+  assert.match(profileSrc, /if \(changed\) save\(\)/);
+  assert.match(profileSrc, /isCloudEnabled, syncFromCloud, syncPlatformProfile, settleAuthoritative/);
+});
+
+test('启动时立即下发一次，在线轮询兜底且战斗中跳过', () => {
+  const syncAt = gameSrc.indexOf('await ProfileManager.syncFromCloud()');
+  // 方法定义里也有同名调用，取最后一次出现才是启动链路
+  const pullAt = gameSrc.lastIndexOf('await ProfileManager.syncPlatformProfile()');
+  const pollAt = gameSrc.indexOf('this._startPlatformProfilePolling()');
+  assert.ok(syncAt > 0 && pullAt > syncAt, '云同步之后立即应用平台下发');
+  assert.ok(pollAt > 0, '在线轮询已启动');
+  assert.match(gameSrc, /this\.screenState === 'battle' \|\| this\._asyncState === 'searching'/);
+  assert.match(gameSrc, /}, 10000\)/);
+  // 非云环境绝不能起持久定时器，否则 Node 测试/浏览器预览无法退出
+  assert.match(gameSrc, /if \(!globalThis\.TK_CLOUD_ENABLED\) return;\s*\n\s*if \(this\._platformProfileTimer\) return;/);
+});
+
+test('service_role 凭证不入库，仅保留配置模板', () => {
+  assert.match(gitignore, /cloudfunctions\/syncPlatformProfile\/config\.json/);
+  assert.match(gitignore, /\.cloudbase\//);
+  const example = read('cloudfunctions/syncPlatformProfile/config.example.json');
+  assert.match(example, /CLOUDBASE_API_KEY/);
+  assert.doesNotMatch(example, /eyJhbGciOi/);
+  assert.match(bridgeSrc, /require\('\.\/config\.json'\)/);
+});
+
+test('纯逻辑：5 字段映射生效，局外进度不被触碰', () => {
+  const data = {
+    gold: 1547, diamond: 2030, stardust: 23, trophies: 103, totalGames: 52,
+    deployment: { units: ['swordsman'] }, userInfo: { nickName: 'tester' },
+  };
+  const rows = [
+    { field_key: 'gold', manual_value: '15380' },
+    { field_key: 'diamond', manual_value: 2100 },
+    { field_key: 'stardust', manual_value: 'oops' },
+    { field_key: 'max_unlocked_level', manual_value: 99 },
+  ];
+  const r = applyOverrides(data, rows);
+  assert.equal(r.data.gold, 15380, '平台存量指令按 15380 覆盖游戏里的 1547');
+  assert.equal(r.data.diamond, 2100);
+  assert.equal(r.data.stardust, 23, '非法值不改存档');
+  assert.deepEqual(r.applied, { gold: 15380, diamond: 2100 });
+  assert.deepEqual(r.consumedKeys, ['gold', 'diamond', 'stardust', 'max_unlocked_level'],
+    '非法值与废弃字段也必须消费，避免卡死队列');
+  assert.deepEqual(r.data.deployment, { units: ['swordsman'] });
+  assert.deepEqual(r.data.userInfo, { nickName: 'tester' });
+  assert.equal(data.gold, 1547, '不修改入参');
+});
+
+test('纯逻辑：空指令不改变存档，计数收敛为非负整数', () => {
+  const data = { gold: 10 };
+  const r = applyOverrides(data, []);
+  assert.deepEqual(r.applied, {});
+  assert.deepEqual(r.consumedKeys, []);
+  assert.equal(r.data.gold, 10);
+  assert.equal(toCount('12.9'), 12);
+  assert.equal(toCount(''), 0);
+  assert.equal(toCount(null), 0);
+  assert.equal(toCount(-1), null);
+  assert.equal(toCount({}), null);
+  assert.equal(toCount('abc'), null);
+});

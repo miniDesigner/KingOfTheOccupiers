@@ -51,3 +51,7 @@ desktop.ini
 
 # ---- 微信开发者工具 ----
 project.private.config.json
+
+# ---- 本地云凭证（禁止入库）----
+.cloudbase/
+cloudfunctions/syncPlatformProfile/config.json

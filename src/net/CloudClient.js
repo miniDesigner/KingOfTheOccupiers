@@ -286,6 +286,19 @@ async function settle(result, mode, opts = {}) {
   return r;
 }
 
+/**
+ * 拉取平台运营/GM 对档案字段的变更（云函数已写回微信云 profiles）。
+ * 云函数返回 data 时刷新本地基线，避免紧接着的 save() 用旧 version 触发 409
+ * 或用旧快照覆盖刚下发的平台值。非云环境直接 noop。
+ */
+async function syncPlatformProfile() {
+  if (!isCloud()) return { ok: true, applied: {} };
+  const r = await _callCloud('syncPlatformProfile', {});
+  if (r && r.data) _rememberServer(r, r.data);
+  else if (r && typeof r.version === 'number') _serverVersion = r.version;
+  return r;
+}
+
 // ==================== 防抖推送 ====================
 function schedulePush(payload) {
   if (!_enabled) return;
@@ -329,7 +342,7 @@ async function flushPush() {
 const CloudClient = {
   configure, enable, disable, isEnabled, getBaseUrl,
   setToken, getToken, resetSession,
-  login, getProfile, putProfile, settle,
+  login, getProfile, putProfile, settle, syncPlatformProfile,
   schedulePush, flushPush, mergeProfileData,
 };
 

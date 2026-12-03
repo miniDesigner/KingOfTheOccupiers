@@ -3,8 +3,9 @@
 #
 # ⚠️ 两套环境，两套凭证，禁止混用：
 #   1) 游戏云环境 cloud1-d2gaze6uy943b06ab（微信云开发，自带文档数据库）
-#      - 云函数：login / getProfile / putProfile / settle / initCollections
+#      - 云函数：login / getProfile / putProfile / settle / initCollections / syncPlatformProfile
 #      - 由微信开发者工具 CLI 部署，登录态属于小程序账号；本脚本的 tcb 账号看不到它。
+#      - syncPlatformProfile 需本地 config.json（service_role key，已 gitignore）。
 #      - 部署清单见 docs/project/游戏云环境部署清单-2026-12-02.md
 #   2) 平台云环境 mini-management-d0flwzdnf201202a（PostgreSQL-only）
 #      - 云函数：gmDispatcher（GM 工单拉取/执行/ack）
@@ -24,7 +25,11 @@ MODE="${1:-game}"
 
 GAME_FUNCS=(login getProfile putProfile settle)
 GAME_SHARED=(LadderSystem.js db.js settle-core.js)
-GAME_ALL=(login getProfile putProfile settle initCollections)
+GAME_ALL=(login getProfile putProfile settle initCollections syncPlatformProfile)
+
+# 平台档案下发函数：同样在游戏云，但依赖 pg-db.js 而非 settle-core.js
+SYNC_FUNCS=(syncPlatformProfile)
+SYNC_SHARED=(LadderSystem.js db.js pg-db.js)
 
 GM_FUNCS=(gmDispatcher)
 GM_SHARED=(pg-db.js gm-config.js gm-core.js)
@@ -33,6 +38,10 @@ echo "▶ 同步游戏函数 shared/ ..."
 for fn in "${GAME_FUNCS[@]}"; do
   mkdir -p "$CF_DIR/$fn/shared"
   for f in "${GAME_SHARED[@]}"; do cp "$CF_DIR/shared/$f" "$CF_DIR/$fn/shared/"; done
+done
+for fn in "${SYNC_FUNCS[@]}"; do
+  mkdir -p "$CF_DIR/$fn/shared"
+  for f in "${SYNC_SHARED[@]}"; do cp "$CF_DIR/shared/$f" "$CF_DIR/$fn/shared/"; done
 done
 echo "✓ 游戏函数 shared 同步完成（single source of truth = cloudfunctions/shared/）"
 
