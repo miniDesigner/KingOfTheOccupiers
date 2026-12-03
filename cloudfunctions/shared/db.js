@@ -60,8 +60,9 @@ function isCollectionExists(err) {
   if (isCollectionMissing(err)) return false;
   // 微信云 createCollection 并发建同一集合时返回：
   //   -501001 resource system error. [ResourceUnavailable.ResourceExist] Table exist.
-  // 必须同时兼容 exist/exists、ResourceExist、Table exist、-501001 等形态。
-  return /already[\s_]*exist|resource[\w.]*exist|table[\s_]*exist|collection[\s\S]*exist|DATABASE_COLLECTION_ALREADY_EXIST|501001|集合已存在|已存在/i.test(text);
+  // 必须出现明确的「已存在」语义；不能只凭 -501001 这个通用资源错误码判断，
+  // 否则配额/权限/系统故障等真实错误会被当成幂等吞掉。
+  return /already[\s_]*exist|resource[\w.]*exist|table[\s_]*exist|collection[\s\S]{0,80}exist|DATABASE_COLLECTION_ALREADY_EXIST|集合已存在|已存在/i.test(text);
 }
 
 const _ensuredCollections = new Set();

@@ -22,6 +22,10 @@ const ACCOUNTS_KEY = 'territory_king_accounts';
 const LEGACY_PROFILE_KEY = 'territory_king_profile';
 const LEGACY_SESSION_KEY = 'territory_king_session';
 
+// 云客户端会话是模块级全局；切号/注销时必须清空，否则新账号会沿用旧账号的
+// version / token / 待推送快照，导致首次推送 409 或把旧档写到新账号名下。
+import { CloudClient } from '../net/CloudClient.js';
+
 export class AccountManager {
   static _store = null;   // 账号列表存储 { current, list }（init 后缓存）
   static _current = null; // 当前账号对象 { id, uid, nickname, createdAt, userInfo }
@@ -264,6 +268,7 @@ export class AccountManager {
     if (!acc) return null;
     AccountManager._store.current = acc.id;
     AccountManager._current = acc;
+    CloudClient.resetSession();
     AccountManager._write(ACCOUNTS_KEY, AccountManager._store);
     return acc;
   }
@@ -285,8 +290,9 @@ export class AccountManager {
     // 删除该账号的养成存档
     AccountManager._remove(AccountManager._profileKey(removed.id));
 
-    // 注销的是当前账号 → 切换
+    // 注销的是当前账号 → 切换（身份变了，云会话必须一起重置）
     if (store.current === removed.id) {
+      CloudClient.resetSession();
       if (store.list.length > 0) {
         store.current = store.list[0].id;
         AccountManager._current = store.list[0];

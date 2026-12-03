@@ -58,6 +58,11 @@ test('index.js：服务端按 appKey 反查租户，禁止外部传 tenant_id', 
   assert.match(src, /status:\s*eq\('published'\)/);
   assert.doesNotMatch(src, /event\.tenant_id|body\.tenant_id/);
   assert.match(src, /CLOUDBASE_API_KEY/);
+  assert.match(src, /if \(!expected\) return \{ ok: false, msg: 'announcement endpoint not configured' \}/,
+    '未配置服务端专用密钥时 fail-closed');
+  assert.doesNotMatch(src, /core\.DEFAULT_APP_KEY/, '不回退到客户端公开 appKey');
+  assert.doesNotMatch(readFileSync(path.join(root, 'cloudfunctions/appAnnouncements/shared/announcement-core.js'), 'utf8'), /DEFAULT_APP_KEY/,
+    '核心模块不再定义公开 appKey 常量');
 });
 
 test('客户端不接入平台公告消息：不配置公告端点、不暴露公告拉取', () => {

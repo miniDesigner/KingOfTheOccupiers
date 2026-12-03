@@ -8,10 +8,12 @@
  *
  * 安全：service_role API Key 仅服务端环境变量 CLOUDBASE_API_KEY，不下发客户端；
  *       客户端仍使用既有 appKey，租户由服务端反查，禁止外部传 tenant_id。
+ *       fail-closed：未配置服务端专用 TK_APP_KEY 时直接拒绝，绝不回退到客户端包里可见的 appKey。
  *
  * 当前状态（2026-12-03 口径修正）：平台「公告消息」指消息系统，不属于游戏内公告界面；
  * 游戏暂无消息系统，客户端已断开公告拉取，本函数与 /api/announcements/open 仅作预留能力，
- * 不被游戏调用。待后续实现消息系统时再决定是否复用。
+ * 网关路由已停用、线上未配置 TK_APP_KEY，因此外部不可调用。待后续实现消息系统时，
+ * 由服务端配置独立密钥再启用路由。
  */
 'use strict';
 
@@ -21,8 +23,9 @@ const core = require('./shared/announcement-core.js');
 function eq(value) { return `eq.${String(value)}`; }
 
 exports.main = async (event = {}) => {
+  const expected = process.env.TK_APP_KEY;
+  if (!expected) return { ok: false, msg: 'announcement endpoint not configured' };
   const appKey = core.pickAppKey(event);
-  const expected = process.env.TK_APP_KEY || core.DEFAULT_APP_KEY;
   if (appKey !== expected) return { ok: false, msg: 'invalid appKey' };
 
   const limit = core.pickLimit(event);

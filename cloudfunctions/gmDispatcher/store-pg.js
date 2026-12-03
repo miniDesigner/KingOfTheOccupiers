@@ -311,11 +311,14 @@ function createProfileStore(pg, tenantId) {
       if (current[key] !== next) patch[key] = next;
     }
     if (!Object.keys(patch).length) return false;
-    await pg.update(APP_USER_TABLE, pf(accountId), {
-      extra: { ...current, ...patch },
-      updated_at: iso(Date.now()),
+    // 必须走专用 RPC：直接在 app_users 上 PATCH 会被「手工编辑锁」触发器捕获，
+    // 之后客户端 profile_report 的同名资源字段会被永久跳过。RPC 在事务内设置 profile_sync 标记豁免。
+    const result = await pg.rpc('gm_sync_app_user_extra', {
+      p_tenant_id: tid,
+      p_player_id: String(accountId),
+      p_extra: patch,
     });
-    return true;
+    return result !== false;
   }
 
   async function persistProfile(accountId, data, validated, version = 0) {

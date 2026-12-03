@@ -28,6 +28,7 @@ function mockPg(seed = {}) {
     ...seed,
   };
   let seq = 1000;
+  const rpcCalls = [];
   const match = (row, filter) => Object.entries(filter || {}).every(([key, raw]) => {
     if (key === 'select' || key === 'limit' || key === 'order') return true;
     const value = String(raw);
@@ -37,6 +38,15 @@ function mockPg(seed = {}) {
   });
   const api = {
     tables,
+    rpcCalls,
+    async rpc(name, params = {}) {
+      rpcCalls.push({ name, params });
+      if (name !== 'gm_sync_app_user_extra') throw new Error('unexpected rpc ' + name);
+      const row = (tables.app_users || []).find(r => r.tenant_id === params.p_tenant_id && r.player_id === params.p_player_id);
+      if (!row) return false;
+      row.extra = { ...(row.extra || {}), ...(params.p_extra || {}) };
+      return true;
+    },
     async select(table, params = {}) {
       let rows = (tables[table] || []).filter((row) => match(row, params));
       if (params.order && String(params.order).endsWith('.desc')) {
@@ -200,6 +210,9 @@ test('PG 玩家仓储：player_identity 为空时回退 app_users，并把 GM �
   assert.equal(pg.tables.gm_player_profiles[0].data.gold, 1538);
   assert.equal(pg.tables.player_assets.find((r) => r.asset_code === 'gold').amount, 1538);
   assert.equal(pg.tables.gm_execution_audit[0].changes.appUserExtraUpdated, true);
+  assert.equal(pg.rpcCalls.length, 1, 'GM 写回只走专用 RPC');
+  assert.equal(pg.rpcCalls[0].name, 'gm_sync_app_user_extra');
+  assert.deepEqual(pg.rpcCalls[0].params.p_extra, { gold: 1538 }, '只传变更字段，不整块覆盖 extra');
 });
 
 test('PG 玩家仓储：mail 写入平台 mails 表且同日同标题不重复', async () => {

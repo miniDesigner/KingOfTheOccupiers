@@ -3024,15 +3024,9 @@ export class Game {
     ProfileManager.load();
     this.syncProfile();
 
-    // 4.1.1 邮箱系统：幂等注入内置系统邮件（不覆盖已领状态），有新增则存档
-    {
-      const _mp = ProfileManager.get();
-      if (MailSystem.ensureMails(_mp)) ProfileManager.save();
-    }
-
     // 4.1.2 公告系统：仅使用内置静态公告；平台公告消息（消息系统）暂不接入
+    // 注意：写入存档的系统邮件/公告日期必须等 4.3 云同步之后再做，否则会被云端档整体覆盖回滚。
     this._initLocalAnnouncements();
-    this._checkDailyAnnouncePopup();
 
     // 4.2 初始化账号会话（uid 来自 AccountManager，联机「谁是谁」的身份基础）
     this.sessionManager = new SessionManager();
@@ -3060,6 +3054,14 @@ export class Game {
       }
     }
 
+    // 4.3.3 云同步尘埃落定后再做本地注入：邮箱系统邮件幂等补齐 + 每日公告弹窗判定。
+    // 云端有档时 4.3 会整体覆盖本地档，若提前写入，这两项会被回滚（存量账号每天重复弹公告/看不到欢迎邮件）。
+    {
+      const _mp = ProfileManager.get();
+      if (MailSystem.ensureMails(_mp)) ProfileManager.save();
+    }
+    this._checkDailyAnnouncePopup();
+
     // 4.3.2 登录后资料授权引导（微信环境；适龄提示未确认时延后到确认后触发）
     this._maybeAutoRequestWxProfile();
 
@@ -3067,6 +3069,13 @@ export class Game {
     //       并把入口暂存的 app_launch/login/register 一次性发出；随后启动心跳。
     //       必须在 4.3 云同步之后，否则玩家身份切换会让历史埋点归因错位。
     tracker.setPlayerId(AccountManager.getUID());
+    // 云身份绑定后，把绑定前的游客 uid 作为一次性过渡对照上报，
+    // 让平台能区分「老玩家换 id」与「当天新增」，避免历史 DAU/留存断档。
+    const boundAccount = AccountManager.getCurrent();
+    if (boundAccount && boundAccount.legacyUid) {
+      tracker.track('profile_sync', { extra: { legacy_player_id: boundAccount.legacyUid } });
+      tracker.flush();
+    }
     // 身份已稳定：此后局内资源变化都会节流上报到平台档案维护
     this._bindPlatformProfileAutoSync();
     tracker.startHeartbeat();
@@ -3212,8 +3221,8 @@ export class Game {
     // 8. 胜负判定
     this.checkWinCondition();
 
-    // 9. 超时判定（realtime 210s 按领地/金币裁定）
-    this._checkTimeout();
+    // 9. 当前 ai/snapshot 两种模式都没有战斗超时裁定：胜负只由 checkWinCondition 判定。
+    //    realtime 已下线，旧的超时裁定依赖未定义常量且无调用点，已删除。
   }
 
   /**
@@ -3273,7 +3282,8 @@ export class Game {
     if (this.gameStatus !== 'playing') return;
     this.gameStatus = isWin ? 'won' : 'lost';
 
-    const mode = this.battleMode === 'realtime' ? 'realtime' : 'ai';
+    // 当前只有 ai / snapshot 两种模式；快照 PvP 必须原样上报，服务端才会走 Elo 天梯结算
+    const mode = this.battleMode === 'snapshot' ? 'snapshot' : 'ai';
     const difficulty = this._getEnemyDifficulty();
 
     // 运营埋点：对局胜负（看板沿用 level_pass / level_fail 口径）。
@@ -3305,9 +3315,9 @@ export class Game {
     this._postSettleCommon(isWin);
   }
 
-  /** 本地结算：真人局走 Elo（对手奖杯分），AI 局走难度档位 */
+  /** 本地结算：快照 PvP 走 Elo（对手奖杯分），AI 局走难度档位 */
   _applyLocalSettle(isWin, mode, difficulty) {
-    const rewards = mode === 'realtime'
+    const rewards = mode === 'snapshot'
       ? ProfileManager.grantPvpRewards(isWin, this._opponentTrophies)
       : ProfileManager.grantBattleRewards(isWin, difficulty);
     this._lastRewards = rewards;
@@ -3339,33 +3349,6 @@ export class Game {
       this.audioManager.vibrateStrong();
       this.animManager.defeatEffect(this.screenWidth, this.screenHeight);
     }
-  }
-
-  /**
-   * 战斗超时裁定（realtime 210s）：双方大本营都存活时按领地数裁定，平局看金币，再平局房主胜。
-   * 用「本地 vs 对手」的相对比较，双端镜像一致（A 端 A 胜 = B 端 B 负），不引入分叉。
-   */
-  _checkTimeout() {
-    if (this.battleMode !== 'realtime') return;
-    if (this.gameStatus !== 'playing') return;
-    if (this.elapsedTime < BATTLE_TIMEOUT_S) return;
-
-    const me = this.players.find(p => p.id === this.localPlayerId);
-    const foe = this.players.find(p => p.id !== this.localPlayerId);
-    if (!me || !foe) return;
-
-    const myTiles = (me.tiles ? me.tiles.length : 0);
-    const foeTiles = (foe.tiles ? foe.tiles.length : 0);
-
-    let iWin;
-    if (myTiles !== foeTiles) iWin = myTiles > foeTiles;
-    else if (me.gold !== foe.gold) iWin = me.gold > foe.gold;
-    else iWin = false; // 完全平局（异步快照无房主概念）：兜底判对手（snapshot）胜
-
-    this._isTimeout = true;
-    this._timeoutWin = iWin;
-    this.showToast(iWin ? '⏱ 超时判定：领地领先，获胜！' : '⏱ 超时判定：领地落后，惜败', 2);
-    this._finishBattle(iWin);
   }
 
   /**
@@ -3482,7 +3465,12 @@ export class Game {
     // （从主大厅进入任何界面/窗口 push 一层；回到主大厅 replace 清标记，
     //  保证浏览器后退键「先关界面、主大厅再按才退出页面」）
     if (this._backEnabled && typeof window !== 'undefined' && window.history) {
-      const layerActive = this.screenState !== 'lobby' || this._settingsOpen || this._announceOpen;
+      const layerActive = this.screenState !== 'lobby'
+        || this._settingsOpen
+        || this._announceOpen
+        || this._accountOpen
+        || this._mailOpen
+        || this._asyncState === 'searching';
       if (layerActive !== this._lastLayerActive) {
         this._lastLayerActive = layerActive;
         try {

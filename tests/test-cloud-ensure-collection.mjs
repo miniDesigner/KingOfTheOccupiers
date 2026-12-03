@@ -42,7 +42,7 @@ test('五份 db.js 副本都包含 ResourceExist 幂等判断', () => {
     assert.match(src, /isCollectionMissing\(err\)\)\s+return false/, `${rel} 不吞「集合不存在」`);
     assert.match(src, /resource\[\\w\.\]\*exist/i, `${rel} 识别 ResourceExist`);
     assert.match(src, /table\[\\s_\]\*exist/i, `${rel} 识别 Table exist`);
-    assert.match(src, /501001/, `${rel} 识别 -501001`);
+    assert.doesNotMatch(src, /\|501001\|/, `${rel} 不把裸 -501001 当已存在`);
   }
 });
 
@@ -68,6 +68,11 @@ test('ensureCollection：其他错误照抛，集合不存在不被误判为已�
   assert.equal(api.isCollectionExists(new Error(RESOURCE_EXIST)), true);
   assert.equal(api.isCollectionExists(new Error('already exists')), true);
   assert.equal(api.isCollectionExists(new Error('DATABASE_COLLECTION_ALREADY_EXIST')), true);
+  // 只有 -501001 但没有「已存在」语义的真实资源错误必须照抛
+  const quotaErr = new Error('createCollection:fail -501001 resource system error. quota exceeded');
+  assert.equal(api.isCollectionExists(quotaErr), false);
+  const quotaApi = loadCollectionHelpers(files[0], async () => { throw quotaErr; });
+  await assert.rejects(quotaApi.ensureCollection('quota_error'), /quota exceeded/);
 });
 
 test('insertMatch 原报错路径：集合已存在不再中断 settle', () => {

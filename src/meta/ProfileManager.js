@@ -231,7 +231,7 @@ function grantBattleRewards(isWin, difficulty = 'normal') {
 }
 
 /**
- * 真人 PvP 对战结算奖励（realtime 模式专用）
+ * 真人 PvP 对战结算奖励（异步快照 PvP）
  * 与 grantBattleRewards 唯一区别：天梯结算用 Elo 公式（对手奖杯分），而非 AI 难度档位。
  * @param {boolean} isWin
  * @param {number|null} oppTrophies 对手奖杯分（配对时经 bundle 交换而来）
@@ -382,9 +382,9 @@ async function syncFromCloud() {
  * 只上报「胜负 + 模式 + 对手」，服务端用同款纯函数重算奖励，返回权威结果覆盖本地。
  * 失败抛错，调用方降级为本地结算。
  * @param {boolean} isWin
- * @param {string} mode 'ai' | 'realtime' | 'snapshot'
+ * @param {string} mode 'ai' | 'snapshot'
  * @param {string} difficulty 对手 AI 难度（mode=ai 时用）
- * @param {number|null} oppTrophies 对手奖杯（mode=realtime/snapshot 时用）
+ * @param {number|null} oppTrophies 对手奖杯（mode=snapshot 时用）
  * @returns {Promise<object>} 与 grantBattleRewards/grantPvpRewards 同结构的 rewards
  */
 async function settleAuthoritative(isWin, mode, difficulty = 'normal', oppTrophies = null) {

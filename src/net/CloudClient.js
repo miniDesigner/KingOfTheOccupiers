@@ -25,6 +25,7 @@ let _enabled = false;
 let _token = null;
 let _loggedIn = false;    // 云函数通道的「已登录」标记（openid 免密，无 token）
 let _serverVersion = 0;
+let _lastServerData = null; // 最近一次读/写成功后看到的云端存档快照（409 三方合并的基线）
 let _pending = null;      // 待推送的存档快照
 let _pushTimer = null;
 const PUSH_DEBOUNCE_MS = 800;
@@ -147,6 +148,83 @@ function disable() { _enabled = false; }
 function isEnabled() { return _enabled; }
 function getBaseUrl() { return _base; }
 
+/**
+ * 账号切换/注销时清空会话态，避免把旧账号的 version / token / 待推送快照带到新账号。
+ * 云端 login 成功后的身份绑定不调用它（否则会把刚建立的登录态清掉）。
+ */
+function resetSession() {
+  if (_pushTimer) { clearTimeout(_pushTimer); _pushTimer = null; }
+  _pending = null;
+  _token = null;
+  _loggedIn = false;
+  _serverVersion = 0;
+  _lastServerData = null;
+  setToken(null);
+}
+
+// ==================== 409 三方合并 ====================
+function _clone(v) {
+  if (v === null || typeof v !== 'object') return v;
+  return JSON.parse(JSON.stringify(v));
+}
+function _isPlainObject(v) {
+  return v !== null && typeof v === 'object' && !Array.isArray(v);
+}
+function _same(a, b) {
+  try { return JSON.stringify(a) === JSON.stringify(b); } catch (e) { return a === b; }
+}
+
+/**
+ * 三方合并：base = 上次成功读/写时的云端基线，remote = 409 后拉到的最新云端，local = 本次待推送本地档。
+ * - 本地没改 → 用远端；远端没改 → 用本地；都没改 → 用远端。
+ * - 真冲突：数值取较大者（货币/计数不丢奖励），数组按 id 去重取并集（邮件/成就不丢），
+ *   上阵 6 槽是显式排序配置不能取并集，保留本地；其余标量保留本地并打警告。
+ */
+function _mergeValue(base, remote, local, path) {
+  if (_same(remote, local)) return _clone(remote);
+  if (_same(base, local)) return _clone(remote);
+  if (_same(base, remote)) return _clone(local);
+
+  if (Array.isArray(remote) && Array.isArray(local)) {
+    if (path === 'deployment.units') return _clone(local);
+    const seen = new Set();
+    const out = [];
+    for (const item of [...(remote || []), ...(local || [])]) {
+      const key = item && typeof item === 'object' && item.id !== undefined
+        ? 'id:' + String(item.id)
+        : JSON.stringify(item);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(_clone(item));
+    }
+    return out;
+  }
+  if (_isPlainObject(remote) && _isPlainObject(local)) {
+    const out = _clone(remote);
+    const baseObj = _isPlainObject(base) ? base : {};
+    for (const key of Object.keys(local)) {
+      if (!Object.prototype.hasOwnProperty.call(remote, key)) {
+        out[key] = _clone(local[key]);
+      } else {
+        out[key] = _mergeValue(baseObj[key], remote[key], local[key], path ? `${path}.${key}` : key);
+      }
+    }
+    return out;
+  }
+  if (typeof remote === 'number' && typeof local === 'number' && Number.isFinite(remote) && Number.isFinite(local)) {
+    return Math.max(remote, local);
+  }
+  if (local === undefined || local === null || local === '') return _clone(remote);
+  console.warn('[Cloud] 409 conflict on', path || '(root)', 'keeping local value');
+  return _clone(local);
+}
+
+function mergeProfileData(base, remote, local) {
+  if (!_isPlainObject(remote)) return _clone(local);
+  if (!_isPlainObject(local)) return _clone(remote);
+  return _mergeValue(base, remote, local, '');
+}
+
 // ==================== token ====================
 function setToken(t) { _token = t; if (t) _storageSet(TOKEN_KEY, t); }
 function getToken() { return _token; }
@@ -167,33 +245,45 @@ async function login(uid, nickname) {
   return r;
 }
 
+function _rememberServer(profile, pushedData) {
+  if (profile && typeof profile.version === 'number') _serverVersion = profile.version;
+  const data = pushedData !== undefined ? pushedData : (profile && profile.data);
+  if (data !== undefined) _lastServerData = _clone(data);
+}
+
 async function getProfile() {
   if (isCloud()) {
     const r = await _callCloud('getProfile', {});
-    if (r && typeof r.version === 'number') _serverVersion = r.version;
+    _rememberServer(r);
     return r;
   }
   const r = await request('GET', '/api/profile');
-  if (r && typeof r.version === 'number') _serverVersion = r.version;
+  _rememberServer(r);
   return r;
 }
 
 async function putProfile(version, data, power) {
   if (isCloud()) {
     const r = await _callCloud('putProfile', { version, data, power });
-    if (r && typeof r.version === 'number') _serverVersion = r.version;
+    _rememberServer(r, data);
     return r;
   }
   const r = await request('PUT', '/api/profile', { version, data, power });
-  if (r && typeof r.version === 'number') _serverVersion = r.version;
+  _rememberServer(r, data);
   return r;
 }
 
 async function settle(result, mode, opts = {}) {
+  let r;
   if (isCloud()) {
-    return _callCloud('settle', { result, mode, ...opts });
+    r = await _callCloud('settle', { result, mode, ...opts });
+  } else {
+    r = await request('POST', '/api/profile/settle', { result, mode, ...opts });
   }
-  return request('POST', '/api/profile/settle', { result, mode, ...opts });
+  // 权威结算已经在云端写入新版本；不同步会导致随后 save() 推送必然 409 一次。
+  // profile 是服务端重算后的权威存档，直接作为后续冲突合并的基线。
+  _rememberServer(r, r && r.profile);
+  return r;
 }
 
 // ==================== 防抖推送 ====================
@@ -215,12 +305,18 @@ async function flushPush() {
     console.log('[Cloud] profile synced → v' + r.version);
   } catch (e) {
     if (e && e.status === 409) {
-      // 乐观锁冲突：拉最新后重试一次
+      // 乐观锁冲突：拉最新云端档，基于上次成功基线做三方合并后重试一次。
+      // 只刷新版本号、沿用旧本地快照会整块覆盖远端写入（奖励/成就丢失）。
       try {
-        const prof = await getProfile();
-        _serverVersion = prof.version;
-        const r2 = await putProfile(_serverVersion, payload.data, payload.power);
-        console.log('[Cloud] profile synced (after conflict) → v' + r2.version);
+        const base = _clone(_lastServerData);
+        const prof = await getProfile(); // 内部刷新 _serverVersion 与基线
+        const merged = mergeProfileData(base, prof && prof.data, payload.data);
+        const r2 = await putProfile(
+          prof && typeof prof.version === 'number' ? prof.version : _serverVersion,
+          merged,
+          payload.power,
+        );
+        console.log('[Cloud] profile synced (merged after conflict) → v' + r2.version);
       } catch (e2) {
         console.warn('[Cloud] push retry failed:', e2 && e2.message || e2);
       }
@@ -232,9 +328,9 @@ async function flushPush() {
 
 const CloudClient = {
   configure, enable, disable, isEnabled, getBaseUrl,
-  setToken, getToken,
+  setToken, getToken, resetSession,
   login, getProfile, putProfile, settle,
-  schedulePush, flushPush,
+  schedulePush, flushPush, mergeProfileData,
 };
 
 export { CloudClient };

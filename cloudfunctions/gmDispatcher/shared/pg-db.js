@@ -109,4 +109,9 @@ function remove(table, filter, opts = {}) {
   });
 }
 
-module.exports = { request, select, insert, update, remove, qs, REST, ENV_ID };
+/** 调用 PostgREST RPC（用于需要在服务端事务内设置标记、豁免手工锁的写入） */
+function rpc(name, params = {}) {
+  return request(`/rpc/${encodeURIComponent(name)}`, { method: 'POST', body: params });
+}
+
+module.exports = { request, select, insert, update, remove, rpc, qs, REST, ENV_ID };

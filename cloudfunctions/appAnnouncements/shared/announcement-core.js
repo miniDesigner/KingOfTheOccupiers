@@ -4,8 +4,6 @@
  */
 'use strict';
 
-const DEFAULT_APP_KEY = 'app_kotc_613f11';
-
 /** HTTP 网关触发 SCF 时 body 可能是字符串，也可能是对象 */
 function parseBody(event) {
   const e = event || {};
@@ -47,7 +45,7 @@ function pickLimit(event) {
   return Math.max(1, Math.min(50, Math.floor(n)));
 }
 
-/** PG announcements 行 → 客户端 Game._loadAnnouncements() 可直接消费的形状 */
+/** PG announcements 行 → 平台消息系统将来的通用读取形状（当前游戏不消费） */
 function normalizeAnnouncements(rows) {
   if (!Array.isArray(rows)) return [];
   return rows.map((row) => ({
@@ -60,4 +58,4 @@ function normalizeAnnouncements(rows) {
   }));
 }
 
-module.exports = { DEFAULT_APP_KEY, parseBody, pickAppKey, pickLimit, normalizeAnnouncements };
+module.exports = { parseBody, pickAppKey, pickLimit, normalizeAnnouncements };

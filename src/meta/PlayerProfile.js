@@ -16,8 +16,12 @@ export class PlayerProfile {
     // 该字段随 serialize() 进入云存档 profiles.data.userInfo，清本地后可恢复。
     this.userInfo = null;
 
-    // 存档结构版本（2026-11 玩法改造 v2：战力压缩+快节奏经营，见 fromJSON 迁移）
-    this.schemaVersion = 2;
+    // 存档结构版本（2026-11 v2：战力压缩+快节奏经营；2026-12 v3：星尘补发改一次性）
+    this.schemaVersion = 3;
+
+    // 一次性星尘补发标记：新档自带 200 星尘，不再触发旧档补发；
+    // 只有 v2 及更早的存档在 fromJSON 迁移时按条件补一次，之后任何读档/云恢复都不再补。
+    this.stardustBonusGranted = true;
 
     // === 货币 ===
     this.gold = 500;          // 金币（局内+局外通用）
@@ -143,6 +147,7 @@ export class PlayerProfile {
       gold: this.gold,
       diamond: this.diamond,
       stardust: this.stardust,
+      stardustBonusGranted: this.stardustBonusGranted === true,
       levelStars: { ...this.levelStars },
       unlockedRaces: [...this.unlockedRaces],
       collectedUnits: JSON.parse(JSON.stringify(this.collectedUnits)),
@@ -208,6 +213,20 @@ export class PlayerProfile {
       }
       profile.schemaVersion = 2;
     }
+    // 2026-12-03 v3 迁移：旧档星尘补发只能发生一次。
+    // 原逻辑每次 fromJSON 都把 <200 的星尘补回 200，导致玩家消耗后重启/云同步/结算即白嫖，经济系统失效。
+    if ((profile.schemaVersion || 1) < 3) {
+      if (profile.stardustBonusGranted !== true) {
+        profile.stardustBonusGranted = true;
+        if ((profile.stardust || 0) < 200 && Object.keys(profile.collectedUnits || {}).length <= 6) {
+          profile.stardust = 200;
+          console.log('[PlayerProfile] v3 migration: one-time stardust top-up to 200');
+        }
+      }
+      profile.schemaVersion = 3;
+    }
+    // v3+ 档若缺标记（例如外部写入），按已补发处理，绝不重复发放。
+    if (profile.stardustBonusGranted !== true) profile.stardustBonusGranted = true;
     // 2026-09-09 迁移：剥离已废弃字段（collectedSynergies + deployment.synergies 不再被业务使用）
     delete profile.collectedSynergies;
     // 2026-12-03：旧“最高关卡”字段彻底废弃，旧档读取时剥离，不再写回存档或平台档案。
@@ -309,11 +328,6 @@ export class PlayerProfile {
     if (!profile.shopPurchases) profile.shopPurchases = {};
     if (!profile.battlePass) profile.battlePass = { level: 0, exp: 0, premium: false, claimed: { free: [], premium: [] } };
     if (!profile.battlePass.claimed) profile.battlePass.claimed = { free: [], premium: [] };
-    // 旧档补发星尘：如果星尘 < 200 且只拥有默认兵种（≤4种，未招募过新兵种），补到200
-    if ((profile.stardust || 0) < 200 && Object.keys(profile.collectedUnits || {}).length <= 6) {
-      profile.stardust = 200;
-      console.log('[PlayerProfile] Stardust bonus: set to 200 for existing save');
-    }
     // PvP战绩兼容
     if (profile.pvpWins === undefined) profile.pvpWins = profile.totalWins || 0;
     if (profile.pvpLosses === undefined) profile.pvpLosses = Math.max(0, (profile.totalGames || 0) - (profile.totalWins || 0));
