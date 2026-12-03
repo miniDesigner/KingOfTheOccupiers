@@ -23,19 +23,27 @@
 const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
-// pg-db.js 在 require 时读取环境变量，须先注入服务端凭证。
+// 服务端凭证只信任随函数部署的 config.json。
+// 云函数运行时自带的环境变量可能指向游戏云或是临时票据，不能用来访问平台 PG。
 let creds = {};
 try { creds = require('./config.json'); } catch (e) { creds = {}; }
-if (!process.env.CLOUDBASE_API_KEY && creds.CLOUDBASE_API_KEY) {
-  process.env.CLOUDBASE_API_KEY = creds.CLOUDBASE_API_KEY;
-}
-if (!process.env.ENV_ID && creds.ENV_ID) {
-  process.env.ENV_ID = creds.ENV_ID;
-}
 
 const dao = require('./shared/db.js');
 const pg = require('./shared/pg-db.js');
 const { applyOverrides } = require('./platform-sync-core.js');
+
+const PLATFORM_ENV_ID = 'mini-management-d0flwzdnf201202a';
+const cred = pg.configure({
+  apiKey: creds.CLOUDBASE_API_KEY,
+  envId: creds.ENV_ID || PLATFORM_ENV_ID,
+});
+function credentialFailure() {
+  return {
+    ok: false,
+    error: 'platform credential missing in config.json',
+    credential: { envId: cred.envId, keyLen: cred.keyLen },
+  };
+}
 
 const TENANT_ID = 5;
 
@@ -45,6 +53,7 @@ exports.main = async () => {
   const wxCtx = cloud.getWXContext();
   const openid = wxCtx && wxCtx.OPENID;
   if (!openid) return { ok: false, error: 'no openid' };
+  if (!cred.keyLen) return credentialFailure();
 
   try {
     const account = await dao.getAccountByOpenid(openid);
@@ -91,6 +100,11 @@ exports.main = async () => {
       data: Object.keys(applied).length > 0 ? data : null,
     };
   } catch (e) {
-    return { ok: false, error: (e && e.message) || String(e) };
+    return {
+      ok: false,
+      error: (e && e.message) || String(e),
+      // 脱敏诊断：只回传环境 ID 与密钥长度，不泄露密钥本身。
+      credential: { envId: cred.envId, keyLen: cred.keyLen, runtimeEnvId: process.env.ENV_ID || null },
+    };
   }
 };

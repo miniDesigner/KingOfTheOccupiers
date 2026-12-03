@@ -27,9 +27,11 @@ GAME_FUNCS=(login getProfile putProfile settle)
 GAME_SHARED=(LadderSystem.js db.js settle-core.js)
 GAME_ALL=(login getProfile putProfile settle initCollections syncPlatformProfile)
 
-# 平台档案下发函数：同样在游戏云，但依赖 pg-db.js 而非 settle-core.js
+# 平台档案下发函数：同样在游戏云，但依赖 pg-db.js 而非 settle-core.js。
+# 注意：它的 shared/pg-db.js 是专用版本（configure() 强制使用 config.json 凭证），
+#       禁止从 cloudfunctions/shared/pg-db.js 覆盖，否则 ACCESS_TOKEN_INVALID 会复现。
 SYNC_FUNCS=(syncPlatformProfile)
-SYNC_SHARED=(LadderSystem.js db.js pg-db.js)
+SYNC_SHARED=(LadderSystem.js db.js)
 
 GM_FUNCS=(gmDispatcher)
 GM_SHARED=(pg-db.js gm-config.js gm-core.js)

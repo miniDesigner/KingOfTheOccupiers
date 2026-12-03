@@ -13,9 +13,31 @@
 const https = require('https');
 const { URL, URLSearchParams } = require('url');
 
-const ENV_ID = process.env.ENV_ID || 'mini-management-d0flwzdnf201202a';
-const API_KEY = process.env.CLOUDBASE_API_KEY || '';
-const REST = `https://${ENV_ID}.api.tcloudbasegateway.com/v1/rdb/rest`;
+const DEFAULT_ENV_ID = 'mini-management-d0flwzdnf201202a';
+let ENV_ID = process.env.ENV_ID || DEFAULT_ENV_ID;
+let API_KEY = process.env.CLOUDBASE_API_KEY || '';
+
+function restFor(envId) {
+  return `https://${envId}.api.tcloudbasegateway.com/v1/rdb/rest`;
+}
+
+/**
+ * 显式注入服务端凭证。
+ *
+ * 微信云函数运行时可能自带 ENV_ID / CLOUDBASE_API_KEY 环境变量，
+ * 其值属于游戏云环境或临时票据，用来访问平台 PG 会得到
+ * ACCESS_TOKEN_INVALID / ACCESS_TOKEN_KID_INVALID。
+ * 因此本函数只信任随函数一起部署的 config.json，由入口在 require 本模块前调用。
+ */
+function configure({ apiKey, envId } = {}) {
+  if (typeof apiKey === 'string' && apiKey) API_KEY = apiKey;
+  if (typeof envId === 'string' && envId) ENV_ID = envId;
+  return credentialInfo();
+}
+
+function credentialInfo() {
+  return { envId: ENV_ID, keyLen: API_KEY.length, rest: restFor(ENV_ID) };
+}
 
 function buildHeaders(extra = {}) {
   return {
@@ -30,7 +52,7 @@ function request(path, options = {}) {
   return new Promise((resolve, reject) => {
     let url;
     try {
-      url = new URL(path.startsWith('http') ? path : `${REST}${path}`);
+      url = new URL(path.startsWith('http') ? path : `${restFor(ENV_ID)}${path}`);
     } catch (e) {
       reject(new Error(`invalid PG REST path: ${path}`));
       return;
@@ -114,4 +136,8 @@ function rpc(name, params = {}) {
   return request(`/rpc/${encodeURIComponent(name)}`, { method: 'POST', body: params });
 }
 
-module.exports = { request, select, insert, update, remove, rpc, qs, REST, ENV_ID };
+module.exports = {
+  request, select, insert, update, remove, rpc, qs,
+  configure, credentialInfo, get REST() { return restFor(ENV_ID); },
+  get ENV_ID() { return ENV_ID; },
+};

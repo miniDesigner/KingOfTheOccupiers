@@ -113,6 +113,21 @@ test('下发云函数声明 wx-server-sdk 依赖，避免线上 Cannot find modu
     '云函数必须声明 wx-server-sdk，否则 --remote-npm-install 不会安装依赖');
 });
 
+test('下发云函数凭证强制来自 config.json，忽略运行时环境变量', () => {
+  const pgSrc = read('cloudfunctions/syncPlatformProfile/shared/pg-db.js');
+  assert.match(pgSrc, /function configure\(/);
+  assert.match(pgSrc, /function credentialInfo\(/);
+  assert.match(pgSrc, /\$\{restFor\(ENV_ID\)\}\$\{path\}/, 'REST 地址必须使用可配置环境 ID');
+  assert.match(bridgeSrc, /pg\.configure\(\{/);
+  assert.match(bridgeSrc, /apiKey: creds\.CLOUDBASE_API_KEY/);
+  assert.match(bridgeSrc, /envId: creds\.ENV_ID \|\| PLATFORM_ENV_ID/);
+  assert.doesNotMatch(bridgeSrc, /process\.env\.CLOUDBASE_API_KEY = creds/);
+
+  const deploy = read('cloudfunctions/deploy.sh');
+  assert.match(deploy, /SYNC_SHARED=\(LadderSystem\.js db\.js\)/,
+    '部署脚本不得用通用 pg-db.js 覆盖下发函数的专用版本');
+});
+
 test('service_role 凭证不入库，仅保留配置模板', () => {
   assert.match(gitignore, /cloudfunctions\/syncPlatformProfile\/config\.json/);
   assert.match(gitignore, /\.cloudbase\//);
