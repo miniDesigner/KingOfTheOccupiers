@@ -55,7 +55,13 @@ function isCollectionMissing(err) {
 }
 
 function isCollectionExists(err) {
-  return /already exists|collection.*exists|集合已存在|已存在/i.test(errText(err));
+  const text = errText(err);
+  // 「集合不存在」不能被下面的 exists 规则误吞
+  if (isCollectionMissing(err)) return false;
+  // 微信云 createCollection 并发建同一集合时返回：
+  //   -501001 resource system error. [ResourceUnavailable.ResourceExist] Table exist.
+  // 必须同时兼容 exist/exists、ResourceExist、Table exist、-501001 等形态。
+  return /already[\s_]*exist|resource[\w.]*exist|table[\s_]*exist|collection[\s\S]*exist|DATABASE_COLLECTION_ALREADY_EXIST|501001|集合已存在|已存在/i.test(text);
 }
 
 const _ensuredCollections = new Set();
