@@ -160,8 +160,10 @@ async function upsertProfile(accountId, data, expectedVersion = -1) {
       return { ok: false, conflict: true, version: existing.version };
     }
     const nextVersion = existing.version + 1;
+    // 整块替换存档对象：云数据库会把嵌套对象拆成点路径更新，
+    // 旧档 data.userInfo=null 时写 data.userInfo.authorizedAt 会报 -502001。
     await db.collection(COLLECTIONS.profiles).where({ accountId }).update({
-      data: { data, version: nextVersion, updatedAt: Date.now() },
+      data: { data: _.set(data), version: nextVersion, updatedAt: Date.now() },
     });
     return { ok: true, version: nextVersion };
   }
@@ -179,7 +181,8 @@ async function writeProfileAuthoritative(accountId, data) {
   const nextVersion = existing ? existing.version + 1 : 1;
   const col = db.collection(COLLECTIONS.profiles);
   if (existing) {
-    await col.where({ accountId }).update({ data: { data, version: nextVersion, updatedAt: Date.now() } });
+    // 同 upsertProfile：用 _.set 整块替换，避免 userInfo=null 的点路径写入失败。
+    await col.where({ accountId }).update({ data: { data: _.set(data), version: nextVersion, updatedAt: Date.now() } });
   } else {
     await ensureCollection(COLLECTIONS.profiles);
     await col.add({ data: { accountId, data, version: nextVersion, updatedAt: Date.now() } });
