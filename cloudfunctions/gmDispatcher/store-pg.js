@@ -16,6 +16,9 @@ const AUDIT_TABLE = 'gm_execution_audit';
 const EXEC_TABLE = 'gm_executions';
 const PROFILE_TABLE = 'gm_player_profiles';
 const CURRENCY_KEYS = ['gold', 'diamond', 'stardust', 'trophies'];
+// 平台「档案维护/玩家检索」真实使用的玩家表与 5 个现行字段
+const APP_USER_TABLE = 'app_users';
+const APP_USER_EXTRA_KEYS = ['gold', 'diamond', 'stardust', 'trophies', 'total_games'];
 
 function eq(value) {
   return `eq.${String(value)}`;
@@ -62,6 +65,28 @@ function buildProfileFromAssets(rows, identity) {
   if (identity) {
     if (identity.segment) data.segment = identity.segment;
     if (Number.isFinite(Number(identity.vip_level))) data.vipLevel = Number(identity.vip_level);
+  }
+  return data;
+}
+
+/** app_users 行 → gm-core 存档对象（平台现有玩家基线） */
+function buildProfileFromAppUser(row) {
+  const extra = row && row.extra && typeof row.extra === 'object' ? row.extra : {};
+  const data = {
+    gold: 0, diamond: 0, stardust: 0, trophies: 0, total_games: 0,
+    mails: [], collectedUnits: {}, battlePass: { level: 0, exp: 0, premium: false },
+  };
+  for (const key of APP_USER_EXTRA_KEYS) {
+    const n = Number(extra[key]);
+    data[key] = Number.isFinite(n) ? n : 0;
+  }
+  if (row) {
+    if (row.segment) data.segment = row.segment;
+    if (Number.isFinite(Number(row.vip_level))) data.vipLevel = Number(row.vip_level);
+    if (row.nickname) data.nickname = row.nickname;
+    if (row.avatar_url) data.avatarUrl = row.avatar_url;
+    if (Number.isFinite(Number(row.level))) data.level = Number(row.level);
+    if (Number.isFinite(Number(row.points))) data.points = Number(row.points);
   }
   return data;
 }
@@ -162,7 +187,19 @@ function createProfileStore(pg, tenantId) {
     if (!id) return null;
     const identities = await pg.select('player_identity', { ...pf(id), select: '*', limit: 1 });
     const identity = identities && identities.length ? identities[0] : null;
-    if (!identity) return null;
+
+    // 平台玩家真实落在 app_users（档案维护/玩家检索），player_identity 常为空。
+    // 没有身份镜像时回退到 app_users，避免 GM 工单误报 account not found。
+    if (!identity) {
+      const appUsers = await pg.select(APP_USER_TABLE, { ...pf(id), select: '*', limit: 1 });
+      if (!appUsers || !appUsers.length) return null;
+      return {
+        accountId: id,
+        profileData: buildProfileFromAppUser(appUsers[0]),
+        version: 0,
+        source: 'app_users',
+      };
+    }
 
     const profiles = await pg.select(PROFILE_TABLE, { ...pf(id), select: '*', limit: 1 });
     if (profiles && profiles.length) {
@@ -261,9 +298,30 @@ function createProfileStore(pg, tenantId) {
     }
   }
 
+  /** 把 GM 作用后的 5 个现行字段写回 app_users.extra，供档案维护直接看到结果 */
+  async function syncAppUserExtra(accountId, data) {
+    const rows = await pg.select(APP_USER_TABLE, { ...pf(accountId), select: 'id,extra', limit: 1 });
+    if (!rows || !rows.length) return false;
+    const current = rows[0].extra && typeof rows[0].extra === 'object' ? rows[0].extra : {};
+    const patch = {};
+    for (const key of APP_USER_EXTRA_KEYS) {
+      if (!Object.prototype.hasOwnProperty.call(data, key)) continue;
+      const next = Number(data[key]);
+      if (!Number.isFinite(next)) continue;
+      if (current[key] !== next) patch[key] = next;
+    }
+    if (!Object.keys(patch).length) return false;
+    await pg.update(APP_USER_TABLE, pf(accountId), {
+      extra: { ...current, ...patch },
+      updated_at: iso(Date.now()),
+    });
+    return true;
+  }
+
   async function persistProfile(accountId, data, validated, version = 0) {
     const nextVersion = await upsertProfile(accountId, data, version);
     await syncAssets(accountId, data);
+    const appUserExtraUpdated = await syncAppUserExtra(accountId, data);
     const now = Date.now();
     await mirrorMail(accountId, validated, now);
     await mirrorBan(accountId, validated, now);
@@ -278,6 +336,7 @@ function createProfileStore(pg, tenantId) {
       params: validated.params,
       changes: {
         version: nextVersion,
+        appUserExtraUpdated,
         gold: data.gold,
         diamond: data.diamond,
         stardust: data.stardust,
@@ -289,11 +348,11 @@ function createProfileStore(pg, tenantId) {
     return nextVersion;
   }
 
-  return { resolveAccount, persistProfile, upsertProfile, syncAssets, mirrorMail, mirrorBan };
+  return { resolveAccount, persistProfile, upsertProfile, syncAssets, syncAppUserExtra, mirrorMail, mirrorBan };
 }
 
 module.exports = {
-  AUDIT_TABLE, EXEC_TABLE, PROFILE_TABLE, CURRENCY_KEYS,
-  eq, iso, ms, normalizeOrder, buildProfileFromAssets,
+  AUDIT_TABLE, EXEC_TABLE, PROFILE_TABLE, APP_USER_TABLE, CURRENCY_KEYS, APP_USER_EXTRA_KEYS,
+  eq, iso, ms, normalizeOrder, buildProfileFromAssets, buildProfileFromAppUser,
   audit, createExecutionStore, createProfileStore,
 };

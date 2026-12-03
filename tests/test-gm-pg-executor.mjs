@@ -19,6 +19,7 @@ function mockPg(seed = {}) {
     tenants: [{ id: 5, app_key: 'app_kotc_613f11', status: 'active' }],
     player_identity: [],
     player_assets: [],
+    app_users: [],
     mails: [],
     bans: [],
     gm_executions: [],
@@ -110,6 +111,22 @@ test('buildProfileFromAssets：只映射货币/奖杯，缺失字段用默认值
   assert.deepEqual(data.mails, []);
 });
 
+test('buildProfileFromAppUser：只映射 5 个现行字段，保留结构默认值', () => {
+  const data = store.buildProfileFromAppUser({
+    player_id: 'wx_acc_demo',
+    nickname: '测试玩家',
+    avatar_url: 'https://example.com/a.png',
+    extra: { gold: 1438, diamond: 2030, total_games: 51, max_unlocked_level: 99 },
+  });
+  assert.equal(data.gold, 1438);
+  assert.equal(data.diamond, 2030);
+  assert.equal(data.total_games, 51);
+  assert.equal(data.trophies, 0);
+  assert.equal(data.max_unlocked_level, undefined, '已移除字段不回流');
+  assert.equal(data.nickname, '测试玩家');
+  assert.deepEqual(data.mails, []);
+});
+
 test('PG 执行仓储：requestId 唯一、done 幂等、时间戳回读为毫秒', async () => {
   const pg = mockPg();
   const exec = store.createExecutionStore(pg, 5);
@@ -148,6 +165,41 @@ test('PG 玩家仓储：无身份失败，有身份从 player_assets 建基线�
   assert.equal(pg.tables.player_assets.find((r) => r.asset_code === 'gold').amount, 600);
   assert.equal(pg.tables.gm_execution_audit.length, 1);
   assert.equal(pg.tables.gm_execution_audit[0].request_id, 'req_grant');
+});
+
+test('PG 玩家仓储：player_identity 为空时回退 app_users，并把 GM 结果写回 extra', async () => {
+  const pg = mockPg({
+    app_users: [{
+      tenant_id: 5,
+      player_id: 'wx_acc_o6ZMFxoRafV1qHXJR7vQrpVjC_p0',
+      nickname: '朱斯别林',
+      extra: { gold: 1438, diamond: 2030, stardust: 15, trophies: 81, total_games: 51 },
+    }],
+  });
+  const profiles = store.createProfileStore(pg, 5);
+  const account = await profiles.resolveAccount('wx_acc_o6ZMFxoRafV1qHXJR7vQrpVjC_p0');
+  assert.ok(account, '生产环境 player_identity 为空，必须能从 app_users 找到玩家');
+  assert.equal(account.source, 'app_users');
+  assert.equal(account.profileData.gold, 1438);
+  assert.equal(account.profileData.total_games, 51);
+
+  const order = {
+    requestId: 'req_app_user_grant', cmd: 'grant', operator: 'ops',
+    params: { playerIds: 'wx_acc_o6ZMFxoRafV1qHXJR7vQrpVjC_p0', currency: 'coin', amount: 100, reason: 'GM 测试' },
+  };
+  const validated = core.validateOrder(order);
+  const applied = core.applyToProfile(order, validated, account.profileData, { playerId: account.accountId });
+  assert.equal(applied.profileData.gold, 1538);
+  const version = await profiles.persistProfile(account.accountId, applied.profileData, validated, account.version);
+  assert.equal(version, 1);
+
+  const updated = pg.tables.app_users[0].extra;
+  assert.equal(updated.gold, 1538, '档案维护字段被 GM 指令更新');
+  assert.equal(updated.diamond, 2030, '未变更字段保持原值');
+  assert.equal(updated.total_games, 51, '5 字段合并写回，不丢字段');
+  assert.equal(pg.tables.gm_player_profiles[0].data.gold, 1538);
+  assert.equal(pg.tables.player_assets.find((r) => r.asset_code === 'gold').amount, 1538);
+  assert.equal(pg.tables.gm_execution_audit[0].changes.appUserExtraUpdated, true);
 });
 
 test('PG 玩家仓储：mail 写入平台 mails 表且同日同标题不重复', async () => {
