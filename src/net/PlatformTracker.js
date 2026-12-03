@@ -1,14 +1,18 @@
 /**
  * PlatformTracker — 小程序数据管理平台埋点 SDK
  *
- * 协议依据：项目资产《小程序接入数据平台说明》v3.9.1 + 官方 client/tracker.js v3.1。
- *   v3.9.1 的看板 9 分页 / GM 指令定制 / 分层下拉均为管理端变化，上报事件与字段口径不变。
+ * 协议依据：项目资产《小程序接入数据平台说明》v3.10.8 + 官方 client/tracker.js v3.1（含 v3.10.6/7/8 增补）。
+ *   v3.10.6：新增 platform（来源平台）与 extra.playerType（账号类型）字段；
+ *   v3.10.7：统计下拉变化，仅管理端，上报口径不变；
+ *   v3.10.8：新增 /api/user-fields/open 自定义玩家档案字段与 reportProfile()；
+ *   v3.9.1 起的看板 9 分页 / GM 指令定制均为管理端变化，上报事件主口径不变。
  *   v3.8 起 GM 能力开放接口 /api/gm/open 由服务端 gmDispatcher 云函数对接，
  *   本模块（客户端）只负责埋点 + 公告拉取，不暴露 GM 指令执行能力，避免 appKey 在客户端被滥用。
  * 本模块 = 官方 SDK 全能力 + 工程健壮性增强（不直接照搬官方 CommonJS 文件）：
  *   - 官方能力：app_launch/login 新口径、heartbeat 心跳、trackAd、trackEconomy、
- *     顶层 amount/currency/reason/session_id/channel/server_id 透传、getAnnouncements
- *   - 增强点：enabled 开关、非真微信环境 noop、稳定 player_id 绑定后再发、
+ *     顶层 amount/currency/reason/session_id/channel/server_id 透传、getAnnouncements、
+ *     platform/playerType 来源与类型、reportProfile 自定义档案字段（profile_report）
+ *   - 增强点：enabled 开关、稳定 player_id 绑定后再发、
  *     extra 敏感键过滤（PIPL）、事件名校验、队列上限、切后台 flush
  *
  * 为什么不用官方 tracker.js 原文件：
@@ -23,7 +27,8 @@
 import PLATFORM_CONFIG from './PlatformConfig.js';
 
 const EVENT_NAME_RE = /^[a-z_][a-z0-9_]{0,63}$/;
-const EXTRA_KEY_RE = /^[a-zA-Z][a-zA-Z0-9_]{0,31}$/;
+// v3.10.8 档案字段 fieldKey 规范：^[A-Za-z_][A-Za-z0-9_]{0,39}$（兼容历史 extra 键）
+const EXTRA_KEY_RE = /^[A-Za-z_][A-Za-z0-9_]{0,39}$/;
 const SENSITIVE_KEY_RE = /pass(word)?|phone|mobile|idcard|id_card|token|secret|openid|unionid|email|credential/i;
 const REGISTER_FLAG_KEY = 'tk_platform_registered';
 // 微信资料授权后同步到平台的展示昵称（可选；不授权则为空，不影响埋点主链路）
@@ -43,6 +48,8 @@ let _flushing = false;
 let _hideHookBound = false;
 let _playerNickname = null;
 let _playerAvatar = null;
+// 来源平台：平台默认 wechat；接 QQ/抖音等环境时经 configure({platform}) 或 setPlayerId(id, source) 切换
+let _platform = 'wechat';
 
 /** 启动时恢复本机昵称缓存（授权状态跨会话保持，重进游戏无需重复授权） */
 function _restoreNickname() {
@@ -131,7 +138,18 @@ function setPlayerId(id, source) {
   const decorated = _decoratePlayerId(id, source);
   const changed = _playerId !== decorated;
   _playerId = decorated;
+  // 显式 source 同时驱动 v3.10.6「来源平台」列（自动识别的 wx 保持默认 wechat）
+  if (typeof source === 'string' && /^[a-z][a-z0-9_]{0,15}$/.test(source)) {
+    _platform = source.slice(0, 32);
+  }
   if (changed || _queue.length > 0) flush();
+  return true;
+}
+
+/** 设置来源平台（v3.10.6）；configure({platform}) 等效。非法值忽略。 */
+function setPlatform(platform) {
+  if (typeof platform !== 'string' || !/^[a-z][a-z0-9_]{0,31}$/.test(platform)) return false;
+  _platform = platform.slice(0, 32);
   return true;
 }
 
@@ -165,7 +183,7 @@ function setPlayerNickname(nickname, avatarUrl = '') {
  * 上报一个事件。玩家 ID 未就绪时事件留在队列，等 setPlayerId 后统一发送。
  * @param {string} event 事件名（小写下划线，见 v2.1 事件字典）
  * @param {object} [params] { level, scene, client_version, extra, session_id, channel,
- *                            server_id, amount, currency, reason }
+ *                            server_id, amount, currency, reason, platform, playerType }
  * @returns {boolean} 是否已入队
  */
 function track(event, params = {}) {
@@ -174,16 +192,25 @@ function track(event, params = {}) {
 
   const item = {
     event,
-    platform: 'wechat',
+    platform: _platform,
     ts: Date.now(),
   };
+  // v3.10.6：单条事件可覆盖来源平台（如 douyin），驱动玩家检索「来源平台」列与统计
+  if (typeof params.platform === 'string' && /^[a-z][a-z0-9_]{0,31}$/.test(params.platform)) {
+    item.platform = params.platform.slice(0, 32);
+  }
   if (typeof params.client_version === 'string') item.client_version = params.client_version.slice(0, 32);
   else if (_cfg.clientVersion) item.client_version = String(_cfg.clientVersion).slice(0, 32);
   if (params.level !== undefined && Number.isFinite(Number(params.level))) item.level = Number(params.level);
   if (typeof params.scene === 'string' && params.scene) item.scene = params.scene.slice(0, 64);
-  // 方案 A：把已授权的微信昵称/头像自动并入 extra，供平台 collectEvent upsert app_users。
+  // 方案 A：把已授权的微信昵称/头像自动并入 extra，供平台 upsert app_users。
   // 未授权时不注入任何字段，平台档案保持空，不影响主链路。
   let mergedExtra = params.extra;
+  // v3.10.6：账号类型快捷参数写入 extra.playerType，驱动「类型」列与类型统计
+  if (typeof params.playerType === 'string' && params.playerType.trim()) {
+    const pt = params.playerType.trim().slice(0, 32);
+    mergedExtra = { ...(mergedExtra || {}), playerType: pt };
+  }
   if (_playerNickname && (!mergedExtra || typeof mergedExtra !== 'object' || Array.isArray(mergedExtra))) {
     mergedExtra = {};
   }
@@ -236,6 +263,30 @@ function trackAd(action, params = {}) {
 function trackEconomy(kind, amount, reason, params = {}) {
   const event = kind === 'item' ? 'item_change' : 'currency_change';
   return track(event, { ...params, amount, reason });
+}
+
+/**
+ * 上报自定义玩家档案字段（v3.10.8）：事件名 profile_report，字段值随 extra 入库，
+ * 平台按 /api/user-fields/open 配置的 fieldKey 聚合到派生玩家，「建档」后写入 app_users.extra。
+ * 只有符合 fieldKey 规范的值会被保留；敏感键仍由 _sanitizeExtra 过滤。
+ */
+function reportProfile(fields, params = {}) {
+  if (!fields || typeof fields !== 'object' || Array.isArray(fields)) return false;
+  const clean = {};
+  let count = 0;
+  for (const [key, value] of Object.entries(fields)) {
+    if (count >= 16) break;
+    if (!/^[A-Za-z_][A-Za-z0-9_]{0,39}$/.test(key)) continue;
+    if (typeof value === 'string') clean[key] = value.slice(0, 256);
+    else if (typeof value === 'number' && Number.isFinite(value)) clean[key] = value;
+    else if (typeof value === 'boolean') clean[key] = value;
+    else continue;
+    count++;
+  }
+  if (count === 0) return false;
+  const ok = track('profile_report', { ...params, extra: { ...(params.extra || {}), ...clean } });
+  if (ok) flush(); // 档案字段变更即时生效，不等批量窗口
+  return ok;
 }
 
 /**
@@ -327,6 +378,7 @@ function flush() {
 function configure(patch = {}) {
   if (!patch || typeof patch !== 'object') return { ..._cfg };
   _cfg = { ..._cfg, ...patch };
+  if (Object.prototype.hasOwnProperty.call(patch, 'platform')) setPlatform(patch.platform);
   _ensureTimer();
   return { ..._cfg };
 }
@@ -349,6 +401,7 @@ function getState() {
     flushing: _flushing,
     heartbeatActive: !!_heartbeatTimer,
     hasNickname: !!_playerNickname,
+    platform: _platform,
   };
 }
 
@@ -357,11 +410,13 @@ _ensureTimer();
 _bindHideHook();
 
 const api = {
-  track, registerOnce, setPlayerId, setPlayerNickname, configure, flush, getState,
-  trackAd, trackEconomy, startHeartbeat, stopHeartbeat, getAnnouncements,
+  track, registerOnce, setPlayerId, setPlayerNickname, setPlatform, reportProfile,
+  configure, flush, getState, trackAd, trackEconomy,
+  startHeartbeat, stopHeartbeat, getAnnouncements,
 };
 export {
-  track, registerOnce, setPlayerId, setPlayerNickname, configure, flush, getState,
-  trackAd, trackEconomy, startHeartbeat, stopHeartbeat, getAnnouncements,
+  track, registerOnce, setPlayerId, setPlayerNickname, setPlatform, reportProfile,
+  configure, flush, getState, trackAd, trackEconomy,
+  startHeartbeat, stopHeartbeat, getAnnouncements,
 };
 export default api;

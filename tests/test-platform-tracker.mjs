@@ -274,3 +274,69 @@ test('玩家ID按身份形态加来源前缀：acc_→wx_，游客 u_ 保持，�
   tracker.stopHeartbeat();
   tracker.configure({ enabled: false });
 });
+
+// === v3.10.6 / v3.10.8 契约：来源平台、账号类型、自定义档案字段 ===
+test('来源平台：默认 wechat，configure/setPlatform 与单条事件可覆盖，非法值忽略', () => {
+  tracker.configure({ enabled: true, batchSize: 100, platform: 'wechat' });
+  tracker.setPlayerNickname(''); // 清空昵称，避免干扰字段断言
+  assert.equal(tracker.getState().platform, 'wechat');
+  assert.equal(tracker.setPlatform('douyin'), true);
+  assert.equal(tracker.getState().platform, 'douyin');
+  assert.equal(tracker.setPlatform('WX-非法'), false);
+  assert.equal(tracker.getState().platform, 'douyin');
+
+  tracker.track('heartbeat');
+  tracker.track('login', { platform: 'kuaishou' });
+  tracker.flush();
+  const body = JSON.parse(requests[requests.length - 1].data);
+  const beats = body.events.filter(e => e.event === 'heartbeat' || e.event === 'login');
+  assert.ok(beats.length >= 2);
+  assert.equal(beats[0].platform, 'douyin'); // 全局来源
+  assert.equal(beats[1].platform, 'kuaishou'); // 单条覆盖
+  assert.equal(tracker.setPlatform('wechat'), true);
+});
+
+test('账号类型：playerType 快捷参数写入 extra.playerType 并与原 extra 合并', () => {
+  tracker.track('login', { playerType: '测试账号', extra: { channel: 'wx' } });
+  tracker.flush();
+  const body = JSON.parse(requests[requests.length - 1].data);
+  const ev = body.events.find(e => e.event === 'login');
+  assert.ok(ev);
+  assert.equal(ev.extra.playerType, '测试账号');
+  assert.equal(ev.extra.channel, 'wx');
+});
+
+test('reportProfile 上报 profile_report，字段符合 v3.10.8 fieldKey 规范并被清洗', () => {
+  const before = requests.length;
+  assert.equal(tracker.reportProfile({
+    guild: '王者公会',
+    vip_level: 6,
+    channel: 'paid',
+    ['a'.repeat(40)]: '键长上限40',
+    ['b'.repeat(41)]: '超长应丢弃',
+    '2bad-key': '非法应丢弃',
+    openid: '敏感应丢弃',
+  }), true);
+  assert.equal(requests.length, before + 1); // 立即 flush
+  const body = JSON.parse(requests[requests.length - 1].data);
+  const ev = body.events.find(e => e.event === 'profile_report');
+  assert.ok(ev);
+  assert.equal(ev.extra.guild, '王者公会');
+  assert.equal(ev.extra.vip_level, 6);
+  assert.equal(ev.extra.channel, 'paid');
+  assert.equal(ev.extra['a'.repeat(40)], '键长上限40');
+  assert.equal(ev.extra['b'.repeat(41)], undefined);
+  assert.equal(ev.extra['2bad-key'], undefined);
+  assert.equal(ev.extra.openid, undefined);
+  assert.equal(ev.platform, 'wechat');
+});
+
+test('reportProfile 无有效字段时不上报，且不改变平台原始 event', () => {
+  const before = requests.length;
+  assert.equal(tracker.reportProfile({}), false);
+  assert.equal(tracker.reportProfile(null), false);
+  assert.equal(tracker.reportProfile(['guild']), false);
+  assert.equal(requests.length, before);
+  tracker.stopHeartbeat();
+  tracker.configure({ enabled: false });
+});

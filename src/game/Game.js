@@ -2176,11 +2176,28 @@ export class Game {
     this._wxProfileButtonKey = '';
   }
 
+  /**
+   * v3.10.8：把局外进度作为自定义玩家档案字段上报。
+   * fieldKey 需与平台 /api/user-fields/open fields:sync 配置一致；值走 events_raw.extra，
+   * 派生玩家「建档」后写入 app_users.extra，运营可在档案维护里查看/编辑。
+   */
+  _syncPlatformProfileFields() {
+    if (typeof tracker.reportProfile !== 'function') return;
+    const p = ProfileManager.get();
+    if (!p) return;
+    tracker.reportProfile({
+      max_unlocked_level: Number(p.maxUnlockedLevel) || 0,
+      trophies: Number(p.trophies) || 0,
+      total_games: Number(p.totalGames) || 0,
+    });
+  }
+
   /** 玩家点击原生授权按钮成功：写入档案 + 账号元数据 + 云存档 + 埋点档案 */
   _onWxUserProfileAuthorized(info) {
     ProfileManager.setWxUserInfo(info);
     // 方案 A：昵称随埋点上报，平台 upsert app_users 档案
     tracker.setPlayerNickname(info && info.nickName, info && info.avatarUrl);
+    this._syncPlatformProfileFields();
     this.syncProfile();
     this.audioManager.playButtonClick();
     const name = info && info.nickName ? info.nickName : '微信用户';
@@ -2228,6 +2245,7 @@ export class Game {
   _applyAutoWxProfile(info) {
     ProfileManager.setWxUserInfo(info);
     tracker.setPlayerNickname(info && info.nickName, info && info.avatarUrl);
+    this._syncPlatformProfileFields();
     this.syncProfile();
     this.showToast(`微信资料已授权：${(info && info.nickName) || '微信用户'}`, 1.8);
   }
@@ -3045,6 +3063,7 @@ export class Game {
           if (restored && restored.userInfo && restored.userInfo.nickName) {
             tracker.setPlayerNickname(restored.userInfo.nickName, restored.userInfo.avatarUrl);
           }
+          this._syncPlatformProfileFields();
           console.log('[Cloud] 已从云端恢复存档');
         }
       } catch (e) {
