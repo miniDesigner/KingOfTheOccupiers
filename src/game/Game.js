@@ -2177,15 +2177,19 @@ export class Game {
   }
 
   /**
-   * v3.10.8：把局外进度作为自定义玩家档案字段上报。
+   * v3.10.8：把玩家资源与局外进度作为自定义玩家档案字段上报。
    * fieldKey 需与平台 /api/user-fields/open fields:sync 配置一致；值走 events_raw.extra，
    * 派生玩家「建档」后写入 app_users.extra，运营可在档案维护里查看/编辑。
+   * 注意：档案维护里手工改资源只改平台档案镜像；真实增减必须走 GM grant 工单。
    */
   _syncPlatformProfileFields() {
     if (typeof tracker.reportProfile !== 'function') return;
     const p = ProfileManager.get();
     if (!p) return;
     tracker.reportProfile({
+      gold: Number(p.gold) || 0,
+      diamond: Number(p.diamond) || 0,
+      stardust: Number(p.stardust) || 0,
       max_unlocked_level: Number(p.maxUnlockedLevel) || 0,
       trophies: Number(p.trophies) || 0,
       total_games: Number(p.totalGames) || 0,

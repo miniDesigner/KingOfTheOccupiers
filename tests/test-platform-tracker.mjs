@@ -312,6 +312,9 @@ test('reportProfile 上报 profile_report，字段符合 v3.10.8 fieldKey 规范
     guild: '王者公会',
     vip_level: 6,
     channel: 'paid',
+    gold: 12345,
+    diamond: 678,
+    stardust: 90,
     ['a'.repeat(40)]: '键长上限40',
     ['b'.repeat(41)]: '超长应丢弃',
     '2bad-key': '非法应丢弃',
@@ -324,6 +327,9 @@ test('reportProfile 上报 profile_report，字段符合 v3.10.8 fieldKey 规范
   assert.equal(ev.extra.guild, '王者公会');
   assert.equal(ev.extra.vip_level, 6);
   assert.equal(ev.extra.channel, 'paid');
+  assert.equal(ev.extra.gold, 12345);
+  assert.equal(ev.extra.diamond, 678);
+  assert.equal(ev.extra.stardust, 90);
   assert.equal(ev.extra['a'.repeat(40)], '键长上限40');
   assert.equal(ev.extra['b'.repeat(41)], undefined);
   assert.equal(ev.extra['2bad-key'], undefined);
