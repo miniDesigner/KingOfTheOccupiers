@@ -95,8 +95,8 @@ test('ProfileManager 只覆盖 5 个白名单字段，不动局外进度', () =>
 
 test('启动时立即下发一次，在线轮询兜底且战斗中跳过', () => {
   const syncAt = gameSrc.indexOf('await ProfileManager.syncFromCloud()');
-  // 方法定义里也有同名调用，取最后一次出现才是启动链路
-  const pullAt = gameSrc.lastIndexOf('await ProfileManager.syncPlatformProfile()');
+  // 必须走 _pullPlatformProfileChanges：同时刷新内存存档和 HUD/topbar
+  const pullAt = gameSrc.lastIndexOf('await this._pullPlatformProfileChanges()');
   const pollAt = gameSrc.indexOf('this._startPlatformProfilePolling()');
   assert.ok(syncAt > 0 && pullAt > syncAt, '云同步之后立即应用平台下发');
   assert.ok(pollAt > 0, '在线轮询已启动');
@@ -104,6 +104,13 @@ test('启动时立即下发一次，在线轮询兜底且战斗中跳过', () =>
   assert.match(gameSrc, /}, 10000\)/);
   // 非云环境绝不能起持久定时器，否则 Node 测试/浏览器预览无法退出
   assert.match(gameSrc, /if \(!globalThis\.TK_CLOUD_ENABLED\) return;\s*\n\s*if \(this\._platformProfileTimer\) return;/);
+});
+
+test('下发云函数声明 wx-server-sdk 依赖，避免线上 Cannot find module', () => {
+  const pkg = JSON.parse(read('cloudfunctions/syncPlatformProfile/package.json'));
+  assert.equal(pkg.main, 'index.js');
+  assert.ok(pkg.dependencies && pkg.dependencies['wx-server-sdk'],
+    '云函数必须声明 wx-server-sdk，否则 --remote-npm-install 不会安装依赖');
 });
 
 test('service_role 凭证不入库，仅保留配置模板', () => {

@@ -3085,9 +3085,12 @@ export class Game {
         console.warn('[Cloud] 初始同步失败', e);
       }
       // 4.3.1 平台运营/GM 下发的资源变更（含存量待下发指令）在云同步后立即应用。
+      // 必须走 _pullPlatformProfileChanges()：它除了改内存存档，还会刷新 HUD/topbar；
+      // 直接调 ProfileManager.syncPlatformProfile() 只改内存，指令被消费后轮询拿到空 applied，
+      // 界面会一直显示旧值（启动截图 gold 1547 而云档已是 15380 的现象）。
       // 放在 try 之外、云开关之内：即使 syncFromCloud 异常，独立的下发链路仍可自愈。
       try {
-        await ProfileManager.syncPlatformProfile();
+        await this._pullPlatformProfileChanges();
       } catch (e) {
         console.warn('[Cloud] 平台档案下发同步失败', e);
       }

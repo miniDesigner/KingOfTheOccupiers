@@ -1,0 +1,9 @@
+{
+  "name": "tk-sync-platform-profile",
+  "version": "1.0.0",
+  "description": "平台档案/GM 变更下发到微信云 profiles（服务端凭证，仅云函数内使用）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
