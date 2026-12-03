@@ -109,11 +109,28 @@ function _ensureTimer() {
   }
 }
 
+/**
+ * 由稳定 uid 推导带来源标识的埋点 player_id。
+ * 微信云身份 `acc_<openid>` → `wx_acc_<openid>`，看板一眼可识别微信用户；
+ * 本地游客 `u_<ts>_<rand>` 保持原样（本身就是非微信标识）；已带前缀的幂等不重复加。
+ * 后续接别的环境（QQ / 抖音等）传 source 即可，例如 setPlayerId(uid, 'qq')。
+ */
+function _decoratePlayerId(id, source) {
+  const raw = String(id).slice(0, 128);
+  // 显式 source 优先；未指定时按 uid 形态自动识别
+  let src = typeof source === 'string' && /^[a-z][a-z0-9_]{0,15}$/.test(source) ? source : '';
+  if (!src && raw.indexOf('acc_') === 0) src = 'wx';
+  if (!src) return raw;
+  const prefix = src + '_';
+  return raw.indexOf(prefix) === 0 ? raw : (prefix + raw).slice(0, 128);
+}
+
 /** 绑定稳定用户 ID；入口事件会在绑定后一次性 flush */
-function setPlayerId(id) {
+function setPlayerId(id, source) {
   if (typeof id !== 'string' || !id) return false;
-  const changed = _playerId !== id;
-  _playerId = id.slice(0, 128);
+  const decorated = _decoratePlayerId(id, source);
+  const changed = _playerId !== decorated;
+  _playerId = decorated;
   if (changed || _queue.length > 0) flush();
   return true;
 }

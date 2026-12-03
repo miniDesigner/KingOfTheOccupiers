@@ -79,7 +79,7 @@ test('绑定稳定 uid 后一次性 flush，请求体符合平台协议且为新
   assert.equal(body.appKey, 'app_kotc_613f11');
   assert.ok(body.events.length >= 3);
   for (const ev of body.events) {
-    assert.equal(ev.player_id, 'acc_test_uid_001');
+    assert.equal(ev.player_id, 'wx_acc_test_uid_001');
     assert.equal(ev.platform, 'wechat');
     assert.equal(typeof ev.ts, 'number');
     assert.equal(ev.client_version, '1.0.0');
@@ -244,6 +244,33 @@ test('昵称超长截断且敏感键过滤仍生效', () => {
   assert.equal(ev.extra.phone, undefined);
   assert.equal(ev.extra.password, undefined);
   // 收尾：关闭开关与定时器，避免 Node 测试进程被 interval 挂住
+  tracker.stopHeartbeat();
+  tracker.configure({ enabled: false });
+});
+
+test('玩家ID按身份形态加来源前缀：acc_→wx_，游客 u_ 保持，幂等不重复加', () => {
+  tracker.configure({ enabled: true, batchSize: 100 });
+  const fire = (uid, source) => {
+    tracker.setPlayerId(uid, source);
+    tracker.track('heartbeat');
+    tracker.flush();
+    const body = JSON.parse(requests[requests.length - 1].data);
+    return body.events[body.events.length - 1].player_id;
+  };
+
+  // 微信云身份自动识别并加 wx_ 前缀
+  assert.equal(fire('acc_o6ZMFxoRafV1qHXJR7vQrpVjC_p0'), 'wx_acc_o6ZMFxoRafV1qHXJR7vQrpVjC_p0');
+  // 已带前缀时幂等，不叠加 wx_wx_
+  assert.equal(fire('wx_acc_o6ZMFxoRafV1qHXJR7vQrpVjC_p0'), 'wx_acc_o6ZMFxoRafV1qHXJR7vQrpVjC_p0');
+  // 本地游客 uid 不加前缀（本身就是非微信标识）
+  assert.equal(fire('u_mx6jzr5m_twplbjoz'), 'u_mx6jzr5m_twplbjoz');
+  // 后续接别的环境：显式 source 覆盖
+  assert.equal(fire('acc_otherEnv123', 'qq'), 'qq_acc_otherEnv123');
+  assert.equal(fire('plain_uid_456', 'douyin'), 'douyin_plain_uid_456');
+  // 非法 source 不生效，退回按形态识别
+  assert.equal(fire('acc_badSource', 'WX-非法'), 'wx_acc_badSource');
+
+  assert.equal(tracker.getState().playerId, 'wx_acc_badSource');
   tracker.stopHeartbeat();
   tracker.configure({ enabled: false });
 });
