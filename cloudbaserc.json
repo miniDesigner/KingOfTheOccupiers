@@ -29,6 +29,11 @@
       "runtime": "Nodejs20.19"
     },
     {
+      "name": "appAnnouncements",
+      "timeout": 10,
+      "runtime": "Nodejs20.19"
+    },
+    {
       "name": "initCollections",
       "timeout": 10,
       "runtime": "Nodejs20.19"

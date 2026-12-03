@@ -180,7 +180,7 @@ test('getAnnouncements 用 appKey 鉴权并返回平台公告', async () => {
   assert.equal(anns.length, 1);
   assert.equal(anns[0].id, 7);
   const annReq = requests[requests.length - 1];
-  assert.match(annReq.url, /announcements\/public$/);
+  assert.match(annReq.url, /announcements\/open$/);
   assert.equal(JSON.parse(annReq.data).appKey, 'app_kotc_613f11');
 });
 
