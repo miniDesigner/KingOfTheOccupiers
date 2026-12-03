@@ -23,6 +23,7 @@ globalThis.wx = {
 // mock wx 之后动态导入，确保模块启动钩子绑定到 mock
 const tracker = (await import('../src/net/PlatformTracker.js')).default;
 const ProfileManager = (await import('../src/meta/ProfileManager.js')).default;
+const { PlayerProfile } = await import('../src/meta/PlayerProfile.js');
 
 tracker.configure({ enabled: true, batchSize: 100, debug: false });
 tracker.setPlayerId('acc_profile_sync_test');
@@ -39,7 +40,6 @@ test('存档变更监听：save 触发只读快照，fieldKey 与平台配置一
   p.stardust = 3;
   p.trophies = 7;
   p.totalGames = 9;
-  p.maxUnlockedLevel = 2;
 
   let got = null;
   const off = ProfileManager.addChangeListener((snapshot) => { got = snapshot; });
@@ -50,10 +50,16 @@ test('存档变更监听：save 触发只读快照，fieldKey 与平台配置一
     gold: 100,
     diamond: 20,
     stardust: 3,
-    max_unlocked_level: 2,
     trophies: 7,
     total_games: 9,
   });
+  assert.equal('max_unlocked_level' in got, false);
+});
+
+test('旧存档中的 maxUnlockedLevel 被剥离，不再写回存档', () => {
+  const restored = PlayerProfile.fromJSON({ maxUnlockedLevel: 9, gold: 321 });
+  assert.equal('maxUnlockedLevel' in restored, false);
+  assert.equal('maxUnlockedLevel' in restored.serialize(), false);
 });
 
 test('监听回调抛异常时存档主链路不受影响，也不再收到通知', () => {
@@ -72,7 +78,7 @@ test('节流上报：相同字段不重复发送，字段变化后补发新值',
   requests.length = 0;
   const base = {
     gold: 100, diamond: 20, stardust: 3,
-    max_unlocked_level: 2, trophies: 7, total_games: 9,
+    trophies: 7, total_games: 9,
   };
 
   // 启动/授权基线：立即上报
@@ -96,8 +102,8 @@ test('节流上报：相同字段不重复发送，字段变化后补发新值',
 test('切后台补发：合并窗口内的最后一次变更不丢', () => {
   tracker.stopProfileSync();
   requests.length = 0;
-  tracker.reportProfileDebounced({ gold: 1, diamond: 1, stardust: 1, max_unlocked_level: 1, trophies: 1, total_games: 1 }, true);
-  tracker.reportProfileDebounced({ gold: 222, diamond: 1, stardust: 1, max_unlocked_level: 1, trophies: 1, total_games: 1 }, false);
+  tracker.reportProfileDebounced({ gold: 1, diamond: 1, stardust: 1, trophies: 1, total_games: 1 }, true);
+  tracker.reportProfileDebounced({ gold: 222, diamond: 1, stardust: 1, trophies: 1, total_games: 1 }, false);
   assert.equal(requests.length, 1);
   assert.equal(typeof hideCallback, 'function');
   hideCallback(); // 平台 SDK 的 onHide 钩子内部调用 flushProfile

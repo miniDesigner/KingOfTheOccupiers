@@ -58,7 +58,6 @@ function _notifyChange() {
     gold: Number(p.gold) || 0,
     diamond: Number(p.diamond) || 0,
     stardust: Number(p.stardust) || 0,
-    max_unlocked_level: Number(p.maxUnlockedLevel) || 0,
     trophies: Number(p.trophies) || 0,
     total_games: Number(p.totalGames) || 0,
   };

@@ -24,8 +24,7 @@ export class PlayerProfile {
     this.diamond = 2000;      // 钻石
     this.stardust = 200;       // 星尘（初始赠送200，可招募1-2个兵种）
 
-    // === 关卡进度（向后兼容，不再使用） ===
-    this.maxUnlockedLevel = 1;
+    // === 关卡星数（向后兼容，不再使用） ===
     this.levelStars = {};
 
     // === PvP战绩 ===
@@ -144,7 +143,6 @@ export class PlayerProfile {
       gold: this.gold,
       diamond: this.diamond,
       stardust: this.stardust,
-      maxUnlockedLevel: this.maxUnlockedLevel,
       levelStars: { ...this.levelStars },
       unlockedRaces: [...this.unlockedRaces],
       collectedUnits: JSON.parse(JSON.stringify(this.collectedUnits)),
@@ -212,6 +210,8 @@ export class PlayerProfile {
     }
     // 2026-09-09 迁移：剥离已废弃字段（collectedSynergies + deployment.synergies 不再被业务使用）
     delete profile.collectedSynergies;
+    // 2026-12-03：旧“最高关卡”字段彻底废弃，旧档读取时剥离，不再写回存档或平台档案。
+    delete profile.maxUnlockedLevel;
     if (Array.isArray(profile.deployment) && profile.deployment.synergies) {
       profile.deployment.synergies = [];
     }
