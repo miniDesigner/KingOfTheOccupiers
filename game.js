@@ -205,6 +205,8 @@ function bootstrap() {
   // 不在 onHide 清掉会残留到前台，出现「账号面板已关但按钮还在」。
   if (typeof wx.onHide === 'function') {
     wx.onHide(() => {
+      // 3s 合并窗口内的档案字段变化立即补发，避免切后台丢最后一次资源变动
+      if (typeof tracker.flushProfile === 'function') tracker.flushProfile();
       if (globalThis.__game && typeof globalThis.__game._destroyWxProfileButton === 'function') {
         globalThis.__game._destroyWxProfileButton();
       }

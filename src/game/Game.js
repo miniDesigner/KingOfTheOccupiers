@@ -2182,17 +2182,30 @@ export class Game {
    * 派生玩家「建档」后写入 app_users.extra，运营可在档案维护里查看/编辑。
    * 注意：档案维护里手工改资源只改平台档案镜像；真实增减必须走 GM grant 工单。
    */
-  _syncPlatformProfileFields() {
-    if (typeof tracker.reportProfile !== 'function') return;
+  _syncPlatformProfileFields(immediate = true) {
+    if (typeof tracker.reportProfileDebounced !== 'function') return;
     const p = ProfileManager.get();
     if (!p) return;
-    tracker.reportProfile({
+    tracker.reportProfileDebounced({
       gold: Number(p.gold) || 0,
       diamond: Number(p.diamond) || 0,
       stardust: Number(p.stardust) || 0,
       max_unlocked_level: Number(p.maxUnlockedLevel) || 0,
       trophies: Number(p.trophies) || 0,
       total_games: Number(p.totalGames) || 0,
+    }, immediate);
+  }
+
+  /**
+   * 局内资源/进度变化后自动同步平台档案字段。
+   * 只在身份绑定后订阅，避免临时游客身份污染档案 player_id。
+   */
+  _bindPlatformProfileAutoSync() {
+    if (this._platformProfileUnsubscribe) return;
+    if (typeof ProfileManager.addChangeListener !== 'function') return;
+    this._platformProfileUnsubscribe = ProfileManager.addChangeListener((snapshot) => {
+      if (typeof tracker.reportProfileDebounced !== 'function') return;
+      tracker.reportProfileDebounced(snapshot, false);
     });
   }
 
@@ -3082,6 +3095,8 @@ export class Game {
     //       并把入口暂存的 app_launch/login/register 一次性发出；随后启动心跳。
     //       必须在 4.3 云同步之后，否则玩家身份切换会让历史埋点归因错位。
     tracker.setPlayerId(AccountManager.getUID());
+    // 身份已稳定：此后局内资源变化都会节流上报到平台档案维护
+    this._bindPlatformProfileAutoSync();
     tracker.startHeartbeat();
 
     // 4.1 恢复音频设置（音效/背景音乐/震动开关，设置窗口保存）

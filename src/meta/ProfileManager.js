@@ -40,6 +40,34 @@ let _currentProfile = null;
 let _cloudEnabled = false;
 
 /**
+ * 存档变更监听（只读快照，供埋点层同步平台自定义档案字段）。
+ * 存档主链路不依赖监听器：回调异常一律吞掉，埋点失败绝不影响游戏。
+ */
+const _changeListeners = new Set();
+
+function addChangeListener(listener) {
+  if (typeof listener !== 'function') return () => {};
+  _changeListeners.add(listener);
+  return () => { _changeListeners.delete(listener); };
+}
+
+function _notifyChange() {
+  if (!_currentProfile || _changeListeners.size === 0) return;
+  const p = _currentProfile;
+  const snapshot = {
+    gold: Number(p.gold) || 0,
+    diamond: Number(p.diamond) || 0,
+    stardust: Number(p.stardust) || 0,
+    max_unlocked_level: Number(p.maxUnlockedLevel) || 0,
+    trophies: Number(p.trophies) || 0,
+    total_games: Number(p.totalGames) || 0,
+  };
+  for (const listener of _changeListeners) {
+    try { listener(snapshot); } catch (e) { /* 埋点失败绝不影响游戏 */ }
+  }
+}
+
+/**
  * 加载存档
  */
 function load() {
@@ -105,6 +133,9 @@ function save() {
       CloudClient.schedulePush({ uid, nickname: _currentProfile.nickname, data, power });
     }
   }
+
+  // 只读通知：局内资源/进度变化由此触发平台档案字段上报（埋点在 Game 层订阅）
+  _notifyChange();
 }
 
 /**
@@ -375,12 +406,12 @@ async function settleAuthoritative(isWin, mode, difficulty = 'normal', oppTrophi
 }
 
 export {
-  load, save, get, reset, setWxUserInfo,
+  load, save, get, reset, setWxUserInfo, addChangeListener,
   grantBattleRewards, grantPvpRewards, applyRecruits, checkRaceUnlock, isWxEnv,
   enableCloud, disableCloud, isCloudEnabled, syncFromCloud, settleAuthoritative,
 };
 export default {
-  load, save, get, reset, setWxUserInfo,
+  load, save, get, reset, setWxUserInfo, addChangeListener,
   grantBattleRewards, grantPvpRewards, applyRecruits, checkRaceUnlock, isWxEnv,
   enableCloud, disableCloud, isCloudEnabled, syncFromCloud, settleAuthoritative,
 };

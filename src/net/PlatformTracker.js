@@ -142,6 +142,12 @@ function setPlayerId(id, source) {
   if (typeof source === 'string' && /^[a-z][a-z0-9_]{0,15}$/.test(source)) {
     _platform = source.slice(0, 32);
   }
+  if (changed) {
+    // 身份切换后旧基线不可复用：否则新 player_id 的同值档案会被去重挡住，
+    // 导致正式账号在平台上没有档案快照。等下一次启动时立即上报重建。
+    _lastReportedProfile = null;
+    _pendingProfile = null;
+  }
   if (changed || _queue.length > 0) flush();
   return true;
 }
@@ -289,6 +295,56 @@ function reportProfile(fields, params = {}) {
   return ok;
 }
 
+// --- 局内变更节流上报 ---
+// 存档 save() 在一局里可能触发几十次，逐次 reportProfile() 会打爆接口。
+// 这里做 3 秒 debounce + 字段快照去重：只有档案字段真的变了才发。
+let _profileTimer = null;
+let _pendingProfile = null;
+let _lastReportedProfile = null;
+
+/**
+ * 档案字段变化后上报。immediate=true 用于启动/授权建立基线，其余走 3s 合并窗口。
+ * Node 下 timer 用 unref，避免测试进程被挂住。
+ */
+function reportProfileDebounced(fields, immediate = false) {
+  if (!fields || typeof fields !== 'object' || Array.isArray(fields)) return false;
+  _pendingProfile = { ...fields };
+  if (immediate) return flushProfile();
+  if (_profileTimer) return true;
+  _profileTimer = setTimeout(() => {
+    _profileTimer = null;
+    flushProfile();
+  }, 3000);
+  if (typeof _profileTimer.unref === 'function') _profileTimer.unref();
+  return true;
+}
+
+/** 立即冲刷待上报的档案字段（切后台/退出时调用） */
+function flushProfile() {
+  if (_profileTimer) {
+    clearTimeout(_profileTimer);
+    _profileTimer = null;
+  }
+  const pending = _pendingProfile;
+  _pendingProfile = null;
+  if (!pending) return false;
+  // 字段没变就不重复上报；注意平台手工编辑的展示值会被下一次真实变化覆盖。
+  if (_lastReportedProfile && Object.keys(pending).every(k => _lastReportedProfile[k] === pending[k])) return false;
+  const ok = reportProfile(pending);
+  if (ok) _lastReportedProfile = { ...pending };
+  return ok;
+}
+
+/** 测试/排障用：清空节流状态，不发送待上报字段 */
+function stopProfileSync() {
+  if (_profileTimer) {
+    clearTimeout(_profileTimer);
+    _profileTimer = null;
+  }
+  _pendingProfile = null;
+  _lastReportedProfile = null;
+}
+
 /**
  * 启动心跳：每 heartbeatIntervalMs 上报一次在线，驱动看板「实时在线/峰值/分服在线」。
  * 只在真微信 + 启用时启动，避免 Node 测试挂定时器。
@@ -383,10 +439,13 @@ function configure(patch = {}) {
   return { ..._cfg };
 }
 
-/** 切后台立即 flush（只绑定一次） */
+/** 切后台立即 flush（只绑定一次）：先冲刷档案合并窗口，再发队列 */
 function _bindHideHook() {
   if (_hideHookBound || !_isRealWx() || typeof wx.onHide !== 'function') return;
-  wx.onHide(() => flush());
+  wx.onHide(() => {
+    flushProfile();
+    flush();
+  });
   _hideHookBound = true;
 }
 
@@ -411,11 +470,13 @@ _bindHideHook();
 
 const api = {
   track, registerOnce, setPlayerId, setPlayerNickname, setPlatform, reportProfile,
+  reportProfileDebounced, flushProfile, stopProfileSync,
   configure, flush, getState, trackAd, trackEconomy,
   startHeartbeat, stopHeartbeat, getAnnouncements,
 };
 export {
   track, registerOnce, setPlayerId, setPlayerNickname, setPlatform, reportProfile,
+  reportProfileDebounced, flushProfile, stopProfileSync,
   configure, flush, getState, trackAd, trackEconomy,
   startHeartbeat, stopHeartbeat, getAnnouncements,
 };
