@@ -2234,7 +2234,7 @@ export class RenderSystem {
       }
       // 2026-11-21：建筑图放大到 72px，中心上移量按尺寸等比（LIFT_RATIO），改尺寸无需再手调偏移
       // 72px 主体高约 68px，石砖顶面约 75px：上移 0.25·size≈18px 让建筑重心明显抬到顶面中上部，
-      // 底部给投影/等级字留位；同时减小被相邻格盖住的概率。
+      // 底部给投影留位；同时减小被相邻格盖住的概率。
       const ART_SIZE = 72;
       const ART_LIFT_RATIO = 0.25;
       const ART_CY = y - ART_SIZE * ART_LIFT_RATIO;
@@ -2249,12 +2249,8 @@ export class RenderSystem {
         ctx.fillText(icon, x, ART_CY);
       }
 
-      // 兵营/金矿显示等级（按尺寸定位在建筑底部下方，避免被放大建筑盖住）
-      if (building.type === 'barracks' || building.type === 'gold_mine') {
-        ctx.fillStyle = '#fff';
-        ctx.font = '13px sans-serif';
-        ctx.fillText('Lv' + building.level, x, y + ART_SIZE * 0.44);
-      }
+      // 2026-12-04：移除建筑下方 Lv 文字。兵营属性兵种化后地块 lv 只作 maxQuality 门槛，
+      // 金矿属性也来自局外强化，建筑上的等级数字已无玩法含义且会显示 Lv0。
 
       // HP条
       if (building.currentHp < building.maxHp) {

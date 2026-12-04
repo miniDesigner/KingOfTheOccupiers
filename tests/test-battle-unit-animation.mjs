@@ -34,6 +34,7 @@ test('障碍格与翻开格共用同一石砖与染色管线', () => {
   assert(obs.includes('_drawTileOwnerTint(x, y,'), '障碍格走与翻开格相同的贴图染色 + 3px 描边');
   assert(obs.includes("'#64748b'"), '障碍格用中性岩灰，区别于敌我蓝/红');
   assert(flip.includes('_drawTileOwnerTint(x, y, color)'), '翻开格仍走阵营染色');
+  assert(!flip.includes("'Lv' + building.level"), '翻开建筑下方不再绘制等级文字（2026-12-04 移除）');
   assert(!obs.includes("'#334155'"), '旧的深色直角兜底已移除');
 });
 
