@@ -14,6 +14,11 @@ const DELETED_WATERMARK_KEYS = [
 ];
 // 不该常驻在棋盘中央的斜线 X 特效（瞬时事件特效，非氛围装饰）
 const TRANSIENT_FX = ['effects/combat_crit', 'effects/combat_hit'];
+// 2026-12-04：通用红衣行走帧与 40 兵种立绘非同族，战斗单位脚下只用 unit_small_XX；
+// 这三张即使 artEffectDecor=true 也不得被装饰层铺到棋盘上。
+const RED_UNIT_FRAMES = [
+  'units/unit_walk_start', 'units/unit_walk_loop', 'units/unit_walk_attack',
+];
 
 test('RenderSystem 已删水印 key 不再进入精确拦截集合，但保留拦截结构', () => {
   const setStart = rsSrc.indexOf('const UNREPLACED_WATERMARK_KEYS = new Set([');
@@ -36,6 +41,9 @@ test('ArtLayer 装饰层不再登记已删水印 key', () => {
   for (const key of TRANSIENT_FX) {
     assert(dropSrc.includes(`'${key}'`), `ALWAYS_DROP 含不该常驻的特效 ${key}`);
   }
+  for (const key of RED_UNIT_FRAMES) {
+    assert(dropSrc.includes(`'${key}'`), `ALWAYS_DROP 含通用红衣行走帧 ${key}`);
+  }
   assert(alSrc.includes('if ((dropPlaceholderFx || ALWAYS_DROP.has(key)) && isPlaceholder(key)) continue;'),
     'emit 拦截 ALWAYS_DROP key，即使开关打开');
 });
@@ -47,7 +55,9 @@ test('BIND_PLAYING 不再把引导装饰画在棋盘中央', () => {
   for (const key of ['ui/hud_hp', 'ui/hud_synergy', 'ui/tutorial_card', 'ui/tutorial_dots']) {
     assert(!playingSrc.includes(`['${key}'`), `BIND_PLAYING 不含 ${key}`);
   }
-  assert(playingSrc.includes("['units/unit_walk_attack', 'grid', 0.2]"), '保留正式行走帧装饰');
+  // 行走帧绑定仍留在源表作静态证据，但运行时由 ALWAYS_DROP 拦掉（见上一条测试），
+  // 战斗单位脚下只用 unit_small_XX 正式立绘，不再叠通用红衣帧。
+  assert(playingSrc.includes("['units/unit_walk_attack', 'grid', 0.2]"), '行走帧绑定作为静态证据保留');
 });
 
 test('生成脚本不再复活已删水印 key，同时保留瞬时特效拦截', () => {
@@ -57,6 +67,9 @@ test('生成脚本不再复活已删水印 key，同时保留瞬时特效拦截'
   }
   for (const key of TRANSIENT_FX) {
     assert(genSrc.includes(`'${key}',`), `生成脚本同步拦截 ${key}`);
+  }
+  for (const key of RED_UNIT_FRAMES) {
+    assert(genSrc.includes(`'${key}',`), `生成脚本同步拦截红衣帧 ${key}`);
   }
   assert(genSrc.includes('if ((dropPlaceholderFx || ALWAYS_DROP.has(key)) && isPlaceholder(key)) continue;'),
     '生成脚本 emit 含拦截判断');

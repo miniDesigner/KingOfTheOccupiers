@@ -388,6 +388,9 @@ export function drawArtLayer(rs, gameState) {
   // 原 ui/* 水印图资源已于 2026-11-30 删除，不再需要单独 key 拦截。
   const ALWAYS_DROP = new Set([
     'effects/combat_crit', 'effects/combat_hit',
+    // 2026-12-04：通用红衣行走帧与 40 兵种立绘非同族，战斗单位脚下只用 unit_small_XX；
+    // 无论 artEffectDecor 开关如何都拦掉，避免以 grid 槽位铺在棋盘上读成原型图。
+    'units/unit_walk_start', 'units/unit_walk_loop', 'units/unit_walk_attack',
   ]);
   const isPlaceholder = (key) => ALWAYS_DROP.has(key)
     || key.indexOf('effects/') === 0

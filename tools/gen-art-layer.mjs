@@ -289,6 +289,9 @@ L.push(`  // 不该常驻的斜线X特效，即使开关打开也在装饰层拦
 L.push(`  const dropPlaceholderFx = rs._artEffectDecor !== true;`);
 L.push(`  const ALWAYS_DROP = new Set([`);
 L.push(`    'effects/combat_crit', 'effects/combat_hit',`);
+L.push(`    // 2026-12-04：通用红衣行走帧与 40 兵种立绘非同族，战斗单位脚下只用 unit_small_XX；`);
+L.push(`    // 无论 artEffectDecor 开关如何都拦掉，避免以 grid 槽位铺在棋盘上读成原型图。`);
+L.push(`    'units/unit_walk_start', 'units/unit_walk_loop', 'units/unit_walk_attack',`);
 L.push(`  ]);`);
 L.push(`  const isPlaceholder = (key) => ALWAYS_DROP.has(key)`);
 L.push(`    || key.indexOf('effects/') === 0 || key.indexOf('units/') === 0 || key.indexOf('ui/') === 0;`);
