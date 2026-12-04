@@ -10,6 +10,7 @@ import { hexToPixel, pixelToHex, HEX_FLATTEN } from '../world/HexMath.js';
 import ConfigLoader from '../data/ConfigLoader.js';
 import DeploymentSystem, { UPGRADE_COST_GROWTH, MAX_UNIT_LEVEL, getUnitArtIndex } from '../meta/DeploymentSystem.js';
 import { clampSafeArea } from './SafeArea.js';
+import { AGE_RATING_ART_KEY } from './ComplianceSystem.js';
 import { ArtSystem } from './ArtSystem.js';
 import { FontSystem } from './FontSystem.js';
 import { SCREEN_BG, RESULT_BG, ART_HOOKS, ART_PREFIXES, ART_INDEX } from './ArtManifest.js';
@@ -7780,18 +7781,27 @@ export class RenderSystem {
 
     this._modalShell(p, null, blocked ? '未成年人保护' : '适龄提示', { showClose: false });
 
-    // 徽章：适龄 8+（橙）/ 拦截感叹号（红）。用 arc 画圆，避开 roundRect 兼容问题。
+    // 徽章：适龄提示使用项目资产中的 CADPA 官方 8+ 标识；贴图未就绪时回退原橙色圆徽章。
+    // 未成年人拦截不是适龄标识，继续用红色感叹号，避免语义混淆。
     const badgeX = w / 2;
     const badgeY = p.y + 74;
-    ctx.beginPath();
-    ctx.arc(badgeX, badgeY, 25, 0, Math.PI * 2);
-    ctx.fillStyle = blocked ? '#ef4444' : '#FF8C42';
-    ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 18px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(blocked ? '!' : (c.ageRating || '8+'), badgeX, badgeY + 1);
+    const iconH = 62;
+    const iconW = iconH * (864 / 1070);
+    const iconDrawn = !blocked && ArtSystem.draw(
+      ctx, AGE_RATING_ART_KEY, badgeX - iconW / 2, badgeY - iconH / 2,
+      iconW, iconH, { alpha: 1, fit: 'contain' },
+    );
+    if (!iconDrawn) {
+      ctx.beginPath();
+      ctx.arc(badgeX, badgeY, 25, 0, Math.PI * 2);
+      ctx.fillStyle = blocked ? '#ef4444' : '#FF8C42';
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 18px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(blocked ? '!' : (c.ageRating || '8+'), badgeX, badgeY + 1);
+    }
 
     const lines = blocked
       ? (c.blockReason === 'limit'

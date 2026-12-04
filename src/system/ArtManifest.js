@@ -1,6 +1,6 @@
 /**
  * 自动生成，请勿手改。由 tools/gen-art-manifest.mjs 从
- * assets/PLACEHOLDER-MANIFEST.csv 生成，共 325 条。
+ * assets/PLACEHOLDER-MANIFEST.csv 生成，共 326 条。
  *
  * 全量贴图映射：ART_ENTRIES / ART_INDEX / ART_BY_CODE / ART_BINDINGS
  * 界面背景：SCREEN_BG / RESULT_BG / LOADING_BG
@@ -8,7 +8,7 @@
  *
  * 占位图被正式素材「同名覆盖」时本文件无需改动。
  */
-export const ART_COUNT = 325;
+export const ART_COUNT = 326;
 
 export const ART_ENTRIES = [
   {
@@ -879,7 +879,7 @@ export const ART_ENTRIES = [
     "slice": 0,
     "quality": "",
     "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
+    "note": "2026-11-19 批量替换（源图见 .workbuddy/art-staging/icons-batch1）"
   },
   {
     "key": "icons/currency_gem",
@@ -894,7 +894,7 @@ export const ART_ENTRIES = [
     "slice": 0,
     "quality": "",
     "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
+    "note": "2026-11-19 批量替换（源图见 .workbuddy/art-staging/icons-batch1）"
   },
   {
     "key": "icons/currency_stardust",
@@ -909,7 +909,7 @@ export const ART_ENTRIES = [
     "slice": 0,
     "quality": "",
     "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
+    "note": "2026-11-19 批量替换（源图见 .workbuddy/art-staging/icons-batch1）"
   },
   {
     "key": "icons/currency_trophy",
@@ -924,7 +924,7 @@ export const ART_ENTRIES = [
     "slice": 0,
     "quality": "",
     "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
+    "note": "2026-11-19 批量替换（源图见 .workbuddy/art-staging/icons-batch1）"
   },
   {
     "key": "icons/currency_ticket",
@@ -3040,6 +3040,21 @@ export const ART_ENTRIES = [
     "quality": "",
     "source": "占地之王-逐界面素材清单.csv",
     "note": ""
+  },
+  {
+    "key": "ui/age_rating_8plus",
+    "code": "UI-30",
+    "path": "ui/age_rating_8plus.png",
+    "label": "CADPA适龄提示 8+ 官方标识",
+    "cat": "ui",
+    "w": 864,
+    "h": 1070,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "项目资产/适龄提示官方标识/CADPA适龄提示_8+_绿色_原件.png",
+    "note": "官方原件无损转存；当前版本仅使用8+，不可改色/裁切/加字"
   },
   {
     "key": "units/unit_01",
@@ -5221,6 +5236,9 @@ export const ART_BY_CODE = {
   "UI-29": [
     "ui/loading_tip"
   ],
+  "UI-30": [
+    "ui/age_rating_8plus"
+  ],
   "UN-01": [
     "units/unit_01",
     "units/unit_02",
@@ -6193,6 +6211,12 @@ export const ART_BINDINGS = {
     "hook": "widget",
     "keys": [
       "ui/loading_tip"
+    ]
+  },
+  "UI-30": {
+    "hook": "widget",
+    "keys": [
+      "ui/age_rating_8plus"
     ]
   },
   "UN-01": {

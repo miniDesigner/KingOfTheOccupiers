@@ -24,6 +24,8 @@ export const MINOR_DAILY_LIMIT = 3600;
 export const TEEN_MODE_DAILY_LIMIT = 1800;
 /** 适龄提示等级（版署申报截图 #1 要求显示） */
 export const AGE_RATING = '8+';
+/** 官方 CADPA 8+ 标识贴图 key（项目资产「适龄提示官方标识」，禁止改色/裁切） */
+export const AGE_RATING_ART_KEY = 'ui/age_rating_8plus';
 /** 允许未成年人游玩的星期：周五(5)/周六(6)/周日(0) */
 const ALLOWED_DAYS = [5, 6, 0];
 /** 允许未成年人游玩的时段：20:00–21:00 */

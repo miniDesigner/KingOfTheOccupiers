@@ -35,7 +35,7 @@ import { APP_ASSETS, FONT_CARDS, UNIT_SMALL_KEYS_ALL,
 import { AnimationManager } from '../system/AnimationManager.js';
 import AudioManager from '../system/AudioManager.js';
 import AdManager from '../system/AdManager.js';
-import ComplianceSystem from '../system/ComplianceSystem.js';
+import ComplianceSystem, { AGE_RATING_ART_KEY } from '../system/ComplianceSystem.js';
 import { drawHealthAdvice } from '../system/HealthAdvice.js';
 
 import { FLIP_ANIMATION_DURATION, PLAYER_COLORS, getFlipCost,
@@ -2897,6 +2897,14 @@ export class Game {
       ArtSystem.draw(ctx, BOOT_LOADING_BG, 0, 0, w, h, { fit: 'cover', alpha: 1 });
     }
 
+    // 1.5) CADPA 官方 8+ 标识：加载页左上角显著位置，尺寸按窄边 1/10 下限取 44~60px。
+    //      官方图自带白底黑边，与蓝天插画对比足够；加载失败静默降级，不做自绘仿制。
+    const ageH = Math.max(44, Math.min(60, w * 0.13));
+    const ageW = ageH * (864 / 1070);
+    ArtSystem.draw(ctx, AGE_RATING_ART_KEY, 14, (this.safeAreaTop || 0) + 14, ageW, ageH, {
+      alpha: 1, fit: 'contain',
+    });
+
     // 2) 底部蒙层：仅承托进度卡（顶部不再有 UI 文字，撤掉顶部蒙层让插画保持明快）
     const bot = ctx.createLinearGradient(0, h * 0.52, 0, h);
     bot.addColorStop(0, 'rgba(14,26,46,0)');
@@ -2965,7 +2973,7 @@ export class Game {
     // 0. 先发起加载页素材预载，再绘制首帧。
     //    必须在首帧之前 preload：加载页期间主循环尚未启动（见 2815 行 requestAnimationFrame(loop)），
     //    若等到配置加载完才预载，图片异步完成时就再没有重绘机会 → 背景/名称永远看不到。
-    ArtSystem.preload([LOADING_BG, BOOT_LOADING_BG]);
+    ArtSystem.preload([LOADING_BG, BOOT_LOADING_BG, AGE_RATING_ART_KEY]);
     this.renderLoadingScreen(0);
 
     // 1. 加载 JSON 配置（带进度回调，每加载一个文件刷新加载画面）
