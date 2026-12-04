@@ -149,6 +149,11 @@ console.log('=== 测试4: step3 战斗中 → 翻格成功完成引导 ===');
   const tile = game.map.getTile(tut.target.q, tut.target.r);
   assert(tile && !tile.isFlipped, '目标格子存在且未翻转');
 
+  // 局内玩家注资：2026-12-04 起初始金币归零，翻格要走 BuildSystem 的 gold<cost 门槛。
+  // 本测试验证引导推进链路而非经济，显式给局内玩家足够金币（局外 p.gold 与局内 Player.gold 是两套）。
+  const localPlayer = game.players.find(p => p.id === game.localPlayerId);
+  if (localPlayer) localPlayer.gold = 200;
+
   // 模拟屏幕点击该格中心（世界坐标 → 屏幕坐标）
   const world = game.map.hexToPixel(tut.target.q, tut.target.r);
   const sx = world.x * game.inputSystem.scale + game.inputSystem.cameraX;

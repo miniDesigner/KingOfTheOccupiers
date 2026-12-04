@@ -143,7 +143,10 @@ export function buildBattleConfig(layout, trophies) {
   }
   // 初始金币：玩家与 AI 一致（2026-09-09 去除 AI 初始金币作弊）
   // 2026-11 玩法改造：150→200（快节奏经营：开局可即刻铺 2 座兵营 + 1 座金矿）
-  const baseGold = 200;
+  // 2026-12-04 节奏放慢收尾：200→0。开局不预置兵力/建筑资金，完全靠大本营 0.4/s
+  //   + 基础被动 0.4/s 积累（约 0.8/s）；首个金矿(10)≈12.5s、兵营(20)≈25s 可铺。
+  //   玩家与 AI 同步归零，保证对称；无死局风险（大本营开局在场且持续产出）。
+  const baseGold = 0;
 
   // 随机对手种族（按难度分池：新手排除全远程族 / 噩梦仅远程压制族 / 高难排除纯近战族）
   const racePool = aiDifficulty === 'easy' ? RACES_EASY
@@ -172,7 +175,7 @@ export function buildBattleConfig(layout, trophies) {
     presetBuildings: [],
     playerBase,
     enemyBase,
-    player: { race: 'custom', initialGold: 200 },
+    player: { race: 'custom', initialGold: baseGold },
     enemies: [{
       id: 2,
       name: enemyName,

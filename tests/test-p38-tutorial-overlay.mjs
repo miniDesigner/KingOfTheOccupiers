@@ -255,6 +255,10 @@ console.log('=== 测试7: 战斗中 step3 地图放行、右上角已无设置�
   game.handleScreenClick(w - 75, 20);
   assert(!game._settingsOpen, 'step3 点击右上角不再打开设置（战斗设置按钮已移除）');
   // 高亮格 → 翻格成功，引导完成
+  // 初始金币归零后须显式给局内玩家注资：翻格走 BuildSystem 的 gold<cost 门槛，
+  // 本用例验证点击放行与引导推进，不验证经济（局外 P().gold 与局内 Player.gold 分离）。
+  const battlePlayer = game.players.find(p => p.id === game.localPlayerId);
+  if (battlePlayer) battlePlayer.gold = 200;
   const L = game._tutorialLayout();
   const before = P().gold;
   game.handleScreenClick(L.cx, L.cy);

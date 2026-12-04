@@ -189,7 +189,7 @@ function simulateGame({ layout, difficulty, seed, presetName, dt = 0.2 }) {
   // 构建战斗配置（复用 levels.js，强制难度）
   const cfg = buildBattleConfig(layout);
   cfg.enemies[0].ai = difficulty;
-  // 2026-11 玩法改造：AI 初始金币与真实游戏一致（buildBattleConfig 双方均 200）。
+  // 2026-11 玩法改造：AI 初始金币与真实游戏一致；2026-12-04 节奏放慢收尾双方归零。
   // 旧模拟器残留的按难度作弊金币 {easy:50,normal:70,hard:90,nightmare:180} 已去除，避免基线失真。
   // 技能系统: 敌方技能解锁档位跟随难度（与 Game.initBattle 行为一致）
   SkillSystem.reset();
@@ -205,7 +205,7 @@ function simulateGame({ layout, difficulty, seed, presetName, dt = 0.2 }) {
   // 玩家（上阵系统 + 局外加成默认关闭，Profile preset 控制进度）
   const bundle = setupProfile(presetName);
   const human = new Player(1, '玩家', '#3b82f6', false, 'normal');
-  human.gold = 200; // 2026-11 玩法改造：初始金币与 levels.js 口径同步
+  human.gold = cfg.player.initialGold; // 与 levels.js / AI 同源，归零后靠大本营积累（2026-12-04）
   human.deploymentBundle = bundle;
   human.deployedSynergies = bundle.synergies;
   human.race = 'custom';
