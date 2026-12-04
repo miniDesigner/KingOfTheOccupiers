@@ -65,6 +65,17 @@ test('下发云函数只读待下发指令，写回成功后才消费', () => {
   assert.match(bridgeSrc, /dao\.syncRedundantColumns\(accountId, data/);
 });
 
+test('下发云函数并行化独立 IO，降低 3s 超时风险', () => {
+  assert.match(bridgeSrc, /Promise\.all\(\[\s*dao\.getAccountByOpenid\(openid\),\s*pg\.select\(/,
+    '身份查询与平台指令读取互不依赖，不得串行');
+  assert.match(bridgeSrc, /tail\.push\(dao\.syncRedundantColumns/);
+  assert.match(bridgeSrc, /tail\.push\(pg\.rpc\('consume_app_user_extra_override'/);
+  assert.match(bridgeSrc, /await Promise\.all\(tail\)/, '冗余列与消费指令并行收尾');
+  const writeAt = bridgeSrc.indexOf('dao.writeProfileAuthoritative');
+  const awaitAllAt = bridgeSrc.indexOf('await Promise.all(tail)');
+  assert.ok(writeAt > 0 && awaitAllAt > writeAt, '写档完成后才允许消费指令');
+});
+
 test('下发云函数映射 5 个字段并拒绝非法值', () => {
   const coreSrc = read('cloudfunctions/syncPlatformProfile/platform-sync-core.js');
   assert.match(coreSrc, /gold: 'gold'/);
@@ -95,11 +106,14 @@ test('ProfileManager 只覆盖 5 个白名单字段，不动局外进度', () =>
 
 test('启动时立即下发一次，在线轮询兜底且战斗中跳过', () => {
   const syncAt = gameSrc.indexOf('await ProfileManager.syncFromCloud()');
-  // 必须走 _pullPlatformProfileChanges：同时刷新内存存档和 HUD/topbar
-  const pullAt = gameSrc.lastIndexOf('await this._pullPlatformProfileChanges()');
+  // 必须走 _requestPlatformProfileSync → _pullPlatformProfileChanges：同时刷新内存存档和 HUD/topbar
+  const pullAt = gameSrc.lastIndexOf('this._requestPlatformProfileSync()');
   const pollAt = gameSrc.indexOf('this._startPlatformProfilePolling()');
-  assert.ok(syncAt > 0 && pullAt > syncAt, '云同步之后立即应用平台下发');
+  assert.ok(syncAt > 0 && pullAt > syncAt, '云同步之后立即请求平台下发');
   assert.ok(pollAt > 0, '在线轮询已启动');
+  assert.match(gameSrc, /_requestPlatformProfileSync\(\)\.catch\(/, '启动不 await 慢调用，避免首屏被云函数超时拖住');
+  assert.match(gameSrc, /if \(this\._platformProfilePulling\) return Promise\.resolve\(/, '单飞门禁避免叠加调用');
+  assert.match(gameSrc, /return this\._pullPlatformProfileChanges\(\)\.then\(/, '入口最终仍走 HUD 刷新链路');
   assert.match(gameSrc, /this\.screenState === 'battle' \|\| this\._asyncState === 'searching'/);
   assert.match(gameSrc, /}, 10000\)/);
   // 非云环境绝不能起持久定时器，否则 Node 测试/浏览器预览无法退出

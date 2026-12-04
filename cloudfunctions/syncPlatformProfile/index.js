@@ -50,54 +50,75 @@ const TENANT_ID = 5;
 function eq(value) { return `eq.${String(value)}`; }
 
 exports.main = async () => {
+  const started = Date.now();
+  const marks = [];
+  const mark = (label) => { marks.push(`${label}=${Date.now() - started}ms`); };
+
   const wxCtx = cloud.getWXContext();
   const openid = wxCtx && wxCtx.OPENID;
   if (!openid) return { ok: false, error: 'no openid' };
   if (!cred.keyLen) return credentialFailure();
 
   try {
-    const account = await dao.getAccountByOpenid(openid);
-    if (!account || !account.accountId) return { ok: false, error: 'account not found' };
-
-    const accountId = account.accountId;
     const playerId = `wx_acc_${openid}`;
 
-    const rows = await pg.select('app_user_extra_overrides', {
-      tenant_id: eq(TENANT_ID),
-      player_id: eq(playerId),
-      consumed_at: 'is.null',
-      select: 'field_key,manual_value,source,updated_at',
-      limit: 50,
-    });
+    // 身份查询与平台指令读取互不依赖；并行发出，避免冷启动时串行叠加延迟。
+    // player_id 直接由 openid 派生，客户端仍无法指定他人身份。
+    const [account, rows] = await Promise.all([
+      dao.getAccountByOpenid(openid),
+      pg.select('app_user_extra_overrides', {
+        tenant_id: eq(TENANT_ID),
+        player_id: eq(playerId),
+        consumed_at: 'is.null',
+        select: 'field_key,manual_value,source,updated_at',
+        limit: 50,
+      }),
+    ]);
+    mark('lookup');
+
+    if (!account || !account.accountId) return { ok: false, error: 'account not found' };
     if (!Array.isArray(rows) || rows.length === 0) {
       return { ok: true, applied: {}, version: null, data: null };
     }
 
+    const accountId = account.accountId;
     const prof = await dao.getProfile(accountId);
+    mark('profile');
     if (!prof) return { ok: false, error: 'cloud profile not found' };
 
     const { data, applied, consumedKeys } = applyOverrides(prof.data, rows);
+    const hasApplied = Object.keys(applied).length > 0;
 
     let version = prof.version;
-    if (Object.keys(applied).length > 0) {
+    if (hasApplied) {
+      // 写档必须最先完成：只有权威数据落地后，指令才允许被消费。
       version = await dao.writeProfileAuthoritative(accountId, data);
-      await dao.syncRedundantColumns(accountId, data, data.power);
+      mark('write');
     }
 
+    // 冗余列同步与指令消费互不依赖，并行收尾。
+    const tail = [];
+    if (hasApplied) tail.push(dao.syncRedundantColumns(accountId, data, data.power));
     if (consumedKeys.length > 0) {
-      await pg.rpc('consume_app_user_extra_override', {
+      tail.push(pg.rpc('consume_app_user_extra_override', {
         p_tenant_id: TENANT_ID,
         p_player_id: playerId,
         p_field_keys: consumedKeys,
-      });
+      }));
     }
+    if (tail.length > 0) await Promise.all(tail);
+    mark('tail');
+
+    // 只在慢调用时打点，避免 10 秒轮询刷屏；用于定位跨环境网络耗时。
+    const total = Date.now() - started;
+    if (total > 800) console.log('[syncPlatformProfile] slow call', marks.join(' '), `total=${total}ms`);
 
     return {
       ok: true,
       applied,
       consumed: consumedKeys,
       version,
-      data: Object.keys(applied).length > 0 ? data : null,
+      data: hasApplied ? data : null,
     };
   } catch (e) {
     return {

@@ -2198,6 +2198,20 @@ export class Game {
     return r;
   }
 
+  /**
+   * 平台下发的唯一入口（启动 + 轮询共用）。
+   * 云函数冷启动叠加跨环境 PG 查询可能耗时数秒：单飞门禁避免上一轮未结束时重复调用，
+   * 启动处也不再 await——慢调用不会把首屏卡住，结果回来后再刷新 HUD/topbar。
+   */
+  _requestPlatformProfileSync() {
+    if (this._platformProfilePulling) return Promise.resolve({ applied: {} });
+    this._platformProfilePulling = true;
+    return this._pullPlatformProfileChanges().then(
+      (r) => { this._platformProfilePulling = false; return r; },
+      (e) => { this._platformProfilePulling = false; throw e; },
+    );
+  }
+
   /** 启动在线轮询：每 10 秒检查一次平台下发的资源变更 */
   _startPlatformProfilePolling() {
     // 仅真微信云环境启用：非云环境（浏览器预览 / Node 测试）不起定时器，
@@ -2207,7 +2221,7 @@ export class Game {
     this._platformProfileTimer = setInterval(() => {
       if (!globalThis.TK_CLOUD_ENABLED) return;
       if (this.screenState === 'battle' || this._asyncState === 'searching') return;
-      this._pullPlatformProfileChanges().catch((e) => {
+      this._requestPlatformProfileSync().catch((e) => {
         console.warn('[Platform] poll profile changes failed:', e && e.message || e);
       });
     }, 10000);
@@ -3084,16 +3098,15 @@ export class Game {
       } catch (e) {
         console.warn('[Cloud] 初始同步失败', e);
       }
-      // 4.3.1 平台运营/GM 下发的资源变更（含存量待下发指令）在云同步后立即应用。
-      // 必须走 _pullPlatformProfileChanges()：它除了改内存存档，还会刷新 HUD/topbar；
-      // 直接调 ProfileManager.syncPlatformProfile() 只改内存，指令被消费后轮询拿到空 applied，
-      // 界面会一直显示旧值（启动截图 gold 1547 而云档已是 15380 的现象）。
+      // 4.3.1 平台运营/GM 下发的资源变更（含存量待下发指令）在云同步后立即请求。
+      // 必须走 _requestPlatformProfileSync() → _pullPlatformProfileChanges()：后者除了改内存存档，
+      // 还会刷新 HUD/topbar；直接调 ProfileManager.syncPlatformProfile() 只改内存，
+      // 指令被消费后轮询拿到空 applied，界面会一直显示旧值（gold 1547 vs 云档 15380 的现象）。
+      // 不 await：云函数冷启动 + 跨环境查询曾触发 3s 硬超时，不能让首屏陪着等；
       // 放在 try 之外、云开关之内：即使 syncFromCloud 异常，独立的下发链路仍可自愈。
-      try {
-        await this._pullPlatformProfileChanges();
-      } catch (e) {
+      this._requestPlatformProfileSync().catch((e) => {
         console.warn('[Cloud] 平台档案下发同步失败', e);
-      }
+      });
     }
 
     // 4.3.3 云同步尘埃落定后再做本地注入：邮箱系统邮件幂等补齐 + 每日公告弹窗判定。
