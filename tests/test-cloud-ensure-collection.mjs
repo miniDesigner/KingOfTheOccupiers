@@ -13,11 +13,21 @@ const files = [
   'cloudfunctions/getProfile/shared/db.js',
   'cloudfunctions/putProfile/shared/db.js',
   'cloudfunctions/settle/shared/db.js',
+  'cloudfunctions/syncPlatformProfile/shared/db.js',
 ];
 
 // 真实日志里的报错文本
 const RESOURCE_EXIST = 'createCollection:fail -501001 resource system error. '
   + '[ResourceUnavailable.ResourceExist] Table exist. Please check your request';
+
+// 2026-12-04 真机复发：整段 errMsg 里的 "cannot be solved" + 文档 URL
+// 会被旧正则 collection.*not.*exist 跨句命中，误判为「集合不存在」。
+const RESOURCE_EXIST_FULL_LOG = 'wx.cloud.callFunction settle failed: cloud.callFunction:fail Error: '
+  + 'errCode: -504002 functions execute fail | errMsg: Error: '
+  + 'createCollection:fail -501001 resource system error. '
+  + '[ResourceUnavailable.ResourceExist] Table exist. Please check your request, '
+  + 'but if the problem cannot be solved, contact us. '
+  + '更多错误信息请访问：https://docs.cloudbase.net/error-code/basic/DATABASE_COLLECTION_ALREADY_EXIST';
 
 /** 直接抽取 db.js 中的集合容错函数，用假 db 运行，避免依赖 wx-server-sdk 安装包 */
 function loadCollectionHelpers(rel, createImpl) {
@@ -36,17 +46,20 @@ function loadCollectionHelpers(rel, createImpl) {
   return sandbox.api;
 }
 
-test('五份 db.js 副本都包含 ResourceExist 幂等判断', () => {
+test('六份 db.js 副本都包含 ResourceExist 幂等判断且不存在判断收紧', () => {
   for (const rel of files) {
     const src = readFileSync(path.join(root, rel), 'utf8');
     assert.match(src, /isCollectionMissing\(err\)\)\s+return false/, `${rel} 不吞「集合不存在」`);
     assert.match(src, /resource\[\\w\.\]\*exist/i, `${rel} 识别 ResourceExist`);
     assert.match(src, /table\[\\s_\]\*exist/i, `${rel} 识别 Table exist`);
     assert.doesNotMatch(src, /\|501001\|/, `${rel} 不把裸 -501001 当已存在`);
+    assert.doesNotMatch(src, /return \/collection not exists\|collection\.\*not\.\*exist/,
+      `${rel} 不使用跨句宽松的 not exist 正则`);
+    assert.match(src, /\\bnot\\s\+exist/, `${rel} 不存在判断使用词边界`);
   }
 });
 
-test('ensureCollection：并发建集合返回 ResourceExist 时视为成功（五份副本）', async () => {
+test('ensureCollection：并发建集合返回 ResourceExist 时视为成功（六份副本）', async () => {
   for (const rel of files) {
     let calls = 0;
     const api = loadCollectionHelpers(rel, async () => {
@@ -73,6 +86,21 @@ test('ensureCollection：其他错误照抛，集合不存在不被误判为已�
   assert.equal(api.isCollectionExists(quotaErr), false);
   const quotaApi = loadCollectionHelpers(files[0], async () => { throw quotaErr; });
   await assert.rejects(quotaApi.ensureCollection('quota_error'), /quota exceeded/);
+});
+
+test('完整报错串含 cannot/文档 URL 时仍识别为集合已存在（六份副本）', async () => {
+  for (const rel of files) {
+    const err = new Error(RESOURCE_EXIST_FULL_LOG);
+    const api = loadCollectionHelpers(rel, async () => { throw err; });
+    assert.equal(api.isCollectionMissing(err), false, `${rel} 不再跨句误判为集合不存在`);
+    assert.equal(api.isCollectionExists(err), true, `${rel} 识别为集合已存在`);
+    await api.ensureCollection('match_records'); // 不抛错即幂等成功
+  }
+  // 反例：真正的「集合不存在」与裸 -501001 不得被吞
+  const api = loadCollectionHelpers(files[0], async () => {});
+  assert.equal(api.isCollectionMissing(new Error('collection not exists: match_records')), true);
+  assert.equal(api.isCollectionMissing(new Error('-502005 collection not exists')), true);
+  assert.equal(api.isCollectionExists(new Error('createCollection:fail -501001 quota exceeded')), false);
 });
 
 test('insertMatch 原报错路径：集合已存在不再中断 settle', () => {

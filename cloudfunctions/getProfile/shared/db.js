@@ -51,7 +51,12 @@ function errText(err) {
 }
 
 function isCollectionMissing(err) {
-  return /collection not exists|collection.*not.*exist|集合不存在|502005/i.test(errText(err));
+  const text = errText(err);
+  // 2026-12-04 复发根因：旧正则 collection.*not.*exist 会跨句匹配整段 errMsg 里的
+  // "createCollection … cannot be solved … DATABASE_COLLECTION_ALREADY_EXIST"，
+  // 把「集合已存在」先判成「集合不存在」，导致 isCollectionExists 被短路、settle 降级。
+  // 因此：错误码 -502005 直接认；文字必须用 \bnot\b 且紧邻 collection，禁止跨长句。
+  return /502005|集合不存在|collection[\s\S]{0,40}?\bnot\s+exist|\bnot\s+exist[\s\S]{0,40}?\bcollection\b/i.test(text);
 }
 
 function isCollectionExists(err) {
