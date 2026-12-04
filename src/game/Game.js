@@ -1901,7 +1901,30 @@ export class Game {
    */
   _executeFlip(tile, player) {
     const success = BuildSystem.tryFlipTile(tile, player, this.map);
-    if (!success) return false;
+    if (!success) {
+      // 归零初始金币后，开局首个可翻格需 5~20 金而玩家没钱，tryFlipTile 静默 return false，
+      // 表现为「点击无反应」（新手引导 step3 尤其明显）。这里只对「合法可翻但钱不够」给反馈：
+      // 障碍格/已翻格/非相邻格属无效点击，不提示，避免误报刷屏。仅本地玩家提示。
+      if (player && player.id === this.localPlayerId &&
+          tile && !tile.isObstacle && !tile.isFlipped && !(tile.isFlipping > 0) &&
+          tile.isAdjacentTo(this.map, player.id)) {
+        let cost = getFlipCost(tile.presetBuilding);
+        if (player._metaFlipCostReduction) {
+          cost = Math.max(1, Math.round(cost * (1 - player._metaFlipCostReduction)));
+        }
+        if (player.gold < cost) {
+          const tProf = ProfileManager.get();
+          const inTutorial = tProf && tProf.tutorialStep === 3;
+          this.showToast(
+            inTutorial
+              ? `金币不足：需 ${Math.ceil(cost - player.gold)} 金，大本营正在产出…`
+              : `金币不足，翻转需要 ${cost} 金`,
+            1.6
+          );
+        }
+      }
+      return false;
+    }
 
     this.flippingTiles.push(tile);
     this.audioManager.playFlip();
@@ -3502,11 +3525,23 @@ export class Game {
       // 第4步：战斗中，高亮第一个可翻格子（与己方领地相邻的未翻转格）
       const flipTargets = this.map ? this.map.getAdjacentUnflippedTiles(this.localPlayerId) : [];
       const target = flipTargets.length > 0 ? { q: flipTargets[0].q, r: flipTargets[0].r } : null;
-      return {
-        step,
-        text: '点击高亮的格子翻转让它属于你！相邻的格子都可以翻转',
-        target,
-      };
+      // 归零初始金币后，首个格需攒 5~20 金（约 6~25 秒）。文案带出成本，
+      // 让玩家知道「不是坏了，是在攒钱」，配合 _executeFlip 的不足提示形成闭环。
+      const localP = this.players && this.players.find(x => x.id === this.localPlayerId);
+      let text = '点击高亮的格子翻转让它属于你！相邻的格子都可以翻转';
+      if (target && localP) {
+        const tile = this.map.getTile(target.q, target.r);
+        if (tile) {
+          let cost = getFlipCost(tile.presetBuilding);
+          if (localP._metaFlipCostReduction) {
+            cost = Math.max(1, Math.round(cost * (1 - localP._metaFlipCostReduction)));
+          }
+          if (localP.gold < cost) {
+            text = `大本营正在产出金币，攒够 ${cost} 金后点击高亮格翻转（还差 ${Math.ceil(cost - localP.gold)} 金）`;
+          }
+        }
+      }
+      return { step, text, target };
     }
     return null;
   }

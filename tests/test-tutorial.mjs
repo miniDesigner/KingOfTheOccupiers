@@ -131,6 +131,37 @@ console.log('=== 测试3: step2 大厅 → 点击「开战」进战斗 ===');
   assert(ProfileManager.get().tutorialStep === 3, 'tutorialStep 2 → 3');
 }
 
+console.log('=== 测试4a: step3 金币不足 → 有明确提示，不静默无反应（归零初始金币回归）===');
+{
+  const p = ProfileManager.get();
+  p.tutorialStep = 3;
+  ProfileManager.save();
+  game.screenState = 'playing';
+  game.gameStatus = 'playing';
+
+  const localPlayer = game.players.find(pl => pl.id === game.localPlayerId);
+  assert(!!localPlayer && localPlayer.gold === 0, '局内玩家初始金币为 0');
+
+  const tut = game._buildTutorialState();
+  assert(tut.text.includes('攒够') || tut.text.includes('产出'), 'step3 文案提示正在攒钱（非坏掉）');
+  const tile = game.map.getTile(tut.target.q, tut.target.r);
+
+  // 捕获 toast：gold=0 点击必须给出「金币不足」反馈，而不是静默 return false
+  const toasts = [];
+  const origToast = game.showToast.bind(game);
+  game.showToast = (msg, dur) => { toasts.push(msg); return origToast(msg, dur); };
+  const world = game.map.hexToPixel(tut.target.q, tut.target.r);
+  game.handlePlayingClick(
+    world.x * game.inputSystem.scale + game.inputSystem.cameraX,
+    world.y * game.inputSystem.scale + game.inputSystem.cameraY
+  );
+  game.showToast = origToast;
+
+  assert(toasts.some(t => t.includes('金币不足')), `gold=0 点击有不足提示（实际: ${JSON.stringify(toasts)}）`);
+  assert(ProfileManager.get().tutorialStep === 3, '金币不足时引导不推进');
+  assert(!tile.isFlipped, '金币不足时格子未翻转');
+}
+
 console.log('=== 测试4: step3 战斗中 → 翻格成功完成引导 ===');
 {
   const p = ProfileManager.get();
