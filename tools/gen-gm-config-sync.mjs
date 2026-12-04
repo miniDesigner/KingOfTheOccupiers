@@ -7,8 +7,9 @@
  * 约束：
  *   1. config:sync 是全量同步——必须包含全部要保留的指令，未提交的会被停用。
  *   2. 清单字段由平台 v3.10 定义（code/name/description/perm/enabled/sort/fields）。
- *   3. 双人复核指令必须在 fields 里带 operator/approver/workOrder，
- *      否则 gm-core.js 的 validateOrder 拿不到这三个值，指令永远 fail closed。
+ *   3. 平台 v3.11.0 起字段规范化：复核人(approver)已移除、工单号(workOrder)非必填。
+ *      高危指令 fields 带 operator（必填）+ workOrder（非必填）；双人复核由平台审批状态保证
+ *      （pull 只拉 approved），不再依赖表单里的 approver 字段。
  *   4. 生成后过 gm-config.js 的 validateCommandDefinitions 本地校验，不合法直接报错。
  *   5. 兵种白名单与 config/deployables.json 交叉校验，防漂移。
  */
@@ -38,12 +39,11 @@ const F = {
   }),
   reason: (required = true) => ({ key: 'reason', label: '操作原因', type: 'text', required }),
   operator: { key: 'operator', label: '操作人', type: 'text', required: true, placeholder: '真实姓名/工号，留痕用' },
-  approver: { key: 'approver', label: '复核人', type: 'text', required: true, placeholder: '必须与管理端操作人不同' },
-  workOrder: { key: 'workOrder', label: '工单号', type: 'text', required: true, placeholder: 'GM-WO-YYYYMMDD-NNN' },
+  workOrder: { key: 'workOrder', label: '工单号', type: 'text', required: false, placeholder: 'GM-WO-YYYYMMDD-NNN（选填）' },
 };
-/** 双人复核三件套：bm-core 从 params 取 operator/approver/workOrder */
-const dualFields = [F.operator, F.approver, F.workOrder];
-const select = (key, label, options, def) => ({ key, label, type: 'select', default: def, options });
+/** 平台 v3.11.0 高危指令字段：operator（必填）+ workOrder（非必填）；复核由平台审批状态保证 */
+const dualFields = [F.operator, F.workOrder];
+const select = (key, label, options, def) => ({ key, label, type: 'select', required: false, default: def, options });
 const option = (label, value) => ({ label, value });
 
 // === 批次 A：3 条现有指令（字段按线上 capabilities，仅 text 升级 select） ===
@@ -64,7 +64,7 @@ const mail = {
 const grant = {
   code: 'grant',
   name: '道具补发',
-  description: '补发/扣回货币。钻石/星尘需双人复核 + 工单号。金币上限 100000，钻石 500，星尘 5000。',
+  description: '补发/扣回货币。钻石/星尘需平台审批 + 操作人留痕（工单号选填）。金币上限 100000，钻石 500，星尘 5000。',
   perm: 'gm:grant',
   enabled: true,
   sort: 20,
@@ -83,7 +83,7 @@ const grant = {
 const ban = {
   code: 'ban',
   name: '封禁',
-  description: '账号管控。当前服务端仅实现 login 封禁/解封；启用需审批，强制双人复核 + 工单号。',
+  description: '账号管控。当前服务端仅实现 login 封禁/解封；启用需平台审批 + 操作人留痕。',
   perm: 'gm:ban',
   enabled: false,
   sort: 30,
@@ -143,7 +143,7 @@ const grantUnit = {
 const setField = {
   code: 'set_field',
   name: '玩家改档',
-  description: '白名单字段改值：nickname/tutorialStep 免复核；trophies、battlePass.level/exp 需双人复核 + 工单号。货币禁改（走 grant）。',
+  description: '白名单字段改值：nickname/tutorialStep 免复核；trophies、battlePass.level/exp 需平台审批 + 操作人留痕。货币禁改（走 grant）。',
   perm: 'gm:manage',
   enabled: true,
   sort: 70,
@@ -165,7 +165,7 @@ const setField = {
 const season = {
   code: 'season',
   name: '赛季管理',
-  description: '高风险。adjust_trophies=改奖杯(最高只上不下)；force_settle=按软重置0.6强制结算(不发奖)。强制双人复核 + 工单号。',
+  description: '高风险。adjust_trophies=改奖杯(最高只上不下)；force_settle=按软重置0.6强制结算(不发奖)。需平台审批 + 操作人留痕。',
   perm: 'gm:manage',
   enabled: true,
   sort: 80,
@@ -184,7 +184,7 @@ const season = {
 const passGrant = {
   code: 'pass_grant',
   name: '通行证补发',
-  description: '高风险付费权益补发。premium=解锁高级通行证；level=设定等级(0~9999)。强制双人复核 + 工单号。',
+  description: '高风险付费权益补发。premium=解锁高级通行证；level=设定等级(0~9999)。需平台审批 + 操作人留痕。',
   perm: 'gm:manage',
   enabled: true,
   sort: 90,
@@ -217,19 +217,21 @@ if (JSON.stringify(execCodes) !== JSON.stringify(listCodes)) {
 }
 console.log('[OK] 清单指令集与执行端 COMMANDS 一致');
 
-// === 交叉校验：双人复核指令必须带三件套字段 ===
+// === 交叉校验：高危指令必须带 operator（必填），workOrder 选填 ===
 for (const c of commands) {
   const needsDual = cfg.COMMANDS[c.code].dualApproval;
   if (!needsDual) continue;
   const keys = c.fields.map((f) => f.key);
-  for (const need of ['operator', 'approver', 'workOrder']) {
-    if (!keys.includes(need)) {
-      console.error(`[FATAL] ${c.code} 是双人复核指令，但 fields 缺少 ${need}`);
-      process.exit(1);
-    }
+  if (!keys.includes('operator')) {
+    console.error(`[FATAL] ${c.code} 是高危指令，但 fields 缺少 operator`);
+    process.exit(1);
+  }
+  if (!keys.includes('workOrder')) {
+    console.error(`[FATAL] ${c.code} 是高危指令，但 fields 缺少 workOrder`);
+    process.exit(1);
   }
 }
-console.log('[OK] 所有双人复核指令均带 operator/approver/workOrder');
+console.log('[OK] 所有高危指令均带 operator（必填）/ workOrder（选填），无 approver');
 
 const outPath = resolve('.workbuddy/artifacts/gm-config-sync-payload.json');
 writeFileSync(outPath, JSON.stringify(commands, null, 2) + '\n', 'utf8');

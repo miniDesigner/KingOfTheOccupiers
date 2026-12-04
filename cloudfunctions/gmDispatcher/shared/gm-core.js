@@ -5,8 +5,10 @@
  * 数据库/HTTP 全部由调用方注入（resolveAccount / persistProfile / executionStore），
  * 因此本文件不 require wx-server-sdk，Node 测试可直接加载。
  *
- * 指令 code/fields 以平台线上 capabilities 实测为准：mail / grant / ban。
- * 对应平台《小程序接入数据平台说明》v3.9.1 §3.6 的 pull → 执行 → ack 链路。
+ * 指令 code/fields 以平台线上 capabilities 实测为准（2026-12-04：8 条指令）。
+ * 对应平台《小程序接入数据平台说明》v3.12.3 §3.6 的 pull → 执行 → ack 链路。
+ * v3.11.0 字段规范化：复核人(approver)已移除、工单号(workOrder)非必填；
+ *   双人复核改由平台审批状态保证（pull 只拉 approved），详见 validateOrder 说明。
  */
 'use strict';
 
@@ -172,18 +174,23 @@ function validateOrder(order, options = {}) {
     }
   }
 
-  // 钻石/星尘等同直接发币；ban/赛季/通行证涉及账号或付费管控 —— 均要求双人复核 + 工单号
-  // set_field 特殊：按字段级 rule.dual 决定（nickname/tutorialStep 免复核，奖杯/通行证需复核）
+  // 平台 v3.11.0 起 GM 表单字段规范化：去掉「复核人(approver)」、工单号(workOrder)改为非必填。
+  // 高危「双人复核」由平台审批流程保证（/api/gm/open pull 默认只拉 approved 单，撤回/驳回单不返回）。
+  // 游戏端不再强制 approver，但保留三道防线：
+  //   1. operator（操作人）必填留痕；
+  //   2. 若旧单仍下发 approver，保留「自审自批」拦截（向后兼容，不放宽历史安全）；
+  //   3. workOrder 若填写则必须匹配 GM-WO-YYYYMMDD-NNN，留空放行（对齐平台非必填口径）。
+  // set_field 特殊：按字段级 rule.dual 决定（nickname/tutorialStep 免复核，奖杯/通行证需复核）。
   const sensitiveGrant = code === 'grant' && cmd.dualApprovalCurrencies.includes(currencyKey);
   const sensitiveSetField = code === 'set_field' && !!SET_FIELD_RULES[setField].dual;
   const needDual = code === 'set_field'
     ? sensitiveSetField
     : (cmd.dualApproval || sensitiveGrant);
   if (needDual) {
-    if (!operator || !approver) return { ok: false, reason: 'dual approval required', requestId, cmd };
-    if (operator === approver) return { ok: false, reason: 'self approval rejected', requestId, cmd };
-    if (!WORK_ORDER_RE.test(workOrder)) {
-      return { ok: false, reason: 'valid workOrder required (GM-WO-YYYYMMDD-NNN)', requestId, cmd };
+    if (!operator) return { ok: false, reason: 'operator required', requestId, cmd };
+    if (approver && operator === approver) return { ok: false, reason: 'self approval rejected', requestId, cmd };
+    if (workOrder && !WORK_ORDER_RE.test(workOrder)) {
+      return { ok: false, reason: 'workOrder must match GM-WO-YYYYMMDD-NNN', requestId, cmd };
     }
   }
 

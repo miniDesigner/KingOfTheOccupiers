@@ -1,23 +1,23 @@
 /**
  * cloudfunctions/shared/gm-config.js — 平台 GM 指令对接配置（服务端专用）
  *
- * 协议依据：项目资产《小程序接入数据平台说明》v3.10 §3.6 / 2026-12-02 更新
+ * 协议依据：项目资产《小程序接入数据平台说明》v3.12.3 §3.6 / 2026-12-04 对齐
  *   /api/gm/open 共 8 个 action，按 tenant_id 严格隔离：
  *     - 读取/执行：ping / capabilities / pull / ack
  *     - 配置：config:list / config:save / config:delete / config:sync
  *   v3.10 起 GM 指令配置权下放给小程序：有哪些指令、参数与选项由我方 config:sync 全量设定。
  *
- * 线上实测（2026-12-02 15:00）：平台已改口径——ping.hint 明确「全部 action 统一用 appKey 鉴权」，
- *   仅凭 appKey 调 config:list 返回 ok=true / count=3；appSecret 已不再需要（不再读取/下发）。
- *   capabilities 3 条 platform 来源指令：mail / grant / ban。
+ * 线上实测（2026-12-04）：capabilities 返回 8 条 app 来源指令，字段口径按平台 v3.11.0 规范化：
+ *   高危指令字段为 operator（操作人，必填）+ workOrder（工单号，非必填）；approver（复核人）已移除。
  *
  * 安全铁律：
  *   1. appKey 只在服务端使用，禁止下发客户端；从环境变量 TK_GM_APPKEY 读取。
  *      ★ 平台改为 appKey-only 后不再有 appSecret；保密边界收窄为「不下发客户端 + 管理端白名单」。
  *   2. config:* 属高危写操作：仅管理员白名单 openid 可经 gmDispatcher 转发，且必须写审计。
  *      平台不再用凭证区分权限，因此我方 dispatcher 的白名单 openid 是唯一的操作主体门槛。
- *   3. 钻石/星尘发放强制双人复核（fields 需补 approver/workOrder，否则 fail closed）。
- *   4. ban 默认 enabled=false：涉及账号管控，需人工开启 + 双人复核 + 工单号。
+ *   3. 钻石/星尘发放双人复核由平台审批状态保证（pull 只拉 approved）；
+ *      游戏端要求 operator 必填，旧单若带 approver 仍拦截自审自批，workOrder 填了才校验格式。
+ *   4. ban 默认 enabled=false：涉及账号管控，需人工开启 + 平台审批 + 操作人留痕。
  *   5. 严禁复活旧自建 GM 的段位阈值 / Lv20 口径；新指令只按当前 Lv12 存档字段处理。
  */
 'use strict';
@@ -57,10 +57,10 @@ const COMMANDS = {
     enabled: true,
     dualApproval: false,
     needPlayer: true,
-    fields: ['playerIds', 'currency', 'amount', 'changeType', 'reason'],
+    fields: ['playerIds', 'currency', 'amount', 'changeType', 'reason', 'operator', 'workOrder'],
     limits: { coin: 100000, gold: 100000, diamond: 500, stardust: 5000 },
     dualApprovalCurrencies: ['diamond', 'stardust'],
-    desc: 'coin→gold 映射；changeType=grant/revoke；钻石/星尘强制双人复核且需工单号。',
+    desc: 'coin→gold 映射；changeType=grant/revoke；钻石/星尘由平台审批保证双人复核，游戏端要求 operator 必填、workOrder 填了校验格式。',
   },
   ban: {
     code: 'ban',
@@ -69,8 +69,8 @@ const COMMANDS = {
     enabled: false,
     dualApproval: true,
     needPlayer: true,
-    fields: ['playerIds', 'banType', 'reason'],
-    desc: '🔴 默认关闭。仅 banType=login 可映射到 accountStatus；chat/pay 不支持，拒绝执行。启用需双人复核 + 工单号。',
+    fields: ['playerIds', 'banType', 'reason', 'operator', 'workOrder'],
+    desc: '🔴 默认关闭。仅 banType=login 可映射到 accountStatus；chat/pay 不支持，拒绝执行。启用需平台审批 + operator 留痕。',
   },
 
   // === 批次 B：2026-12-02 补齐执行逻辑后启用（低风险开箱即用，高风险仍默认关闭） ===
@@ -112,8 +112,8 @@ const COMMANDS = {
     enabled: true,
     dualApproval: true,
     needPlayer: true,
-    fields: ['playerIds', 'field', 'value', 'reason'],
-    desc: '白名单字段改值（trophies/nickname/tutorialStep/battlePass.level/exp）；货币禁改走 grant；trophies 与通行证字段需双人复核 + 工单号，留痕 before/after。',
+    fields: ['playerIds', 'field', 'value', 'reason', 'operator', 'workOrder'],
+    desc: '白名单字段改值（trophies/nickname/tutorialStep/battlePass.level/exp）；货币禁改走 grant；trophies 与通行证字段需平台审批 + operator 留痕，留痕 before/after。',
   },
   season: {
     code: 'season',
@@ -122,8 +122,8 @@ const COMMANDS = {
     enabled: true,
     dualApproval: true,
     needPlayer: true,
-    fields: ['playerIds', 'action', 'value', 'reason'],
-    desc: '🔴 高风险。action=adjust_trophies(改奖杯)/force_settle(强制结算)；对齐 LadderSystem Lv12 口径，强制双人复核 + 工单号。',
+    fields: ['playerIds', 'action', 'value', 'reason', 'operator', 'workOrder'],
+    desc: '🔴 高风险。action=adjust_trophies(改奖杯)/force_settle(强制结算)；对齐 LadderSystem Lv12 口径，需平台审批 + operator 留痕。',
   },
   pass_grant: {
     code: 'pass_grant',
@@ -132,8 +132,8 @@ const COMMANDS = {
     enabled: true,
     dualApproval: true,
     needPlayer: true,
-    fields: ['playerIds', 'grantType', 'level', 'reason'],
-    desc: '🔴 高风险。付费权益补发（premium 解锁/等级），强制双人复核 + 工单号，避免白嫖争议。',
+    fields: ['playerIds', 'grantType', 'level', 'reason', 'operator', 'workOrder'],
+    desc: '🔴 高风险。付费权益补发（premium 解锁/等级），需平台审批 + operator 留痕，避免白嫖争议。',
   },
 };
 

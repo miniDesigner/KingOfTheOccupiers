@@ -84,14 +84,19 @@ test('v3.10：field 类型白名单覆盖 text/number/date/textarea/select/radio
   assert.match(cfg.COMMAND_CODE_RE.source, /a-z/);
 });
 
-test('指令注册表与平台 capabilities 实测字段一致', () => {
+test('指令注册表与平台 capabilities 实测字段一致（v3.11.0：operator 必填 / workOrder 选填 / 无 approver）', () => {
   assert.deepEqual(cfg.COMMANDS.mail.fields, ['playerIds', 'title', 'content']);
-  assert.deepEqual(cfg.COMMANDS.grant.fields, ['playerIds', 'currency', 'amount', 'changeType', 'reason']);
-  assert.deepEqual(cfg.COMMANDS.ban.fields, ['playerIds', 'banType', 'reason']);
+  assert.deepEqual(cfg.COMMANDS.grant.fields, ['playerIds', 'currency', 'amount', 'changeType', 'reason', 'operator', 'workOrder']);
+  assert.deepEqual(cfg.COMMANDS.ban.fields, ['playerIds', 'banType', 'reason', 'operator', 'workOrder']);
   assert.equal(cfg.COMMANDS.mail.enabled, true);
   assert.equal(cfg.COMMANDS.grant.enabled, true);
   assert.equal(cfg.COMMANDS.ban.enabled, false, 'ban 必须默认关闭');
   assert.equal(cfg.COMMANDS.ban.dualApproval, true);
+  for (const code of ['grant', 'ban', 'set_field', 'season', 'pass_grant']) {
+    assert.equal(cfg.COMMANDS[code].fields.includes('approver'), false, `${code} 不再要求 approver`);
+    assert.equal(cfg.COMMANDS[code].fields.includes('operator'), true, `${code} 要求 operator 留痕`);
+    assert.equal(cfg.COMMANDS[code].fields.includes('workOrder'), true, `${code} 保留 workOrder 选填`);
+  }
 });
 
 test('parsePlayerIds：逗号/中文逗号/分号分隔、去重、上限 50', () => {
@@ -123,33 +128,40 @@ test('grant 校验：coin→gold 映射、amount 与 changeType 约束', () => {
   assert.match(core.validateOrder({ ...GRANT, params: { ...GRANT.params, changeType: 'reset' } }).reason, /unsupported changeType/);
 });
 
-test('grant 钻石/星尘强制双人复核 + 工单号', () => {
+test('grant 钻石/星尘：operator 必填 + 平台审批保证复核 + workOrder 选填', () => {
   const diamond = { ...GRANT, params: { ...GRANT.params, currency: 'diamond', amount: 100 } };
-  assert.match(core.validateOrder(diamond).reason, /dual approval/);
+  // operator 必填（GRANT 有 operator=ops_alice，去掉后应拒绝）
+  const noOperator = { ...diamond, operator: '' };
+  assert.match(core.validateOrder(noOperator).reason, /operator required/);
+  // 平台 v3.11.0：无 approver、无 workOrder，operator 已填 → 放行（复核由平台 approved 审批状态保证）
+  assert.equal(core.validateOrder(diamond).ok, true);
+  // 向后兼容：旧单若仍带 approver 且与 operator 相同 → 拦截自审自批
   assert.match(core.validateOrder({
     ...diamond, approver: 'ops_alice', params: { ...diamond.params, approver: 'ops_alice' },
   }).reason, /self approval/);
+  // workOrder 填了必须匹配格式
   assert.match(core.validateOrder({
-    ...diamond, approver: 'ops_bob', params: { ...diamond.params, approver: 'ops_bob', workOrder: 'bad' },
+    ...diamond, params: { ...diamond.params, workOrder: 'bad' },
   }).reason, /workOrder/);
+  // workOrder 留空或合法格式均放行
   assert.equal(core.validateOrder({
-    ...diamond, approver: 'ops_bob',
-    params: { ...diamond.params, approver: 'ops_bob', workOrder: 'GM-WO-20261202-001' },
+    ...diamond, params: { ...diamond.params, workOrder: 'GM-WO-20261202-001' },
   }).ok, true);
 });
 
-test('ban 临时开启后：仅 login 支持，chat/pay 拒绝，且需双人复核', () => {
+test('ban 临时开启后：仅 login 支持，chat/pay 拒绝，且需 operator 留痕', () => {
   cfg.COMMANDS.ban.enabled = true;
   try {
     const ban = { ...MAIL, cmd: 'ban', params: { playerIds: 'u1', banType: 'chat', reason: 'test' } };
     assert.match(core.validateOrder(ban).reason, /not implemented/);
     const login = { ...ban, params: { ...ban.params, banType: 'login' } };
-    assert.match(core.validateOrder(login).reason, /dual approval/);
-    const ok = {
-      ...login, approver: 'ops_bob',
-      params: { ...login.params, approver: 'ops_bob', workOrder: 'GM-WO-20261202-002' },
+    assert.match(core.validateOrder({ ...login, operator: '' }).reason, /operator required/);
+    // operator 已填（MAIL=ops_alice），无 approver/workOrder → 放行
+    assert.equal(core.validateOrder(login).ok, true);
+    const withWorkOrder = {
+      ...login, params: { ...login.params, workOrder: 'GM-WO-20261202-002' },
     };
-    assert.equal(core.validateOrder(ok).ok, true);
+    assert.equal(core.validateOrder(withWorkOrder).ok, true);
   } finally {
     cfg.COMMANDS.ban.enabled = false;
   }
@@ -358,37 +370,39 @@ test('批次B：set_field 白名单/禁改字段 + 字段级双人复核', () =>
   });
   assert.equal(plain.ok, true, 'nickname 免复核');
 
-  const needDual = core.validateOrder({
-    requestId: 'rev_b07', cmd: 'set_field', operator: 'ops',
+  // 高价字段：缺 operator → 拒绝
+  const needOperator = core.validateOrder({
+    requestId: 'rev_b07', cmd: 'set_field', operator: '',
     params: { playerIds: 'a', field: 'trophies', value: 1500, reason: '奖杯错乱' },
   });
-  assert.equal(needDual.ok, false);
-  assert.match(needDual.reason, /dual approval required/);
+  assert.equal(needOperator.ok, false);
+  assert.match(needOperator.reason, /operator required/);
 
-  const withDual = core.validateOrder({
-    requestId: 'rev_b08', cmd: 'set_field', operator: 'ops', approver: 'lead', workOrder: 'GM-WO-20261202-001',
+  // operator 已填，无 approver/workOrder → 放行（平台审批保证复核）
+  const withOperator = core.validateOrder({
+    requestId: 'rev_b08', cmd: 'set_field', operator: 'ops', workOrder: 'GM-WO-20261202-001',
     params: { playerIds: 'a', field: 'trophies', value: 1500, reason: '奖杯错乱' },
   });
-  assert.equal(withDual.ok, true);
-  const r = core.applyToProfile({ requestId: 'rev_b08' }, withDual, { trophies: 300, gold: 100 });
+  assert.equal(withOperator.ok, true);
+  const r = core.applyToProfile({ requestId: 'rev_b08' }, withOperator, { trophies: 300, gold: 100 });
   assert.equal(r.profileData.trophies, 1500);
   assert.deepEqual(r.changes.setField, { field: 'trophies', before: 300, after: 1500 });
 
   for (const f of ['gold', 'diamond', 'stardust', 'collectedUnits', 'deployment', 'uid']) {
     assert.equal(core.validateOrder({
-      requestId: 'x', cmd: 'set_field', operator: 'ops', approver: 'lead', workOrder: 'GM-WO-20261202-001',
+      requestId: 'x', cmd: 'set_field', operator: 'ops', workOrder: 'GM-WO-20261202-001',
       params: { playerIds: 'a', field: f, value: 1 },
     }).ok, false, `${f} 必须禁改`);
   }
   assert.equal(core.validateOrder({
-    requestId: 'x', cmd: 'set_field', operator: 'ops', approver: 'lead', workOrder: 'GM-WO-20261202-001',
+    requestId: 'x', cmd: 'set_field', operator: 'ops', workOrder: 'GM-WO-20261202-001',
     params: { playerIds: 'a', field: 'trophies', value: 999999 },
   }).ok, false, '奖杯越界被拒');
 });
 
 test('批次B：set_field 支持 battlePass 嵌套路径', () => {
   const order = {
-    requestId: 'rev_b09', cmd: 'set_field', operator: 'ops', approver: 'lead', workOrder: 'GM-WO-20261202-002',
+    requestId: 'rev_b09', cmd: 'set_field', operator: 'ops', workOrder: 'GM-WO-20261202-002',
     params: { playerIds: 'a', field: 'battlePass.level', value: 30, reason: '补发' },
   };
   const v = validatedOf(order);
@@ -399,7 +413,7 @@ test('批次B：set_field 支持 battlePass 嵌套路径', () => {
 });
 
 test('批次B：season adjust_trophies 只上不下最高奖杯；force_settle 软重置 0.6', () => {
-  const base = { operator: 'ops', approver: 'lead', workOrder: 'GM-WO-20261202-003' };
+  const base = { operator: 'ops', workOrder: 'GM-WO-20261202-003' };
   const adj = {
     requestId: 'rev_b10', cmd: 'season', ...base,
     params: { playerIds: 'a', action: 'adjust_trophies', value: 800, reason: '赛季补偿' },
@@ -424,8 +438,8 @@ test('批次B：season adjust_trophies 只上不下最高奖杯；force_settle �
   assert.match(f.changes.season.reward, /no reward/);
 });
 
-test('批次B：pass_grant premium/level + 双人复核 + 非法 grantType 拒绝', () => {
-  const base = { operator: 'ops', approver: 'lead', workOrder: 'GM-WO-20261202-004' };
+test('批次B：pass_grant premium/level + operator 留痕 + 非法 grantType 拒绝', () => {
+  const base = { operator: 'ops', workOrder: 'GM-WO-20261202-004' };
   const pre = {
     requestId: 'rev_b12', cmd: 'pass_grant', ...base,
     params: { playerIds: 'a', grantType: 'premium', reason: '付费补发' },
@@ -448,21 +462,21 @@ test('批次B：pass_grant premium/level + 双人复核 + 非法 grantType 拒�
     params: { playerIds: 'a', grantType: 'hack' },
   }).ok, false);
   assert.equal(core.validateOrder({
-    requestId: 'x', cmd: 'pass_grant', operator: 'ops',
+    requestId: 'x', cmd: 'pass_grant', operator: '',
     params: { playerIds: 'a', grantType: 'premium' },
-  }).ok, false, '付费权益必须双人复核');
+  }).ok, false, '付费权益必须 operator 留痕');
 });
 
-test('批次B：season/pass_grant 高风险双人复核门槛（enabled=true 但单人下单被拒）', () => {
+test('批次B：season/pass_grant 高风险门槛（enabled=true 但缺 operator 被拒）', () => {
   for (const cmd of ['season', 'pass_grant']) {
     assert.equal(cfg.COMMANDS[cmd].enabled, true, '批次B一起执行：指令可用');
     assert.equal(cfg.COMMANDS[cmd].risk, 'high');
-    const solo = core.validateOrder({
-      requestId: 'x', cmd, operator: 'ops',
+    const noOperator = core.validateOrder({
+      requestId: 'x', cmd, operator: '',
       params: { playerIds: 'a', action: 'adjust_trophies', value: 100, grantType: 'premium' },
     });
-    assert.equal(solo.ok, false, `${cmd} 单人下单必须被拒`);
-    assert.match(solo.reason, /dual approval required/);
+    assert.equal(noOperator.ok, false, `${cmd} 缺 operator 必须被拒`);
+    assert.match(noOperator.reason, /operator required/);
   }
 });
 
