@@ -62,14 +62,15 @@ console.log('=== 测试1: bundle 同构与字段完整性 ===');
   const keys = Object.keys(b.units || {}).map(Number).sort((a, b) => a - b);
   assert(JSON.stringify(keys) === JSON.stringify([1, 2, 3, 4]), `units key = [1,2,3,4] (实际 ${JSON.stringify(keys)})`);
   assert(Array.isArray(b.synergies) && b.synergies.length === 0, 'synergies 为空数组（AI 不配羁绊卡）');
-  assert(typeof b.buildingUpgrades === 'object' && Object.keys(b.buildingUpgrades).length === 0, 'buildingUpgrades 为空对象（AI 建筑与未强化玩家一致）');
+  assert(typeof b.buildingUpgrades === 'object' && Object.keys(b.buildingUpgrades).length === 1 && !!b.buildingUpgrades.headquarters, 'buildingUpgrades 仅含主城强化（AI 按难度蓝图）');
 
   const s = b.units[1];
   assert(s && typeof s.name === 'string' && s.name.length > 0, `units[1] 有兵种名 (${s?.name})`);
   assert(typeof s.attackCoeff === 'number' && s.attackCoeff > 0, `attackCoeff=${s?.attackCoeff} 有效`);
   assert(typeof s.hpCoeff === 'number' && s.hpCoeff > 0, `hpCoeff=${s?.hpCoeff} 有效`);
   assert(typeof s.speedCoeff === 'number' && s.speedCoeff > 0, `speedCoeff=${s?.speedCoeff} 有效`);
-  assert(typeof s.productionSpeed === 'number' && s.productionSpeed > 0, `productionSpeed=${s?.productionSpeed} 有效（不再固定 1.0）`);
+  assert(typeof s.productionTime === 'number' && s.productionTime > 0, `productionTime=${s?.productionTime}s 有效`);
+  assert(typeof s.barracksDurability === 'number' && s.barracksDurability >= 10, `barracksDurability=${s?.barracksDurability} 有效`);
   assert(typeof s.quality === 'number' && s.quality >= 1 && s.quality <= 6, `quality=${s?.quality} 在 1~6`);
   assert(Array.isArray(s.skills), 'skills 数组存在（技能解锁轴与玩家一致）');
   assert(Array.isArray(s.combatStyles) && s.combatStyles.length > 0, `combatStyles=${JSON.stringify(s?.combatStyles)} 非空`);

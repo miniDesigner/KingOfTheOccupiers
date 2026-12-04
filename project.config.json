@@ -65,6 +65,10 @@
         "type": "folder"
       },
       {
+        "value": ".backup",
+        "type": "folder"
+      },
+      {
         "value": ".playwright-cli",
         "type": "folder"
       },

@@ -1359,7 +1359,8 @@ export class Game {
     const bldSlotW = layout.building.w, bldSlotH = layout.building.h, bldGap = layout.building.gap;
     const bldStartX = (w - (3 * bldSlotW + 2 * bldGap)) / 2;
     const bldSlotY = layout.building.y;
-    const bldKeysArr = ['barracks', 'arrow_tower', 'gold_mine'];
+    // 2026-12-04：原「兵营强化」卡改为「主城强化」（兵营属性已由兵种决定）
+    const bldKeysArr = ['headquarters', 'arrow_tower', 'gold_mine'];
     for (let i = 0; i < 3; i++) {
       const bldType = bldKeysArr[i];
       const sx = bldStartX + i * (bldSlotW + bldGap);

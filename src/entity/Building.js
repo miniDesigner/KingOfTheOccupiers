@@ -53,43 +53,37 @@ export class Building {
     const units = bundle.units || {};
 
     // 确定建筑强化等级数据
-    // 兵营按 level 查找，其他建筑按类型查找
+    // 2026-12-04 兵营属性兵种化：兵营不再有局外强化（HP/产速完全由兵种决定）；
+    // 局外「兵营强化」已改造为「主城强化」，headquarters 从 bundle 读取玩家养成等级。
     let bldStats = null;
     if (type === 'barracks') {
-      // 兵营：根据地图预设等级，但使用玩家强化的属性
-      bldStats = bldUpgrades['barracks'];
+      bldStats = null; // 兵营属性全部走兵种 barracksDurability / productionTime
     } else if (type === 'arrow_tower') {
       bldStats = bldUpgrades['arrow_tower'];
     } else if (type === 'gold_mine' || type === 'gold_mine_lv1' || type === 'gold_mine_lv2') {
       bldStats = bldUpgrades['gold_mine'];
     } else if (type === 'headquarters') {
-      // 大本营：使用固定属性
-      bldStats = null; // 用默认配置
+      // 主城：读取局外养成强化（玩家=自己存档等级，AI=难度蓝图等级）
+      bldStats = bldUpgrades['headquarters'] || null;
     }
 
     // 从 BUILDING_CONFIG 读取基础属性作为兜底
     const config = BUILDING_CONFIG[type];
     const levelConfig = config ? (config[this.level] || config[1]) : null;
 
-    // 2026-11 玩法改造：兵营产速必须同时体现「地图预设等级」与「局外强化」。
-    // 旧实现直接取 bldStats.warriorRate（Lv1 强化 = 1）而完全忽略 this.level，
-    // 但 AI 的 bundle.buildingUpgrades 为空会落回 levelConfig（Lv1~4 → 1/2/4/6），
-    // 于是 AI 翻到高级兵营便单方面获得 4~6 倍产速，小图快节奏下直接导致 PvE 碾压。
-    // 统一口径：产速 = 地图等级基础(levelConfig.warriorRate) × 局外强化倍率(bldStats / 基准 Lv1)，
-    // 双方对称，且局外养成的收益仍然保留。
-    const barracksLv1 = BUILDING_CONFIG.barracks ? BUILDING_CONFIG.barracks[1] : null;
-    const upgradeScale = (type === 'barracks' && barracksLv1 && barracksLv1.warriorRate > 0
-      && bldStats && typeof bldStats.warriorRate === 'number')
-      ? bldStats.warriorRate / barracksLv1.warriorRate
-      : 1;
+    // 2026-12-04 兵营属性兵种化：兵营 HP/产速从「地图等级 × 局外强化 × 兵种」三层收敛为
+    // 完全由兵种决定（barracksDurability / productionTime）。地图等级仅保留 maxQuality 品质门槛。
+    // 主城属性来自局外养成强化（headquarters）；AI 按难度蓝图生成同级强化，双方对称。
 
     // 应用建筑强化数据
     this.maxHp = bldStats?.hp || (levelConfig ? levelConfig.hp : 10);
     this.currentHp = this.maxHp;
     this.defenseBonus = bldStats?.defense ?? (levelConfig ? (levelConfig.defense || 0) : 0);
     this.goldRate = bldStats?.goldRate ?? (levelConfig ? (levelConfig.goldRate || 0) : 0);
+    // 兵营基础 warriorRate 置 0，下方抽到兵种后按 1/productionTime 覆盖；
+    // 若抽兵失败（上阵为空），保持 0 不产兵，避免回落到废弃的等级表。
     this.warriorRate = type === 'barracks'
-      ? (levelConfig ? (levelConfig.warriorRate || 0) : 0) * upgradeScale
+      ? 0
       : (bldStats?.warriorRate ?? (levelConfig ? (levelConfig.warriorRate || 0) : 0));
     this.attackBonus = levelConfig ? (levelConfig.attackBonus || 0) : 0;
     this.color = levelConfig ? levelConfig.color : '#888888';
@@ -98,6 +92,7 @@ export class Building {
     this.range = bldStats?.range ?? (levelConfig ? (levelConfig.range || 0) : 0);
     this.attackDamage = bldStats?.attackDamage ?? (levelConfig ? (levelConfig.attackDamage || 0) : 0);
     this.attackCooldown = bldStats?.attackCooldown ?? (levelConfig ? (levelConfig.attackCooldown || 0) : 0);
+    // 地图等级唯一保留的作用：可抽兵种品质上限（2/3/5/6）
     this.maxQuality = levelConfig ? (levelConfig.maxQuality || 6) : 6;
 
     // 保存强化数据引用，供 reset() 使用
@@ -122,7 +117,8 @@ export class Building {
           hpCoeff: unitStats.hpCoeff,
           speedCoeff: unitStats.speedCoeff,
           attackRange: unitStats.attackRange ?? 1,
-          productionSpeed: unitStats.productionSpeed ?? 1.0,
+          productionTime: unitStats.productionTime ?? 3.0,
+          barracksDurability: unitStats.barracksDurability || 20,
           special: unitStats.special,
           quality: unitStats.quality || 1,
           qualityMultiplier: unitStats.qualityMultiplier || 1.0,
@@ -133,16 +129,16 @@ export class Building {
           // 已解锁技能表(DeploymentSystem 按兵种等级过滤) → MarchGroup 消费
           skills: unitStats.skills || [],
         };
-        // 建筑外观和生命由兵种品质决定
+        // 建筑外观由兵种品质决定
         const qColor = getQualityColor(unitStats.quality);
         this.color = qColor;
         this.variantColor = qColor;
-        // HP = 基础兵营HP × 兵种hpCoeff（高品质兵种hpCoeff更高）
-        this.maxHp = Math.max(10, Math.round(this.maxHp * (unitStats.hpCoeff || 1.0)));
+        // 2026-12-04：兵营耐久直接取兵种 barracksDurability，不再乘 hpCoeff / 等级表
+        this.maxHp = Math.max(10, unitStats.barracksDurability || 20);
         this.currentHp = this.maxHp;
         this.race = unitStats.combatStyles?.[0] || 'custom';
-        // 生产速度：兵营基础warriorRate × 兵种productionSpeed
-        this.warriorRate = Math.round(this.warriorRate * (unitStats.productionSpeed || 1.0) * 100) / 100;
+        // 2026-12-04：兵营产速 = 1 / 兵种生产秒数（Q1≈0.27/s ~ Q6≈0.10/s）
+        this.warriorRate = Math.round((1 / (unitStats.productionTime || 3.0)) * 100) / 100;
       }
     } else if (type === 'headquarters') {
       // 大本营使用默认兵种
@@ -155,7 +151,7 @@ export class Building {
           hpCoeff: unitStats.hpCoeff,
           speedCoeff: unitStats.speedCoeff,
           attackRange: unitStats.attackRange ?? 1,
-          productionSpeed: unitStats.productionSpeed ?? 1.0,
+          productionTime: unitStats.productionTime ?? 3.0,
           special: unitStats.special,
           unitId: unitStats.id || unitStats.name,
           icon: unitStats.icon || '',
@@ -211,7 +207,7 @@ export class Building {
           hpCoeff: unitInfo.hpCoeff,
           speedCoeff: unitInfo.speedCoeff,
           attackRange: unitInfo.attackRange ?? 1, // 种族单位默认近战，races.json 可配置远程(2+)
-          productionSpeed: 1.0,
+          productionTime: 3.0,
           special: unitInfo.special,
           icon: unitInfo.icon || '',   // 兵种图标（races.json units.icon）
           name: unitInfo.name || '',
@@ -380,8 +376,11 @@ export class Building {
    * 敌方建筑(race模式)使用种族配置恢复HP
    */
   reset() {
-    if (this._useDeployment && this._deploymentBldStats) {
-      // 上阵模式：从建筑强化数据恢复
+    if (this.type === 'barracks' && this._useDeployment) {
+      // 2026-12-04：兵营耐久由兵种决定，重建时从兵种字段恢复（不走强化/等级表）
+      this.maxHp = Math.max(10, this.unitData?.barracksDurability || 20);
+    } else if (this._useDeployment && this._deploymentBldStats) {
+      // 上阵模式：主城/箭塔/金矿从建筑强化数据恢复
       this.maxHp = this._deploymentBldStats.hp || 20;
     } else {
       // 种族模式/兜底：从基础配置恢复

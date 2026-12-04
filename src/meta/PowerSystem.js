@@ -12,7 +12,7 @@
  */
 
 import ConfigLoader from '../data/ConfigLoader.js';
-import { getUnitStats, MAX_UNIT_LEVEL, GROWTH_SCALE_AI } from './DeploymentSystem.js';
+import { getUnitStats, getBuildingStats, MAX_UNIT_LEVEL, GROWTH_SCALE_AI } from './DeploymentSystem.js';
 import { getTier } from './LadderSystem.js';
 import { battleRandom } from '../utils/rng.js';
 
@@ -202,6 +202,12 @@ const DIFFICULTY_MAX_QUALITY = { easy: 2, normal: 3, hard: 5, nightmare: 6 };
 /** 难度 → 兵种等级基准（AI 兵种强度主轴，养成模拟：相当于 AI 把兵种养到了多少级） */
 const DIFFICULTY_BASE_LEVEL = { easy: 3, normal: 6, hard: 10, nightmare: 14 };
 /**
+ * 2026-12-04 主城强化：AI 按难度蓝图对齐主城等级（玩家主城走自己存档的养成等级）。
+ * easy=未强化 Lv1（100HP，与旧版 AI 同强度），nightmare=满级 Lv4（250HP）。
+ * 与 DIFFICULTY_BASE_LEVEL 同梯度，保证 AI 主城随难度成长、双方走同一套 main-city 消费链。
+ */
+const DIFFICULTY_HQ_LEVEL = { easy: 1, normal: 2, hard: 3, nightmare: 4 };
+/**
  * AI 技能解锁轴映射（2026-12-01 作用域拆分，与 GROWTH_SCALE_AI 同构）
  * 玩家轴 Lv4/8/12 配合兵种上限 Lv12；AI 等级基准 3/6/10/14 + 槽位浮动 0/+1/-1/+2。
  * 若共用玩家轴，easy 的 Lv4/5 槽位提前解锁紫1、hard 的 Lv12 槽位提前解锁橙主动，
@@ -229,7 +235,10 @@ const AI_DEPLOY_SLOTS = 4;
 export function generateAiDeployment(difficulty = 'normal', fixedUnits = null, rand = battleRandom) {
   const config = ConfigLoader.getSafe('deployables');
   const units = {};
-  if (!config || !config.units) return { units, synergies: [], buildingUpgrades: {} };
+  const hqLevel = DIFFICULTY_HQ_LEVEL[difficulty] ?? DIFFICULTY_HQ_LEVEL.normal;
+  const hqStats = getBuildingStats('headquarters', hqLevel);
+  const hqBundle = hqStats ? { headquarters: hqStats } : {};
+  if (!config || !config.units) return { units, synergies: [], buildingUpgrades: hqBundle };
 
   const maxQ = DIFFICULTY_MAX_QUALITY[difficulty] ?? DIFFICULTY_MAX_QUALITY.normal;
   const baseLevel = DIFFICULTY_BASE_LEVEL[difficulty] ?? DIFFICULTY_BASE_LEVEL.normal;
@@ -251,7 +260,7 @@ export function generateAiDeployment(difficulty = 'normal', fixedUnits = null, r
       [pool[i], pool[j]] = [pool[j], pool[i]];
     }
   }
-  if (pool.length === 0) return { units, synergies: [], buildingUpgrades: {} };
+  if (pool.length === 0) return { units, synergies: [], buildingUpgrades: hqBundle };
 
   // 抽取 4 个槽位（key = 兵营等级 1~4），等级按槽位微浮动
   for (let i = 0; i < AI_DEPLOY_SLOTS; i++) {
@@ -263,9 +272,9 @@ export function generateAiDeployment(difficulty = 'normal', fixedUnits = null, r
     if (stats) units[i + 1] = stats;
   }
 
-  // AI 建筑与玩家同款基础数值（不配强化，与未强化玩家一致）；
   // 羁绊走种族模式的 style 分支（按 combatStyles 自动触发战斗方式羁绊），不配 deployedSynergies
-  return { units, synergies: [], buildingUpgrades: {} };
+  // buildingUpgrades 含按难度蓝图注入的 headquarters 主城强化（顶部 hqBundle）
+  return { units, synergies: [], buildingUpgrades: hqBundle };
 }
 
 export default {

@@ -1,5 +1,5 @@
 {
-  "_doc": "上阵系统配置 - 40兵种卡/4羁绊卡/3建筑强化，玩家在局外收集升级，战斗前上阵安排",
+  "_doc": "上阵系统配置 - 40兵种卡/4羁绊卡/3建筑强化，玩家在局外收集升级，战斗前上阵安排 2026-12-04 兵营属性兵种化：每兵种新增 barracksDurability/productionTime，删除 productionSpeed；buildingUpgrades.barracks 改 headquarters（主城）。",
   "units": {
     "swordsman": {
       "name": "剑士",
@@ -27,9 +27,10 @@
         "hpCoeff": 0.08
       },
       "_doc": "基础近战兵种，属性均衡，开局免费解锁",
-      "productionSpeed": 0.67,
       "attackRange": 1,
-      "recruitRequired": 3
+      "recruitRequired": 3,
+      "barracksDurability": 20,
+      "productionTime": 3.73
     },
     "archer": {
       "name": "弓箭手",
@@ -57,9 +58,10 @@
         "hpCoeff": 0.06
       },
       "_doc": "基础远程兵种，速度快，开局免费解锁",
-      "productionSpeed": 0.74,
       "attackRange": 2,
-      "recruitRequired": 3
+      "recruitRequired": 3,
+      "barracksDurability": 14,
+      "productionTime": 3.38
     },
     "spearman": {
       "name": "枪兵",
@@ -87,9 +89,10 @@
         "hpCoeff": 0.07
       },
       "_doc": "基础近战，略偏防御，造价低廉",
-      "productionSpeed": 0.67,
       "attackRange": 1,
-      "recruitRequired": 3
+      "recruitRequired": 3,
+      "barracksDurability": 22,
+      "productionTime": 3.73
     },
     "scout": {
       "name": "斥候",
@@ -117,9 +120,10 @@
         "hpCoeff": 0.05
       },
       "_doc": "极速远程侦察兵，低攻低血但速度极快",
-      "productionSpeed": 0.74,
       "attackRange": 2,
-      "recruitRequired": 3
+      "recruitRequired": 3,
+      "barracksDurability": 12,
+      "productionTime": 3.38
     },
     "militia": {
       "name": "民兵",
@@ -147,9 +151,10 @@
         "hpCoeff": 0.08
       },
       "_doc": "廉价炮灰近战，高血量低攻击",
-      "productionSpeed": 0.67,
       "attackRange": 1,
-      "recruitRequired": 3
+      "recruitRequired": 3,
+      "barracksDurability": 24,
+      "productionTime": 3.73
     },
     "slinger": {
       "name": "投石兵",
@@ -181,9 +186,10 @@
         "hpCoeff": 0.05
       },
       "_doc": "基础远程带溅射，克制密集阵型",
-      "productionSpeed": 0.74,
       "attackRange": 2,
-      "recruitRequired": 3
+      "recruitRequired": 3,
+      "barracksDurability": 14,
+      "productionTime": 3.38
     },
     "apprentice": {
       "name": "学徒",
@@ -211,9 +217,10 @@
         "hpCoeff": 0.04
       },
       "_doc": "基础法术兵种，低属性但提供魔法风格",
-      "productionSpeed": 0.67,
       "attackRange": 2,
-      "recruitRequired": 3
+      "recruitRequired": 3,
+      "barracksDurability": 12,
+      "productionTime": 3.73
     },
     "shieldbearer": {
       "name": "盾兵",
@@ -246,9 +253,10 @@
         "hpCoeff": 0.12
       },
       "_doc": "低级防御坦克，极慢但血厚带减伤",
-      "productionSpeed": 0.57,
       "attackRange": 1,
-      "recruitRequired": 3
+      "recruitRequired": 3,
+      "barracksDurability": 30,
+      "productionTime": 4.39
     },
     "knight": {
       "name": "骑士",
@@ -281,9 +289,10 @@
         "hpCoeff": 0.1
       },
       "_doc": "坦克型近战，高血量带减伤",
-      "productionSpeed": 0.48,
       "attackRange": 1,
-      "recruitRequired": 5
+      "recruitRequired": 5,
+      "barracksDurability": 28,
+      "productionTime": 5.21
     },
     "berserker": {
       "name": "狂战士",
@@ -315,9 +324,10 @@
         "hpCoeff": 0.05
       },
       "_doc": "高攻低血近战，暴击伤害翻倍",
-      "productionSpeed": 0.56,
       "attackRange": 1,
-      "recruitRequired": 5
+      "recruitRequired": 5,
+      "barracksDurability": 16,
+      "productionTime": 4.46
     },
     "skeleton": {
       "name": "骷髅兵",
@@ -349,9 +359,10 @@
         "hpCoeff": 0.06
       },
       "_doc": "廉价炮灰兵种，战后回血弥补战损",
-      "productionSpeed": 0.62,
       "attackRange": 1,
-      "recruitRequired": 5
+      "recruitRequired": 5,
+      "barracksDurability": 17,
+      "productionTime": 4.03
     },
     "warrior": {
       "name": "战士",
@@ -379,9 +390,10 @@
         "hpCoeff": 0.08
       },
       "_doc": "均衡近战，攻防一体无短板",
-      "productionSpeed": 0.56,
       "attackRange": 1,
-      "recruitRequired": 5
+      "recruitRequired": 5,
+      "barracksDurability": 22,
+      "productionTime": 4.46
     },
     "hunter": {
       "name": "猎人",
@@ -414,9 +426,10 @@
         "hpCoeff": 0.06
       },
       "_doc": "远程猎手，残血目标增伤",
-      "productionSpeed": 0.62,
       "attackRange": 2,
-      "recruitRequired": 5
+      "recruitRequired": 5,
+      "barracksDurability": 16,
+      "productionTime": 4.03
     },
     "priest": {
       "name": "牧师",
@@ -448,9 +461,10 @@
         "hpCoeff": 0.08
       },
       "_doc": "辅助法术兵种，低攻但战后回复力强",
-      "productionSpeed": 0.56,
       "attackRange": 2,
-      "recruitRequired": 5
+      "recruitRequired": 5,
+      "barracksDurability": 16,
+      "productionTime": 4.46
     },
     "guardsman": {
       "name": "卫兵",
@@ -483,9 +497,10 @@
         "hpCoeff": 0.12
       },
       "_doc": "重甲防御兵种，高血量带减伤",
-      "productionSpeed": 0.48,
       "attackRange": 1,
-      "recruitRequired": 5
+      "recruitRequired": 5,
+      "barracksDurability": 30,
+      "productionTime": 5.21
     },
     "pirate": {
       "name": "海盗",
@@ -517,9 +532,10 @@
         "hpCoeff": 0.06
       },
       "_doc": "凶猛近战，高攻带吸血续航",
-      "productionSpeed": 0.56,
       "attackRange": 1,
-      "recruitRequired": 5
+      "recruitRequired": 5,
+      "barracksDurability": 18,
+      "productionTime": 4.46
     },
     "crossbowman": {
       "name": "弩手",
@@ -551,9 +567,10 @@
         "hpCoeff": 0.06
       },
       "_doc": "穿甲远程，克制高防建筑",
-      "productionSpeed": 0.55,
       "attackRange": 2,
-      "recruitRequired": 8
+      "recruitRequired": 8,
+      "barracksDurability": 16,
+      "productionTime": 4.55
     },
     "ranger": {
       "name": "游侠",
@@ -586,9 +603,10 @@
         "hpCoeff": 0.06
       },
       "_doc": "高速远程，残血反杀型",
-      "productionSpeed": 0.55,
       "attackRange": 2,
-      "recruitRequired": 8
+      "recruitRequired": 8,
+      "barracksDurability": 16,
+      "productionTime": 4.55
     },
     "pikeman": {
       "name": "长枪兵",
@@ -621,9 +639,10 @@
         "hpCoeff": 0.1
       },
       "_doc": "攻守兼备的长柄兵种，减伤+高血量",
-      "productionSpeed": 0.43,
       "attackRange": 1,
-      "recruitRequired": 8
+      "recruitRequired": 8,
+      "barracksDurability": 26,
+      "productionTime": 5.81
     },
     "marksman": {
       "name": "神射手",
@@ -655,9 +674,10 @@
         "hpCoeff": 0.05
       },
       "_doc": "精准远程射手，高攻高暴击",
-      "productionSpeed": 0.55,
       "attackRange": 2,
-      "recruitRequired": 8
+      "recruitRequired": 8,
+      "barracksDurability": 14,
+      "productionTime": 4.55
     },
     "ice_mage": {
       "name": "冰法师",
@@ -689,9 +709,10 @@
         "hpCoeff": 0.05
       },
       "_doc": "冰系法术兵种，穿甲+法术输出",
-      "productionSpeed": 0.5,
       "attackRange": 2,
-      "recruitRequired": 8
+      "recruitRequired": 8,
+      "barracksDurability": 14,
+      "productionTime": 5
     },
     "templar": {
       "name": "圣堂武士",
@@ -724,9 +745,10 @@
         "hpCoeff": 0.1
       },
       "_doc": "攻守双风格，战后回复兵力",
-      "productionSpeed": 0.43,
       "attackRange": 1,
-      "recruitRequired": 8
+      "recruitRequired": 8,
+      "barracksDurability": 26,
+      "productionTime": 5.81
     },
     "chariot": {
       "name": "战车",
@@ -759,9 +781,10 @@
         "hpCoeff": 0.12
       },
       "_doc": "高速重甲战车，攻防一体高机动",
-      "productionSpeed": 0.43,
       "attackRange": 1,
-      "recruitRequired": 8
+      "recruitRequired": 8,
+      "barracksDurability": 30,
+      "productionTime": 5.81
     },
     "beast_tamer": {
       "name": "驯兽师",
@@ -794,9 +817,10 @@
         "hpCoeff": 0.07
       },
       "_doc": "双风格全能兵种，近战远程皆可",
-      "productionSpeed": 0.5,
       "attackRange": 2,
-      "recruitRequired": 8
+      "recruitRequired": 8,
+      "barracksDurability": 20,
+      "productionTime": 5
     },
     "mage": {
       "name": "法师",
@@ -828,9 +852,10 @@
         "hpCoeff": 0.05
       },
       "_doc": "法术兵种，高攻高暴击但脆弱",
-      "productionSpeed": 0.45,
       "attackRange": 2,
-      "recruitRequired": 12
+      "recruitRequired": 12,
+      "barracksDurability": 12,
+      "productionTime": 5.56
     },
     "paladin": {
       "name": "圣骑士",
@@ -863,9 +888,10 @@
         "hpCoeff": 0.1
       },
       "_doc": "攻守兼备，战后回复兵力",
-      "productionSpeed": 0.38,
       "attackRange": 1,
-      "recruitRequired": 12
+      "recruitRequired": 12,
+      "barracksDurability": 24,
+      "productionTime": 6.58
     },
     "executioner": {
       "name": "刽子手",
@@ -898,9 +924,10 @@
         "hpCoeff": 0.06
       },
       "_doc": "处刑专家，残血目标伤害爆发",
-      "productionSpeed": 0.45,
       "attackRange": 1,
-      "recruitRequired": 12
+      "recruitRequired": 12,
+      "barracksDurability": 18,
+      "productionTime": 5.56
     },
     "battle_mage": {
       "name": "战斗法师",
@@ -933,9 +960,10 @@
         "hpCoeff": 0.07
       },
       "_doc": "近战法术双修，全能战士",
-      "productionSpeed": 0.45,
       "attackRange": 2,
-      "recruitRequired": 12
+      "recruitRequired": 12,
+      "barracksDurability": 20,
+      "productionTime": 5.56
     },
     "archmage": {
       "name": "大法师",
@@ -967,9 +995,10 @@
         "hpCoeff": 0.04
       },
       "_doc": "顶级法术输出，高攻溅射",
-      "productionSpeed": 0.45,
       "attackRange": 2,
-      "recruitRequired": 12
+      "recruitRequired": 12,
+      "barracksDurability": 12,
+      "productionTime": 5.56
     },
     "crusader": {
       "name": "十字军",
@@ -1002,9 +1031,10 @@
         "hpCoeff": 0.11
       },
       "_doc": "圣战骑士，高血量减伤坦克",
-      "productionSpeed": 0.38,
       "attackRange": 1,
-      "recruitRequired": 12
+      "recruitRequired": 12,
+      "barracksDurability": 28,
+      "productionTime": 6.58
     },
     "necromancer": {
       "name": "死灵法师",
@@ -1036,9 +1066,10 @@
         "hpCoeff": 0.06
       },
       "_doc": "亡灵法术兵种，吸血续航",
-      "productionSpeed": 0.45,
       "attackRange": 2,
-      "recruitRequired": 12
+      "recruitRequired": 12,
+      "barracksDurability": 16,
+      "productionTime": 5.56
     },
     "vampire": {
       "name": "吸血鬼",
@@ -1070,9 +1101,10 @@
         "hpCoeff": 0.08
       },
       "_doc": "近战吸血，续航能力强",
-      "productionSpeed": 0.34,
       "attackRange": 1,
-      "recruitRequired": 18
+      "recruitRequired": 18,
+      "barracksDurability": 20,
+      "productionTime": 7.35
     },
     "steam_tank": {
       "name": "蒸汽坦克",
@@ -1105,9 +1137,10 @@
         "hpCoeff": 0.15
       },
       "_doc": "重甲单位，极慢但几乎不可摧毁",
-      "productionSpeed": 0.29,
       "attackRange": 1,
-      "recruitRequired": 18
+      "recruitRequired": 18,
+      "barracksDurability": 40,
+      "productionTime": 8.62
     },
     "death_knight": {
       "name": "死亡骑士",
@@ -1140,9 +1173,10 @@
         "hpCoeff": 0.14
       },
       "_doc": "亡灵重甲骑兵，高血量吸血坦克",
-      "productionSpeed": 0.29,
       "attackRange": 1,
-      "recruitRequired": 18
+      "recruitRequired": 18,
+      "barracksDurability": 36,
+      "productionTime": 8.62
     },
     "storm_mage": {
       "name": "风暴法师",
@@ -1174,9 +1208,10 @@
         "hpCoeff": 0.05
       },
       "_doc": "风暴法术大师，大范围溅射",
-      "productionSpeed": 0.34,
       "attackRange": 2,
-      "recruitRequired": 18
+      "recruitRequired": 18,
+      "barracksDurability": 14,
+      "productionTime": 7.35
     },
     "war_elephant": {
       "name": "战象",
@@ -1209,9 +1244,10 @@
         "hpCoeff": 0.18
       },
       "_doc": "巨型战争巨兽，极慢极肉极减伤",
-      "productionSpeed": 0.29,
       "attackRange": 1,
-      "recruitRequired": 18
+      "recruitRequired": 18,
+      "barracksDurability": 44,
+      "productionTime": 8.62
     },
     "phoenix": {
       "name": "凤凰",
@@ -1244,9 +1280,10 @@
         "hpCoeff": 0.07
       },
       "_doc": "不死神鸟，高速飞行+战后满血恢复",
-      "productionSpeed": 0.37,
       "attackRange": 3,
-      "recruitRequired": 18
+      "recruitRequired": 18,
+      "barracksDurability": 16,
+      "productionTime": 6.76
     },
     "dragonling": {
       "name": "幼龙",
@@ -1279,9 +1316,10 @@
         "hpCoeff": 0.08
       },
       "_doc": "终极兵种，双风格高属性溅射",
-      "productionSpeed": 0.28,
       "attackRange": 2,
-      "recruitRequired": 25
+      "recruitRequired": 25,
+      "barracksDurability": 22,
+      "productionTime": 8.93
     },
     "war_titan": {
       "name": "战争泰坦",
@@ -1314,9 +1352,10 @@
         "hpCoeff": 0.15
       },
       "_doc": "远古战争巨像，攻防双全的终极坦克",
-      "productionSpeed": 0.24,
       "attackRange": 1,
-      "recruitRequired": 25
+      "recruitRequired": 25,
+      "barracksDurability": 40,
+      "productionTime": 10.42
     },
     "archdragon": {
       "name": "古龙",
@@ -1349,9 +1388,10 @@
         "hpCoeff": 0.1
       },
       "_doc": "传说古龙，全属性顶尖+大范围溅射",
-      "productionSpeed": 0.28,
       "attackRange": 2,
-      "recruitRequired": 25
+      "recruitRequired": 25,
+      "barracksDurability": 26,
+      "productionTime": 8.93
     }
   },
   "synergies": {
@@ -1477,43 +1517,6 @@
     }
   },
   "buildingUpgrades": {
-    "barracks": {
-      "name": "兵营",
-      "icon": "🏰",
-      "levels": {
-        "1": {
-          "hp": 20,
-          "warriorRate": 0.4,
-          "cost": 30,
-          "defense": 0
-        },
-        "2": {
-          "hp": 35,
-          "warriorRate": 0.8,
-          "cost": 50,
-          "defense": 2
-        },
-        "3": {
-          "hp": 55,
-          "warriorRate": 1.6,
-          "cost": 80,
-          "defense": 5
-        },
-        "4": {
-          "hp": 80,
-          "warriorRate": 2.4,
-          "cost": 120,
-          "defense": 8
-        }
-      },
-      "defaultLevel": 1,
-      "maxLevel": 4,
-      "upgradeCost": {
-        "starDust": 100,
-        "gold": 400
-      },
-      "_doc": "兵营强化，提升HP/出兵率/防御"
-    },
     "arrow_tower": {
       "name": "箭塔",
       "icon": "🏹",
@@ -1578,6 +1581,55 @@
         "gold": 300
       },
       "_doc": "金矿强化，提升HP/金币产出率"
+    },
+    "headquarters": {
+      "name": "主城",
+      "icon": "🏰",
+      "levels": {
+        "1": {
+          "hp": 100,
+          "goldRate": 0.4,
+          "defense": 10,
+          "range": 2,
+          "attackDamage": 5,
+          "attackCooldown": 2,
+          "cost": 0
+        },
+        "2": {
+          "hp": 140,
+          "goldRate": 0.55,
+          "defense": 14,
+          "range": 2,
+          "attackDamage": 7,
+          "attackCooldown": 1.8,
+          "cost": 0
+        },
+        "3": {
+          "hp": 190,
+          "goldRate": 0.75,
+          "defense": 19,
+          "range": 2,
+          "attackDamage": 9,
+          "attackCooldown": 1.6,
+          "cost": 0
+        },
+        "4": {
+          "hp": 250,
+          "goldRate": 1,
+          "defense": 25,
+          "range": 2,
+          "attackDamage": 12,
+          "attackCooldown": 1.4,
+          "cost": 0
+        }
+      },
+      "defaultLevel": 1,
+      "maxLevel": 4,
+      "upgradeCost": {
+        "starDust": 100,
+        "gold": 400
+      },
+      "_doc": "主城强化，提升HP/金币产出/防御/攻击。2026-12-04 由兵营强化改造而来；玩家主城强度为局外养成优势，AI 按难度蓝图对齐等级。"
     }
   },
   "deploymentSlots": {
@@ -1596,9 +1648,9 @@
     ],
     "synergies": [],
     "buildingUpgrades": {
-      "barracks": 1,
       "arrow_tower": 1,
-      "gold_mine": 1
+      "gold_mine": 1,
+      "headquarters": 1
     },
     "_doc": "默认上阵配置(新玩家)：剑士(白)+骑士(绿)+狂战士(绿)+弓箭手(白)+弩手(蓝)+圣骑士(紫) + 羁绊自动派生(初始4种都为Lv.1) + 所有建筑Lv1"
   }

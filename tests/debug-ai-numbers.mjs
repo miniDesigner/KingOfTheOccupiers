@@ -1,8 +1,8 @@
 // 数值调试脚本：AI 出兵速度 vs 玩家 对照分析
 // 运行: node tests/debug-ai-numbers.mjs
 // 分析链路:
-//   AI等效产速 = 兵营基础warriorRate × 兵种productionSpeed(按1/q权重从bundle 4槽选兵) × warriorRateMult(难度×段位×战力比)
-//   玩家等效产速 = 兵营基础warriorRate × 兵种productionSpeed(按1/q权重从上阵6兵种选兵) × 1.0
+//   AI等效产速 = 1/兵种productionTime(按1/q权重从bundle 4槽选兵) × warriorRateMult(难度×段位×战力比)
+//   玩家等效产速 = 1/兵种productionTime(按1/q权重从上阵6兵种选兵) × 1.0
 const noop = () => {};
 const ctxProxy = new Proxy({}, {
   get: (t, p) => p === 'canvas' ? canvasStub : ((...args) => {
@@ -73,7 +73,7 @@ function weightedAvgSpeed(unitList) {
   const list = unitList.filter(u => u && (u.attackCoeff !== undefined || u.baseStats?.attackCoeff !== undefined));
   if (!list.length) return 0;
   let wSum = 0, psSum = 0;
-  for (const u of list) { const w = 1 / (u.quality || 1); wSum += w; psSum += w * (u.productionSpeed ?? 1.0); }
+  for (const u of list) { const w = 1 / (u.quality || 1); wSum += w; psSum += w * (1 / (u.productionTime ?? 3.0)); }
   return psSum / wSum;
 }
 
@@ -150,5 +150,5 @@ console.log('\n════════════ 结论 ═══════
 const worst = rows.reduce((a, b) => (b.ratio > a.ratio ? b : a), rows[0]);
 console.log(`最大倍率: ${worst.tier}/${worst.diff} → ${worst.ratio.toFixed(2)}× 玩家`);
 console.log(`nightmare 全段位平均倍率: ${(rows.filter(r => r.diff === 'nightmare').reduce((a, r) => a + r.ratio, 0) / Math.max(1, rows.filter(r => r.diff === 'nightmare').length)).toFixed(2)}×`);
-console.log('一致化后: warriorRateMult 恒 1.0，AI 产速由兵种 productionSpeed 决定（与玩家同规则）');
+console.log('一致化后: warriorRateMult 恒 1.0，AI 产速由兵种 productionTime 决定（与玩家同规则）');
 console.log('难度差异改为由兵种品质上限/等级基准/技能档位体现');

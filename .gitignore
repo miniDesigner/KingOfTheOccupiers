@@ -34,6 +34,8 @@ server/tk.db-*
 
 # ---- 历史遗留 / 临时 ----
 .attic/
+# 重大改动前的物理快照（回滚用，不入仓库；git tag 亦保留）
+.backup/
 tmp-devtools/
 scripts/p3*_*.py
 scripts/p3*_*.py.bak

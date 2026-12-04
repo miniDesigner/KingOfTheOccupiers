@@ -3063,10 +3063,12 @@ export class RenderSystem {
     const bldStartX = (w - (3 * bldSlotW + 2 * bldGap)) / 2;
     const bldSlotY = L.building.y;
     const buildings = summary?.buildings || {};
-    const bldKeys = ['barracks', 'arrow_tower', 'gold_mine'];
-    const bldNames = { barracks: '兵营', arrow_tower: '箭塔', gold_mine: '金矿' };
+    // 2026-12-04：原「兵营强化」卡改为「主城强化」（兵营属性已由兵种决定）。
+    // 主城暂无专用 building_up 贴图，复用城堡语义最接近的 barracks 图标 + 🏰 兜底。
+    const bldKeys = ['headquarters', 'arrow_tower', 'gold_mine'];
+    const bldNames = { headquarters: '主城', arrow_tower: '箭塔', gold_mine: '金矿' };
     const bldArtKeys = ['barracks', 'tower', 'mine'];
-    const bldFallback = ['▣', '➶', '◆'];
+    const bldFallback = ['🏰', '➶', '◆'];
     for (let i = 0; i < 3; i++) {
       const bldType = bldKeys[i];
       const bldData = buildings[bldType] || { level: 1, maxLevel: 1 };
@@ -3757,6 +3759,13 @@ export class RenderSystem {
    */
   static buildingEffectLines(buildingType, stats) {
     if (!stats) return ['—'];
+    // 2026-12-04：原兵营强化卡改为主城（兵营属性由兵种决定）
+    if (buildingType === 'headquarters') {
+      return [
+        `生命 ${stats.hp || 0}    产金 ${stats.goldRate || 0}/秒`,
+        `防御 ${stats.defense || 0}    攻击 ${stats.attackDamage || 0}`,
+      ];
+    }
     if (buildingType === 'barracks') {
       return [
         `生命 ${stats.hp || 0}    出兵速率 ${stats.warriorRate || 0}`,
@@ -3783,6 +3792,12 @@ export class RenderSystem {
    */
   static buildingDiffLines(buildingType, cur, next) {
     if (!cur || !next) return [];
+    if (buildingType === 'headquarters') {
+      return [
+        `生命 ${cur.hp || 0} → ${next.hp || 0}    产金 ${cur.goldRate || 0} → ${next.goldRate || 0}/秒`,
+        `防御 ${cur.defense || 0} → ${next.defense || 0}    攻击 ${cur.attackDamage || 0} → ${next.attackDamage || 0}`,
+      ];
+    }
     if (buildingType === 'barracks') {
       return [
         `生命 ${cur.hp || 0} → ${next.hp || 0}    出兵速率 ${cur.warriorRate || 0} → ${next.warriorRate || 0}`,
@@ -3827,7 +3842,8 @@ export class RenderSystem {
       border: 'rgba(249,138,66,0.92)',
       flat: true,
     });
-    const _buKey = ({ barracks: 'barracks', arrow_tower: 'tower', gold_mine: 'mine' })[bld.type];
+    // 主城复用 barracks 城堡图标（暂无专用 building_up 贴图）
+    const _buKey = ({ headquarters: 'barracks', barracks: 'barracks', arrow_tower: 'tower', gold_mine: 'mine' })[bld.type];
 
     ctx.textBaseline = 'middle';
 
@@ -4098,7 +4114,7 @@ export class RenderSystem {
     ctx.fillText(unit.hpCoeff.toFixed(2), colX2 + 62, statsY + 15);
     ctx.fillText(unit.speedCoeff.toFixed(2), colX1 + 62, statsY + 15 + rowH);
     ctx.fillText(`${unit.attackRange}格`, colX2 + 62, statsY + 15 + rowH);
-    ctx.fillText(`${unit.productionSpeed.toFixed(1)}x`, colX1 + 62, statsY + 15 + rowH * 2);
+    ctx.fillText(`${Number(unit.productionTime || 3).toFixed(1)}s`, colX1 + 62, statsY + 15 + rowH * 2);
 
     // === 特殊技能 ===
     let nextY = statsY + 80;

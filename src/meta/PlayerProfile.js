@@ -59,8 +59,9 @@ export class PlayerProfile {
       crossbowman: { level: 1, recruitCount: 0 },
       paladin: { level: 1, recruitCount: 0 },
     };
-    // 建筑强化等级 { barracks: 1, arrow_tower: 1, gold_mine: 1 }
-    this.buildingUpgrades = { barracks: 1, arrow_tower: 1, gold_mine: 1 };
+    // 建筑强化等级 { headquarters: 1, arrow_tower: 1, gold_mine: 1 }
+    // 2026-12-04：原 barracks 强化改为 headquarters（主城养成优势），兵营属性改由兵种决定
+    this.buildingUpgrades = { headquarters: 1, arrow_tower: 1, gold_mine: 1 };
     // 当前上阵配置（6个不同兵种，每个兵种只能占一个槽位，槽位不可为空）
     // 羁绊不再手选 — 自动按上阵兵种风格派生，参见 SynergySystem.calculateSynergiesFromUnits
     this.deployment = {
@@ -284,7 +285,21 @@ export class PlayerProfile {
         profile.collectedUnits[uid].recruitCount = 0;
       }
     }
-    if (!profile.buildingUpgrades) profile.buildingUpgrades = { barracks: 1, arrow_tower: 1, gold_mine: 1 };
+    // 2026-12-04 兵营属性兵种化：局外「兵营强化」改造为「主城强化」。
+    // 老档 buildingUpgrades.barracks Lv2~4 平移到 headquarters 同级，保住玩家投入。
+    if (!profile.buildingUpgrades) {
+      profile.buildingUpgrades = { headquarters: 1, arrow_tower: 1, gold_mine: 1 };
+    } else {
+      const oldBarracksLv = profile.buildingUpgrades.barracks;
+      if (typeof oldBarracksLv === 'number' && oldBarracksLv > 1) {
+        const hqLv = profile.buildingUpgrades.headquarters || 1;
+        profile.buildingUpgrades.headquarters = Math.max(hqLv, Math.min(4, oldBarracksLv));
+      }
+      delete profile.buildingUpgrades.barracks;
+      if (!profile.buildingUpgrades.headquarters) profile.buildingUpgrades.headquarters = 1;
+      if (!profile.buildingUpgrades.arrow_tower) profile.buildingUpgrades.arrow_tower = 1;
+      if (!profile.buildingUpgrades.gold_mine) profile.buildingUpgrades.gold_mine = 1;
+    }
     if (!profile.deployment) profile.deployment = { units: ['swordsman', 'knight', 'berserker', 'archer', 'crossbowman', 'paladin'], synergies: ['warriors_will'] };
     // 迁移4槽→6槽：补齐新槽位
     if (!profile.deployment.units) profile.deployment.units = [];

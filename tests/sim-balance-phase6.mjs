@@ -441,7 +441,7 @@ function runTierAnalysis() {
       id, name: DEPLOY_CFG.units[id].name, q: DEPLOY_CFG.units[id].quality,
       styles: (DEPLOY_CFG.units[id].combatStyles || []).join('+'),
       range: DEPLOY_CFG.units[id].attackRange ?? 1,
-      prod: DEPLOY_CFG.units[id].productionSpeed ?? 1,
+      prod: 1 / (DEPLOY_CFG.units[id].productionTime ?? 3.0),
       win: wins[id], power: Math.round(power[id] * 10) / 10,
       surv: wins[id] / (2 * (unitIds.length - 1)),
     }));

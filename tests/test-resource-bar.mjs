@@ -136,7 +136,7 @@ console.log('\n=== 2. 兵种详情弹窗打开时资源栏仍在其上绘制 ===
   const unit = {
     id: 'swordsman', name: '剑士', icon: '⚔', quality: 3, level: 2,
     combatStyles: ['melee'], attackCoeff: 1.0, hpCoeff: 1.0, speedCoeff: 1.0,
-    rangeCoeff: 1.0, productionCoeff: 1.0, productionSpeed: 1.0, attackRange: 1,
+    rangeCoeff: 1.0, productionCoeff: 1.0, productionTime: 3.0, attackRange: 1,
     recruitRequired: 2, recruitCount: 3, upgradeCost: { starDust: 100, gold: 200 },
     skills: [],
   };

@@ -65,7 +65,7 @@ const game = new Game(canvasStub, ctxProxy, 400, 700);
 await game.start();
 
 const cfg = ConfigLoader.getSafe('deployables');
-const BLD_TYPES = ['barracks', 'arrow_tower', 'gold_mine'];
+const BLD_TYPES = ['headquarters', 'arrow_tower', 'gold_mine'];
 
 // ==================== 建筑升级消耗 ====================
 console.log('=== 测试1: getBuildingUpgradeCost 与配置一致（不再硬编码 100/500）===');
@@ -83,9 +83,9 @@ for (const t of BLD_TYPES) {
   assert(maxed && maxed.maxed === true, `${t} 满级(Lv${bldCfg.maxLevel}) 返回 maxed=true`);
 }
 {
-  const barracksBase = cfg.buildingUpgrades.barracks.upgradeCost;
-  assert(!(barracksBase.starDust === 100 && barracksBase.gold === 500),
-    `兵营基础花费来自配置(⭐${barracksBase.starDust}/💰${barracksBase.gold})，非硬编码 100/500`);
+  const hqBase = cfg.buildingUpgrades.headquarters.upgradeCost;
+  assert(!(hqBase.starDust === 100 && hqBase.gold === 500),
+    `主城基础花费来自配置(⭐${hqBase.starDust}/💰${hqBase.gold})，非硬编码 100/500`);
 }
 
 console.log('=== 测试2: getBuildingDetail 含效果/下级预览/花费/可负担 ===');
@@ -106,9 +106,9 @@ console.log('=== 测试3: 面板显示花费 === 实际扣费（同源铁律）=
   const profile = ProfileManager.get();
   profile.gold = 100000;
   profile.stardust = 100000;
-  profile.buildingUpgrades = { barracks: 1, arrow_tower: 1, gold_mine: 1 };
+  profile.buildingUpgrades = { headquarters: 1, arrow_tower: 1, gold_mine: 1 };
 
-  const t = 'barracks';
+  const t = 'headquarters';
   const before = DeploymentSystem.getBuildingDetail(t);
   const goldBefore = profile.gold;
   const starBefore = profile.stardust;
@@ -125,7 +125,7 @@ console.log('=== 测试3: 面板显示花费 === 实际扣费（同源铁律）=
 
   const after = DeploymentSystem.getBuildingDetail(t);
   assert(after.level === 2, `升级后等级 Lv.${after.level}`);
-  assert(after.upgradeCost.starDust === Math.floor(cfg.buildingUpgrades.barracks.upgradeCost.starDust * UPGRADE_COST_GROWTH),
+  assert(after.upgradeCost.starDust === Math.floor(cfg.buildingUpgrades.headquarters.upgradeCost.starDust * UPGRADE_COST_GROWTH),
     `Lv2→3 花费按 1.35 成长 = ⭐${after.upgradeCost.starDust}`);
 }
 
@@ -134,9 +134,9 @@ console.log('=== 测试4: 资源不足时不扣费且给出原因 ===');
   const profile = ProfileManager.get();
   profile.gold = 0;
   profile.stardust = 0;
-  const d = DeploymentSystem.getBuildingDetail('barracks');
+  const d = DeploymentSystem.getBuildingDetail('headquarters');
   assert(d.canAfford === false, 'canAfford=false（资源不足）');
-  const res = DeploymentSystem.upgradeBuilding('barracks');
+  const res = DeploymentSystem.upgradeBuilding('headquarters');
   assert(res.success === false && /不足/.test(res.reason), `拒绝升级: ${res.reason}`);
   assert(profile.gold === 0 && profile.stardust === 0, '金币/星尘未被扣成负数');
 }
@@ -258,7 +258,7 @@ console.log('=== 测试14: 渲染冒烟（drawGacha / _drawBuildingDetailPanel �
   const rs = new RenderSystem(ctxProxy, 400, 700);
   const profile = ProfileManager.get();
   profile.gold = 99999; profile.stardust = 99999;
-  profile.buildingUpgrades = { barracks: 1, arrow_tower: 1, gold_mine: 1 };
+  profile.buildingUpgrades = { headquarters: 1, arrow_tower: 1, gold_mine: 1 };
   let err = null;
   try { rs.drawGacha({ gachaInfo: DeploymentSystem.getGachaInfo(), gachaResults: null, gachaRevealIdx: 0, profile }); } catch (e) { err = e; }
   assert(!err, 'drawGacha 主界面渲染无异常' + (err ? ' — ' + err.message : ''));
