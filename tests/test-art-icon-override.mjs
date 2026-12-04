@@ -5,6 +5,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const renderSrc = readFileSync(`${ROOT}src/system/RenderSystem.js`, 'utf8');
 const FILES = [
   'synergy_melee', 'synergy_ranged', 'synergy_defense', 'synergy_magic',
   'building_up_barracks', 'building_up_mine', 'building_up_tower',
@@ -22,3 +23,23 @@ for (const name of FILES) {
   assert(buf.length > 8000, `${name}.png 是正式重绘文件（非小占位），${buf.length} bytes`);
 }
 console.log(`✅ ${FILES.length} 张羁绊/建筑强化图标已覆盖且尺寸为 132×132`);
+
+// 2026-12-04：资源图标已就位，但升级消耗仍有两处走 ✦/◆ 文本符号，未接图标通道。
+const unitCostAt = renderSrc.indexOf('// === 升级消耗 ===');
+const buildingCostAt = renderSrc.indexOf('// 升级花费（与 DeploymentSystem.upgradeBuilding 同源）');
+assert.ok(unitCostAt > 0 && buildingCostAt > 0, '两处升级消耗代码段仍存在');
+
+const unitSection = renderSrc.slice(unitCostAt, unitCostAt + 1400);
+assert.match(unitSection, /_drawCurrencyRun\(\[\['stardust', scaledStarDust\]\]/, '兵种升级星尘消耗走图标通道');
+assert.match(unitSection, /_drawCurrencyRun\(\[\['gold', scaledGold\]\]/, '兵种升级金币消耗走图标通道');
+assert.doesNotMatch(unitSection, /fillText\(`✦ \$\{scaledStarDust\}`|fillText\(`◆ \$\{scaledGold\}`/,
+  '兵种详情不得再直接输出文本符号');
+
+const buildingSection = renderSrc.slice(buildingCostAt, buildingCostAt + 900);
+assert.match(buildingSection, /_artIcon\(ART_PREFIXES\.currency, name/, '建筑升级花费走图标通道');
+assert.doesNotMatch(buildingSection, /fillText\(`✦ 星尘|fillText\(`◆ 金币/,
+  '建筑详情不得再直接输出文本符号');
+
+assert.match(renderSrc, /trophies: 'trophy', trophy: 'trophy'/,
+  'currency_trophy 正式素材必须映射到资源串渲染入口');
+console.log('✅ 兵种/建筑升级消耗均已接入正式资源图标，奖杯图标映射已补齐');

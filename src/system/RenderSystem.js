@@ -1629,9 +1629,16 @@ export class RenderSystem {
     const alpha = o.alpha === undefined ? 0.95 : o.alpha;
     const plus = o.plus !== false;
     const prefix = o.prefix || '';
-    // 资源 key → currency 贴图名；符号兜底；realMoney 无贴图用 ¥
-    const artName = { gold: 'coin', diamond: 'gem', stardust: 'stardust', heroTickets: 'ticket' };
-    const symbol = { gold: '◆', diamond: '✧', stardust: '✦', heroTickets: '券', realMoney: '¥' };
+    // 资源 key → currency 贴图名；符号兜底；realMoney 无贴图用 ¥。
+    // trophies/trophy 补映射：icons/currency_trophy 已是正式素材，此前只存在文件却没有渲染入口。
+    const artName = {
+      gold: 'coin', diamond: 'gem', stardust: 'stardust',
+      heroTickets: 'ticket', trophies: 'trophy', trophy: 'trophy',
+    };
+    const symbol = {
+      gold: '◆', diamond: '✧', stardust: '✦', heroTickets: '券',
+      trophies: '奖杯', trophy: '奖杯', realMoney: '¥',
+    };
 
     // 2026-11-26 养成审查 M0-3：heroTickets 为预留死货币（src/ 无消费点），
     // 统一在资源串渲染入口隐藏，避免玩家看到无法使用的奖励；抽卡系统立项后撤销此过滤。
@@ -3910,11 +3917,21 @@ export class RenderSystem {
       const okStar = cur.stardust >= cost.starDust;
       const okGold = cur.gold >= cost.gold;
       y += 5;
+      // 2026-12-04：建筑升级花费同样接入正式资源图标，缺图时回退原符号文案。
+      const drawCostLine = (name, sym, label, need, have, ok) => {
+        const iconSize = 11;
+        const text = `${label} ${need}（拥有 ${have}）${ok ? '✓' : '✕'}`;
+        if (this._artIcon(ART_PREFIXES.currency, name, leftX + 8 + iconSize / 2, y, iconSize, 0.95)) {
+          ctx.fillText(text, leftX + 8 + iconSize + 3, y);
+        } else {
+          ctx.fillText(`${sym} ${text}`, leftX + 8, y);
+        }
+      };
       ctx.fillStyle = okStar ? '#6ee7a8' : '#f87171';
-      ctx.fillText(`✦ 星尘 ${cost.starDust}（拥有 ${cur.stardust}）${okStar ? '✓' : '✕'}`, leftX + 8, y);
+      drawCostLine('stardust', '✦', '星尘', cost.starDust, cur.stardust, okStar);
       y += 15;
       ctx.fillStyle = okGold ? '#6ee7a8' : '#f87171';
-      ctx.fillText(`◆ 金币 ${cost.gold}（拥有 ${cur.gold}）${okGold ? '✓' : '✕'}`, leftX + 8, y);
+      drawCostLine('gold', '◆', '金币', cost.gold, cur.gold, okGold);
     }
 
     // ---- 升级按钮（命中区由 buildingDetailPanelLayout 统一给出，几何不变）----
@@ -4257,12 +4274,17 @@ export class RenderSystem {
       ctx.font = '10px sans-serif';
       ctx.fillText('升级消耗:', panelX + 15, nextY);
 
+      // 2026-12-04：升级消耗接入正式资源图标（与解锁消耗同源），不再用 ✦/◆ 文本符号。
+      // 仍按原锚点右对齐，图片未就绪时 _drawCurrencyRun 自动回退符号，几何与命中不变。
       ctx.textAlign = 'right';
-      ctx.font = 'bold 10px sans-serif';
-      ctx.fillStyle = hasStarDust ? '#4ADE80' : '#F87171';
-      ctx.fillText(`✦ ${scaledStarDust}`, panelX + panelW / 2, nextY);
-      ctx.fillStyle = hasGold ? '#4ADE80' : '#F87171';
-      ctx.fillText(`◆ ${scaledGold}`, panelX + panelW - 15, nextY);
+      this._drawCurrencyRun([['stardust', scaledStarDust]], panelX + panelW / 2, nextY, {
+        align: 'right', iconSize: 10, fontSize: 10, tokenGap: 8, iconGap: 2,
+        color: hasStarDust ? '#4ADE80' : '#F87171', plus: false, alpha: 0.95,
+      });
+      this._drawCurrencyRun([['gold', scaledGold]], panelX + panelW - 15, nextY, {
+        align: 'right', iconSize: 10, fontSize: 10, tokenGap: 8, iconGap: 2,
+        color: hasGold ? '#4ADE80' : '#F87171', plus: false, alpha: 0.95,
+      });
       nextY += 15;
     }
     } // end isOwned 招募进度/升级消耗
