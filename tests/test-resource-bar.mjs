@@ -136,7 +136,7 @@ console.log('\n=== 2. 兵种详情弹窗打开时资源栏仍在其上绘制 ===
   const unit = {
     id: 'swordsman', name: '剑士', icon: '⚔', quality: 3, level: 2,
     combatStyles: ['melee'], attackCoeff: 1.0, hpCoeff: 1.0, speedCoeff: 1.0,
-    rangeCoeff: 1.0, productionCoeff: 1.0, productionTime: 3.0, attackRange: 1,
+    rangeCoeff: 1.0, productionCoeff: 1.0, productionTime: 3.0, barracksDurability: 20, attackRange: 1,
     recruitRequired: 2, recruitCount: 3, upgradeCost: { starDust: 100, gold: 200 },
     skills: [],
   };
@@ -157,6 +157,7 @@ console.log('\n=== 2. 兵种详情弹窗打开时资源栏仍在其上绘制 ===
   assert(order.indexOf('popup') < order.indexOf('bar'), '资源栏绘制于弹窗之后（叠加在弹窗之上）');
   const texts = textsOf(ctx);
   assert(texts.includes('12345') && texts.includes('890'), '弹窗之上货币簇内容完整');
+  assert(texts.includes('建筑生命') && texts.includes('20'), '详情面板显示建筑生命(兵营耐久)');
 }
 
 console.log('\n=== 3. 羁绊详情/招募弹窗同场景 ===');

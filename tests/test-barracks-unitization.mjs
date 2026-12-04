@@ -6,6 +6,7 @@
  * 2) 地块等级只保留 maxQuality 品质门槛，不再影响 HP/产速
  * 3) 局外强化 buildingUpgrades.barracks → headquarters，老档 Lv2~4 平移到主城
  * 4) AI 按难度蓝图获得对应主城等级（easy=1 / normal=2 / hard=3 / nightmare=4）
+ * 5) 兵营耐久随兵种等级成长（hpCoeff 同源，玩家/AI 成长系数各自生效）
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -23,10 +24,12 @@ const ConfigLoader = (await import('../src/data/ConfigLoader.js')).default;
 await ConfigLoader.init();
 const { syncConfigToStatics } = await import('../src/config.js');
 syncConfigToStatics();
-const { getBuildingStats, getUnitStats } = await import('../src/meta/DeploymentSystem.js');
+const { getBuildingStats, getUnitStats, getCollectedUnitList, getAllUnitCardList, GROWTH_SCALE, GROWTH_SCALE_AI } =
+  await import('../src/meta/DeploymentSystem.js');
 const { generateAiDeployment } = await import('../src/meta/PowerSystem.js');
 const { Building } = await import('../src/entity/Building.js');
 const { PlayerProfile } = await import('../src/meta/PlayerProfile.js');
+const ProfileManager = (await import('../src/meta/ProfileManager.js')).default;
 
 test('40 兵种均有 barracksDurability / productionTime，且无 productionSpeed 残留', () => {
   const cfg = ConfigLoader.get('deployables');
@@ -100,6 +103,42 @@ test('AI 按难度蓝图获得对应主城等级', () => {
     assert.ok(hq, `${difficulty} 有主城强化`);
     assert.equal(hq.level, expectedLv, `${difficulty} 主城 Lv${expectedLv}`);
     assert.equal(hq.hp, getBuildingStats('headquarters', expectedLv).hp, `${difficulty} 主城 HP 对齐配置`);
+  }
+});
+
+test('兵营耐久随兵种等级成长，玩家/AI 成长系数各自生效', () => {
+  const cfg = ConfigLoader.get('deployables');
+  const lv1 = getUnitStats('swordsman', 1);
+  const lv12 = getUnitStats('swordsman', 12);
+  const ai12 = getUnitStats('swordsman', 12, GROWTH_SCALE_AI);
+  assert.equal(lv1.barracksDurability, cfg.units.swordsman.barracksDurability, 'Lv1 等于配置基线');
+  assert.ok(lv12.barracksDurability > lv1.barracksDurability, 'Lv12 耐久高于 Lv1');
+  assert.equal(
+    lv12.barracksDurability,
+    Math.round(cfg.units.swordsman.barracksDurability * lv12.hpCoeff / lv1.hpCoeff),
+    '耐久成长比例 = 生命系数成长比例',
+  );
+  assert.ok(ai12.barracksDurability < lv12.barracksDurability, 'AI 系数 0.07 低于玩家 0.30');
+  assert.equal(GROWTH_SCALE, 0.30, '玩家成长系数未被改动');
+});
+
+test('实战兵营、已拥有图鉴卡、未拥有预览都取升级后的耐久', () => {
+  const profile = ProfileManager.get();
+  profile.collectedUnits.swordsman = { ...(profile.collectedUnits.swordsman || {}), level: 8 };
+  const stats = getUnitStats('swordsman', 8);
+
+  const owned = getCollectedUnitList().find(u => u.id === 'swordsman');
+  assert.equal(owned.barracksDurability, stats.barracksDurability, '图鉴卡耐久 = 升级后属性');
+
+  const bundle = { units: { 1: stats }, synergies: [], buildingUpgrades: {} };
+  const b = new Building('barracks', 1, 'custom', 1, bundle);
+  assert.equal(b.maxHp, stats.barracksDurability, '实战兵营 HP = 升级后耐久');
+  b.reset();
+  assert.equal(b.maxHp, stats.barracksDurability, 'reset 仍用升级后耐久');
+
+  const preview = getAllUnitCardList().find(u => !u.owned);
+  if (preview) {
+    assert.equal(preview.barracksDurability, getUnitStats(preview.id, 1).barracksDurability, '未拥有预览为 Lv1 耐久');
   }
 });
 

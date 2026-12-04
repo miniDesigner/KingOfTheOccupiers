@@ -76,7 +76,7 @@ export function getUnitArtIndex(unitId) {
  * 获取兵种计算属性（含升级加成）
  * @param {string} unitId - 兵种ID
  * @param {number} level - 兵种升级等级
- * @returns {{ name, icon, combatStyles, attackCoeff, hpCoeff, speedCoeff, special, level, skills }}
+ * @returns {{ name, icon, combatStyles, attackCoeff, hpCoeff, speedCoeff, barracksDurability, productionTime, special, level, skills }}
  */
 /**
  * @param {string} unitId - 兵种ID
@@ -104,6 +104,13 @@ export function getUnitStats(unitId, level = 1, growthScale = GROWTH_SCALE, unlo
   const baseHp = flatten(base.hpCoeff || 1.0);
   const perLvlAtk = scaleGrowth(statsPerLevel.attackCoeff || 0);
   const perLvlHp = scaleGrowth(statsPerLevel.hpCoeff || 0);
+  const hpCoeff = (baseHp + perLvlHp * (lvl - 1)) * qualityMult;
+
+  // 2026-12-04：兵营耐久 = 兵种配置耐久 × 生命系数成长比例。
+  // 耐久基线 round(20 × baseStats.hpCoeff) 与 hpCoeff 同源，升级自然同步放大；
+  // 比例写法让玩家(0.30) / AI(0.07) 各自的成长系数自动生效，无需另配一套成长表。
+  const hpGrowthRatio = baseHp > 0 ? hpCoeff / (baseHp * qualityMult) : 1;
+  const barracksDurability = Math.max(10, Math.round((unitCfg.barracksDurability ?? 20) * hpGrowthRatio));
 
   return {
     id: unitId,
@@ -115,11 +122,11 @@ export function getUnitStats(unitId, level = 1, growthScale = GROWTH_SCALE, unlo
     qualityMultiplier: qualityMult,
     combatStyles: [...(unitCfg.combatStyles || [])],
     attackCoeff: (baseAtk + perLvlAtk * (lvl - 1)) * qualityMult,
-    hpCoeff: (baseHp + perLvlHp * (lvl - 1)) * qualityMult,
+    hpCoeff,
     speedCoeff: (base.speedCoeff || 1.0) + (statsPerLevel.speedCoeff || 0) * (lvl - 1),
     attackRange: unitCfg.attackRange ?? 1,
-    // 2026-12-04 兵种化：耐久/产速由兵种配置直出，供兵营建建筑时消费
-    barracksDurability: unitCfg.barracksDurability ?? 20,
+    // 2026-12-04 兵种化：耐久随生命系数成长、产速由兵种配置直出，供兵营建建筑时消费
+    barracksDurability,
     productionTime: unitCfg.productionTime ?? 3.0,
     special: unitCfg.special ? { ...unitCfg.special } : null,
     level: lvl,
@@ -567,8 +574,9 @@ export function getCollectedUnitList() {
       special: cfg.special || null,
       quality: cfg.quality || 1,
       attackRange: cfg.attackRange ?? 1,
-      productionTime: cfg.productionTime ?? 3.0,
-      barracksDurability: cfg.barracksDurability ?? 20,
+      // 2026-12-04：图鉴卡展示升级后的耐久，与实战 bundle / 详情面板同源
+      productionTime: stats?.productionTime ?? 3.0,
+      barracksDurability: stats?.barracksDurability ?? 20,
       attackCoeff: stats?.attackCoeff ?? 1.0,
       hpCoeff: stats?.hpCoeff ?? 1.0,
       speedCoeff: stats?.speedCoeff ?? 1.0,

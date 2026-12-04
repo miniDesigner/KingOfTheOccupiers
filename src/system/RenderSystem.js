@@ -4106,6 +4106,8 @@ export class RenderSystem {
     ctx.fillText('速度', colX1, statsY + 15 + rowH);
     ctx.fillText('射程', colX2, statsY + 15 + rowH);
     ctx.fillText('生产', colX1, statsY + 15 + rowH * 2);
+    // 2026-12-04：建筑生命（兵营耐久）随兵种等级成长，与实战兵营同源
+    ctx.fillText('建筑生命', colX2, statsY + 15 + rowH * 2);
 
     ctx.fillStyle = UI_THEME.cloud;
     ctx.font = 'bold 11px sans-serif';
@@ -4115,6 +4117,7 @@ export class RenderSystem {
     ctx.fillText(unit.speedCoeff.toFixed(2), colX1 + 62, statsY + 15 + rowH);
     ctx.fillText(`${unit.attackRange}格`, colX2 + 62, statsY + 15 + rowH);
     ctx.fillText(`${Number(unit.productionTime || 3).toFixed(1)}s`, colX1 + 62, statsY + 15 + rowH * 2);
+    ctx.fillText(`${Math.round(unit.barracksDurability || 20)}`, colX2 + 62, statsY + 15 + rowH * 2);
 
     // === 特殊技能 ===
     let nextY = statsY + 80;
