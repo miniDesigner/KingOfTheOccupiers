@@ -2257,16 +2257,11 @@ export class RenderSystem {
         this.drawHPBar(x, y - HEX_SIZE + 4, building.currentHp / building.maxHp, HEX_SIZE * 0.8);
       }
 
-      // 兵营待编组战士进度
-      if (building.producesWarriors() && building.warriorBuffer > 0) {
-        const progress = building.warriorBuffer / building.groupThreshold;
-        this.drawProgressBar(x, y + HEX_SIZE - 6, progress, HEX_SIZE * 0.7, '#60a5fa');
-      }
-
-      // 金矿产出进度
-      if (building.producesGold() && building.goldBuffer > 0) {
-        const progress = building.goldBuffer;  // 0~1 表示当前金币积累进度
-        this.drawProgressBar(x, y + HEX_SIZE - 6, progress, HEX_SIZE * 0.7, '#fbbf24');
+      // 2026-12-04：建筑底部常驻「下一次产出」进度条。
+      // 金矿/主城 = 下一枚金币；兵营 = 下一名单位；箭塔无产出进度，不绘制。
+      const production = this._buildingProductionProgress(building);
+      if (production) {
+        this.drawProgressBar(x, y + HEX_SIZE - 6, production.progress, HEX_SIZE * 0.7, production.color);
       }
     } else {
       // 空地
@@ -2676,6 +2671,35 @@ export class RenderSystem {
       ctx.strokeRect(startX - 1, y - 1, width + 2, h + 2);
     }
     ctx.restore();
+  }
+
+  /**
+   * 建筑底部「下一次产出」进度。
+   * 返回 null 表示该建筑不显示进度条（箭塔等）。
+   *
+   * 财政侧：EconomySystem 每帧按 goldRate*dt 累积 goldBuffer，满 1 扣 1，
+   * 因此小数部分就是下一枚金币的进度。
+   * 产兵侧：warriorBuffer 每帧累加 warriorRate*dt，攒够 groupThreshold 后
+   * 生成一队并减去整数部分；下一次单兵产出进度同样是小数部分。
+   */
+  _buildingProductionProgress(building) {
+    if (!building || building.type === 'arrow_tower') return null;
+    // 仅用于绘制，保留 3 位小数即可；避免 2.3 这类浮点值出现 0.30000000000000004 的抖动。
+    const fraction = (value) => {
+      const raw = Math.max(0, Number(value) || 0);
+      return Math.round((raw - Math.floor(raw)) * 1000) / 1000;
+    };
+
+    // 主城与金矿都产金币；主城即使带其他速率口径，也优先按金币进度表达。
+    if (building.type === 'headquarters' || building.producesGold?.()) {
+      return { progress: fraction(building.goldBuffer), color: '#fbbf24' };
+    }
+
+    if (building.producesWarriors?.()) {
+      return { progress: fraction(building.warriorBuffer), color: '#60a5fa' };
+    }
+
+    return null;
   }
 
   /**
