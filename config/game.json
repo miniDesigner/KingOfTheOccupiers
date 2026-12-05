@@ -27,6 +27,13 @@
     "useCustomFont": true,
     "_doc_useCustomFont": "自定义字体开关。主包根目录 fonts/ 下已放置 title.ttf / number.ttf 两个真实字体（2026-11-21 从 assets/ 分包移出，微信分包资源隔离会导致 wx.loadFont 404）；true=启动时尝试 wx.loadFont / FontFace 加载，失败静默回退系统 sans-serif"
   },
+  "realname": {
+    "_doc": "实名认证接入层配置。微信官方规则：所有小游戏已接入腾讯健康系统/中宣实名系统，不开虚拟支付时平台统一协助接入，开发者无需开发实名接口，且平台不提供查询实名状态的 API。source=platform（默认，平台托管，门关不额外拦截年龄）；source=thirdparty（预留，接有资质服务端核验结果，前端不收集身份证）。",
+    "source": "platform",
+    "_doc_source": "实名核验来源。platform=微信平台已托管实名（默认，合规且 fail-open）；thirdparty=预留的有资质第三方核验通道，需服务端通过 RealnameSystem.setVerification 注入年龄段结论后才生效。禁止改为自建身份证表单。",
+    "checkOnStart": true,
+    "_doc_checkOnStart": "启动门关是否执行 RealnameSystem.check()。platform 模式下为幂等状态记录，不改变拦截行为。"
+  },
   "hex": {
     "size": 52,
     "_doc_size": "六边形半径(像素)，影响地图整体大小。2026-11 玩法改造：32→52（地图缩为 11×7 后放大单格表现，棋盘总像素基本不变）"

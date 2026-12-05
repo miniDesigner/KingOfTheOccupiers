@@ -1,0 +1,9 @@
+{
+  "name": "tk-realname",
+  "version": "1.0.0",
+  "description": "实名核验接入点与审计日志（不核验身份、不收集身份证）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
