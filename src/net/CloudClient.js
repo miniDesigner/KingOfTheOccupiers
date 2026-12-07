@@ -339,21 +339,10 @@ async function flushPush() {
   }
 }
 
-/**
- * 通用云函数调用（供实名认证等非存档链路使用）。
- * 走与存档相同的云函数通道；非云环境返回 ok:false（浏览器预览不收集实名信息）。
- * 明文入参只在调用期间存在于内存，不缓存、不重试队列、不落本地存储。
- */
-async function callFunction(name, data) {
-  if (!isCloud()) return { ok: false, error: 'cloud function unavailable (需微信小游戏云开发环境)' };
-  return _callCloud(name, data);
-}
-
 const CloudClient = {
   configure, enable, disable, isEnabled, getBaseUrl,
   setToken, getToken, resetSession,
   login, getProfile, putProfile, settle, syncPlatformProfile,
-  callFunction,
   schedulePush, flushPush, mergeProfileData,
 };
 

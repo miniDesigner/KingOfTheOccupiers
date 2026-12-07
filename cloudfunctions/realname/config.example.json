@@ -1,4 +1,0 @@
-{
-  "CLOUDBASE_API_KEY": "<从平台云函数 gmDispatcher 环境变量拉取的 service_role key，禁止入库>",
-  "ENV_ID": "mini-management-d0flwzdnf201202a"
-}

@@ -25,19 +25,13 @@ MODE="${1:-game}"
 
 GAME_FUNCS=(login getProfile putProfile settle)
 GAME_SHARED=(LadderSystem.js db.js settle-core.js)
-GAME_ALL=(login getProfile putProfile settle initCollections syncPlatformProfile realname)
+GAME_ALL=(login getProfile putProfile settle initCollections syncPlatformProfile)
 
 # 平台档案下发函数：同样在游戏云，但依赖 pg-db.js 而非 settle-core.js。
 # 注意：它的 shared/pg-db.js 是专用版本（configure() 强制使用 config.json 凭证），
 #       禁止从 cloudfunctions/shared/pg-db.js 覆盖，否则 ACCESS_TOKEN_INVALID 会复现。
 SYNC_FUNCS=(syncPlatformProfile)
 SYNC_SHARED=(LadderSystem.js db.js)
-
-# 实名认证提交函数：游戏云，依赖专用 pg-db.js（同 SYNC 口径，禁止覆盖）
-#   + 专用 realname-core.js（校验/脱敏纯函数，禁止覆盖）+ 共享 db.js/LadderSystem.js。
-#   需本地 config.json（service_role key，已 gitignore）。
-REALNAME_FUNCS=(realname)
-REALNAME_SHARED=(LadderSystem.js db.js)
 
 GM_FUNCS=(gmDispatcher)
 GM_SHARED=(pg-db.js gm-config.js gm-core.js)
@@ -50,10 +44,6 @@ done
 for fn in "${SYNC_FUNCS[@]}"; do
   mkdir -p "$CF_DIR/$fn/shared"
   for f in "${SYNC_SHARED[@]}"; do cp "$CF_DIR/shared/$f" "$CF_DIR/$fn/shared/"; done
-done
-for fn in "${REALNAME_FUNCS[@]}"; do
-  mkdir -p "$CF_DIR/$fn/shared"
-  for f in "${REALNAME_SHARED[@]}"; do cp "$CF_DIR/shared/$f" "$CF_DIR/$fn/shared/"; done
 done
 echo "✓ 游戏函数 shared 同步完成（single source of truth = cloudfunctions/shared/）"
 
