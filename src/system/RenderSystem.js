@@ -68,14 +68,12 @@ export function complianceCardLayout(screenW, screenH) {
   const h = 320;
   return { x: (screenW - w) / 2, y: (screenH - h) / 2, w, h };
 }
-/** index=0 实名引导（拦截态不显示）；index=1 主按钮（已知悉 / 我知道了） */
-export function complianceButtonLayout(screenW, screenH, index) {
+/** 合规卡唯一主按钮（已知悉 / 我知道了）：居中于卡片底部，不设实名引导按钮 */
+export function complianceButtonLayout(screenW, screenH) {
   const p = complianceCardLayout(screenW, screenH);
   const bw = 244;
   const bh = 44;
-  const gap = 12;
-  const firstY = p.y + p.h - 22 - bh * 2 - gap;
-  return { x: (screenW - bw) / 2, y: firstY + index * (bh + gap), w: bw, h: bh };
+  return { x: (screenW - bw) / 2, y: p.y + p.h - 22 - bh, w: bw, h: bh };
 }
 
 // 水印占位图总闸（P0 收口）：effects/*、ui/*、tiles/*、buildings/* 前缀的素材均为
@@ -7401,7 +7399,8 @@ export class RenderSystem {
       { label: '震动', on: gameState.audioHapticEnabled !== false, icon: 'vibrate' },
     ];
     const plainRows = {
-      4: st.identity === 'minor' ? '实名认证 · 未成年人' : (st.identity === 'adult' ? '实名认证 · 成人' : '实名认证'),
+      // 平台托管口径：不展示本地身份声明结论，只说明实名由平台侧处理
+      4: '实名认证 · 平台托管',
       5: st.minorMode ? '青少年模式 · 已开启' : '青少年模式 · 已关闭',
     };
     for (let i = 0; i < 6; i++) {
@@ -7759,7 +7758,7 @@ export class RenderSystem {
    */
   /**
    * 合规提示层（最顶层，处于安全区包裹内）：
-   *  - needsNotice：首次进入显示适龄提示 8+ 与实名引导
+   *  - needsNotice：首次进入显示适龄提示 8+（不含游戏内实名引导）
    *  - blocked：未成年人时段/时长拦截
    * 只画提示，不改玩法、不改底层命中；按钮几何由 complianceButtonLayout 提供。
    */
@@ -7826,23 +7825,15 @@ export class RenderSystem {
       ctx.fillText(`今日剩余可玩时长 ${remain} 分钟`, w / 2, ty + 2);
     }
 
-    // 主按钮：已知悉 / 我知道了（明黄 CTA）
-    const main = complianceButtonLayout(w, h, 1);
+    // 唯一主按钮：已知悉 / 我知道了（明黄 CTA）
+    // 平台托管口径：真实实名由腾讯健康系统在平台侧执行，不在游戏内设实名引导按钮。
+    const main = complianceButtonLayout(w, h);
     this._cardBg(main, { r: 12, tint: '#FFD23F', border: 'rgba(43,74,111,0.35)' });
     ctx.fillStyle = '#2B4A6F';
     ctx.font = 'bold 15px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(blocked ? '我知道了' : '已知悉，进入游戏', w / 2, main.y + main.h / 2);
-
-    // 次按钮：实名认证引导（仅适龄提示卡显示；真实核验需服务端，点击给明确提示）
-    if (!blocked) {
-      const sub = complianceButtonLayout(w, h, 0);
-      this._cardBg(sub, { r: 12, tintGradient: NIGHT.cardSoft, tint: NIGHT.solid, border: NIGHT.border });
-      ctx.fillStyle = NIGHT.body;
-      ctx.font = 'bold 14px sans-serif';
-      ctx.fillText('实名认证引导', w / 2, sub.y + sub.h / 2);
-    }
 
     ctx.restore();
   }

@@ -1,4 +1,4 @@
-// 测试: 合规系统（适龄提示 8+ / 实名引导 / 未成年人防沉迷前端管控）
+// 测试: 合规系统（适龄提示 8+ / 未成年人防沉迷前端管控；实名由平台侧托管）
 // 重点验证：默认不误伤成年玩家、受管控后时段与时长拦截生效、渲染与命中共源。
 const noop = () => {};
 const ctxProxy = new Proxy({}, {
@@ -121,12 +121,10 @@ console.log('=== 测试5: 渲染与命中共用布局函数 ===');
 {
   const w = 400, h = 700;
   const card = complianceCardLayout(w, h);
-  const b0 = complianceButtonLayout(w, h, 0);
-  const b1 = complianceButtonLayout(w, h, 1);
+  const main = complianceButtonLayout(w, h);
   assert(card.x >= 0 && card.y >= 0 && card.x + card.w <= w && card.y + card.h <= h, '提示卡在屏内');
-  assert(b0.y + b0.h <= b1.y, '实名引导按钮与主按钮不重叠');
-  assert(b0.x === b1.x && b0.w === b1.w, '两按钮同宽同行居中');
-  assert(b1.y + b1.h <= card.y + card.h, '主按钮不溢出卡片底部');
+  assert(main.x === (w - main.w) / 2, '唯一主按钮水平居中');
+  assert(main.y + main.h <= card.y + card.h, '主按钮不溢出卡片底部');
 }
 
 console.log('=== 测试6: 设置窗口新增合规入口 ===');
@@ -151,7 +149,7 @@ console.log('=== 测试7: 安全区下适龄提示按钮可点中（不二次扣
 {
   const safeArea = { top: 44, bottom: 34, left: 0, right: 0 };
   const game = new Game(canvasStub, ctxProxy, 400, 700, safeArea);
-  const main = complianceButtonLayout(game.screenWidth, game.screenHeight, 1);
+  const main = complianceButtonLayout(game.screenWidth, game.screenHeight);
   const origGetStatus = ComplianceSystem.getStatus;
   const origAccept = ComplianceSystem.acceptNotice;
   let accepted = 0;

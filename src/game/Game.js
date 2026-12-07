@@ -214,7 +214,7 @@ export class Game {
     this._lastLayerActive = false; // 上一帧是否有界面层（面板/战斗/窗口）打开
     this._onPopState = null;       // popstate 回调（浏览器返回键）
 
-    // 合规提示层：适龄提示 / 实名引导 / 未成年人保护（前端状态，不收集个人信息）
+    // 合规提示层：适龄提示 / 未成年人保护（前端状态，实名由平台侧托管）
     ComplianceSystem.init();
   }
 
@@ -1655,7 +1655,7 @@ export class Game {
     // 表现为清数据后适龄提示弹窗永远无法关闭。
     const innerY = screenY;
     const hit = (r) => screenX >= r.x && screenX <= r.x + r.w && innerY >= r.y && innerY <= r.y + r.h;
-    const main = complianceButtonLayout(w, h, 1);
+    const main = complianceButtonLayout(w, h);
 
     if (hit(main)) {
       this.audioManager.playButtonClick();
@@ -1664,13 +1664,7 @@ export class Game {
       this._maybeAutoRequestWxProfile();
       return;
     }
-    if (!status.blocked && hit(complianceButtonLayout(w, h, 0))) {
-      this.audioManager.playButtonClick();
-      this.showToast(status.identity === 'minor'
-        ? '已标记为未成年人（本地声明，非服务端核验）'
-        : '实名核验需服务端接口，当前为前端引导态', 2.4);
-      return;
-    }
+    // 平台托管口径：合规卡只有主按钮，不再提供游戏内实名引导入口。
     // 遮罩其他区域不关闭：强制用户确认适龄提示 / 拦截说明
   }
 
@@ -1749,10 +1743,7 @@ export class Game {
           }
         } else if (i === 4) {
           this.audioManager.playButtonClick();
-          const st = ComplianceSystem.getStatus();
-          this.showToast(st.identity === 'minor'
-            ? '已标记为未成年人（本地声明，非服务端核验）'
-            : '实名核验需服务端接口，当前为前端引导态', 2.4);
+          this.showToast('实名认证由腾讯健康系统在平台侧统一处理，无需在游戏内操作', 2.4);
         } else if (i === 5) {
           this.audioManager.playButtonClick();
           const on = ComplianceSystem.toggleMinorMode();
@@ -3772,7 +3763,7 @@ export class Game {
       mailScroll: this._mailScroll,
       mailUnread: MailSystem.unreadCount(profile),
       mailClaimable: MailSystem.claimableCount(profile),
-      // 合规提示层：适龄提示 / 实名引导 / 未成年人时长与时段管控（前端状态）
+      // 合规提示层：适龄提示 / 未成年人时长与时段管控（前端状态，实名由平台侧托管）
       compliance: ComplianceSystem.getStatus(),
       // 实名核验接入层状态（平台托管 / 第三方预留；不含任何个人身份信息）
       realname: RealnameSystem.getStatus(),
