@@ -36,7 +36,6 @@ import { AnimationManager } from '../system/AnimationManager.js';
 import AudioManager from '../system/AudioManager.js';
 import AdManager from '../system/AdManager.js';
 import ComplianceSystem, { AGE_RATING_ART_KEY } from '../system/ComplianceSystem.js';
-import RealnameSystem from '../system/RealnameSystem.js';
 import { drawHealthAdvice } from '../system/HealthAdvice.js';
 
 import { FLIP_ANIMATION_DURATION, PLAYER_COLORS, getFlipCost,
@@ -214,7 +213,7 @@ export class Game {
     this._lastLayerActive = false; // 上一帧是否有界面层（面板/战斗/窗口）打开
     this._onPopState = null;       // popstate 回调（浏览器返回键）
 
-    // 合规提示层：适龄提示 / 未成年人保护（前端状态，实名由平台侧托管）
+    // 合规提示层：适龄提示 / 未成年人保护（前端状态）
     ComplianceSystem.init();
   }
 
@@ -934,7 +933,7 @@ export class Game {
   static get SETTINGS_LAYOUT() {
     return {
       panelW: 290,
-      panelH: 432,  // 6 行：音效/音乐/震动/(公告|邮箱并排)/实名认证/青少年模式
+      panelH: 374,  // 5 行：音效/音乐/震动/(公告|邮箱并排)/青少年模式
       rowW: 232,
       rowH: 44,
       rowGap: 14,
@@ -955,7 +954,7 @@ export class Game {
     };
   }
 
-  /** 设置窗口第 i 行按钮矩形（0=音效 1=音乐 2=震动 3=公告|邮箱并排 4=实名认证 5=青少年模式） */
+  /** 设置窗口第 i 行按钮矩形（0=音效 1=音乐 2=震动 3=公告|邮箱并排 4=青少年模式） */
   static settingsRowRect(i, screenW, screenH) {
     const L = Game.SETTINGS_LAYOUT;
     const p = Game.settingsPanel(screenW, screenH);
@@ -1664,7 +1663,7 @@ export class Game {
       this._maybeAutoRequestWxProfile();
       return;
     }
-    // 平台托管口径：合规卡只有主按钮，不再提供游戏内实名引导入口。
+    // 合规卡只有唯一主按钮（已知悉/我知道了）。
     // 遮罩其他区域不关闭：强制用户确认适龄提示 / 拦截说明
   }
 
@@ -1710,8 +1709,8 @@ export class Game {
       return;
     }
 
-    // 行按钮：0=音效 1=音乐 2=震动 3=公告|邮箱并排 4=实名认证 5=青少年模式
-    for (let i = 0; i < 6; i++) {
+    // 行按钮：0=音效 1=音乐 2=震动 3=公告|邮箱并排 4=青少年模式
+    for (let i = 0; i < 5; i++) {
       const r = Game.settingsRowRect(i, w, h);
       if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) {
         const profile = ProfileManager.get();
@@ -1742,9 +1741,6 @@ export class Game {
             this._mailScroll = 0;
           }
         } else if (i === 4) {
-          this.audioManager.playButtonClick();
-          this.showToast('实名认证由腾讯健康系统在平台侧统一处理，无需在游戏内操作', 2.4);
-        } else if (i === 5) {
           this.audioManager.playButtonClick();
           const on = ComplianceSystem.toggleMinorMode();
           this.showToast(on ? '青少年模式已开启（30分钟/日，限定时段）' : '青少年模式已关闭', 2.2);
@@ -2990,14 +2986,6 @@ export class Game {
     // 2. 同步配置到静态导出变量
     syncConfigToStatics();
 
-    // 2.0.1 实名核验接入层：按 config/game.json 的 realname 段配置。
-    //       platform（默认）=微信平台已托管实名，门关不额外判年龄；thirdparty=预留资质通道。
-    //       仅记录状态，绝不收集身份证；失败/缺失一律 fail-open。
-    {
-      const _rn = ConfigLoader.getSafe('game')?.realname || {};
-      RealnameSystem.configure({ source: _rn.source });
-    }
-
     // 2.05 美术资源层：占位图已全量接入渲染，正式素材「同名覆盖」后无需改代码。
     //      开关 / 叠加不透明度由 config/game.json 的 features 控制；
     //      Node 测试环境无 Image，ArtSystem 自动静默降级，程序化绘制原样兜底。
@@ -3148,19 +3136,6 @@ export class Game {
       if (MailSystem.ensureMails(_mp)) ProfileManager.save();
     }
     this._checkDailyAnnouncePopup();
-
-    // 4.3.2 实名核验启动门关（不阻断首屏）：
-    //       platform 模式仅记录「平台已托管」状态，不改变拦截行为（真实实名由腾讯健康系统在平台层执行）；
-    //       thirdparty 模式预留——由有资质服务端注入年龄段结论，判定未成年时交给合规层按既有规则门关。
-    //       check() 内部 fail-open：核验通道不可用不误伤成年玩家。
-    if (ConfigLoader.getSafe('game')?.realname?.checkOnStart !== false) {
-      try {
-        await RealnameSystem.check();
-        RealnameSystem.applyToCompliance();
-      } catch (e) {
-        console.warn('[Realname] 门关检查降级（fail-open）', e);
-      }
-    }
 
     // 4.3.2 登录后资料授权引导（微信环境；适龄提示未确认时延后到确认后触发）
     this._maybeAutoRequestWxProfile();
@@ -3763,10 +3738,8 @@ export class Game {
       mailScroll: this._mailScroll,
       mailUnread: MailSystem.unreadCount(profile),
       mailClaimable: MailSystem.claimableCount(profile),
-      // 合规提示层：适龄提示 / 未成年人时长与时段管控（前端状态，实名由平台侧托管）
+      // 合规提示层：适龄提示 / 未成年人时长与时段管控（前端状态）
       compliance: ComplianceSystem.getStatus(),
-      // 实名核验接入层状态（平台托管 / 第三方预留；不含任何个人身份信息）
-      realname: RealnameSystem.getStatus(),
     };
     this.renderSystem.render(gameState, this.inputSystem, dt);
     // 在最上层绘制 Toast 提示

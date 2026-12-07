@@ -1,4 +1,4 @@
-// 测试: 公告 + 邮箱系统界面（设置 6 行入口、公告/邮箱并排半宽 / 邮箱开关互斥 / 附件领取不走重复 / 每日弹窗守卫 / 渲染冒烟）
+// 测试: 公告 + 邮箱系统界面（设置 5 行入口、公告/邮箱并排半宽 / 邮箱开关互斥 / 附件领取不走重复 / 每日弹窗守卫 / 渲染冒烟）
 const noop = () => {};
 const ctxProxy = new Proxy({}, {
   get: (t, p) => {
@@ -77,17 +77,17 @@ console.log('=== 测试1: 每日弹窗守卫（node-test 不自动弹） ===');
   assert(ProfileManager.get().lastAnnouncePopupDate === null, '测试环境不写弹窗日期');
 }
 
-console.log('=== 测试2: 设置窗口 6 行布局 + 公告/邮箱并排几何 ===');
+console.log('=== 测试2: 设置窗口 5 行布局 + 公告/邮箱并排几何 ===');
 {
   const S = Game.SETTINGS_LAYOUT;
-  assert(S.panelH === 432, `面板高度 ${S.panelH}`);
+  assert(S.panelH === 374, `面板高度 ${S.panelH}`);
   const p = Game.settingsPanel(w, h);
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 5; i++) {
     const r = rowRect(i);
     assert(r.y >= p.y && r.y + r.h <= p.y + p.h, `第${i}行在面板内`);
   }
   // 行不重叠
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 4; i++) {
     assert(rowRect(i).y + rowRect(i).h <= rowRect(i + 1).y, `行${i}/${i + 1}不重叠`);
   }
   // 第 3 行左右半宽：同 y、各占一半、留 splitGap 间距、都在整行内
@@ -204,10 +204,10 @@ console.log('=== 测试6: 公告入口（第3行左半）+ 行索引调整正确
   assert(game._mailOpen === false, '点左半不会误开邮箱');
   game.handleScreenClick(5, h - 5);
   assert(game._announceOpen === false, '公告关闭');
-  // 实名认证/青少年模式在第 4/5 行
-  const r4 = rowRect(4), r5 = rowRect(5);
-  assert(r4.y < r5.y, '实名认证(4)在青少年模式(5)之上');
-  assert(rowRect(3).y + rowRect(3).h <= r4.y, '并排行(3)不压实名认证(4)');
+  // 青少年模式在第 4 行（末行）
+  const r4 = rowRect(4);
+  assert(rowRect(3).y + rowRect(3).h <= r4.y, '并排行(3)不压青少年模式(4)');
+  assert(r4.y + r4.h <= Game.settingsPanel(w, h).y + Game.SETTINGS_LAYOUT.panelH, '青少年模式(4)在面板内');
 }
 
 console.log('=== 测试7: 返回键逐层关闭（邮箱→公告→设置） ===');

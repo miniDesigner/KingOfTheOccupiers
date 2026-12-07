@@ -68,7 +68,7 @@ export function complianceCardLayout(screenW, screenH) {
   const h = 320;
   return { x: (screenW - w) / 2, y: (screenH - h) / 2, w, h };
 }
-/** 合规卡唯一主按钮（已知悉 / 我知道了）：居中于卡片底部，不设实名引导按钮 */
+/** 合规卡唯一主按钮（已知悉 / 我知道了）：居中于卡片底部 */
 export function complianceButtonLayout(screenW, screenH) {
   const p = complianceCardLayout(screenW, screenH);
   const bw = 244;
@@ -7365,8 +7365,8 @@ export class RenderSystem {
     const { ctx } = this;
     const w = this.screenWidth;
     const h = this.screenHeight;
-    // = Game.SETTINGS_LAYOUT（6 行：音效/音乐/震动/(公告|邮箱并排)/实名认证/青少年模式）
-    const L = { panelW: 290, panelH: 432, rowW: 232, rowH: 44, rowGap: 14, rowStartOffset: 64, closeSize: 30, splitGap: 10 };
+    // = Game.SETTINGS_LAYOUT（5 行：音效/音乐/震动/(公告|邮箱并排)/青少年模式）
+    const L = { panelW: 290, panelH: 374, rowW: 232, rowH: 44, rowGap: 14, rowStartOffset: 64, closeSize: 30, splitGap: 10 };
 
     // 半透明遮罩（顶栏由 renderScreen 在遮罩后原样重绘，不再画半透明假图标）
     this._modalDimActive = true;
@@ -7391,7 +7391,7 @@ export class RenderSystem {
       iconPrefix: ART_PREFIXES.hud, iconName: 'setting',
     });
 
-    // 行按钮：0=音效 1=音乐 2=震动 3=公告|邮箱并排 4=实名认证 5=青少年模式
+    // 行按钮：0=音效 1=音乐 2=震动 3=公告|邮箱并排 4=青少年模式
     const st = gameState.compliance || {};
     const rows = [
       { label: '音效', on: gameState.audioSfxEnabled !== false, icon: 'music' },
@@ -7399,11 +7399,9 @@ export class RenderSystem {
       { label: '震动', on: gameState.audioHapticEnabled !== false, icon: 'vibrate' },
     ];
     const plainRows = {
-      // 平台托管口径：不展示本地身份声明结论，只说明实名由平台侧处理
-      4: '实名认证 · 平台托管',
-      5: st.minorMode ? '青少年模式 · 已开启' : '青少年模式 · 已关闭',
+      4: st.minorMode ? '青少年模式 · 已开启' : '青少年模式 · 已关闭',
     };
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 5; i++) {
       const r = { x: (w - L.rowW) / 2, y: p.y + L.rowStartOffset + i * (L.rowH + L.rowGap), w: L.rowW, h: L.rowH };
 
       if (i < 3) {
@@ -7437,7 +7435,7 @@ export class RenderSystem {
           ctx.textBaseline = 'alphabetic';
         }
       } else {
-        // 次按钮：实名认证 / 青少年模式（夜色卡）
+        // 次按钮：青少年模式（夜色卡）
         this._cardBg(r, { r: 12, tintGradient: NIGHT.cardSoft, tint: NIGHT.solid, border: NIGHT.border });
         ctx.fillStyle = NIGHT.body;
         ctx.font = 'bold 15px sans-serif';
@@ -7758,7 +7756,7 @@ export class RenderSystem {
    */
   /**
    * 合规提示层（最顶层，处于安全区包裹内）：
-   *  - needsNotice：首次进入显示适龄提示 8+（不含游戏内实名引导）
+   *  - needsNotice：首次进入显示适龄提示 8+
    *  - blocked：未成年人时段/时长拦截
    * 只画提示，不改玩法、不改底层命中；按钮几何由 complianceButtonLayout 提供。
    */
@@ -7806,7 +7804,7 @@ export class RenderSystem {
       ? (c.blockReason === 'limit'
           ? ['今日游戏时长已达上限，请明天再来。', '未成年人每日游戏时间不超过 1 小时。']
           : ['当前时段不在未成年人可玩时间内。', '仅周五、周六、周日 20:00–21:00 可游玩。'])
-      : ['本游戏适合 8 周岁及以上玩家。', '未实名账号按未成年人规则管理。', '请在监护人陪同下合理安排游戏时间。'];
+      : ['本游戏适合 8 周岁及以上玩家。', '未成年人账号将按防沉迷规则限制。', '请在监护人陪同下合理安排游戏时间。'];
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -7826,7 +7824,6 @@ export class RenderSystem {
     }
 
     // 唯一主按钮：已知悉 / 我知道了（明黄 CTA）
-    // 平台托管口径：真实实名由腾讯健康系统在平台侧执行，不在游戏内设实名引导按钮。
     const main = complianceButtonLayout(w, h);
     this._cardBg(main, { r: 12, tint: '#FFD23F', border: 'rgba(43,74,111,0.35)' });
     ctx.fillStyle = '#2B4A6F';
