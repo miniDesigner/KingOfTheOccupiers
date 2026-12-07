@@ -37,6 +37,7 @@ import AudioManager from '../system/AudioManager.js';
 import AdManager from '../system/AdManager.js';
 import ComplianceSystem, { AGE_RATING_ART_KEY } from '../system/ComplianceSystem.js';
 import RealnameSystem from '../system/RealnameSystem.js';
+import RealnameDraft from '../system/RealnameDraft.js';
 import { drawHealthAdvice } from '../system/HealthAdvice.js';
 
 import { FLIP_ANIMATION_DURATION, PLAYER_COLORS, getFlipCost,
@@ -47,7 +48,7 @@ import { syncRaces, RACES } from '../data/races.js';
 import ConfigLoader from '../data/ConfigLoader.js';
 import { pixelToHex, hexToPixel } from '../world/HexMath.js';
 import { setBattleRng, createRng } from '../utils/rng.js';
-import { rowItemWidth, rowStartX, techNodeWidth, techTabWidth, TECH_NODE_H, ladderBarWidth, LAYOUT_DESIGN_MAX, LAYOUT_MIN, lobbyFuncBtnRect as layoutFuncBtnRect, lobbyFuncBottom, lobbyPlayerCardRect as layoutPlayerCardRect, lobbySeasonTop, lobbySeasonCombo as layoutSeasonCombo, lobbyDeployCardY as layoutDeployCardY, lobbyDeployLabelY as layoutDeployLabelY, settingsSplitRect, ANNOUNCE_UI, announcePanelLayout, announceCloseLayout, MAIL_UI, mailPanelLayout, mailCloseLayout, mailClipLayout, mailRowLayout, mailClaimLayout, mailClaimAllLayout, mailDeleteReadLayout, mailMaxScroll } from '../system/Layout.js';
+import { rowItemWidth, rowStartX, techNodeWidth, techTabWidth, TECH_NODE_H, ladderBarWidth, LAYOUT_DESIGN_MAX, LAYOUT_MIN, lobbyFuncBtnRect as layoutFuncBtnRect, lobbyFuncBottom, lobbyPlayerCardRect as layoutPlayerCardRect, lobbySeasonTop, lobbySeasonCombo as layoutSeasonCombo, lobbyDeployCardY as layoutDeployCardY, lobbyDeployLabelY as layoutDeployLabelY, settingsSplitRect, ANNOUNCE_UI, announcePanelLayout, announceCloseLayout, MAIL_UI, mailPanelLayout, mailCloseLayout, mailClipLayout, mailRowLayout, mailClaimLayout, mailClaimAllLayout, mailDeleteReadLayout, mailMaxScroll, REALNAME_UI, realnamePanelLayout, realnameCloseLayout, realnameFieldLayout, realnameHintLayout, realnameConsentLayout, realnameSubmitLayout } from '../system/Layout.js';
 
 // 局外养成系统
 import ProfileManager from '../meta/ProfileManager.js';
@@ -199,6 +200,9 @@ export class Game {
     this._announceOpen = false;
     this._mailOpen = false;
     this._mailScroll = 0;       // 邮箱列表滚动偏移（像素，连续滚动）
+    // 实名认证表单子窗口（明文草稿只在 RealnameDraft 内存态，不写本地存档）
+    this._realnameOpen = false;
+    this._realnameSubmitting = false;
     this._announcements = Game.ANNOUNCEMENTS.slice(); // 游戏内公告界面：内置静态内容
 
     // 微信账号面板（覆盖层，大厅点击账号信息行打开；仅展示登录身份与资料授权）
@@ -709,6 +713,11 @@ export class Game {
       this._handleMatchOverlayClick(screenX, screenY);
       return;
     }
+    // 实名认证表单打开时优先处理并屏蔽底层界面点击（最顶层模态）
+    if (this._realnameOpen) {
+      this._handleRealnameTap(screenX, screenY);
+      return;
+    }
     // 账号面板打开时优先处理并屏蔽底层界面点击
     if (this._accountOpen) {
       this._handleAccountTap(screenX, screenY);
@@ -996,6 +1005,15 @@ export class Game {
   static mailClaimAllRect(screenW, screenH) { return mailClaimAllLayout(screenW, screenH); }
   static mailDeleteReadRect(screenW, screenH) { return mailDeleteReadLayout(screenW, screenH); }
   static mailMaxScroll(count, screenW, screenH) { return mailMaxScroll(count, screenW, screenH); }
+
+  // === 实名认证表单布局（_handleRealnameTap 与 RenderSystem._drawRealnameOverlay 同源，几何来自 Layout.js） ===
+  static get REALNAME_LAYOUT() { return REALNAME_UI; }
+  static realnamePanel(screenW, screenH) { return realnamePanelLayout(screenW, screenH); }
+  static realnameCloseRect(screenW, screenH) { return realnameCloseLayout(screenW, screenH); }
+  static realnameFieldRect(idx, screenW, screenH) { return realnameFieldLayout(idx, screenW, screenH); }
+  static realnameHintRect(screenW, screenH) { return realnameHintLayout(screenW, screenH); }
+  static realnameConsentRect(screenW, screenH) { return realnameConsentLayout(screenW, screenH); }
+  static realnameSubmitRect(screenW, screenH) { return realnameSubmitLayout(screenW, screenH); }
 
   // === 微信账号面板布局常量（_handleAccountTap 与 RenderSystem._drawAccountOverlay 同源使用） ===
   // 玩家身份直接取微信 openid，面板不再提供本地登录/切换/注销入口。
@@ -1665,13 +1683,159 @@ export class Game {
       return;
     }
     if (!status.blocked && hit(complianceButtonLayout(w, h, 0))) {
+      // 实名认证引导 → 打开实名表单（适龄提示已确认，ComplianceSystem.acceptNotice 在上方已调用）
       this.audioManager.playButtonClick();
-      this.showToast(status.identity === 'minor'
-        ? '已标记为未成年人（本地声明，非服务端核验）'
-        : '实名核验需服务端接口，当前为前端引导态', 2.4);
+      RealnameDraft.clear();
+      this._realnameOpen = true;
+      this._refreshRealnameStatus();
       return;
     }
     // 遮罩其他区域不关闭：强制用户确认适龄提示 / 拦截说明
+  }
+
+  /**
+   * 实名认证表单点击（打开期间屏蔽所有底层界面点击）
+   * 布局与 RenderSystem._drawRealnameOverlay 通过 Game.REALNAME_LAYOUT 同源。
+   * 明文只在 RealnameDraft 内存草稿中流转，绝不写本地存档。
+   */
+  _handleRealnameTap(x, y) {
+    const w = this.screenWidth;
+    const h = this.screenHeight;
+    const hit = (r) => r && x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
+
+    // 关闭按钮 / 面板外点击 → 关闭并清空明文草稿
+    const cb = Game.realnameCloseRect(w, h);
+    const p = Game.realnamePanel(w, h);
+    if (hit(cb) || x < p.x || x > p.x + p.w || y < p.y || y > p.y + p.h) {
+      this._closeRealnameForm();
+      return;
+    }
+
+    // 知情同意勾选
+    if (hit(Game.realnameConsentRect(w, h))) {
+      this.audioManager.playButtonClick();
+      RealnameDraft.setField('consent', !RealnameDraft.getDraft().consent);
+      return;
+    }
+
+    // 输入框：真微信调起原生键盘，浏览器预览用隐藏 input；回调写内存草稿
+    for (let i = 0; i < 2; i++) {
+      if (hit(Game.realnameFieldRect(i, w, h))) {
+        this.audioManager.playButtonClick();
+        this._requestRealnameInput(i === 0 ? 'realName' : 'idCard');
+        return;
+      }
+    }
+
+    // 提交
+    if (hit(Game.realnameSubmitRect(w, h))) {
+      this.audioManager.playButtonClick();
+      this._submitRealname();
+      return;
+    }
+  }
+
+  /** 关闭实名表单：清空内存明文 */
+  _closeRealnameForm() {
+    this._realnameOpen = false;
+    this._realnameActiveField = null;
+    RealnameDraft.clear();
+    if (typeof wx !== 'undefined' && typeof wx.hideKeyboard === 'function') {
+      try { wx.hideKeyboard({}); } catch (e) { /* 忽略 */ }
+    }
+  }
+
+  /** 请求键盘输入：真微信 wx.showKeyboard，浏览器预览聚焦隐藏 input */
+  _requestRealnameInput(field) {
+    const draft = RealnameDraft.getDraft();
+    const current = field === 'realName' ? draft.realName : draft.idCard;
+    const maxLength = field === 'idCard' ? 18 : 20;
+    if (typeof wx !== 'undefined' && typeof wx.showKeyboard === 'function') {
+      try {
+        // 回调绑定一次（幂等），把输入值直接写内存草稿
+        if (!this._realnameKbBound) {
+          wx.onKeyboardInput && wx.onKeyboardInput((res) => {
+            if (!this._realnameOpen || !this._realnameActiveField) return;
+            RealnameDraft.setField(this._realnameActiveField, (res && res.value) || '');
+          });
+          wx.onKeyboardConfirm && wx.onKeyboardConfirm(() => {
+            if (typeof wx.hideKeyboard === 'function') wx.hideKeyboard({});
+          });
+          this._realnameKbBound = true;
+        }
+        this._realnameActiveField = field;
+        wx.showKeyboard({
+          defaultValue: current,
+          maxLength,
+          multipleLine: false,
+          confirmHold: false,
+          success: () => {},
+          fail: () => this.showToast('无法调起键盘，请检查微信版本', 2),
+        });
+        return;
+      } catch (e) { /* 落到提示 */ }
+    }
+    this.showToast('请在微信小游戏中输入实名信息', 2.2);
+  }
+
+  /** 提交实名信息：内存草稿 → 云函数（明文只走云函数入参，不落本地） */
+  async _submitRealname() {
+    if (this._realnameSubmitting) return;
+    const payload = RealnameDraft.buildPayload();
+    if (!payload.realName || !payload.idCard) {
+      this.showToast('请填写姓名与身份证号', 2);
+      return;
+    }
+    if (!payload.consent) {
+      this.showToast('请先阅读并勾选信息收集告知', 2.2);
+      return;
+    }
+    this._realnameSubmitting = true;
+    try {
+      const CloudClient = (await import('../net/CloudClient.js')).default;
+      const clientVersion = (typeof ConfigLoader !== 'undefined' && ConfigLoader.getSafe)
+        ? (ConfigLoader.getSafe('game') || {}).version : null;
+      const r = await CloudClient.callFunction('realname', { ...payload, clientVersion });
+      if (!r || r.ok === false) {
+        this.showToast((r && r.error) || '提交失败，请稍后重试', 2.4);
+        return;
+      }
+      RealnameDraft.applyServerStatus(r);
+      // 仅持久化状态到 profile（不含明文）
+      const profile = ProfileManager.get();
+      if (profile) {
+        profile.realnameStatus = { ...RealnameDraft.getStatus() };
+        ProfileManager.save();
+      }
+      this._closeRealnameForm();
+      this.showToast('实名信息已提交', 2);
+    } catch (e) {
+      this.showToast('提交失败：' + ((e && e.message) || '网络异常'), 2.4);
+    } finally {
+      this._realnameSubmitting = false;
+    }
+  }
+
+  /** 从服务端刷新实名提交状态（只取状态字段，不含明文）；本地档有值则先展示 */
+  async _refreshRealnameStatus(silent = false) {
+    const profile = ProfileManager.get();
+    if (profile && profile.realnameStatus && profile.realnameStatus.submitted) {
+      RealnameDraft.applyServerStatus(profile.realnameStatus);
+    }
+    if (typeof globalThis === 'undefined' || !globalThis.TK_CLOUD_ENABLED) return RealnameDraft.getStatus();
+    try {
+      const CloudClient = (await import('../net/CloudClient.js')).default;
+      const r = await CloudClient.callFunction('realname', { action: 'status' });
+      if (r && r.ok !== false) {
+        const next = RealnameDraft.applyServerStatus(r);
+        if (profile) {
+          profile.realnameStatus = { ...next };
+          ProfileManager.save();
+        }
+        return next;
+      }
+    } catch (e) { /* 状态同步失败不阻断游戏 */ }
+    return RealnameDraft.getStatus();
   }
 
   /** 设置窗口点击（同时接管公告/邮箱子窗口；打开期间屏蔽所有底层界面点击）
@@ -1748,11 +1912,12 @@ export class Game {
             this._mailScroll = 0;
           }
         } else if (i === 4) {
+          // 实名认证：打开表单子窗口（明文只走内存草稿 + 云函数，不落本地）
           this.audioManager.playButtonClick();
-          const st = ComplianceSystem.getStatus();
-          this.showToast(st.identity === 'minor'
-            ? '已标记为未成年人（本地声明，非服务端核验）'
-            : '实名核验需服务端接口，当前为前端引导态', 2.4);
+          this._settingsOpen = false;
+          RealnameDraft.clear();
+          this._realnameOpen = true;
+          this._refreshRealnameStatus();
         } else if (i === 5) {
           this.audioManager.playButtonClick();
           const on = ComplianceSystem.toggleMinorMode();
@@ -3148,6 +3313,11 @@ export class Game {
       this._requestPlatformProfileSync().catch((e) => {
         console.warn('[Cloud] 平台档案下发同步失败', e);
       });
+      // 4.3.2 实名提交状态：云同步后从服务端拉一次（只回状态，不含明文）。
+      // 非阻断，失败保留本地状态；浏览器/无云环境跳过。
+      this._refreshRealnameStatus(true).catch((e) => {
+        console.warn('[Realname] 状态同步失败', e && e.message);
+      });
     }
 
     // 4.3.3 云同步尘埃落定后再做本地注入：邮箱系统邮件幂等补齐 + 每日公告弹窗判定。
@@ -3776,6 +3946,11 @@ export class Game {
       compliance: ComplianceSystem.getStatus(),
       // 实名核验接入层状态（平台托管 / 第三方预留；不含任何个人身份信息）
       realname: RealnameSystem.getStatus(),
+      // 实名认证表单子窗口（草稿明文只渲染内存态，不进存档）
+      realnameOpen: this._realnameOpen,
+      realnameDraft: RealnameDraft.getDraft(),
+      realnameStatus: RealnameDraft.getStatus(),
+      realnameSubmitting: this._realnameSubmitting,
     };
     this.renderSystem.render(gameState, this.inputSystem, dt);
     // 在最上层绘制 Toast 提示

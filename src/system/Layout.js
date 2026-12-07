@@ -526,3 +526,77 @@ export function mailScrollBarLayout(mailCount, scrollY, screenW, screenH) {
     thumb: { x: clip.x + clip.w - 2, y: clip.y + t * (clip.h - thumbH), w: L.scrollBarW, h: thumbH },
   };
 }
+
+/**
+ * 实名认证表单子窗口布局（2026-12-07）。
+ * RenderSystem._drawRealnameOverlay 与 Game._handleRealnameTap 共用，几何单一真相源。
+ * 表单只收「姓名 + 身份证号 + 知情同意勾选」，明文仅存内存草稿，绝不写入本地存档。
+ */
+export const REALNAME_UI = {
+  panelW: 300,
+  panelH: 396,
+  closeSize: 28,
+  titleH: 40,
+  fieldTop: 52,      // 面板顶到第一个输入框
+  fieldH: 40,
+  fieldGap: 10,
+  labelW: 62,
+  hintH: 44,         // 知情同意说明区
+  consentH: 30,      // 勾选行
+  btnH: 42,
+  btnGap: 10,
+  btnBottom: 12,
+  footFontPx: 10,
+};
+
+/** 实名表单面板矩形（居中） */
+export function realnamePanelLayout(screenW, screenH) {
+  const L = REALNAME_UI;
+  return { x: (screenW - L.panelW) / 2, y: (screenH - L.panelH) / 2, w: L.panelW, h: L.panelH };
+}
+
+/** 实名表单关闭按钮矩形（面板右上角） */
+export function realnameCloseLayout(screenW, screenH) {
+  const L = REALNAME_UI;
+  const p = realnamePanelLayout(screenW, screenH);
+  return { x: p.x + p.w - L.closeSize - 8, y: p.y + 8, w: L.closeSize, h: L.closeSize };
+}
+
+/** 实名表单输入框矩形：idx 0=姓名 1=身份证号（含左侧标签） */
+export function realnameFieldLayout(idx, screenW, screenH) {
+  const L = REALNAME_UI;
+  const p = realnamePanelLayout(screenW, screenH);
+  return {
+    x: p.x + 12,
+    y: p.y + L.fieldTop + idx * (L.fieldH + L.fieldGap),
+    w: p.w - 24,
+    h: L.fieldH,
+  };
+}
+
+/** 知情同意说明区顶部（两行告知文字，与勾选行分离） */
+export function realnameHintLayout(screenW, screenH) {
+  const L = REALNAME_UI;
+  const p = realnamePanelLayout(screenW, screenH);
+  const y = p.y + L.fieldTop + 2 * (L.fieldH + L.fieldGap) + 6;
+  return { x: p.x + 12, y, w: p.w - 24, h: L.hintH };
+}
+
+/** 知情同意勾选行矩形（在说明区下方） */
+export function realnameConsentLayout(screenW, screenH) {
+  const L = REALNAME_UI;
+  const hint = realnameHintLayout(screenW, screenH);
+  return { x: hint.x, y: hint.y + hint.h, w: hint.w, h: L.consentH };
+}
+
+/** 实名表单底部动作行：提交（全宽） */
+export function realnameSubmitLayout(screenW, screenH) {
+  const L = REALNAME_UI;
+  const p = realnamePanelLayout(screenW, screenH);
+  return {
+    x: p.x + 12,
+    y: p.y + p.h - L.btnH - L.btnBottom,
+    w: p.w - 24,
+    h: L.btnH,
+  };
+}

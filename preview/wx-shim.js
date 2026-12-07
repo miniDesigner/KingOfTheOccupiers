@@ -76,6 +76,56 @@ const wx = {
   },
 
   /**
+   * 实名认证键盘输入（浏览器预览 shim）：
+   * 真微信由基础库弹出原生键盘并通过 onKeyboardInput 回调；此处用一个隐藏 input
+   * 接收文本，回调同一组 onKeyboardInput/onKeyboardConfirm，值只在页面内存流转。
+   */
+  _kbInput: null,
+  _kbCallbacks: { input: [], confirm: [] },
+  _ensureKbInput() {
+    if (this._kbInput) return this._kbInput;
+    const el = document.createElement('input');
+    el.type = 'text';
+    el.autocomplete = 'off';
+    el.setAttribute('autocomplete', 'off');
+    el.style.position = 'fixed';
+    el.style.left = '-9999px';
+    el.style.opacity = '0';
+    document.body.appendChild(el);
+    el.addEventListener('input', () => {
+      this._kbCallbacks.input.forEach(cb => { try { cb({ value: el.value }); } catch (e) {} });
+    });
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        this._kbCallbacks.confirm.forEach(cb => { try { cb({ value: el.value }); } catch (err) {} });
+        this.hideKeyboard();
+      }
+    });
+    this._kbInput = el;
+    return el;
+  },
+  showKeyboard(opts = {}) {
+    const el = this._ensureKbInput();
+    el.maxLength = opts.maxLength || 20;
+    el.value = opts.defaultValue || '';
+    // 先派发一次当前值，保证草稿与输入框同步
+    this._kbCallbacks.input.forEach(cb => { try { cb({ value: el.value }); } catch (e) {} });
+    try { el.focus(); } catch (e) {}
+    if (typeof opts.success === 'function') opts.success();
+  },
+  hideKeyboard() {
+    if (this._kbInput) {
+      try { this._kbInput.blur(); } catch (e) {}
+    }
+  },
+  onKeyboardInput(cb) {
+    if (typeof cb === 'function') this._kbCallbacks.input.push(cb);
+  },
+  onKeyboardConfirm(cb) {
+    if (typeof cb === 'function') this._kbCallbacks.confirm.push(cb);
+  },
+
+  /**
    * 模拟微信主动分享（浏览器预览用 + 真机 wx 完整转发 query 行为）
    * - 浏览器预览：fallback 走 _copyText 复制带房间号的 URL + 提示 "已复制邀请地址"
    * - 真机：用户主动触发后弹出微信原生分享面板，path 中的 query 会随卡片发给好友

@@ -1,7 +1,7 @@
 {
   "name": "tk-realname",
   "version": "1.0.0",
-  "description": "实名核验接入点与审计日志（不核验身份、不收集身份证）",
+  "description": "实名信息提交存储、状态查询与平台档案写入（明文隔离集合+脱敏审计）",
   "main": "index.js",
   "dependencies": {
     "wx-server-sdk": "~2.6.3"

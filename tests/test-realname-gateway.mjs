@@ -1,103 +1,187 @@
 /**
- * 实名核验接入层守护测试
+ * 实名认证守护测试（2026-12-07 升级）
  *
- * 固化三条合规契约：
- *  1. 默认 platform 模式：平台已托管实名，前端不判年龄、不额外拦截、不收集身份证；
- *  2. thirdparty 预留模式：仅服务端明确判定 minor 才门关；失败/未知一律 fail-open；
- *  3. 云函数 realname：拒绝姓名/证件号字段，status 返回诚实的「平台已托管」态。
+ * 两组契约：
+ *  A. RealnameSystem 接入层（平台托管 / 第三方预留，fail-open）不变——
+ *     它负责「门关年龄段结论」，与「提交存储」是两条独立链路。
+ *  B. 实名提交链路（2026-12-07 项目方决策）：
+ *     - 前端草稿只在内存，绝不写 localStorage / wx.setStorageSync（明文不落盘）；
+ *     - 服务端 core 校验：姓名格式、身份证校验位、知情同意必需；
+ *     - 云函数明文只写隔离集合、审计脱敏、平台写入仅 real_name/id_card 两列、
+ *       status 接口不回显任何明文。
  *
- * 设计依据：微信官方「小游戏接入中宣部实名认证系统流程指引」——不开虚拟支付时
- * 平台已统一协助接入实名，开发者无需开发实名接口，且平台不提供实名状态查询 API。
+ * 设计依据：项目方明确要求玩家提交实名信息并接入运营管理平台实名认证渠道列；
+ * 平台 v3.14.0 app_users.real_name/id_card 为「实名认证渠道写入」固定列。
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const R = (await import('../src/system/RealnameSystem.js')).default;
+const Draft = (await import('../src/system/RealnameDraft.js')).default;
 const Compliance = (await import('../src/system/ComplianceSystem.js')).default;
+const Core = (await import('../cloudfunctions/realname/shared/realname-core.js'));
 
 function resetAll() {
   R.reset();
+  Draft.reset();
   Compliance.reset();
   Compliance.init(); // 无头环境 noticeAccepted=true
 }
 
-test('契约1：默认 platform 模式——平台托管、不判年龄、不额外门关', async () => {
+const VALID_ID = '11010519491231002X'; // 校验位正确的测试号（非真实用户）
+
+// ============ A. 接入层门关（不变） ============
+
+test('契约A1：默认 platform 模式——平台托管、不判年龄、不额外门关', async () => {
   resetAll();
   const s = R.getStatus();
   assert.equal(s.source, R.SOURCE_PLATFORM);
   assert.equal(s.platformManaged, true);
   assert.equal(s.ageGroup, R.AGE_UNKNOWN);
   assert.equal(s.verified, false, '前端永不自证已成年');
-  assert.equal(R.shouldGateByAge(), false, 'platform 模式不按年龄门关');
-  // check 在 platform 模式返回托管态（async 接口）
+  assert.equal(R.shouldGateByAge(), false);
   const r = await R.check();
   assert.equal(r.platformManaged, true);
-  assert.equal(R.shouldGateByAge(), false);
-  // 不误伤成年玩家
   const before = Compliance.getStatus().blocked;
   R.applyToCompliance();
   assert.equal(Compliance.getStatus().blocked, before, 'applyToCompliance 不改变拦截态');
 });
 
-test('契约1b：配置 source=thirdparty 也需服务端注入，未注入前 fail-open', async () => {
+test('契约A1b：thirdparty 模式无 checker / 抛错均 fail-open', async () => {
   resetAll();
   R.configure({ source: R.SOURCE_THIRDPARTY });
-  assert.equal(R.getStatus().source, R.SOURCE_THIRDPARTY);
-  // 无 checker：fail-open，不拦截
   await R.check();
-  assert.equal(R.shouldGateByAge(), false, '无核验结果不门关');
-  // checker 抛错：fail-open
+  assert.equal(R.shouldGateByAge(), false);
   R.configure({ source: R.SOURCE_THIRDPARTY });
   await R.check(() => Promise.reject(new Error('timeout')));
-  assert.equal(R.shouldGateByAge(), false, '核验失败不误伤');
-});
-
-test('契约2：thirdparty 明确判定 minor 才门关，adult 结论必须由服务端注入', async () => {
-  resetAll();
-  R.configure({ source: R.SOURCE_THIRDPARTY });
-  await R.check(() => Promise.resolve({ ageGroup: R.AGE_ADULT, verified: true }));
-  assert.equal(R.shouldGateByAge(), false, '成年不门关');
-
-  R.configure({ source: R.SOURCE_THIRDPARTY });
-  await R.check(() => Promise.resolve({ ageGroup: R.AGE_MINOR, verified: true }));
-  assert.equal(R.shouldGateByAge(), true, '未成年门关');
-  R.applyToCompliance();
-  assert.equal(Compliance.getStatus().identity, 'minor', '未成年结论注入合规层');
-  assert.equal(Compliance.getStatus().controlled, true, '进入受管控态');
-});
-
-test('契约2b：setVerification 拒绝非枚举年龄档，绝不产生 verified=adult', () => {
-  resetAll();
-  R.configure({ source: R.SOURCE_THIRDPARTY });
-  const s = R.setVerification({ ageGroup: 'adult-fake', verified: true, name: '张三', idCard: 'xxx' });
-  assert.equal(s.ageGroup, R.AGE_UNKNOWN, '非法年龄档归为 unknown');
-  assert.equal(s.verified, false, '不产生核验通过');
   assert.equal(R.shouldGateByAge(), false);
 });
 
-test('契约3：云函数 realname 拒绝个人敏感字段，status 诚实托管', () => {
-  const src = readFileSync(new URL('../cloudfunctions/realname/index.js', import.meta.url), 'utf8');
-  // 敏感字段黑名单存在且覆盖姓名/证件号
-  for (const f of ['name', 'idCard', 'credId']) {
-    assert(src.includes(`'${f}'`), `云函数黑名单含 ${f}`);
-  }
-  assert(src.includes('personal identity fields are not accepted'), '拒绝回包文案存在');
-  assert(src.includes("source: 'platform'"), 'status 返回平台托管态');
-  assert(src.includes('platformManaged: true'), 'platformManaged=true');
-  assert(src.includes("ageGroup: 'unknown'"), '不返回任何年龄结论');
-  // report 默认拒绝（未接资质通道不得注入）
-  assert(src.includes('thirdparty report channel not enabled'), 'report 默认拒绝');
-  // 云函数不得出现身份证正则/校验逻辑
-  assert.equal(/\d{17}[\dXx]/.test(src), false, '不含身份证号匹配');
+test('契约A2：thirdparty 明确 minor 才门关；adult 结论仅服务端注入', async () => {
+  resetAll();
+  R.configure({ source: R.SOURCE_THIRDPARTY });
+  await R.check(() => Promise.resolve({ ageGroup: R.AGE_ADULT, verified: true }));
+  assert.equal(R.shouldGateByAge(), false);
+  R.configure({ source: R.SOURCE_THIRDPARTY });
+  await R.check(() => Promise.resolve({ ageGroup: R.AGE_MINOR, verified: true }));
+  assert.equal(R.shouldGateByAge(), true);
+  R.applyToCompliance();
+  assert.equal(Compliance.getStatus().identity, 'minor');
+  assert.equal(Compliance.getStatus().controlled, true);
 });
 
-test('契约4：配置 game.json 默认 source=platform 且不收集身份证', () => {
+test('契约A2b：setVerification 拒绝非枚举年龄档，绝不产生 verified=adult', () => {
+  resetAll();
+  R.configure({ source: R.SOURCE_THIRDPARTY });
+  const s = R.setVerification({ ageGroup: 'adult-fake', verified: true, name: '张三', idCard: 'xxx' });
+  assert.equal(s.ageGroup, R.AGE_UNKNOWN);
+  assert.equal(s.verified, false);
+  assert.equal(R.shouldGateByAge(), false);
+});
+
+// ============ B. 服务端 core 校验 ============
+
+test('契约B1：身份证校验位算法（GB 11643）', () => {
+  const ok = Core.validateIdCard(VALID_ID);
+  assert.equal(ok.ok, true);
+  assert.equal(ok.age > 0, true);
+  const bad = Core.validateIdCard('110105194912310021');
+  assert.equal(bad.ok, false);
+  assert.match(bad.error, /校验位/);
+  const short = Core.validateIdCard('12345');
+  assert.equal(short.ok, false);
+});
+
+test('契约B2：姓名格式校验（2–20 字符，中文/英文/中间点）', () => {
+  assert.equal(Core.validateRealName('张三').ok, true);
+  assert.equal(Core.validateRealName('张三丰').ok, true);
+  assert.equal(Core.validateRealName('买买提·艾力').ok, true);
+  assert.equal(Core.validateRealName('A').ok, false, '过短');
+  assert.equal(Core.validateRealName('张3').ok, false, '含数字');
+  assert.equal(Core.validateRealName('').ok, false);
+});
+
+test('契约B3：知情同意必需，且派生 ageGroup 只看年龄', () => {
+  const noConsent = Core.buildSubmission({ realName: '张三', idCard: VALID_ID, consent: false });
+  assert.equal(noConsent.ok, false);
+  assert.match(noConsent.error, /同意/);
+  const ok = Core.buildSubmission({ realName: '张三', idCard: VALID_ID, consent: true });
+  assert.equal(ok.ok, true);
+  assert.equal(ok.data.ageGroup, 'adult');
+  assert.equal(Core.ageGroupOf(17), 'minor');
+  assert.equal(Core.ageGroupOf(18), 'adult');
+});
+
+test('契约B4：证件号脱敏保留前6后4，不泄漏完整号', () => {
+  const masked = Core.maskIdCard(VALID_ID);
+  assert.equal(masked, '110105********002X');
+  assert.equal(masked.includes(VALID_ID.slice(6, 14)), false, '中间 8 位不可见');
+});
+
+// ============ C. 前端草稿不落盘 ============
+
+test('契约C1：RealnameDraft 明文只在内存，setField/getDraft 正常', () => {
+  resetAll();
+  Draft.setField('realName', '张三');
+  Draft.setField('idCard', VALID_ID);
+  Draft.setField('consent', true);
+  const d = Draft.getDraft();
+  assert.equal(d.realName, '张三');
+  assert.equal(d.idCard, VALID_ID);
+  assert.equal(d.consent, true);
+  const payload = Draft.buildPayload('1.7');
+  assert.equal(payload.action, 'submit');
+  assert.equal(payload.realName, '张三');
+  assert.equal(payload.idCard, VALID_ID);
+  assert.equal(payload.consent, true);
+});
+
+test('契约C2：clear() 清空明文；applyServerStatus 只收状态字段不回显明文', () => {
+  resetAll();
+  Draft.setField('realName', '张三');
+  Draft.setField('idCard', VALID_ID);
+  Draft.clear();
+  const d = Draft.getDraft();
+  assert.equal(d.realName, '');
+  assert.equal(d.idCard, '');
+
+  const s = Draft.applyServerStatus({
+    status: 'submitted', submitted: true, ageGroup: 'minor', submittedAt: 123,
+    realName: '张三', idCard: VALID_ID, // 伪造回显字段必须被忽略
+  });
+  assert.equal(s.submitted, true);
+  assert.equal(s.ageGroup, 'minor');
+  // 状态快照里没有任何明文字段
+  assert.equal('realName' in s, false);
+  assert.equal('idCard' in s, false);
+});
+
+test('契约C3：RealnameDraft 代码不含任何本地持久化调用（明文不落盘）', () => {
+  const src = readFileSync(new URL('../src/system/RealnameDraft.js', import.meta.url), 'utf8');
+  // 去掉文档注释后再检测，避免注释里描述「禁止 setStorageSync」被误判
+  const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  assert.equal(/setStorageSync|localStorage\s*\.\s*setItem|wx\.setStorage/.test(code), false,
+    '草稿模块禁止写任何本地存储');
+});
+
+// ============ D. 云函数静态契约 ============
+
+test('契约D1：云函数明文只写隔离集合，审计与平台写入字段白名单', () => {
+  const src = readFileSync(new URL('../cloudfunctions/realname/index.js', import.meta.url), 'utf8');
+  assert(src.includes("'realname_submissions'"), '明文隔离集合存在');
+  assert(src.includes("'realname_audits'"), '审计集合存在');
+  assert(src.includes('maskIdCard(idCard)'), '审计写脱敏');
+  assert(src.includes('{ real_name: realName, id_card: idCard }'), '平台仅写两列');
+  assert.equal(/extra\s*:/.test(src), false, '不得写平台 extra（防敏感字段扩散）');
+  assert(src.includes('consent'), '校验知情同意');
+  assert(src.includes("source: 'self_submitted'"), 'status 标记为自提交，非官方核验');
+  // status 分支不含任何回显明文
+  assert(src.includes('status: submission ? STATUS_SUBMITTED : STATUS_NONE'), 'status 只回状态');
+});
+
+test('契约D2：config/game.json 默认 realname.source=platform（门关仍平台托管）', () => {
   const cfg = JSON.parse(readFileSync(new URL('../config/game.json', import.meta.url), 'utf8'));
-  assert.equal(cfg.realname.source, 'platform', '默认平台托管');
-  assert.equal(cfg.realname.checkOnStart, true, '启动门关开启（幂等状态记录）');
-  const src = readFileSync(new URL('../src/system/RealnameSystem.js', import.meta.url), 'utf8');
-  assert(src.includes('不收集'), '文档声明不收集身份证');
-  assert.equal(/getUserInfo|idCard|credId|realName/.test(src.replace(/不收集[^\n]*/g, '')), false,
-    '接入层代码不含身份采集字段');
+  assert.equal(cfg.realname.source, 'platform');
+  assert.equal(cfg.realname.checkOnStart, true);
 });

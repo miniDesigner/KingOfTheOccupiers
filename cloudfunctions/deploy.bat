@@ -30,7 +30,7 @@ echo     shared sync done
 if /i "%~1"=="gm" goto :deploy_gm
 
 echo [2/2] game env deploy hint:
-echo   E:\微信web开发者工具\cli.bat cloud functions deploy --env cloud1-d2gaze6uy943b06ab --names login getProfile putProfile settle initCollections syncPlatformProfile --remote-npm-install --project "%ROOT%" --port 44044
+echo   E:\微信web开发者工具\cli.bat cloud functions deploy --env cloud1-d2gaze6uy943b06ab --names login getProfile putProfile settle initCollections syncPlatformProfile realname --remote-npm-install --project "%ROOT%" --port 44044
 echo   See docs/project/游戏云环境部署清单-2026-12-02.md
 echo done
 endlocal

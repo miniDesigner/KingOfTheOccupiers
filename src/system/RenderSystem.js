@@ -24,7 +24,7 @@ import { drawArtLayer, BATTLE_TONE_BY_LAYOUT, BG_BY_SCREEN, TERRITORY_EDGE,
   pick_unitDetail, pick_buildingDetail,
   pick_tutorialDots, pick_btnHover,
   iconKey, ICON_NAMES } from './ArtLayer.js';
-import { rowItemWidth, rowStartX, adaptiveFontSize, techNodeWidth, techTabWidth, TECH_NODE_H, TECH_NODE_PAD, ladderBarWidth, resourceBarLayout, LAYOUT_DESIGN_MAX, LAYOUT_MIN, DEPLOY_UNIT_SLOT_H, lobbyDeployCardH, lobbyFuncBtnRect, lobbyPlayerCardRect, lobbySeasonCombo, lobbyDeployCardY, lobbyDeployLabelY, settingsSplitRect, ANNOUNCE_UI, announcePanelLayout, announceCloseLayout, MAIL_UI, mailPanelLayout, mailClipLayout, mailRowLayout, mailClaimLayout, mailClaimAllLayout, mailDeleteReadLayout, mailScrollBarLayout, mailMaxScroll } from './Layout.js';
+import { rowItemWidth, rowStartX, adaptiveFontSize, techNodeWidth, techTabWidth, TECH_NODE_H, TECH_NODE_PAD, ladderBarWidth, resourceBarLayout, LAYOUT_DESIGN_MAX, LAYOUT_MIN, DEPLOY_UNIT_SLOT_H, lobbyDeployCardH, lobbyFuncBtnRect, lobbyPlayerCardRect, lobbySeasonCombo, lobbyDeployCardY, lobbyDeployLabelY, settingsSplitRect, ANNOUNCE_UI, announcePanelLayout, announceCloseLayout, MAIL_UI, mailPanelLayout, mailClipLayout, mailRowLayout, mailClaimLayout, mailClaimAllLayout, mailDeleteReadLayout, mailScrollBarLayout, mailMaxScroll, REALNAME_UI, realnamePanelLayout, realnameCloseLayout, realnameFieldLayout, realnameHintLayout, realnameConsentLayout, realnameSubmitLayout } from './Layout.js';
 // 安全区常量的单一真相源在 SafeArea.js，这里 re-export 保持既有引用兼容
 export { SAFE_AREA_MAX } from './SafeArea.js';
 
@@ -1837,6 +1837,10 @@ export class RenderSystem {
     }
     if (gameState.mailOpen) {
       this._drawMailOverlay(gameState);
+    }
+    // 实名认证表单子窗口：画在设置/邮箱之上、合规提示层之下
+    if (gameState.realnameOpen) {
+      this._drawRealnameOverlay(gameState);
     }
     // 合规提示层：适龄提示 / 未成年人拦截，画在设置窗口之上、安全区包裹之内
     if (gameState.compliance && (gameState.compliance.needsNotice || gameState.compliance.blocked)) {
@@ -7360,6 +7364,102 @@ export class RenderSystem {
   }
 
   /**
+   * 绘制实名认证表单子窗口（点击由 Game._handleRealnameTap 处理）
+   * 布局几何来自 Layout.js 的 REALNAME_UI（与 Game 静态函数同源）。
+   * 合规：证件号在界面上始终掩码显示；明文只在内存草稿，绝不画到画布。
+   */
+  _drawRealnameOverlay(gameState) {
+    const { ctx } = this;
+    const w = this.screenWidth;
+    const h = this.screenHeight;
+    const L = REALNAME_UI;
+    const p = realnamePanelLayout(w, h);
+    const draft = gameState.realnameDraft || {};
+    const status = gameState.realnameStatus || {};
+    const submitting = !!gameState.realnameSubmitting;
+
+    this._modalDimActive = true;
+    ctx.fillStyle = 'rgba(0,0,0,0.68)';
+    ctx.fillRect(0, 0, w, h);
+    const cb = realnameCloseLayout(w, h);
+    this._modalShell(p, cb, '实名认证', { iconPrefix: ART_PREFIXES.setting, iconName: 'notify' });
+
+    ctx.textBaseline = 'middle';
+
+    // 已提交：展示状态（不回显明文）
+    if (status.submitted) {
+      const msg = status.ageGroup === 'minor'
+        ? '已完成提交 · 未成年（将按防沉迷规则管控）'
+        : (status.ageGroup === 'adult' ? '已完成提交 · 成年' : '已完成提交');
+      ctx.fillStyle = NIGHT.hint;
+      ctx.font = '12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(msg, w / 2, p.y + 92);
+      ctx.fillText('实名信息已加密保存于服务端', w / 2, p.y + 116);
+      ctx.fillText('姓名与证件号不在本机留存', w / 2, p.y + 136);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      return;
+    }
+
+    // 输入框（姓名明文/证件号掩码）
+    const labels = ['真实姓名', '身份证号'];
+    for (let i = 0; i < 2; i++) {
+      const r = realnameFieldLayout(i, w, h);
+      this._cardBg(r, { r: 10, tintGradient: NIGHT.cardSoft, tint: NIGHT.solid, border: NIGHT.border });
+      ctx.fillStyle = NIGHT.hint;
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(labels[i], r.x + 10, r.y + 12);
+      const raw = i === 0 ? (draft.realName || '') : (draft.idCard || '');
+      const shown = i === 0 ? raw : (raw.length > 8 ? raw.slice(0, 6) + '********' + raw.slice(-4) : raw);
+      const placeholder = i === 0 ? '请输入与证件一致的姓名' : '请输入 18 位身份证号';
+      ctx.fillStyle = raw ? NIGHT.title : NIGHT.hint;
+      ctx.font = '14px sans-serif';
+      ctx.fillText(raw ? shown : placeholder, r.x + 10, r.y + r.h - 12);
+    }
+
+    // 知情同意说明 + 勾选（说明区与勾选行分离，避免文字重叠）
+    const hintR = realnameHintLayout(w, h);
+    ctx.fillStyle = NIGHT.hint;
+    ctx.font = '10px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('仅用于实名核验与适龄管理，加密存储、脱敏展示', hintR.x + 2, hintR.y + 8);
+    ctx.fillText('姓名与证件号经云函数提交，不在本机存档', hintR.x + 2, hintR.y + 24);
+    const cr = realnameConsentLayout(w, h);
+    const checked = !!draft.consent;
+    const box = { x: cr.x, y: cr.y + cr.h / 2 - 8, w: 16, h: 16 };
+    this._cardBg(box, { r: 4, tintGradient: NIGHT.cardSoft, tint: NIGHT.solid, border: NIGHT.border });
+    if (checked) {
+      ctx.strokeStyle = UI_THEME.gold;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(box.x + 4, box.y + 8);
+      ctx.lineTo(box.x + 7, box.y + 11);
+      ctx.lineTo(box.x + 12, box.y + 4);
+      ctx.stroke();
+    }
+    ctx.fillStyle = NIGHT.body;
+    ctx.font = '11px sans-serif';
+    ctx.fillText('我已阅读并同意实名信息收集告知', box.x + 24, box.y + 8);
+
+    // 提交按钮
+    const sr = realnameSubmitLayout(w, h);
+    this._cardBg(sr, {
+      r: 10,
+      tintGradient: checked ? ['rgba(255,210,63,0.92)', 'rgba(255,140,66,0.9)'] : NIGHT.cardSoft,
+      tint: checked ? '#FFD23F' : NIGHT.solid,
+      border: checked ? 'rgba(255,226,140,0.8)' : NIGHT.borderDim,
+    });
+    ctx.fillStyle = checked ? '#2B4A6F' : NIGHT.hint;
+    ctx.font = 'bold 15px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(submitting ? '提交中…' : '提交实名信息', sr.x + sr.w / 2, sr.y + sr.h / 2);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+  }
+
+  /**
    * 绘制设置窗口 / 公告子窗口（覆盖层，点击由 Game._handleSettingsTap 处理）
    * 布局常量与 Game.SETTINGS_LAYOUT 同源（RenderSystem 不导入 Game，避免循环依赖）
    */
@@ -7395,13 +7495,17 @@ export class RenderSystem {
 
     // 行按钮：0=音效 1=音乐 2=震动 3=公告|邮箱并排 4=实名认证 5=青少年模式
     const st = gameState.compliance || {};
+    const rn = gameState.realnameStatus || {};
     const rows = [
       { label: '音效', on: gameState.audioSfxEnabled !== false, icon: 'music' },
       { label: '背景音乐', on: gameState.audioBgmEnabled !== false, icon: 'notify' },
       { label: '震动', on: gameState.audioHapticEnabled !== false, icon: 'vibrate' },
     ];
+    const realnameLabel = rn.submitted
+      ? (rn.ageGroup === 'minor' ? '实名认证 · 已提交(未成年)' : (rn.ageGroup === 'adult' ? '实名认证 · 已提交' : '实名认证 · 已提交'))
+      : '实名认证';
     const plainRows = {
-      4: st.identity === 'minor' ? '实名认证 · 未成年人' : (st.identity === 'adult' ? '实名认证 · 成人' : '实名认证'),
+      4: realnameLabel,
       5: st.minorMode ? '青少年模式 · 已开启' : '青少年模式 · 已关闭',
     };
     for (let i = 0; i < 6; i++) {
