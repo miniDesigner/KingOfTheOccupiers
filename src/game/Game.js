@@ -3166,7 +3166,8 @@ export class Game {
 
     // 2.0.1 实名核验接入层：按 config/game.json 的 realname 段配置。
     //       platform（默认）=微信平台已托管实名，门关不额外判年龄；thirdparty=预留资质通道。
-    //       仅记录状态，绝不收集身份证；失败/缺失一律 fail-open。
+    //       本模块仅记录状态、绝不收集身份证；可选实名登记是独立链路（RealnameDraft，非核验）；
+    //       失败/缺失一律 fail-open。
     {
       const _rn = ConfigLoader.getSafe('game')?.realname || {};
       RealnameSystem.configure({ source: _rn.source });
