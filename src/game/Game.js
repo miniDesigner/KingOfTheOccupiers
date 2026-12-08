@@ -25,7 +25,7 @@ import { SynergySystem } from '../system/SynergySystem.js';
 import { SkillSystem } from '../system/SkillSystem.js';
 import { InputSystem } from '../system/InputSystem.js';
 import { clampSafeArea } from '../system/SafeArea.js';
-import { RenderSystem, SUBPAGE_TAB_Y, SUBPAGE_TAB_H, subpageTabY, subpageClipBottom, TECH_NODES_Y, complianceButtonLayout, subpageTopTabY, navScreenClipBottom } from '../system/RenderSystem.js';
+import { RenderSystem, SUBPAGE_TAB_Y, SUBPAGE_TAB_H, subpageTabY, subpageClipBottom, TECH_NODES_Y, complianceButtonLayout, navTabY, navTabClipBottom } from '../system/RenderSystem.js';
 import { ArtSystem } from '../system/ArtSystem.js';
 import { FontSystem } from '../system/FontSystem.js';
 import { SCREEN_BG, LOADING_BG, RESULT_BG,
@@ -924,9 +924,9 @@ export class Game {
     return screenH - b.bottomOffset - b.h - 8;
   }
 
-  /** 常驻底栏界面（商店/科技）列表命中底边：与 RenderSystem.navScreenClipBottom 同源，不压常驻底栏 */
+  /** 常驻底栏界面（商店/科技）列表命中底边：与 RenderSystem.navTabClipBottom 同源，不压分页按钮 */
   static subpageViewportBottom(screenH) {
-    return navScreenClipBottom(screenH);
+    return navTabClipBottom(screenH);
   }
 
   // === 设置窗口布局常量（_handleSettingsTap 与 RenderSystem._drawSettingsOverlay 同源使用） ===
@@ -2756,11 +2756,11 @@ export class Game {
     // 底部导航命中（底栏常驻）：替代原返回按钮
     if (this._handleLobbyNavClick(screenX, screenY)) return;
 
-    // 分支切换标签（与 drawTechPanel 同源，已移到顶部）
+    // 分支切换标签（与 drawTechPanel 同源，页签在内容区底部）
     const branches = TechTreeSystem.getBranches();
     const tabW = techTabWidth(this.screenWidth), tabH = SUBPAGE_TAB_H, tabGap = 4;
     const tabStartX = rowStartX(Object.keys(branches).length, tabW, tabGap, this.screenWidth);
-    const tabY = subpageTopTabY();
+    const tabY = navTabY(this.screenHeight);
     const branchKeys = Object.keys(branches);
 
     for (let i = 0; i < branchKeys.length; i++) {

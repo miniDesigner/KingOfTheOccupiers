@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 
 const rsSrc = readFileSync(new URL('../src/system/RenderSystem.js', import.meta.url), 'utf-8');
 const gameSrc = readFileSync(new URL('../src/game/Game.js', import.meta.url), 'utf-8');
+const { navTabY, navTabClipBottom } = await import('../src/system/RenderSystem.js');
 const drawShop = rsSrc.slice(rsSrc.indexOf('  drawShop(gameState)'),
   rsSrc.indexOf('  // ==================== 详情面板共享布局'));
 const drawTech = rsSrc.slice(rsSrc.indexOf('  drawTechPanel(gameState)'),
@@ -12,14 +13,16 @@ const drawTech = rsSrc.slice(rsSrc.indexOf('  drawTechPanel(gameState)'),
 const drawLb = rsSrc.slice(rsSrc.indexOf('  drawLeaderboard(gameState)'),
   rsSrc.indexOf('  // ==================== 抽卡面板'));
 
-test('分页按钮布局单一真相源（商店/科技顶部，排行榜底部）', () => {
+test('分页按钮布局单一真相源（商店/科技底栏上方，排行榜返回按钮上方）', () => {
   assert(rsSrc.includes('const SUBPAGE_TAB_H = 30;'), '三处分页按钮统一高度 30');
-  assert(rsSrc.includes('function subpageTabY(screenH)'), '底部分页 y 由共享函数给出');
-  assert(rsSrc.includes('function subpageClipBottom(screenH)'), '列表裁剪底由共享函数给出');
+  assert(rsSrc.includes('function subpageTabY(screenH)'), '排行榜底部分页 y 由共享函数给出');
+  assert(rsSrc.includes('function navTabY(screenH)'), '商店/科技底栏上方分页 y 由共享函数给出');
+  assert(rsSrc.includes('function subpageClipBottom(screenH)'), '排行榜列表裁剪底由共享函数给出');
+  assert(rsSrc.includes('function navTabClipBottom(screenH)'), '商店/科技列表裁剪底由共享函数给出');
   assert(rsSrc.includes('const SUBPAGE_CONTENT_TOP = 88;'), '内容起始统一 88');
   assert(drawShop.includes('const L = RenderSystem.shopLayout(w, items.length, h);'),
     '商店绘制传真实屏高，页签 y 与命中同源');
-  assert(drawTech.includes('const tabY = subpageTopTabY();'), '科技页签用共享顶部 y（底栏常驻）');
+  assert(drawTech.includes('const tabY = navTabY(h);'), '科技页签用共享底部 y（底栏上方）');
   assert(drawLb.includes('const tabY = subpageTabY(h);'), '排行榜页签仍用共享底部 y');
 });
 
@@ -51,6 +54,22 @@ test('底部分页几何：不压返回按钮，列表裁剪底在页签上方',
     `底部分页与内容顶 88 之间需保留可视区（实际 ${clipBottom - 88}px）`);
 });
 
+test('商店/科技分页回到内容区底部：底栏上方、裁剪底在页签上方', () => {
+  const h = 888; // 430×932 去掉顶部刘海 44（底部距离归零）
+  const navTop = h - 72;                    // 底栏顶
+  const tabTop = h - 72 - 8 - 30;           // h-110
+  const tabBottom = tabTop + 30;            // h-80
+  const clipBottom = tabTop - 8;            // h-118
+  assert(tabBottom < navTop,
+    `分页底 ${tabBottom} 必须高于常驻底栏顶 ${navTop}`);
+  assert(navTop - tabBottom === 8, '分页底与底栏顶留 8px 间距');
+  assert(clipBottom < tabTop && clipBottom > 88,
+    `列表裁剪底 ${clipBottom} 在页签上方且留有可视区`);
+  // 实际共享函数取值与手算一致
+  assert(Math.abs(navTabY(h) - tabTop) < 0.001, 'navTabY 与几何一致');
+  assert(Math.abs(navTabClipBottom(h) - clipBottom) < 0.001, 'navTabClipBottom 与几何一致');
+});
+
 test('排行榜排名胶囊避开底部分页按钮', () => {
   assert(drawLb.includes('const tipY = h - BACK_BTN.bottom - 34;'),
     '排名胶囊改为与返回按钮同一行（不再压页签下缘）');
@@ -65,14 +84,16 @@ test('排行榜排名胶囊避开底部分页按钮', () => {
   assert(tabTop - 12 < tabTop, '底部说明位于分页按钮上方');
 });
 
-test('点击命中与绘制同源：商店/科技顶部 y，排行榜底部 y', () => {
+test('点击命中与绘制同源：商店/科技底栏上方 y，排行榜底部 y', () => {
   assert(gameSrc.includes('const L = RenderSystem.shopLayout(this.screenWidth, cats.length, this.screenHeight);'),
     '商店命中传真实屏高');
-  assert(gameSrc.includes('const tabY = subpageTopTabY();'), '科技命中用共享顶部 y');
+  assert(gameSrc.includes('const tabY = navTabY(this.screenHeight);'), '科技命中用共享底部 y');
   assert((gameSrc.match(/const tabY = subpageTabY\(this\.screenHeight\);/g) || []).length === 1,
     '排行榜命中用一次共享底部 y');
   assert(gameSrc.includes('static subpageViewportBottom(screenH)'),
     'Game 有底部分页列表命中底边');
+  assert(gameSrc.includes('return navTabClipBottom(screenH);'),
+    '商店/科技列表命中底边用 navTabClipBottom（不压分页）');
   assert((gameSrc.match(/Game\.subpageViewportBottom\(this\.screenHeight\)/g) || []).length === 2,
     '商店/科技列表命中均避让分页按钮');
 });

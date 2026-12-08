@@ -49,16 +49,17 @@ function subpageTabY(screenH) {
 function subpageClipBottom(screenH) {
   return subpageTabY(screenH) - 8;
 }
-// 2026-12-08 底栏常驻改造：商店/科技页签移到顶部资源栏下方，避免与常驻底栏重叠。
-const NAV_TAB_TOP = 56;               // 顶部分页页签 y（资源栏 50 + 6）
-const NAV_BAR_TOP_OFFSET = 72;        // 常驻底栏顶 = screenH - 72（与 Game.lobbyNavY / _drawLobbyNav 同源）
-/** 顶部页签 y（商店/科技常驻底栏界面用；排行榜仍走 subpageTabY 底部） */
-function subpageTopTabY() {
-  return NAV_TAB_TOP;
+// 2026-12-08 底栏常驻改造：商店/科技页签回到内容区底部（常驻底栏上方）。
+// 底栏顶 = screenH - NAV_BAR_TOP_OFFSET（与 Game.lobbyNavY / _drawLobbyNav 同源）。
+// 页签底边距底栏顶留 SUBPAGE_TAB_BACK_GAP(8)，页签高 SUBPAGE_TAB_H(30)。
+const NAV_BAR_TOP_OFFSET = 72;        // 常驻底栏顶 = screenH - 72
+/** 常驻底栏界面的底部分页顶边 y（渲染与 Game 命中共用；排行榜仍走 subpageTabY） */
+function navTabY(screenH) {
+  return screenH - NAV_BAR_TOP_OFFSET - SUBPAGE_TAB_BACK_GAP - SUBPAGE_TAB_H;
 }
-/** 常驻底栏界面的列表裁剪底边：底栏顶部再留 8px，列表不压底栏 */
-function navScreenClipBottom(screenH) {
-  return screenH - NAV_BAR_TOP_OFFSET - 8;
+/** 常驻底栏界面的列表裁剪底边：分页按钮顶边再留 8px，列表不压页签 */
+function navTabClipBottom(screenH) {
+  return navTabY(screenH) - 8;
 }
 // 排行榜行高：24 → 32。原 24px 下 12px 文字上下仅约 5px，视觉顶格；
 // 32px 让文字上下留白约 9px，20 行铺完仍高于玩家排名胶囊。
@@ -71,7 +72,7 @@ const LEADERBOARD_LIST_Y = SUBPAGE_CONTENT_TOP + LEADERBOARD_ROW_H / 2 - 1; // 1
 const QUEST_ITEM_H = 70;
 export { SUBPAGE_TAB_Y, SUBPAGE_TAB_H, subpageTabY, subpageClipBottom, SUBPAGE_CONTENT_TOP,
   TECH_NODES_Y, LEADERBOARD_LIST_Y, LEADERBOARD_ROW_H,
-  NAV_TAB_TOP, NAV_BAR_TOP_OFFSET, subpageTopTabY, navScreenClipBottom, QUEST_ITEM_H };
+  NAV_BAR_TOP_OFFSET, navTabY, navTabClipBottom, QUEST_ITEM_H };
 
 // === 合规提示层布局（_drawComplianceOverlay 与 Game._handleComplianceTap 共用） ===
 // 单一真相源：渲染与命中不能各写一套坐标，否则安全区/不同屏宽下会错位。
@@ -5272,8 +5273,8 @@ export class RenderSystem {
     const branchKeys = Object.keys(techConfig.branches);
     const tabW = techTabWidth(w), tabH = SUBPAGE_TAB_H, tabGap = 4;
     const tabStartX = rowStartX(branchKeys.length, tabW, tabGap, w);
-    // 2026-12-08：底栏常驻，分支页签移到顶部资源栏下方（排行榜仍走底部）
-    const tabY = subpageTopTabY();
+    // 2026-12-08：页签回到内容区底部（常驻底栏上方），与排行榜同类底部布局
+    const tabY = navTabY(h);
     const selectedBranch = gameState.selectedTechBranch || 'military';
 
     for (let i = 0; i < branchKeys.length; i++) {
@@ -5305,11 +5306,11 @@ export class RenderSystem {
     const nodeW = techNodeWidth(w), nodeH = TECH_NODE_H, nodeGap = 10;
     const pad = TECH_NODE_PAD;
     const nodeStartX = rowStartX(2, nodeW, nodeGap, w);
-    // 2026-11-25：页签已下移到底部，节点网格从内容顶 88 起
+    // 节点网格从内容顶 88 起（页签在底部，不占顶部空间）
     const nodesStartY = TECH_NODES_Y - (gameState.metaScrollY || 0);
 
-    // 裁剪：节点从内容顶 88 开始，底部停在常驻底栏之上（页签已移到顶部）
-    this._beginScrollClip(ctx, w, h, SUBPAGE_CONTENT_TOP, navScreenClipBottom(h));
+    // 裁剪：节点从内容顶 88 开始，底部停在分页按钮上方
+    this._beginScrollClip(ctx, w, h, SUBPAGE_CONTENT_TOP, navTabClipBottom(h));
 
     // 节点连线（A 类 P2-2）：前置节点 → 当前节点的 2px 折线，画在节点下层。
     // 纯视觉、不参与命中；解锁态用分支色，未解锁用弱灰蓝，均为半透明避免盖过云白卡。
@@ -5638,8 +5639,8 @@ export class RenderSystem {
     // 边界缝隙收口：统一走 L_SCALE 的 SIDE=16 内容区，页签/卡片左右对称铺满。
     const SIDE = 16;
     const tabStartX = SIDE;
-    // 2026-12-08：底栏常驻，页签移到顶部资源栏下方（56），列表顶下移到页签下方。
-    const tabY = subpageTopTabY();
+    // 2026-12-08：页签回到内容区底部（常驻底栏上方），列表顶回到内容顶 88。
+    const tabY = navTabY(screenHeight);
     const avail = screenWidth - SIDE * 2;
     const tabW = Math.max(38, Math.floor((avail - (n - 1) * tabGap) / n));
 
@@ -5647,7 +5648,7 @@ export class RenderSystem {
     const itemW = avail;
     const itemH = 70;
     const gap = 8;
-    const listStartY = SUBPAGE_CONTENT_TOP + tabH + 8; // 88+30+8=126，顶部页签下方
+    const listStartY = SUBPAGE_CONTENT_TOP; // 88，页签在底部不占顶部空间
 
     const btnW = 60;
     const btnH = 30;
@@ -5685,7 +5686,7 @@ export class RenderSystem {
         contentBottom = Math.max(contentBottom, emptyY + emptyH);
       }
     }
-    return Math.max(0, contentBottom - navScreenClipBottom(screenHeight));
+    return Math.max(0, contentBottom - navTabClipBottom(screenHeight));
   }
 
   drawShop(gameState) {
@@ -5730,8 +5731,8 @@ export class RenderSystem {
     const { cardX, itemW, itemH, gap, btnW, btnH } = L;
     const startY = RenderSystem.shopItemTop(0, gameState.metaScrollY || 0, L);
 
-    // 裁剪：商品列表在资源栏下方开始、底部停在常驻底栏之上（页签已移到顶部）
-    this._beginScrollClip(ctx, w, h, SUBPAGE_CONTENT_TOP, navScreenClipBottom(h));
+    // 裁剪：商品列表在资源栏下方开始、底部停在分页按钮上方
+    this._beginScrollClip(ctx, w, h, SUBPAGE_CONTENT_TOP, navTabClipBottom(h));
 
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
