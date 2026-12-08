@@ -5147,6 +5147,7 @@ export class RenderSystem {
     const w = this.screenWidth;
     const h = this.screenHeight;
     const S = w / 1206;
+    const px = (v) => Math.round(v * S);
     const art = (key, x, y, bw, bh, alpha = 1) => this._art(key, x, y, bw, bh, { alpha });
     const outlineText = (text, cx, cy, size, opts = {}) => {
       const o = opts || {};
@@ -5188,10 +5189,19 @@ export class RenderSystem {
       this._drawPressed(rect, gameState.press, () => {
         const cx = x + btnW / 2;
         const selected = i === activeIndex;
-        const iconS = Math.round(btnW * (selected ? 0.78 : 0.62));
-        art(navArt[i], cx - iconS / 2, navY + 2, iconS, iconS, 1);
-        outlineText(navLabels[i], cx, navY + btnH - 9, 48,
-          { scale: S, fill: selected ? '#FFF071' : '#ffffff', stroke: 2 });
+        if (selected) {
+          // 标注图 dk_xz：选中项铺蓝色斜纹底图（原图 333×316，按按钮宽拉伸填满底栏）
+          art('ui/lobby_nav_selected', x, navY - 4, btnW, h - navY + 4, 1);
+        }
+        // 选中态 _xz 不单独注册：沿用常态图标放大绘制（设计稿 210×210，常态 132×132）
+        const iconS = selected ? Math.min(px(210), Math.round(btnW * 0.96))
+          : Math.round(btnW * 0.62);
+        const iconY = selected ? navY - px(18) : navY + 2;
+        art(navArt[i], cx - iconS / 2, iconY, iconS, iconS, 1);
+        // 标注图底栏文字：字色 ffffff / 描边 000000 / 描边 4 / 投影 7 / 字号 48
+        outlineText(navLabels[i], cx, navY + btnH - px(8), 48,
+          { scale: S, fill: '#ffffff', stroke: Math.max(2, px(4)), strokeColor: '#000000',
+            shadowBlur: Math.max(2, px(7)) });
         const badgeCount = i === 3 ? (gameState.lobbyBadges?.deploy || 0)
           : i === 4 ? (gameState.lobbyBadges?.tech || 0) : 0;
         if (badgeCount > 0) {

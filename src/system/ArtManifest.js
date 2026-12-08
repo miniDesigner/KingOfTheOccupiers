@@ -1,6 +1,6 @@
 /**
  * 自动生成，请勿手改。由 tools/gen-art-manifest.mjs 从
- * assets/PLACEHOLDER-MANIFEST.csv 生成，共 345 条。
+ * assets/PLACEHOLDER-MANIFEST.csv 生成，共 346 条。
  *
  * 全量贴图映射：ART_ENTRIES / ART_INDEX / ART_BY_CODE / ART_BINDINGS
  * 界面背景：SCREEN_BG / RESULT_BG / LOADING_BG
@@ -8,7 +8,7 @@
  *
  * 占位图被正式素材「同名覆盖」时本文件无需改动。
  */
-export const ART_COUNT = 345;
+export const ART_COUNT = 346;
 
 export const ART_ENTRIES = [
   {
@@ -5185,6 +5185,21 @@ export const ART_ENTRIES = [
     "quality": "",
     "source": "大厅美术资产",
     "note": "正式素材"
+  },
+  {
+    "key": "ui/lobby_nav_selected",
+    "code": "LO-20",
+    "path": "ui/lobby_nav_selected.png",
+    "label": "大厅-导航选中底图",
+    "cat": "ui",
+    "w": 333,
+    "h": 316,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "大厅美术资产",
+    "note": "正式素材"
   }
 ];
 
@@ -5789,6 +5804,9 @@ export const ART_BY_CODE = {
   ],
   "LO-19": [
     "ui/lobby_arrow"
+  ],
+  "LO-20": [
+    "ui/lobby_nav_selected"
   ]
 };
 
@@ -6459,6 +6477,12 @@ export const ART_BINDINGS = {
     "hook": "widget",
     "keys": [
       "ui/lobby_arrow"
+    ]
+  },
+  "LO-20": {
+    "hook": "widget",
+    "keys": [
+      "ui/lobby_nav_selected"
     ]
   },
   "RG-01": {
