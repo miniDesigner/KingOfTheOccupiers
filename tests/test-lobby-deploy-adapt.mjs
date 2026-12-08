@@ -59,7 +59,9 @@ function assert(cond, msg) {
   else { failed++; console.error('  ❌ ' + msg); }
 }
 
-const { rowItemWidth, rowStartX, LAYOUT_MIN, LAYOUT_DESIGN_MAX, lobbyDeployCardH, DEPLOY_UNIT_SLOT_H } = await import('../src/system/Layout.js');
+const { rowItemWidth, rowStartX, LAYOUT_MIN, LAYOUT_DESIGN_MAX, lobbyDeployCardH, lobbyDeployCardW,
+  lobbyDeployPanelW, lobbyDeployCardY, lobbyDeployLabelY, LOBBY_BATTLE_BOTTOM, DEPLOY_UNIT_SLOT_H } =
+  await import('../src/system/Layout.js');
 const ConfigLoader = (await import('../src/data/ConfigLoader.js')).default;
 const { Game } = await import('../src/game/Game.js');
 const ProfileManager = (await import('../src/meta/ProfileManager.js')).default;
@@ -106,20 +108,27 @@ console.log('=== 测试3: lobby 渲染冒烟（6 满编，320 屏）===');
   assert(!err, `6 满编 lobby 渲染无异常${err ? '(' + err.message + ')' : ''}`);
 }
 
-console.log('=== 测试4: 大厅上阵卡与布阵上阵槽同尺寸（极矮屏例外）===');
+console.log('=== 测试4: 大厅上阵卡按标注图比例（不再与布阵槽同尺寸）===');
 {
   const { RenderSystem } = await import('../src/system/RenderSystem.js');
   for (const screenH of [667, 812, 932]) {
-    assert(lobbyDeployCardH(screenH) === DEPLOY_UNIT_SLOT_H,
-      `屏高 ${screenH}: 大厅卡高 ${lobbyDeployCardH(screenH)} = 布阵槽高 ${DEPLOY_UNIT_SLOT_H}`);
-    assert(lobbyDeployCardH(screenH) === RenderSystem.deployLayout(375, screenH).slot.h,
-      `屏高 ${screenH}: 大厅卡高与布阵槽高同源`);
+    const expected = Math.max(55, Math.round(screenH * 190 / 2622));
+    assert(lobbyDeployCardH(screenH) === expected,
+      `屏高 ${screenH}: 大厅卡高 ${lobbyDeployCardH(screenH)} = 标注图 190/2622 换算 ${expected}`);
+    assert(lobbyDeployCardH(screenH) < DEPLOY_UNIT_SLOT_H,
+      `屏高 ${screenH}: 大厅卡高 ${lobbyDeployCardH(screenH)} < 布阵槽高 ${DEPLOY_UNIT_SLOT_H}`);
   }
-  assert(lobbyDeployCardH(568) === 65, 'iPhone5 极矮屏仍用 65 兜底，不挤掉段位区');
+  assert(lobbyDeployCardH(568) === 55, 'iPhone5 极矮屏用 55 兜底，不挤掉段位区');
   const w = 375;
-  const lobbyW = rowItemWidth(6, 5, w, 8, LAYOUT_MIN.unitSlot, LAYOUT_DESIGN_MAX.unitSlot);
-  assert(Math.abs(lobbyW - RenderSystem.deployLayout(w, 812).slot.w) < 0.01,
-    `大厅槽宽 ${lobbyW.toFixed(1)} 与布阵槽宽一致`);
+  const lobbyW = lobbyDeployCardW(w);
+  assert(lobbyW <= RenderSystem.deployLayout(w, 812).slot.w + 0.01,
+    `大厅卡宽 ${lobbyW} ≤ 布阵槽宽 ${RenderSystem.deployLayout(w, 812).slot.w.toFixed(1)}（标注图 126/1206）`);
+  assert(lobbyDeployPanelW(w) === Math.min(w - 16, Math.round(w * 885 / 1206)),
+    `大厅上阵面板宽按标注图 885/1206 换算 (${lobbyDeployPanelW(w)})`);
+  const cardY = lobbyDeployCardY(932), labelY = lobbyDeployLabelY(932);
+  assert(Math.abs((932 - LOBBY_BATTLE_BOTTOM) - (cardY + lobbyDeployCardH(932) + 40)) < 0.01,
+    '卡片底 → 开战按钮顶留 40px（标注图间隔）');
+  assert(cardY - labelY === 26, '标题中心距卡片顶 26px（标注图间隔）');
 }
 
 console.log(`\n结果: ${passed} 通过, ${failed} 失败`);

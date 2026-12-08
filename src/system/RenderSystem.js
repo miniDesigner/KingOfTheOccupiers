@@ -24,7 +24,8 @@ import { drawArtLayer, BATTLE_TONE_BY_LAYOUT, BG_BY_SCREEN, TERRITORY_EDGE,
   pick_unitDetail, pick_buildingDetail,
   pick_tutorialDots, pick_btnHover,
   iconKey, ICON_NAMES } from './ArtLayer.js';
-import { rowItemWidth, rowStartX, adaptiveFontSize, techNodeWidth, techTabWidth, TECH_NODE_H, TECH_NODE_PAD, ladderBarWidth, resourceBarLayout, LAYOUT_DESIGN_MAX, LAYOUT_MIN, DEPLOY_UNIT_SLOT_H, lobbyDeployCardH, lobbyFuncBtnRect, lobbyPlayerCardRect, lobbySeasonCombo, lobbyDeployCardY, lobbyDeployLabelY, settingsSplitRect, ANNOUNCE_UI, announcePanelLayout, announceCloseLayout, MAIL_UI, mailPanelLayout, mailClipLayout, mailRowLayout, mailClaimLayout, mailClaimAllLayout, mailDeleteReadLayout, mailScrollBarLayout, mailMaxScroll } from './Layout.js';
+import { rowItemWidth, rowStartX, adaptiveFontSize, techNodeWidth, techTabWidth, TECH_NODE_H, TECH_NODE_PAD, ladderBarWidth, resourceBarLayout, LAYOUT_DESIGN_MAX, LAYOUT_MIN, DEPLOY_UNIT_SLOT_H, lobbyDeployCardH, lobbyFuncBtnRect, lobbyPlayerCardRect, lobbySeasonCombo, lobbyDeployCardY, lobbyDeployLabelY, lobbyDeployCardW, lobbyDeployPanelW,
+  LOBBY_BATTLE_BOTTOM, settingsSplitRect, ANNOUNCE_UI, announcePanelLayout, announceCloseLayout, MAIL_UI, mailPanelLayout, mailClipLayout, mailRowLayout, mailClaimLayout, mailClaimAllLayout, mailDeleteReadLayout, mailScrollBarLayout, mailMaxScroll } from './Layout.js';
 // 安全区常量的单一真相源在 SafeArea.js，这里 re-export 保持既有引用兼容
 export { SAFE_AREA_MAX } from './SafeArea.js';
 
@@ -4990,7 +4991,8 @@ export class RenderSystem {
       ? lobbySeasonCombo(w, h, _rowCount) : null;
     if (ladderComboLayout) {
       const { badgeR, badgeY } = ladderComboLayout;
-      const cs = Math.min(badgeR * 3.2, w * 0.92);
+      // 标注图城堡主体宽约 600/1206 设计像素；图框按 2.6×badgeR 缩放，避免压住下方进度条
+      const cs = Math.min(badgeR * 2.6, w * 0.7);
       art('ui/lobby_castle', w / 2 - cs / 2, badgeY - cs / 2, cs, cs, 1);
     }
 
@@ -5022,19 +5024,19 @@ export class RenderSystem {
       ctx.lineWidth = 1.5;
       ctx.stroke();
       // 新素材贴图层（prog_02 槽 + prog_01 填充 + 奖杯），失败时上面的程序化绘制接管
-      art('ui/lobby_progress_track', barX - px(20), barY - px(6), barW + px(40), barH + px(12), 1);
+      art('ui/lobby_progress_track', barX - px(24), barY - px(8), barW + px(48), barH + px(16), 1);
       const ratio = Math.max(0, Math.min(1, ladderProgress.ratio || 0));
       if (ratio > 0) art('ui/lobby_progress_fill', barX, barY, Math.max(px(20), barW * ratio), barH, 1);
-      art('ui/lobby_trophy', barX - px(74), barY - px(16), px(64), px(58), 1);
+      art('ui/lobby_trophy', barX - px(96), barY - px(22), px(90), px(82), 1);
       ctx.save();
       ctx.shadowColor = 'rgba(6,14,30,0.95)';
       outlineText(`${ladderProgress.cur || 0}/${ladderProgress.need || 200}杯`,
         w / 2, barY + barH / 2, 36, { scale: S, fill: '#ffffff', stroke: 2 });
       ctx.restore();
-      // 赛季剩余天数（程序文本，标注图字号 36）
+      // 赛季剩余天数（程序文本，标注图字号 30）
       const seasonText = gameState.seasonDaysLeft
         ? `赛季剩余${gameState.seasonDaysLeft}天` : '';
-      if (seasonText) outlineText(seasonText, w / 2, barY + barH + px(40), 36,
+      if (seasonText) outlineText(seasonText, w / 2, barY + barH + px(20), 30,
         { scale: S, fill: '#FFF071', stroke: 2 });
     }
 
@@ -5042,7 +5044,9 @@ export class RenderSystem {
     const deployY = lobbyDeployLabelY(h);
     const deployCardY = lobbyDeployCardY(h);
     const deployCardH = lobbyDeployCardH(h);
-    const box = { x: 8, y: deployY - 15, w: w - 16, h: deployCardY + deployCardH + 6 - (deployY - 15), r: 12 };
+    const panelW = lobbyDeployPanelW(w);
+    const box = { x: (w - panelW) / 2, y: deployY - 15, w: panelW,
+      h: deployCardY + deployCardH + 6 - (deployY - 15), r: 12 };
     art('ui/lobby_panel', box.x - 2, box.y - 2, box.w + 4, box.h + 6, 0.92);
     outlineText('上阵兵种', w / 2, deployY, 48, { scale: S, fill: '#ffffff', stroke: 1.5,
       strokeColor: '#01305c', shadow: false });
@@ -5051,7 +5055,9 @@ export class RenderSystem {
       const deployables = ConfigLoader.getSafe('deployables');
       const units = profile.deployment.units || [];
       const slotGap = 5;
-      const slotW = rowItemWidth(units.length, slotGap, w, 8, LAYOUT_MIN.unitSlot, LAYOUT_DESIGN_MAX.unitSlot);
+      const slotW = Math.min(
+        rowItemWidth(units.length, slotGap, w, 8, LAYOUT_MIN.unitSlot, LAYOUT_DESIGN_MAX.unitSlot),
+        lobbyDeployCardW(w));
       const slotStartX = rowStartX(units.length, slotW, slotGap, w);
       const y = deployCardY;
       const slotH = deployCardH;
@@ -5106,8 +5112,8 @@ export class RenderSystem {
 
     // === 开战按钮：btn_kz 贴底 + 程序文本（选中态 xz 按放大处理）===
     // 联网入口已合并到「开战」按钮（异步 PvP 匹配 + 超时降级 AI），不再单独渲染联机/加入按钮
-    const BL = { w: rowItemWidth(1, 0, w, 8, LAYOUT_MIN.battle, LAYOUT_DESIGN_MAX.battle), h: 58 };
-    const blY = h - 150;
+    const BL = { w: rowItemWidth(1, 0, w, 8, LAYOUT_MIN.battle, LAYOUT_DESIGN_MAX.battle), h: 42 };
+    const blY = h - LOBBY_BATTLE_BOTTOM;
     const battleRect = { x: (w - BL.w) / 2, y: blY, w: BL.w, h: BL.h };
     this._drawPressed(battleRect, gameState.press, () => {
       const bx = (w - BL.w) / 2;
@@ -5115,7 +5121,7 @@ export class RenderSystem {
       // 外发光：圆角路径与主体同心同曲率（防直角底图回归）
       if (typeof ctx.arcTo === 'function') {
         ctx.fillStyle = 'rgba(255, 140, 66, 0.35)';
-        this._roundRectPath(bx - 3, blY - 3, BL.w + 6, BL.h + 6, 15);
+        this._roundRectPath(bx - 3, blY - 3, BL.w + 6, BL.h + 6, 12);
         ctx.fill();
       } else {
         ctx.fillRect(bx - 3, blY - 3, BL.w + 6, BL.h + 6);

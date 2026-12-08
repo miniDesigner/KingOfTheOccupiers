@@ -141,21 +141,21 @@ export const TECH_NODE_PAD = 10;
 /**
  * 大厅段位进度条高度（城堡下方，居中表现）
  */
-export const LADDER_BAR_H = 20;
+export const LADDER_BAR_H = 16;
 
 /**
- * 大厅段位进度条最大宽度（设计稿原值，宽屏不拉伸）
+ * 大厅段位进度条最大宽度（标注图 482×37 设计像素，430 屏约 172×16）
  */
-export const LADDER_BAR_MAX_W = 300;
+export const LADDER_BAR_MAX_W = 220;
 
 /**
  * 大厅段位进度条最小宽度（文字可读下限）
  */
-export const LADDER_BAR_MIN_W = 200;
+export const LADDER_BAR_MIN_W = 150;
 
 // 段位组合单元垂直间距（城堡 → 进度条 → 赛季文字 → 上阵区）
 const LADDER_PAD_TOP = 6;          // 组合单元顶 → 城堡顶
-const LADDER_GAP_CASTLE_BAR = 12;  // 城堡底 → 进度条顶（原杯数信息栏已移除，间距保留给城堡呼吸）
+const LADDER_GAP_CASTLE_BAR = 36;  // 城堡底 → 进度条顶（标注图：城堡主体下沿留出呼吸位，避免进度条压城堡）
 const LADDER_PAD_BOTTOM = 28;      // 进度条底 → 组合单元底（赛季文字中心在 barY+barH+16，含胶囊内边距）
 
 /** 赛季剩余时间文字中心相对进度条底的偏移（拉开间距，避免文字贴条） */
@@ -199,7 +199,7 @@ export function ladderCombo(rowBottom, battleTop, screenW = 390) {
  * @returns {number} 钳制在 [LADDER_BAR_MIN_W, LADDER_BAR_MAX_W]
  */
 export function ladderBarWidth(screenW) {
-  return Math.max(LADDER_BAR_MIN_W, Math.min(LADDER_BAR_MAX_W, Math.round(screenW * 2 / 3)));
+  return Math.max(LADDER_BAR_MIN_W, Math.min(LADDER_BAR_MAX_W, Math.round(screenW * 482 / 1206)));
 }
 
 // ==================== 大厅 v2 布局（渲染 / 命中 / 引导共用单一真相源）====================
@@ -213,7 +213,8 @@ const FUNC_BTN_GAP = 6;          // 功能按钮纵列：间距
 const PLAYER_CARD_H = 82;        // 左上玩家信息卡高
 /** 上阵兵种槽高（布阵与大厅共用同一真相源，2026-11-24 统一为 100px） */
 export const DEPLOY_UNIT_SLOT_H = 100;
-const DEPLOY_BATTLE_GAP = 12;    // 上阵卡片底 → 开战按钮顶
+const DEPLOY_BATTLE_GAP = 40;    // 标注图：上阵卡片底 → 开战按钮顶（设计稿 130px → 430 屏约 46px）
+export const LOBBY_BATTLE_BOTTOM = 176; // 开战按钮顶距屏底（标注图设计稿 2128/2622 → 430×932 约 756）
 
 /** 右上角功能按钮正方形边长（390 基准 48，窄屏线性缩到 38，避免 4 个按钮挤爆赛季区） */
 export function lobbyFuncBtnW(screenW) {
@@ -243,23 +244,34 @@ export function lobbyPlayerCardRect(screenW) {
   return { x: 0, y: LOBBY_TOP_Y, w: Math.round(383 * screenW / 1206), h: PLAYER_CARD_H };
 }
 
-const DEPLOY_CARD_H_SMALL = 65;  // 极矮屏（<620）兜底：否则 100px 卡会挤掉段位徽章区
+const DEPLOY_CARD_H_SMALL = 55;  // 极矮屏（<620）兜底：保住段位徽章区
 
 /**
- * 大厅上阵预览卡高度：常规屏与布阵上阵槽一致(100)，极矮屏退回 65 保住段位区。
+ * 大厅上阵预览卡高度：标注图设计稿 190/2622（430×932 约 68px），极矮屏退回 55 保住段位区。
+ * 不再与布阵页 100px 槽高共用——标注图大厅卡明显更矮更宽。
  */
 export function lobbyDeployCardH(screenH) {
-  return screenH < 620 ? DEPLOY_CARD_H_SMALL : DEPLOY_UNIT_SLOT_H;
+  return Math.max(DEPLOY_CARD_H_SMALL, Math.round(screenH * 190 / 2622));
+}
+
+/** 上阵兵种卡宽：标注图设计稿 126/1206（430 屏约 45px），受最小可读宽钳制 */
+export function lobbyDeployCardW(screenW) {
+  return Math.max(LAYOUT_MIN.lobbySlot, Math.round(screenW * 126 / 1206));
+}
+
+/** 上阵兵种面板宽：标注图设计稿 885/1206（430 屏约 315px） */
+export function lobbyDeployPanelW(screenW) {
+  return Math.min(screenW - 16, Math.round(screenW * 885 / 1206));
 }
 
 /** 上阵兵种卡片顶 Y（开战按钮上方） */
 export function lobbyDeployCardY(screenH) {
-  return screenH - 150 - DEPLOY_BATTLE_GAP - lobbyDeployCardH(screenH);
+  return screenH - LOBBY_BATTLE_BOTTOM - DEPLOY_BATTLE_GAP - lobbyDeployCardH(screenH);
 }
 
 /** 上阵兵种标签中心 Y */
 export function lobbyDeployLabelY(screenH) {
-  return lobbyDeployCardY(screenH) - 12;
+  return lobbyDeployCardY(screenH) - 26;
 }
 
 /** 赛季区顶部 Y（顶部玩家卡/功能按钮列下方的可用区起点） */
