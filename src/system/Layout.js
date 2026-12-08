@@ -237,9 +237,10 @@ export function lobbyFuncBottom(funcCount = 3, screenW = 390) {
   return LOBBY_TOP_Y + funcCount * s + (funcCount - 1) * FUNC_BTN_GAP;
 }
 
-/** 左上角玩家信息卡 rect：宽度 = 屏宽 1/3（账号+战力合并，内容紧凑换行） */
+/** 左上角玩家信息卡 rect：设计稿 1206 基准换算（与 drawLobby 的 px(383) 绘制同源） */
 export function lobbyPlayerCardRect(screenW) {
-  return { x: 8, y: LOBBY_TOP_Y, w: Math.round(screenW / 3), h: PLAYER_CARD_H };
+  // 2026-12-08：命中宽必须与绘制宽 px(383) 同源；写裸 383 会在 390/400 屏盖住右上角功能按钮列
+  return { x: 0, y: LOBBY_TOP_Y, w: Math.round(383 * screenW / 1206), h: PLAYER_CARD_H };
 }
 
 const DEPLOY_CARD_H_SMALL = 65;  // 极矮屏（<620）兜底：否则 100px 卡会挤掉段位徽章区

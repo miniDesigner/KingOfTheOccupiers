@@ -40,8 +40,8 @@ test('大厅设置按钮仅保留素材版，程序化小按钮已移除，命�
   assert(!rsSrc.includes('_drawLobbySettingButton'), '程序化设置按钮方法已删除');
   assert(rsSrc.includes("art('ui/lobby_setting_base', setRect.x, setRect.y, setRect.w, setRect.h, 1);"),
     '大厅保留 lobby_setting_base 素材底板');
-  assert(rsSrc.includes("art('icons/hud_setting', setRect.x + setRect.w / 2 - px(50)"),
-    '大厅保留 hud_setting 素材齿轮');
+  assert(rsSrc.includes("art('icons/hud_setting', setRect.x + setRect.w / 2 - px(60)"),
+    '大厅保留 hud_setting 素材齿轮（居中偏移 px(60)）');
   assert(gameSrc.includes('screenX >= w - 45 && screenX <= w - 10'), '点击命中区未改动');
 });
 

@@ -235,10 +235,14 @@ console.log('\n=== 4b. 图标用原图尺寸、与底框左对齐+垂直居中�
   if (icons.length === 3 && slots.length === 3) {
     assert(icons[0].w === px(90) && icons[0].h === px(90),
       `图标使用原图尺寸 ${icons[0].w}×${icons[0].h} = px(90)×px(90)`);
+    // 2026-12-08：三个货币图标各有单独 x 偏移（px(15)/px(45)/px(30)），不再统一左对齐
+    const iconOffsets = [15, 45, 30].map(px);
     for (let i = 0; i < 3; i++) {
       const iconCy = icons[i].y + icons[i].h / 2;
       const slotCy = slots[i].y + slots[i].h / 2;
-      assert(Math.abs(icons[i].x - slots[i].x) < 0.51, `第 ${i + 1} 图标左缘与底框左缘对齐`);
+      const expectX = slots[i].x - iconOffsets[i];
+      assert(Math.abs(icons[i].x - expectX) < 0.51,
+        `第 ${i + 1} 图标左缘 = 底框左缘 - 偏移 ${iconOffsets[i]}（实际 ${icons[i].x} / 期望 ${expectX}）`);
       assert(Math.abs(iconCy - slotCy) < 0.51, `第 ${i + 1} 图标与底框垂直居中`);
     }
   }

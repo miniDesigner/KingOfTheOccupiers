@@ -2030,9 +2030,9 @@ export class RenderSystem {
     const art = (key, x, y, bw, bh, alpha = 1) => this._art(key, x, y, bw, bh, { alpha });
 
     const resVals = [
-      { key: 'coin', v: profile.gold ?? 0, icon: 'icons/currency_coin' },
-      { key: 'gem', v: profile.diamond ?? 0, icon: 'icons/currency_gem' },
-      { key: 'stardust', v: profile.stardust ?? 0, icon: 'icons/currency_stardust' },
+      { key: 'coin', v: profile.gold ?? 0, icon: 'icons/currency_coin' , x: px(15)},
+      { key: 'gem', v: profile.diamond ?? 0, icon: 'icons/currency_gem' , x: px(45)},
+      { key: 'stardust', v: profile.stardust ?? 0, icon: 'icons/currency_stardust' , x: px(30)},
     ];
     // 2026-12-08(2)：底框与图标按素材原始尺寸绘制（底框 247×68、图标 90×90，
     // 均为设计稿像素，经 px() 等比换算到逻辑屏），不再拉伸底框 / 缩小图标。
@@ -2045,7 +2045,7 @@ export class RenderSystem {
       const x = rbX0 + i * (rbW + rbGap);
       const cy = rbY + rbH / 2;
       art('ui/lobby_resource', x, rbY, rbW, rbH, 1);
-      art(r.icon, x, cy - icS / 2, icS, icS, 1);
+      art(r.icon, x - r.x, cy - icS / 2, icS, icS, 1);
       ctx.save();
       ctx.font = `bold ${px(40)}px "SourceHanSansSC"`;
       ctx.textAlign = 'right';
@@ -4902,21 +4902,30 @@ export class RenderSystem {
       ctx.save();
       ctx.font = `bold ${fs}px "SourceHanSansSC"`;
       ctx.textAlign = o.align || 'center';
-      ctx.textBaseline = 'middle';
+      ctx.textBaseline = o.vAlign || 'middle';
       ctx.lineJoin = 'round';
-      ctx.lineWidth = o.stroke === undefined ? Math.max(2, px(4)) : o.stroke;
-      ctx.strokeStyle = o.strokeColor || '#000000';
-      if (o.shadow !== false) {
-        ctx.shadowColor = 'rgba(0,0,0,0.55)';
-        ctx.shadowBlur = Math.max(2, px(7));
-        ctx.shadowOffsetY = 1;
+
+      // 投影：仅显式传 shadowBlur 时启用（标注图功能按钮投影 7）；其他文字维持无投影
+      if (o.shadowBlur) {
+        ctx.shadowColor = o.shadowColor || 'rgba(0,0,0,0.55)';
+        ctx.shadowBlur = o.shadowBlur;
+        ctx.shadowOffsetY = o.shadowOffsetY === undefined ? 1 : o.shadowOffsetY;
       }
-      if (typeof ctx.strokeText === 'function') ctx.strokeText(text, cx, cy);
+
+      // stroke 为 0 代表不要描边
+      const strokeWidth = o.stroke === undefined ? Math.max(2, px(4)) : o.stroke;
+    
+      if (strokeWidth > 0) {
+        ctx.lineWidth = strokeWidth;
+        ctx.strokeStyle = o.strokeColor || '#000000';
+        if (typeof ctx.strokeText === 'function') ctx.strokeText(text, cx, cy);
+      }
+    
       ctx.fillStyle = o.fill || '#ffffff';
       if (typeof ctx.fillText === 'function') ctx.fillText(text, cx, cy);
       ctx.restore();
     };
-
+    
     // === 顶部资源栏 ===
     // 2026-12-08：统一由 renderScreen 尾部的 _drawResourceBar 绘制（同款素材布局），
     // 此处原有重复绘制已移除，避免大厅叠画两份。
@@ -4925,27 +4934,29 @@ export class RenderSystem {
     // 2026-12-08：已移除重叠的程序化小按钮；Game 命中区 [w-45,w-10]×[10,40] 仍落在底板内，交互不变。
     const setRect = { x: w - px(192), y: px(26), w: px(192), h: px(139) };
     art('ui/lobby_setting_base', setRect.x, setRect.y, setRect.w, setRect.h, 1);
-    art('icons/hud_setting', setRect.x + setRect.w / 2 - px(50), setRect.y + setRect.h / 2 - px(50), px(100), px(99), 1);
+    art('icons/hud_setting', setRect.x + setRect.w / 2 - px(60), setRect.y + setRect.h / 2 - px(60), px(100), px(99), 1);
 
     // === 左上玩家信息卡：zuo_mc 名称条 + zuo_zl 战力条 ===
     const card = lobbyPlayerCardRect(w);
-    art('ui/lobby_name_bar', card.x - px(8), card.y - px(14), Math.min(card.w + px(110), px(560)), px(72), 0.95);
-    outlineText((gameState.accountInfo?.nickname || '领主') + ' ▾', card.x + px(20), card.y + px(14), 38,
-      { align: 'left', scale: S, fill: '#ffffff', stroke: 2 });
+    art('ui/lobby_name_bar', card.x, card.y, px(383), px(115), 1);
+    art('ui/lobby_arrow', card.x + px(325), card.y + px(10) + Math.max(8, Math.round(36 * S))/2, px(21), px(11), 1);
+    outlineText((gameState.accountInfo?.nickname || '领主'), card.x + px(45), card.y + px(15), 36,
+      { align: 'left', vAlign:'top', scale: S, fill: '#ffffff', stroke: 2 ,strokeColor:'#01305C'});
     if (gameState.accountInfo?.uid) {
-      outlineText('账号尾号 ' + gameState.accountInfo.uid.slice(-6), card.x + px(20), card.y + px(46), 26,
-        { align: 'left', scale: S, fill: '#ffffff', stroke: 1, shadow: false });
+      outlineText('账号尾号 ' + gameState.accountInfo.uid.slice(-6), card.x + px(45), card.y + px(70), 30,
+        { align: 'left', vAlign: 'top', scale: S, fill: '#063D70' , stroke: 0});
     }
-    art('ui/lobby_power_bar', card.x, card.y + px(62), Math.min(card.w + px(120), px(580)), px(72), 0.96);
+    art('ui/lobby_power_bar', card.x, card.y + px(135), px(420), px(117), 1);
+    art('ui/lobby_power_icon', card.x + px(350), card.y + px(155), px(26), px(28), 1);
     if (gameState.powerInfo) {
       const pi = gameState.powerInfo;
-      outlineText('战力' + pi.total, card.x + px(20), card.y + px(86), 38,
-        { align: 'left', scale: S, fill: '#ffffff', stroke: 1.5 });
+      outlineText('战力' + pi.total, card.x + px(45), card.y + px(150), 36,
+        { align: 'left', vAlign: 'top', scale: S, fill: '#ffffff', stroke: 1.5 });
       outlineText(pi.ratio >= 1
           ? `已达本段位参考战力 ${pi.reference}`
           : `本段位参考战力 ${pi.reference}`,
-        card.x + px(20), card.y + px(116), 24,
-        { align: 'left', scale: S, fill: '#ffffff', stroke: 1, shadow: false });
+        card.x + px(45), card.y + px(205), 30,
+        { align: 'left', vAlign: 'top', scale: S, fill: '#7E560A', stroke: 0, shadow: false });
     }
 
     // === 右上功能按钮纵列（分享/任务/成就/排行榜[+通行证]）===
@@ -4960,11 +4971,13 @@ export class RenderSystem {
       const rect = lobbyFuncBtnRect(i, w, _rowCount);
       this._drawPressed(rect, gameState.press, () => {
         const cx = rect.x + rect.w / 2;
-        // 选中态 _xz 不单独注册：统一用常态图按放大尺寸绘制（用户口径 3）
-        const iconS = Math.round(rect.w * (i === 4 ? 0.86 : 1.15));
+        // 选中态 _xz 不单独注册：统一用常态图放大绘制（用户口径 3）
+        // 2026-12-08 标注图：图标 84×84 设计稿像素（经 px 等比换算），文字字号 38 / 描边 4 / 投影 7
+        const iconS = px(84);
         const iconCx = Math.min(w - iconS / 2 - 2, cx);
         art(funcArt[i], iconCx - iconS / 2, rect.y - iconS * 0.30, iconS, iconS, 1);
-        outlineText(funcLbl[i], iconCx, rect.y + rect.h - px(4), 38, { scale: S, fill: '#ffffff', stroke: 2 });
+        outlineText(funcLbl[i], iconCx, rect.y + rect.h - px(4), 38,
+          { scale: S, fill: '#ffffff', stroke: Math.max(2, px(4)), shadowBlur: Math.max(2, px(7)) });
         if (i === 0 && !shareClaimed) {
           ctx.fillStyle = '#ef4444';
           ctx.beginPath(); ctx.arc(rect.x + rect.w - 5, rect.y + 5, 4, 0, Math.PI * 2); ctx.fill();
