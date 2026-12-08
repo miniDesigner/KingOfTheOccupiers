@@ -2034,20 +2034,24 @@ export class RenderSystem {
       { key: 'gem', v: profile.diamond ?? 0, icon: 'icons/currency_gem' },
       { key: 'stardust', v: profile.stardust ?? 0, icon: 'icons/currency_stardust' },
     ];
-    const rbY = px(32), rbH = px(56), rbGap = px(12);
-    const rbW = Math.min(px(230), (w - rbGap * 2 - px(48) - px(150)) / 3);
-    const rbX0 = px(20);
+    // 2026-12-08(2)：底框与图标按素材原始尺寸绘制（底框 247×68、图标 132×132，
+    // 均为设计稿像素，经 px() 等比换算到逻辑屏），不再拉伸底框 / 缩小图标。
+    // 图标中心对齐底框左缘并垂直居中，数字在底框内靠右（与标注图一致）。
+    const rbW = px(247), rbH = px(68), rbGap = px(72), rbY = px(32);
+    const icS = px(132);                 // 图标原始边长（正方形）
+    const rbX0 = px(24) + icS / 2;       // 图标左缘距屏幕 px(24)，故底框左缘右移半个图标
     for (let i = 0; i < 3; i++) {
       const r = resVals[i];
       const x = rbX0 + i * (rbW + rbGap);
+      const cy = rbY + rbH / 2;
       art('ui/lobby_resource', x, rbY, rbW, rbH, 1);
-      art(r.icon, x - px(6), rbY + px(2), rbH + px(8), rbH + px(8), 1);
+      art(r.icon, x - icS / 2, cy - icS / 2, icS, icS, 1);
       ctx.save();
       ctx.font = `bold ${px(40)}px sans-serif`;
-      ctx.textAlign = 'center';
+      ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = ['#FFD23F', '#5BB8E8', '#C485FF'][i];
-      ctx.fillText(String(r.v), x + rbW / 2 + px(12), rbY + rbH / 2 + 1);
+      ctx.fillText(String(r.v), x + rbW - px(30), cy);
       ctx.restore();
     }
   }

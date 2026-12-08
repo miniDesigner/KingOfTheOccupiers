@@ -206,13 +206,49 @@ console.log('\n=== 4. 素材版货币簇：三张底板几何正确、不越界 
   if (slots.length === 3) {
     const S = W / 1206;
     const px = (v) => Math.round(v * S);
-    const gap = px(12);
-    assert(slots[0].x === px(20), `首张底板左缘 ${slots[0].x} = px(20)=${px(20)}`);
-    assert(slots[0].y === px(32) && slots[0].h === px(56),
-      `纵向 ${slots[0].y}~${slots[0].y + slots[0].h} 为素材版 px(32)+px(56)`);
+    const gap = px(72);
+    const icS = Math.round(132 * S);
+    assert(slots[0].x === Math.round(24 * S) + icS / 2,
+      `首张底板左缘 ${slots[0].x} = px(24)+图标半宽`);
+    assert(slots[0].w === px(247) && slots[0].y === px(32) && slots[0].h === px(68),
+      `底板使用原图尺寸 ${slots[0].w}×${slots[0].h} = px(247)×px(68)，纵向 px(32) 起`);
     assert(slots[2].x + slots[2].w <= W, `簇右缘 ${slots[2].x + slots[2].w} ≤ ${W}（不越界）`);
     assert(Math.abs(slots[1].x - slots[0].x - (slots[0].w + gap)) < 1, '三张底板等间距排列');
   }
+}
+
+console.log('\n=== 4b. 图标用原图尺寸、与底框居中对齐、数字右对齐 ===');
+{
+  const fs = await import('fs');
+  const rsSrc = fs.readFileSync(join(ROOT, 'src/system/RenderSystem.js'), 'utf-8');
+  const ctx = makeCtx();
+  const rs = new RenderSystem(ctx, W, H);
+  const slots = [], icons = [];
+  rs._art = (key, x, y, w, h) => {
+    if (key === 'ui/lobby_resource') slots.push({ x, y, w, h });
+    if (key.startsWith('icons/currency_')) icons.push({ key, x, y, w, h });
+    return false;
+  };
+  rs._drawResourceBar({ profile });
+  const S = W / 1206;
+  const px = (v) => Math.round(v * S);
+  assert(icons.length === 3, `三张货币图标被绘制（实际 ${icons.length}）`);
+  if (icons.length === 3 && slots.length === 3) {
+    assert(icons[0].w === px(132) && icons[0].h === px(132),
+      `图标使用原图尺寸 ${icons[0].w}×${icons[0].h} = px(132)×px(132)`);
+    for (let i = 0; i < 3; i++) {
+      const iconCx = icons[i].x + icons[i].w / 2;
+      const iconCy = icons[i].y + icons[i].h / 2;
+      const slotCy = slots[i].y + slots[i].h / 2;
+      assert(Math.abs(iconCx - slots[i].x) < 0.51, `第 ${i + 1} 图标中心 x 对齐底框左缘（居中）`);
+      assert(Math.abs(iconCy - slotCy) < 0.51, `第 ${i + 1} 图标与底框垂直居中`);
+    }
+  }
+  assert(rsSrc.includes("ctx.textAlign = 'right'"), '数字使用右对齐（textAlign=right）');
+  assert(rsSrc.includes('x + rbW - px(30), cy'), '数字锚点在底框右缘内侧、垂直居中');
+  const nums = ctx.calls.filter(c => c.m === 'fillText' && ['12345', '67', '890'].includes(String(c.args[0])));
+  assert(nums.length === 3 && nums.every((n, i) => Math.abs(n.args[1] - (slots[i].x + slots[i].w - px(30))) < 1),
+    '三处数字 x 均落在各自底框右缘内侧');
 }
 
 console.log(`\n结果: ${pass} 通过, ${fail} 失败`);
