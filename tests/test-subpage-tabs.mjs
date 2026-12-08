@@ -12,15 +12,15 @@ const drawTech = rsSrc.slice(rsSrc.indexOf('  drawTechPanel(gameState)'),
 const drawLb = rsSrc.slice(rsSrc.indexOf('  drawLeaderboard(gameState)'),
   rsSrc.indexOf('  // ==================== 抽卡面板'));
 
-test('三处分页按钮共用底部布局单一真相源', () => {
+test('分页按钮布局单一真相源（商店/科技顶部，排行榜底部）', () => {
   assert(rsSrc.includes('const SUBPAGE_TAB_H = 30;'), '三处分页按钮统一高度 30');
   assert(rsSrc.includes('function subpageTabY(screenH)'), '底部分页 y 由共享函数给出');
   assert(rsSrc.includes('function subpageClipBottom(screenH)'), '列表裁剪底由共享函数给出');
   assert(rsSrc.includes('const SUBPAGE_CONTENT_TOP = 88;'), '内容起始统一 88');
   assert(drawShop.includes('const L = RenderSystem.shopLayout(w, items.length, h);'),
     '商店绘制传真实屏高，页签 y 与命中同源');
-  assert(drawTech.includes('const tabY = subpageTabY(h);'), '科技页签用共享底部 y');
-  assert(drawLb.includes('const tabY = subpageTabY(h);'), '排行榜页签用共享底部 y');
+  assert(drawTech.includes('const tabY = subpageTopTabY();'), '科技页签用共享顶部 y（底栏常驻）');
+  assert(drawLb.includes('const tabY = subpageTabY(h);'), '排行榜页签仍用共享底部 y');
 });
 
 test('商店页签改为科技/排行榜同款夜色卡，不再走 _tabs', () => {
@@ -65,11 +65,12 @@ test('排行榜排名胶囊避开底部分页按钮', () => {
   assert(tabTop - 12 < tabTop, '底部说明位于分页按钮上方');
 });
 
-test('点击命中与绘制同源：三处均按底部 y 命中', () => {
+test('点击命中与绘制同源：商店/科技顶部 y，排行榜底部 y', () => {
   assert(gameSrc.includes('const L = RenderSystem.shopLayout(this.screenWidth, cats.length, this.screenHeight);'),
     '商店命中传真实屏高');
-  assert((gameSrc.match(/const tabY = subpageTabY\(this\.screenHeight\);/g) || []).length === 2,
-    '科技与排行榜命中各用一次共享底部 y');
+  assert(gameSrc.includes('const tabY = subpageTopTabY();'), '科技命中用共享顶部 y');
+  assert((gameSrc.match(/const tabY = subpageTabY\(this\.screenHeight\);/g) || []).length === 1,
+    '排行榜命中用一次共享底部 y');
   assert(gameSrc.includes('static subpageViewportBottom(screenH)'),
     'Game 有底部分页列表命中底边');
   assert((gameSrc.match(/Game\.subpageViewportBottom\(this\.screenHeight\)/g) || []).length === 2,

@@ -132,8 +132,8 @@ const nav = Game.LOBBY_LAYOUT.nav;
 const navStates = [
   { idx: 0, name: '商店 shop', expect: 'shop' },
   { idx: 1, name: '招募 gacha', expect: 'gacha' },
-  { idx: 3, name: '科技 tech', expect: 'tech_panel' },
-  { idx: 4, name: '排行榜 leaderboard', expect: 'leaderboard' },
+  { idx: 3, name: '布阵 deploy', expect: 'deploy_select' },
+  { idx: 4, name: '科技 tech', expect: 'tech_panel' },
 ];
 for (const t of navStates) {
   const x = Game.lobbyNavX(t.idx, W);
@@ -154,8 +154,8 @@ const funcBtn = (i) => Game.lobbyFuncBtnRect(i, W);
 const rowStates = [
   { idx: 1, name: '任务 quest', expect: 'quest' },
   { idx: 2, name: '成就 achievement', expect: 'achievement' },
-  // P25 features.battlePass=false 默认：idx=3 通行证已折叠，点击不再切屏
-  //   验证放在「折叠 vs 展开」分支测试（见下方）
+  { idx: 3, name: '排行榜 leaderboard', expect: 'leaderboard' },
+  // 2026-12-08：通行证折叠到 idx=4（battlePass=false 默认），验证见下方分支
 ];
 for (const t of rowStates) {
   const btn = funcBtn(t.idx);
@@ -168,26 +168,26 @@ for (const t of rowStates) {
   check(`返回关闭 ${t.name}`, r === 'consumed' && game.screenState === 'lobby', `r=${r} state=${game.screenState}`);
 }
 
-// P25 折叠态验证：features.battlePass=false 时功能行 idx=3 不切屏
-section('P25 features 折叠态：通行证点击不响应');
+// 折叠态验证：features.battlePass=false 时功能行 idx=4（通行证）不切屏
+section('features 折叠态：通行证 idx=4 点击不响应');
 {
-  const btn = funcBtn(3);
+  const btn = funcBtn(4);
   game.handleLobbyClick(btn.x + btn.w / 2, btn.y + btn.h / 2);
   game.render(0.016);
-  check('折叠态点击 idx=3 停留在 lobby', game.screenState === 'lobby', `state=${game.screenState}`);
+  check('折叠态点击 idx=4 停留在 lobby', game.screenState === 'lobby', `state=${game.screenState}`);
 }
 
-// P25 展开态验证：临时开启 features.battlePass=true，idx=3 应能正常打开 battle_pass
-section('P25 features 展开态：临时开 battlePass=true → idx=3 恢复通行');
+// 展开态验证：battlePass=true 时 idx=4 应能正常打开 battle_pass
+section('features 展开态：battlePass=true → idx=4 恢复通行');
 {
   const ConfigLoader = (await import('../src/data/ConfigLoader.js')).default;
   const _cfg = ConfigLoader.get('game');
   const _origBattlePass = _cfg.features?.battlePass;
   _cfg.features = { ..._cfg.features, battlePass: true };
-  const btn = funcBtn(3);
+  const btn = funcBtn(4);
   game.handleLobbyClick(btn.x + btn.w / 2, btn.y + btn.h / 2);
   game.render(0.016);
-  check('展开态 idx=3 → battle_pass', game.screenState === 'battle_pass' && hasBackLayer(), `state=${game.screenState}`);
+  check('展开态 idx=4 → battle_pass', game.screenState === 'battle_pass' && hasBackLayer(), `state=${game.screenState}`);
   browserBack();
   const r = game.tryBack();
   check('展开态返回关闭 battle_pass', r === 'consumed' && game.screenState === 'lobby', `r=${r} state=${game.screenState}`);
@@ -198,7 +198,7 @@ section('P25 features 展开态：临时开 battlePass=true → idx=3 恢复通�
 // ========== 布阵界面子面板 ==========
 section('布阵界面返回（子面板优先）');
 {
-  const x = Game.lobbyNavX(2, W);
+  const x = Game.lobbyNavX(3, W);
   game.handleLobbyClick(x + nav.w / 2, navY + nav.h / 2);
   game.render(0.016);
   check('打开布阵', game.screenState === 'deploy_select');
@@ -302,12 +302,13 @@ section('手动关闭界面（点返回按钮）占位层同步');
   game.screenState = 'lobby';
   game.render(0.016);
   check('回到大厅后无残留占位层', !hasBackLayer());
-  // 打开商店 → 手动点左下角返回按钮关闭 → 占位层应清除
+  // 打开商店 → 点底栏「大厅」关闭 → 占位层应清除
   const x = Game.lobbyNavX(0, W);
   game.handleLobbyClick(x + nav.w / 2, navY + nav.h / 2);
   game.render(0.016);
   check('打开商店有占位层', hasBackLayer());
-  game.handleScreenClick(56, H - 33); // 点左下角返回按钮
+  const hallX = Game.lobbyNavX(2, W);
+  game.handleScreenClick(hallX + nav.w / 2, navY + nav.h / 2); // 底栏大厅按钮（替代原返回按钮）
   game.render(0.016);
   check('手动关闭商店 → 大厅', game.screenState === 'lobby');
   check('手动关闭后占位层已清（replaceState）', !hasBackLayer());

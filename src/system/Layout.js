@@ -183,7 +183,9 @@ export function ladderCombo(rowBottom, battleTop, screenW = 390) {
     Math.min(targetR, LAYOUT_DESIGN_MAX.ladderBadgeR, Math.floor((avail - fixed) / 2))
   );
   const unitH = LADDER_PAD_TOP + 2 * badgeR + LADDER_GAP_CASTLE_BAR + LADDER_BAR_H + LADDER_PAD_BOTTOM;
-  const unitTop = rowBottom + (avail - unitH) / 2;
+  // 功能行增至 5 项后顶部区块更高；矮屏下不可用 (avail-unitH)/2 让 unitTop 反超到 rowBottom 之上，
+  // 否则徽章会压住顶部功能按钮列。钳制下界为 rowBottom。
+  const unitTop = Math.max(rowBottom, rowBottom + (avail - unitH) / 2);
   const badgeY = unitTop + LADDER_PAD_TOP + badgeR;
   const barY = badgeY + badgeR + LADDER_GAP_CASTLE_BAR;
   const seasonY = barY + LADDER_BAR_H + LADDER_SEASON_TEXT_OFFSET;

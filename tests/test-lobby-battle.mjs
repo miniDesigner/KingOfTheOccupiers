@@ -126,7 +126,7 @@ console.log('=== 测试2: 大厅「开战」按钮 → 异步 PvP 匹配（取�
 console.log('=== 测试3: 底部导航「布阵」→ 布阵界面 ===');
 {
   game.screenState = 'lobby';
-  game.handleLobbyClick(navX(2) + NAV.w / 2, navY + NAV.h / 2);
+  game.handleLobbyClick(navX(3) + NAV.w / 2, navY + NAV.h / 2);
   assert(game.screenState === 'deploy_select', '布阵按钮进入布阵界面');
 }
 
@@ -156,10 +156,11 @@ console.log('=== 测试5: 功能按钮行：分享/任务/成就（通行证已�
   game.handleLobbyClick(funcBtn(2).x + funcBtn(2).w / 2, funcBtn(2).y + funcBtn(2).h / 2);
   assert(game.screenState === 'achievement', '成就按钮(i=2) → 成就面板');
   game.screenState = 'lobby';
-  // P25 features 折叠：battlePass=false 时功能行 count=3，原 i=3 通行证位已折叠，
-  //   rowX(3) 算出来是 count=4 的位置（在 320 屏宽上会越出屏外），点击空白区不切屏
+  // 2026-12-08：排行榜固定 idx=3（battlePass=false 时也常驻），点击 idx=3 打开排行榜；
+  //   通行证折叠到 idx=4，默认不显示。
   game.handleLobbyClick(funcBtn(3).x + funcBtn(3).w / 2, funcBtn(3).y + funcBtn(3).h / 2);
-  assert(game.screenState === 'lobby', '原通行证位(i=3)已折叠，点击越界空白不切屏');
+  assert(game.screenState === 'leaderboard', '排行榜(idx=3)常驻，点击打开排行榜');
+  game.screenState = 'lobby';
 }
 
 console.log('=== 测试6: 功能按钮行：分享（单独验证：留在大厅 + 触发分享） ===');
@@ -190,13 +191,13 @@ console.log('=== 测试7: 底部导航（商店/招募/布阵/科技/排行榜�
   assert(game.screenState === 'gacha', '招募按钮(第2键) → 招募');
   game.screenState = 'lobby';
   game.handleLobbyClick(navX(2) + NAV.w / 2, navY + NAV.h / 2);
-  assert(game.screenState === 'deploy_select', '布阵按钮(第3键) → 布阵');
+  assert(game.screenState === 'lobby', '大厅按钮(第3键) → 大厅');
   game.screenState = 'lobby';
   game.handleLobbyClick(navX(3) + NAV.w / 2, navY + NAV.h / 2);
-  assert(game.screenState === 'tech_panel', '科技按钮(第4键) → 科技');
+  assert(game.screenState === 'deploy_select', '布阵按钮(第4键) → 布阵');
   game.screenState = 'lobby';
   game.handleLobbyClick(navX(4) + NAV.w / 2, navY + NAV.h / 2);
-  assert(game.screenState === 'leaderboard' && game.leaderboardTab === 0, '排行榜按钮(第5键) → 排行榜');
+  assert(game.screenState === 'tech_panel', '科技按钮(第5键) → 科技');
 }
 
 console.log('=== 测试8: 各界面渲染冒烟（大厅/布阵/任务/排行榜）===');
@@ -216,17 +217,17 @@ console.log('=== 测试8: 各界面渲染冒烟（大厅/布阵/任务/排行榜
 
 console.log('=== 测试9: P25 features.battlePass=true 展开路径（验证可配置回退） ===');
 {
-  // 临时切换 features.battlePass=true：功能行 count 应回到 4，第 3 位是通行证
+  // 临时切换 features.battlePass=true：功能行 count 变 5（排行榜固定 + 通行证展开），第 5 位是通行证
   const _origConfig = (await import('../src/data/ConfigLoader.js')).default.get('game');
   _origConfig.features = { ..._origConfig.features, battlePass: true };
   // 重新计算布局（静态方法走 features）
   const _newCount = Game.lobbyRowCount();
-  assert(_newCount === 4, `battlePass=true 时功能按钮数 count=${_newCount}（期望 4）`);
+  assert(_newCount === 5, `battlePass=true 时功能按钮数 count=${_newCount}（期望 5）`);
   // v2 纵向：展开态应多出第 4 个按钮（通行证），且纵向 Y 递增、不压开战按钮
+  const _btn4 = Game.lobbyFuncBtnRect(4, w);
   const _btn3 = Game.lobbyFuncBtnRect(3, w);
-  const _btn2 = Game.lobbyFuncBtnRect(2, w);
-  assert(_btn3.y > _btn2.y && _btn3.y + _btn3.h < blY,
-    `展开态第 4 按钮纵向排列(${_btn2.y}→${_btn3.y})且不压开战(${blY})`);
+  assert(_btn4.y > _btn3.y && _btn4.y + _btn4.h < blY,
+    `展开态通行证(第5按钮)纵向排列(${_btn3.y}→${_btn4.y})且不压开战(${blY})`);
   // 恢复配置
   _origConfig.features = { ..._origConfig.features, battlePass: false };
 }

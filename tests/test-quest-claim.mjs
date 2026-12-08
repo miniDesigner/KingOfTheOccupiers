@@ -172,7 +172,7 @@ console.log('=== 测试8: 任务/成就卡片高度 70，三行文字留白均�
 {
   const src = rf(ROOT + 'src/system/RenderSystem.js', 'utf-8');
   assert(src.includes('const QUEST_ITEM_H = 70;'), '存在 70px 条目高度常量');
-  assert(src.includes('LEADERBOARD_ROW_H, QUEST_ITEM_H };'), '常量已导出供测试复用');
+  assert(src.includes('navScreenClipBottom, QUEST_ITEM_H };'), '常量已导出供测试复用');
   const questSrc = src.slice(src.indexOf('  static questLayout('), src.indexOf('  /**\n   * 成就面板共享布局'));
   const achSrc = src.slice(src.indexOf('  static achievementLayout('), src.indexOf('  /**\n   * 绘制一键领取按钮'));
   assert(questSrc.includes('itemH = QUEST_ITEM_H') && achSrc.includes('itemH = QUEST_ITEM_H'),

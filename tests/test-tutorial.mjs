@@ -71,7 +71,7 @@ const w = game.screenWidth;
 const h = game.screenHeight;
 const NAV = Game.LOBBY_LAYOUT.nav;
 const navY = Game.lobbyNavY(h);
-const deployBtnX = Game.lobbyNavX(2, w); // 「⚔ 布阵」
+const deployBtnX = Game.lobbyNavX(3, w); // 「⚔ 布阵」（大厅已插入 idx=2）
 const blY = Game.lobbyBattleY(h);
 const BL = Game.LOBBY_LAYOUT.battle;
 
@@ -104,12 +104,14 @@ console.log('=== 测试1: step0 大厅 → 点击「布阵」进入布阵界面 
   assert(game.screenState === 'lobby', '点击非目标区域不切屏');
 }
 
-console.log('=== 测试2: step1 布阵界面 → 点返回回大厅 ===');
+console.log('=== 测试2: step1 布阵界面 → 点底栏「大厅」回大厅 ===');
 {
   resetTutorial(1);
   game.screenState = 'deploy_select';
-  // 模拟返回按钮点击（左下角 16, h-51 ~ 96, h-16 中心）
-  game._handleDeployDragEnd(56, h - 33, false);
+  // 底栏常驻：点击「大厅」（idx=2）替代原返回按钮
+  const hallX = Game.lobbyNavX(2, w) + NAV.w / 2;
+  const hallY = navY + NAV.h / 2;
+  game._handleDeployDragEnd(hallX, hallY, false);
   assert(game.screenState === 'lobby', '点返回 → 大厅');
   assert(ProfileManager.get().tutorialStep === 2, 'tutorialStep 1 → 2');
 }

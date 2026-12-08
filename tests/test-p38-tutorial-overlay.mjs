@@ -100,7 +100,7 @@ console.log('=== 测试1: 高亮圈贴合目标（外扩 8，不再是 max(w,h)/
   assert(L0.kind === 'rect', 'step0 高亮类型为 rect');
   assert(Math.abs(L0.holeW - (navW + 16)) < 0.01 && Math.abs(L0.holeH - (navH + 16)) < 0.01,
     `step0 高亮尺寸 = 按钮 + 8×2（${L0.holeW.toFixed(0)}×${L0.holeH.toFixed(0)}，按钮 ${navW.toFixed(0)}×${navH}）`);
-  assert(Math.abs(L0.cx - (Game.lobbyNavX(2, w) + navW / 2)) < 0.01,
+  assert(Math.abs(L0.cx - (Game.lobbyNavX(3, w) + navW / 2)) < 0.01,
     'step0 高亮中心 X = 布阵按钮中心 X');
 
   // 旧实现 radius = max(w,h)/2：开战按钮 220×58 → 半径 110，圈直径 220 遠大于按钮高
@@ -276,7 +276,7 @@ console.log('=== 测试8: 引导未激活时不拦截 ===');
   assert(game._interceptTutorialClick(10, 10) === false, '老玩家(-1) 点击不被拦截');
   // 老玩家点布阵正常进入
   const navW = Game.lobbyNavItemW(w);
-  game.handleScreenClick(Game.lobbyNavX(2, w) + navW / 2, Game.lobbyNavY(h) + 28);
+  game.handleScreenClick(Game.lobbyNavX(3, w) + navW / 2, Game.lobbyNavY(h) + 28);
   assert(game.screenState === 'deploy_select', '老玩家点击布阵正常进入');
 }
 

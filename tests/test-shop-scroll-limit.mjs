@@ -39,7 +39,7 @@ function assert(cond, msg) {
 
 const ConfigLoader = (await import('../src/data/ConfigLoader.js')).default;
 await ConfigLoader.init();
-const { RenderSystem, subpageClipBottom } = await import('../src/system/RenderSystem.js');
+const { RenderSystem, navScreenClipBottom } = await import('../src/system/RenderSystem.js');
 
 const W = 430, H = 854;
 const mkCats = (counts) => counts.map((c, i) => ({ categoryId: `c${i}`, items: Array.from({ length: c }, (_, j) => ({ id: `i${i}_${j}` })) }));
@@ -53,8 +53,8 @@ console.log('=== 测试1: 长列表滚到上界时最后一张卡片贴底 ===')
   const L = RenderSystem.shopLayout(W, cats.length, H);
   const lastY = RenderSystem.shopItemTop(cats[tab].items.length - 1, maxScroll, L);
   const bottom = lastY + L.itemH;
-  assert(Math.abs(bottom - subpageClipBottom(H)) < 0.001,
-    `滚到上界时最后一张卡片贴可视区底（实际 ${bottom} / ${subpageClipBottom(H)}）`);
+  assert(Math.abs(bottom - navScreenClipBottom(H)) < 0.001,
+    `滚到上界时最后一张卡片贴可视区底（实际 ${bottom} / ${navScreenClipBottom(H)}）`);
   assert(RenderSystem.shopMaxScroll(cats, 0, W, H) >= 0,
     '带福利日历的短分类上界非负');
 }
@@ -78,8 +78,8 @@ console.log('=== 测试3: Game 按商店内容计算上界并双处收敛 ===');
   assert(gameSrc.includes('this.screenState === \'deploy_select\' ? this.deployMaxScroll() : metaMaxScroll'),
     'gameState 的 metaScrollY 对商店同样收敛');
   const rsSrc = rf(ROOT + 'src/system/RenderSystem.js', 'utf-8');
-  assert(rsSrc.includes('contentBottom - subpageClipBottom(screenHeight)'),
-    '商店上界与绘制/命中共用 subpageClipBottom 底边');
+  assert(rsSrc.includes('contentBottom - navScreenClipBottom(screenHeight)'),
+    '商店上界与绘制/命中共用 navScreenClipBottom 底边');
 }
 
 console.log(`\n结果: ${passed} 通过, ${failed} 失败`);

@@ -457,7 +457,7 @@ for (const w of SCREEN_WIDTHS) {
 console.log('\n--- Game 静态方法与 rowItemWidth 一致性 ---');
 for (const w of SCREEN_WIDTHS) {
   assertNear(Game.lobbyNavItemW(w), rowItemWidth(5, 6, w, 8, LAYOUT_MIN.lobbyNav, LAYOUT_DESIGN_MAX.lobbyNav), 1e-9, `[Game.lobbyNavItemW w=${w}]`);
-  assertNear(Game.lobbyRowItemW(w), rowItemWidth(4, 8, w, 8, LAYOUT_MIN.lobbyRow, LAYOUT_DESIGN_MAX.lobbyRow), 1e-9, `[Game.lobbyRowItemW w=${w}]`);
+  assertNear(Game.lobbyRowItemW(w), rowItemWidth(Game.lobbyRowCount(), 8, w, 8, LAYOUT_MIN.lobbyRow, LAYOUT_DESIGN_MAX.lobbyRow), 1e-9, `[Game.lobbyRowItemW w=${w}]`);
   assertNear(Game.battleBtnW(w), rowItemWidth(1, 0, w, 16, LAYOUT_MIN.battle, LAYOUT_DESIGN_MAX.battle), 1e-9, `[Game.battleBtnW w=${w}]`);
 }
 

@@ -25,7 +25,7 @@ import { SynergySystem } from '../system/SynergySystem.js';
 import { SkillSystem } from '../system/SkillSystem.js';
 import { InputSystem } from '../system/InputSystem.js';
 import { clampSafeArea } from '../system/SafeArea.js';
-import { RenderSystem, SUBPAGE_TAB_Y, SUBPAGE_TAB_H, subpageTabY, subpageClipBottom, TECH_NODES_Y, complianceButtonLayout } from '../system/RenderSystem.js';
+import { RenderSystem, SUBPAGE_TAB_Y, SUBPAGE_TAB_H, subpageTabY, subpageClipBottom, TECH_NODES_Y, complianceButtonLayout, subpageTopTabY, navScreenClipBottom } from '../system/RenderSystem.js';
 import { ArtSystem } from '../system/ArtSystem.js';
 import { FontSystem } from '../system/FontSystem.js';
 import { SCREEN_BG, LOADING_BG, RESULT_BG,
@@ -804,7 +804,7 @@ export class Game {
       row: { w: LAYOUT_DESIGN_MAX.lobbyRow, h: 40, gap: 8, y: 262, count: 4 },
       // 开战按钮（底部导航上方）：使用当前布阵直接开战
       battle: { w: LAYOUT_DESIGN_MAX.battle, h: 58, yOffset: 150 },
-      // 底部导航：商店 / 招募 / 布阵 / 科技 / 排行榜
+      // 底部导航：商店 / 招募 / 大厅 / 布阵 / 科技（常驻；排行榜已移至右上角功能按钮）
       nav: { w: LAYOUT_DESIGN_MAX.lobbyNav, h: 56, gap: 6, count: 5 },
       // 天梯区：大段位徽章 + 奖杯文字 + 段位进度条（v2 已移到屏幕中偏上）
       // badgeR/barH 仅作设计稿参考值；运行时坐标由 Layout.lobbySeasonCombo 统一计算
@@ -829,10 +829,10 @@ export class Game {
     return rowItemWidth(1, 0, screenW, 16, LAYOUT_MIN.battle, LAYOUT_DESIGN_MAX.battle);
   }
 
-  /** 功能按钮行当前实际 count（依 features.battlePass 决定，4=含通行证/3=折叠） */
+  /** 功能按钮行当前实际 count（排行榜固定在 idx=3，通行证随 features.battlePass；5=含通行证/4=折叠） */
   static lobbyRowCount() {
     const _features = ConfigLoader.getSafe('game')?.features || {};
-    return _features.battlePass !== false ? 4 : 3;
+    return _features.battlePass !== false ? 5 : 4;
   }
 
   /** 功能按钮行第 i 个按钮的 X（跟随 features.battlePass 决定 count，渲染与点击同源） */
@@ -924,9 +924,9 @@ export class Game {
     return screenH - b.bottomOffset - b.h - 8;
   }
 
-  /** 底部分页界面（商店/科技）列表命中底边：与 RenderSystem.subpageClipBottom 同源，不压分页按钮 */
+  /** 常驻底栏界面（商店/科技）列表命中底边：与 RenderSystem.navScreenClipBottom 同源，不压常驻底栏 */
   static subpageViewportBottom(screenH) {
-    return subpageClipBottom(screenH);
+    return navScreenClipBottom(screenH);
   }
 
   // === 设置窗口布局常量（_handleSettingsTap 与 RenderSystem._drawSettingsOverlay 同源使用） ===
@@ -1312,11 +1312,9 @@ export class Game {
     // 点击意味着没有进行中的拖拽，复位拖拽状态（避免虚影残留）
     this._deployDrag.active = false;
 
-    // 返回按钮
-    if (Game.isBackButtonHit(x, y, h)) {
-      this.audioManager.playButtonClick();
-      this.screenState = 'lobby';
-      // 新手引导第2步：从布阵界面返回 → 进入大厅第3步（高亮开战）
+    // 底部导航命中（底栏常驻）：切界面；替代原返回按钮
+    if (this._handleLobbyNavClick(x, y)) {
+      // 新手引导第2步：从布阵界面点「大厅」→ 进入大厅第3步（高亮开战）
       const tProf = ProfileManager.get();
       if (tProf && tProf.tutorialStep === 1) {
         tProf.tutorialStep = 2;
@@ -1941,6 +1939,38 @@ export class Game {
    * 应用一条翻格命令（命令队列 drain 时逐条调用）
    * @param {{type:string, playerId:number, seq:number, payload:{q:number,r:number}}} cmd
    */
+  /**
+   * 底部导航命中（大厅与 4 个常驻子界面共用）
+   * 常驻 5 项：商店 / 招募 / 大厅 / 布阵 / 科技；命中即切换 screenState，不再依赖返回按钮。
+   * @returns {boolean} 是否命中底栏
+   */
+  _handleLobbyNavClick(x, y) {
+    const w = this.screenWidth;
+    const h = this.screenHeight;
+    const nav = Game.LOBBY_LAYOUT.nav;
+    const navY = Game.lobbyNavY(h);
+    const _features = ConfigLoader.getSafe('game')?.features || {};
+    const items = [];
+    if (_features.shop !== false) items.push('shop');
+    items.push('gacha');
+    items.push('lobby');
+    items.push('deploy_select');
+    items.push('tech_panel');
+    const nw = Game.lobbyNavItemW(w);
+    for (let i = 0; i < items.length; i++) {
+      const nx = Game.lobbyNavX(i, w);
+      if (x >= nx && x <= nx + nw && y >= navY && y <= navY + nav.h) {
+        this.audioManager.playButtonClick();
+        this.metaScrollY = 0;
+        if (items[i] === 'shop') this.shopTab = 0;
+        if (items[i] === 'gacha') { this._gachaResults = null; this._gachaRevealIdx = 0; }
+        this.screenState = items[i];
+        return true;
+      }
+    }
+    return false;
+  }
+
   handleLobbyClick(screenX, screenY) {
     const w = this.screenWidth;
     const h = this.screenHeight;
@@ -1955,7 +1985,7 @@ export class Game {
         // 第1步：点击「⚔ 布阵」（底部导航 index 2）
         const nav = Game.LOBBY_LAYOUT.nav;
         const navY = Game.lobbyNavY(h);
-        const btnX = Game.lobbyNavX(2, w);
+        const btnX = Game.lobbyNavX(3, w);
         const navItemW = Game.lobbyNavItemW(w);
         if (screenX >= btnX && screenX <= btnX + navItemW && screenY >= navY && screenY <= navY + nav.h) {
           this.audioManager.playButtonClick();
@@ -2005,9 +2035,9 @@ export class Game {
     }
 
     // === 功能按钮纵列（右上角）：分享 / 任务 / 成就 [+通行证] ===
-    // P25 features 开关：battlePass=false 时该入口完全折叠（count 4→3，i 最大 2）
+    // 功能行：分享(0)/任务(1)/成就(2)/排行榜(3)/通行证(4，随 battlePass 折叠)
     const _battlePassEnabled2 = ConfigLoader.getSafe('game')?.features?.battlePass !== false;
-    const _rowCount = _battlePassEnabled2 ? 4 : 3;
+    const _rowCount = _battlePassEnabled2 ? 5 : 4;
     for (let i = 0; i < _rowCount; i++) {
       const btn = Game.lobbyFuncBtnRect(i, w);
       if (screenX >= btn.x && screenX <= btn.x + btn.w &&
@@ -2028,7 +2058,12 @@ export class Game {
           // 成就
           this.metaScrollY = 0;
           this.screenState = 'achievement';
-        } else if (i === 3 && _battlePassEnabled2) {
+        } else if (i === 3) {
+          // 排行榜（从底部导航移到右上角，成就下方；保持功能界面原样，不常驻底栏）
+          this.metaScrollY = 0;
+          this.leaderboardTab = 0;
+          this.screenState = 'leaderboard';
+        } else if (i === 4 && _battlePassEnabled2) {
           // 通行证（仅 battlePass=true 时才会进入此分支）
           this.metaScrollY = 0;
           this.screenState = 'battle_pass';
@@ -2063,31 +2098,8 @@ export class Game {
       return;
     }
 
-    // === 底部导航：商店 / 招募 / 布阵 / 科技 / 排行榜 ===
-    // P25 features 开关：shop=false 时完全隐藏入口（功能行 4 项）；shopDiamondTab/battlePass 在各自页面内部控制分页可见性
-    const _features = ConfigLoader.getSafe('game')?.features || {};
-    const _shopEnabled = _features.shop !== false;
-    const nav = Game.LOBBY_LAYOUT.nav;
-    const navY = Game.lobbyNavY(h);
-    const navItems = [];
-    if (_shopEnabled) {
-      navItems.push({ label: '🏪 商店', action: () => { this.metaScrollY = 0; this.shopTab = 0; this.screenState = 'shop'; } });
-    }
-    navItems.push({ label: '🎲 招募', action: () => { this.metaScrollY = 0; this._gachaResults = null; this._gachaRevealIdx = 0; this.screenState = 'gacha'; } });
-    navItems.push({ label: '⚔ 布阵', action: () => { this.metaScrollY = 0; this.screenState = 'deploy_select'; } });
-    navItems.push({ label: '🔬 科技', action: () => { this.metaScrollY = 0; this.screenState = 'tech_panel'; } });
-    navItems.push({ label: '🏅 排行榜', action: () => { this.leaderboardTab = 0; this.screenState = 'leaderboard'; } });
-
-    for (let i = 0; i < navItems.length; i++) {
-      const x = Game.lobbyNavX(i, w);
-      const navItemW = Game.lobbyNavItemW(w);
-      if (screenX >= x && screenX <= x + navItemW &&
-          screenY >= navY && screenY <= navY + nav.h) {
-        this.audioManager.playButtonClick();
-        navItems[i].action();
-        return;
-      }
-    }
+    // === 底部导航：商店 / 招募 / 大厅 / 布阵 / 科技（常驻，与子界面共用命中）===
+    this._handleLobbyNavClick(screenX, screenY);
   }
 
   /**
@@ -2301,12 +2313,8 @@ export class Game {
    * 商店面板点击
    */
   handleShopClick(screenX, screenY) {
-    // 返回按钮
-    if (Game.isBackButtonHit(screenX, screenY, this.screenHeight)) {
-      this.audioManager.playButtonClick();
-      this.screenState = 'lobby';
-      return;
-    }
+    // 底部导航命中（底栏常驻）：替代原返回按钮
+    if (this._handleLobbyNavClick(screenX, screenY)) return;
 
     // 分类标签（与 drawShop 共用 shopLayout，5 个分页窄屏也不溢出；页签已下移到底部）
     const cats = ShopSystem.getCategoryNames();
@@ -2631,12 +2639,8 @@ export class Game {
       return;
     }
 
-    // 返回按钮
-    if (Game.isBackButtonHit(screenX, screenY, this.screenHeight)) {
-      this.audioManager.playButtonClick();
-      this.screenState = 'lobby';
-      return;
-    }
+    // 底部导航命中（底栏常驻）：替代原返回按钮
+    if (this._handleLobbyNavClick(screenX, screenY)) return;
 
     // 单抽按钮
     const info = DeploymentSystem.getGachaInfo();
@@ -2749,18 +2753,14 @@ export class Game {
    * 科技树面板点击
    */
   handleTechPanelClick(screenX, screenY) {
-    // 返回按钮
-    if (Game.isBackButtonHit(screenX, screenY, this.screenHeight)) {
-      this.audioManager.playButtonClick();
-      this.screenState = 'lobby';
-      return;
-    }
+    // 底部导航命中（底栏常驻）：替代原返回按钮
+    if (this._handleLobbyNavClick(screenX, screenY)) return;
 
-    // 分支切换标签（与 drawTechPanel 同源，已下移到底部）
+    // 分支切换标签（与 drawTechPanel 同源，已移到顶部）
     const branches = TechTreeSystem.getBranches();
     const tabW = techTabWidth(this.screenWidth), tabH = SUBPAGE_TAB_H, tabGap = 4;
     const tabStartX = rowStartX(Object.keys(branches).length, tabW, tabGap, this.screenWidth);
-    const tabY = subpageTabY(this.screenHeight);
+    const tabY = subpageTopTabY();
     const branchKeys = Object.keys(branches);
 
     for (let i = 0; i < branchKeys.length; i++) {
@@ -3492,20 +3492,20 @@ export class Game {
     const h = this.screenHeight;
 
     if (step === 0) {
-      // 第1步：引导点击「⚔ 布阵」（底部导航 index 2）
+      // 第1步：引导点击「⚔ 布阵」（底部导航 index 3；index 2 已改为大厅）
       const nav = Game.LOBBY_LAYOUT.nav;
       return {
         step,
         text: '欢迎来到占地之王！点击「⚔ 布阵」配置出战兵种',
-        target: { x: Game.lobbyNavX(2, w), y: Game.lobbyNavY(h), w: Game.lobbyNavItemW(w), h: nav.h },
+        target: { x: Game.lobbyNavX(3, w), y: Game.lobbyNavY(h), w: Game.lobbyNavItemW(w), h: nav.h },
       };
     }
     if (step === 1) {
       // 第2步：布阵界面，引导点击返回按钮（左下角）
       return {
         step,
-        text: '这是布阵界面：可以查看兵种与羁绊搭配。确认后点左下角「返回」回到大厅',
-        target: { x: 16, y: h - 51, w: 80, h: 35 },
+        text: '这是布阵界面：可以查看兵种与羁绊搭配。确认后点底部「大厅」回到大厅',
+        target: { x: Game.lobbyNavX(2, w), y: Game.lobbyNavY(h), w: Game.lobbyNavItemW(w), h: Game.LOBBY_LAYOUT.nav.h },
       };
     }
     if (step === 2) {

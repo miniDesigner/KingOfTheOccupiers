@@ -83,10 +83,10 @@ console.log('=== 测试2: 滚动裁剪结构守护（begin/end 成对 + topY 正
   const src = (await import('node:fs')).readFileSync(
     new URL('../src/system/RenderSystem.js', import.meta.url), 'utf-8'
   );
-  // 2026-11-25：商店/科技页签下移到底部，列表内容顶统一 88，裁剪底用 subpageClipBottom(h)
-  const subpageClip = 'this._beginScrollClip(ctx, w, h, SUBPAGE_CONTENT_TOP, subpageClipBottom(h))';
+  // 2026-12-08：底栏常驻，商店/科技页签移到顶部，裁剪底改用 navScreenClipBottom(h)
+  const subpageClip = 'this._beginScrollClip(ctx, w, h, SUBPAGE_CONTENT_TOP, navScreenClipBottom(h))';
   const subpageCount = src.split(subpageClip).length - 1;
-  assert(subpageCount === 2, `商店/科技两处底部分页裁剪（实际 ${subpageCount}）`);
+  assert(subpageCount === 2, `商店/科技两处常驻底栏裁剪（实际 ${subpageCount}）`);
   // 其它滚动界面裁剪起点不变
   for (const { label, topY } of [
     { label: '任务列表', topY: 88 },
@@ -107,7 +107,9 @@ console.log('=== 测试2: 滚动裁剪结构守护（begin/end 成对 + topY 正
   assert(src.includes('const bottomY = bottomOverride == null'),
     '_beginScrollClip 支持底部分页界面的 bottomOverride 裁剪底');
   assert(src.includes('function subpageClipBottom(screenH)'),
-    '底部分页裁剪底 subpageClipBottom 为单一真相源');
+    '排行榜底部分页裁剪底 subpageClipBottom 为单一真相源');
+  assert(src.includes('function navScreenClipBottom(screenH)'),
+    '商店/科技常驻底栏裁剪底 navScreenClipBottom 为单一真相源');
 
   // Game 命中同步：通用列表仍用 scrollViewportBottom，商店/科技改用 subpageViewportBottom
   const gameSrc = (await import('node:fs')).readFileSync(

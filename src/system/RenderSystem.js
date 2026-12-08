@@ -45,9 +45,20 @@ const SUBPAGE_CONTENT_TOP = 88;           // 页签下移后，列表/网格统�
 function subpageTabY(screenH) {
   return screenH - BACK_BTN.bottom - BACK_BTN.h - SUBPAGE_TAB_BACK_GAP - SUBPAGE_TAB_H;
 }
-/** 底部分页按钮的列表裁剪底边：分页按钮上方再留 8px，列表不压页签 */
+/** 底部分页按钮的列表裁剪底边：分页按钮上方再留 8px，列表不压页签（排行榜保留底部布局） */
 function subpageClipBottom(screenH) {
   return subpageTabY(screenH) - 8;
+}
+// 2026-12-08 底栏常驻改造：商店/科技页签移到顶部资源栏下方，避免与常驻底栏重叠。
+const NAV_TAB_TOP = 56;               // 顶部分页页签 y（资源栏 50 + 6）
+const NAV_BAR_TOP_OFFSET = 72;        // 常驻底栏顶 = screenH - 72（与 Game.lobbyNavY / _drawLobbyNav 同源）
+/** 顶部页签 y（商店/科技常驻底栏界面用；排行榜仍走 subpageTabY 底部） */
+function subpageTopTabY() {
+  return NAV_TAB_TOP;
+}
+/** 常驻底栏界面的列表裁剪底边：底栏顶部再留 8px，列表不压底栏 */
+function navScreenClipBottom(screenH) {
+  return screenH - NAV_BAR_TOP_OFFSET - 8;
 }
 // 排行榜行高：24 → 32。原 24px 下 12px 文字上下仅约 5px，视觉顶格；
 // 32px 让文字上下留白约 9px，20 行铺完仍高于玩家排名胶囊。
@@ -59,7 +70,8 @@ const LEADERBOARD_LIST_Y = SUBPAGE_CONTENT_TOP + LEADERBOARD_ROW_H / 2 - 1; // 1
 // 70px 让描述/进度/奖励三行各得约 9~11px 均匀留白；渲染与 Game 命中共用同一 layout.itemH。
 const QUEST_ITEM_H = 70;
 export { SUBPAGE_TAB_Y, SUBPAGE_TAB_H, subpageTabY, subpageClipBottom, SUBPAGE_CONTENT_TOP,
-  TECH_NODES_Y, LEADERBOARD_LIST_Y, LEADERBOARD_ROW_H, QUEST_ITEM_H };
+  TECH_NODES_Y, LEADERBOARD_LIST_Y, LEADERBOARD_ROW_H,
+  NAV_TAB_TOP, NAV_BAR_TOP_OFFSET, subpageTopTabY, navScreenClipBottom, QUEST_ITEM_H };
 
 // === 合规提示层布局（_drawComplianceOverlay 与 Game._handleComplianceTap 共用） ===
 // 单一真相源：渲染与命中不能各写一套坐标，否则安全区/不同屏宽下会错位。
@@ -1848,7 +1860,7 @@ export class RenderSystem {
     ctx.restore();
 
     // 刘海黑底（顶部）
-    if (top > 0) {
+    /*if (top > 0) {
       ctx.fillStyle = '#000';
       ctx.fillRect(0, 0, w, top);
     }
@@ -1856,7 +1868,7 @@ export class RenderSystem {
     if (bottom > 0) {
       ctx.fillStyle = '#000';
       ctx.fillRect(0, top + h, w, bottom);
-    }
+    }*/
   }
 
   /**
@@ -1876,18 +1888,18 @@ export class RenderSystem {
         this.drawDeploySelect(gameState);
         // 统一资源栏在界面(含兵种详情/招募/羁绊弹窗)之后叠加，弹窗打开时依然可见
         this._drawResourceBar(gameState);
-        this._drawBackButton(ctx); // P16：返回按钮统一最上层，避免被滚动列表覆盖
+        this._drawLobbyNav(gameState, 3); // 底栏常驻：布阵选中；替代原返回按钮
         this._drawTutorialOverlay(gameState, inputSystem);
         return;
       case 'tech_panel':
         this.drawTechPanel(gameState);
         this._drawResourceBar(gameState);
-        this._drawBackButton(ctx);
+        this._drawLobbyNav(gameState, 4); // 底栏常驻：科技选中；替代原返回按钮
         return;
       case 'shop':
         this.drawShop(gameState);
         this._drawResourceBar(gameState);
-        this._drawBackButton(ctx);
+        this._drawLobbyNav(gameState, 0); // 底栏常驻：商店选中；替代原返回按钮
         return;
       case 'quest':
         this.drawQuest(gameState);
@@ -1907,7 +1919,7 @@ export class RenderSystem {
       case 'gacha':
         this.drawGacha(gameState);
         this._drawResourceBar(gameState);
-        this._drawBackButton(ctx);
+        this._drawLobbyNav(gameState, 1); // 底栏常驻：招募选中；替代原返回按钮
         return;
       case 'leaderboard':
         this.drawLeaderboard(gameState);
@@ -4933,9 +4945,9 @@ export class RenderSystem {
     }
 
     // === 设置按钮（右上，btn_shezhidi 底板 + 新齿轮图标）===
-    const setRect = { x: w - px(180), y: px(26), w: px(158), h: px(98) };
+    const setRect = { x: w - px(192), y: px(26), w: px(192), h: px(139) };
     art('ui/lobby_setting_base', setRect.x, setRect.y, setRect.w, setRect.h, 1);
-    art('icons/hud_setting', setRect.x + setRect.w / 2 - px(38), setRect.y + px(8), px(76), px(76), 1);
+    art('icons/hud_setting', setRect.x + setRect.w / 2 - px(50), setRect.y + setRect.h / 2 - px(50), px(100), px(99), 1);
     this._drawLobbySettingButton();  // 命中框不变；上面贴图仅视觉增强
 
     // === 左上玩家信息卡：zuo_mc 名称条 + zuo_zl 战力条 ===
@@ -4959,18 +4971,20 @@ export class RenderSystem {
         { align: 'left', scale: S, fill: '#ffffff', stroke: 1, shadow: false });
     }
 
-    // === 右上功能按钮纵列（分享/任务/成就[+通行证]）===
+    // === 右上功能按钮纵列（分享/任务/成就/排行榜[+通行证]）===
+    // 与 Game.lobbyRowCount() 同源：排行榜固定 idx=3，通行证随 battlePass 折叠（5/4）。
     const _features2 = ConfigLoader.getSafe('game')?.features || {};
-    const _rowCount = _features2.battlePass !== false ? 4 : 3;
-    const funcArt = ['icons/lobby_share', 'icons/lobby_quest', 'icons/lobby_achieve', 'icons/lobby_pass'];
-    const funcLbl = ['分享', '任务', '成就', '通行证'];
+    const _rowCount = _features2.battlePass !== false ? 5 : 4;
+    const funcArt = ['icons/lobby_share', 'icons/lobby_quest', 'icons/lobby_achieve',
+      'icons/nav_rank', 'icons/lobby_pass'];
+    const funcLbl = ['分享', '任务', '成就', '排行榜', '通行证'];
     const shareClaimed = gameState.shareRewardClaimed;
     for (let i = 0; i < _rowCount; i++) {
       const rect = lobbyFuncBtnRect(i, w, _rowCount);
       this._drawPressed(rect, gameState.press, () => {
         const cx = rect.x + rect.w / 2;
         // 选中态 _xz 不单独注册：统一用常态图按放大尺寸绘制（用户口径 3）
-        const iconS = Math.round(rect.w * (i === 3 ? 0.86 : 1.15));
+        const iconS = Math.round(rect.w * (i === 4 ? 0.86 : 1.15));
         const iconCx = Math.min(w - iconS / 2 - 2, cx);
         art(funcArt[i], iconCx - iconS / 2, rect.y - iconS * 0.30, iconS, iconS, 1);
         outlineText(funcLbl[i], iconCx, rect.y + rect.h - px(4), 38, { scale: S, fill: '#ffffff', stroke: 2 });
@@ -5126,7 +5140,45 @@ export class RenderSystem {
 
     // 新手引导遮罩（Phase 6 重做：分步教学叠加层，由 renderScreen 统一调用 _drawTutorialOverlay）
 
-    // === 底部导航：dk 底板 + 新按钮图标 + 程序文字（xz 选中态按放大呈现）===
+    // 底部导航：统一由 _drawLobbyNav 绘制（大厅与常驻子界面共用）
+    this._drawLobbyNav(gameState, -1);
+  }
+
+
+
+  /**
+   * 底部导航栏（大厅与 4 个常驻子界面共用，常驻显示）
+   * 5 项：商店 / 招募 / 大厅 / 布阵 / 科技；排行榜已移至右上角功能按钮。
+   * @param {object} gameState
+   * @param {number} activeIndex 当前选中项索引（-1 表示无选中/大厅态）
+   */
+  _drawLobbyNav(gameState, activeIndex) {
+    const ctx = this.ctx;
+    const w = this.screenWidth;
+    const h = this.screenHeight;
+    const S = w / 1206;
+    const art = (key, x, y, bw, bh, alpha = 1) => this._art(key, x, y, bw, bh, { alpha });
+    const outlineText = (text, cx, cy, size, opts = {}) => {
+      const o = opts || {};
+      const fs = Math.max(8, Math.round(size * (o.scale === undefined ? S : o.scale)));
+      ctx.save();
+      ctx.font = `bold ${fs}px sans-serif`;
+      ctx.textAlign = o.align || 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = o.stroke === undefined ? Math.max(2, Math.round(4 * S)) : o.stroke;
+      ctx.strokeStyle = o.strokeColor || '#000000';
+      if (o.shadow !== false) {
+        ctx.shadowColor = 'rgba(0,0,0,0.55)';
+        ctx.shadowBlur = Math.max(2, Math.round(7 * S));
+        ctx.shadowOffsetY = 1;
+      }
+      if (typeof ctx.strokeText === 'function') ctx.strokeText(text, cx, cy);
+      ctx.fillStyle = o.fill || '#ffffff';
+      if (typeof ctx.fillText === 'function') ctx.fillText(text, cx, cy);
+      ctx.restore();
+    };
+
     const _features = ConfigLoader.getSafe('game')?.features || {};
     const navCount = _features.shop !== false ? 5 : 4;
     const navGap = 6;
@@ -5135,22 +5187,23 @@ export class RenderSystem {
     const totalW = navCount * btnW + (navCount - 1) * navGap;
     const navY = h - 72;
     const navStartX = (w - totalW) / 2;
-    const navLabels = ['商店', '招募', '布阵', '科技', '排行榜'];
-    const navArt = ['icons/nav_shop', 'icons/nav_gacha', 'icons/nav_deploy', 'icons/nav_tech', 'icons/nav_rank'];
+    // 顺序与 Game._handleLobbyNavClick 完全一致：商店/招募/大厅/布阵/科技
+    const navLabels = ['商店', '招募', '大厅', '布阵', '科技'];
+    const navArt = ['icons/nav_shop', 'icons/nav_gacha', 'ui/lobby_castle',
+      'icons/nav_deploy', 'icons/nav_tech'];
     art('ui/lobby_nav_bg', 0, navY - 4, w, h - navY + 4, 0.92);
     for (let i = 0; i < navCount; i++) {
       const x = navStartX + i * (btnW + navGap);
       const rect = { x, y: navY, w: btnW, h: btnH };
       this._drawPressed(rect, gameState.press, () => {
         const cx = x + btnW / 2;
-        const selected = false;
+        const selected = i === activeIndex;
         const iconS = Math.round(btnW * (selected ? 0.78 : 0.62));
-        // 选中态：用常态图按放大尺寸绘制，不加载 _xz 资源
         art(navArt[i], cx - iconS / 2, navY + 2, iconS, iconS, 1);
         outlineText(navLabels[i], cx, navY + btnH - 9, 48,
           { scale: S, fill: selected ? '#FFF071' : '#ffffff', stroke: 2 });
-        const badgeCount = i === 2 ? (gameState.lobbyBadges?.deploy || 0)
-          : i === 3 ? (gameState.lobbyBadges?.tech || 0) : 0;
+        const badgeCount = i === 3 ? (gameState.lobbyBadges?.deploy || 0)
+          : i === 4 ? (gameState.lobbyBadges?.tech || 0) : 0;
         if (badgeCount > 0) {
           const bx = x + btnW - 5, by = navY + 5, br = badgeCount >= 10 ? 9 : 7;
           ctx.fillStyle = '#ef4444';
@@ -5163,7 +5216,6 @@ export class RenderSystem {
       });
     }
   }
-
 
   /**
    * 绘制科技树面板
@@ -5197,8 +5249,8 @@ export class RenderSystem {
     const branchKeys = Object.keys(techConfig.branches);
     const tabW = techTabWidth(w), tabH = SUBPAGE_TAB_H, tabGap = 4;
     const tabStartX = rowStartX(branchKeys.length, tabW, tabGap, w);
-    // 2026-11-25：分支页签与商店/排行榜统一放底部（返回按钮上方一条带）
-    const tabY = subpageTabY(h);
+    // 2026-12-08：底栏常驻，分支页签移到顶部资源栏下方（排行榜仍走底部）
+    const tabY = subpageTopTabY();
     const selectedBranch = gameState.selectedTechBranch || 'military';
 
     for (let i = 0; i < branchKeys.length; i++) {
@@ -5233,8 +5285,8 @@ export class RenderSystem {
     // 2026-11-25：页签已下移到底部，节点网格从内容顶 88 起
     const nodesStartY = TECH_NODES_Y - (gameState.metaScrollY || 0);
 
-    // 裁剪：节点从内容顶 88 开始，底部停在底部分页按钮之上
-    this._beginScrollClip(ctx, w, h, SUBPAGE_CONTENT_TOP, subpageClipBottom(h));
+    // 裁剪：节点从内容顶 88 开始，底部停在常驻底栏之上（页签已移到顶部）
+    this._beginScrollClip(ctx, w, h, SUBPAGE_CONTENT_TOP, navScreenClipBottom(h));
 
     // 节点连线（A 类 P2-2）：前置节点 → 当前节点的 2px 折线，画在节点下层。
     // 纯视觉、不参与命中；解锁态用分支色，未解锁用弱灰蓝，均为半透明避免盖过云白卡。
@@ -5563,8 +5615,8 @@ export class RenderSystem {
     // 边界缝隙收口：统一走 L_SCALE 的 SIDE=16 内容区，页签/卡片左右对称铺满。
     const SIDE = 16;
     const tabStartX = SIDE;
-    // 2026-11-25：页签统一移到底部（返回按钮上方一条带），列表顶回到资源栏下方 88。
-    const tabY = subpageTabY(screenHeight);
+    // 2026-12-08：底栏常驻，页签移到顶部资源栏下方（56），列表顶下移到页签下方。
+    const tabY = subpageTopTabY();
     const avail = screenWidth - SIDE * 2;
     const tabW = Math.max(38, Math.floor((avail - (n - 1) * tabGap) / n));
 
@@ -5572,7 +5624,7 @@ export class RenderSystem {
     const itemW = avail;
     const itemH = 70;
     const gap = 8;
-    const listStartY = SUBPAGE_CONTENT_TOP; // 88，顶部页签已下移
+    const listStartY = SUBPAGE_CONTENT_TOP + tabH + 8; // 88+30+8=126，顶部页签下方
 
     const btnW = 60;
     const btnH = 30;
@@ -5610,7 +5662,7 @@ export class RenderSystem {
         contentBottom = Math.max(contentBottom, emptyY + emptyH);
       }
     }
-    return Math.max(0, contentBottom - subpageClipBottom(screenHeight));
+    return Math.max(0, contentBottom - navScreenClipBottom(screenHeight));
   }
 
   drawShop(gameState) {
@@ -5655,8 +5707,8 @@ export class RenderSystem {
     const { cardX, itemW, itemH, gap, btnW, btnH } = L;
     const startY = RenderSystem.shopItemTop(0, gameState.metaScrollY || 0, L);
 
-    // 裁剪：商品列表在资源栏下方开始、底部停在上移后的分页按钮之上
-    this._beginScrollClip(ctx, w, h, SUBPAGE_CONTENT_TOP, subpageClipBottom(h));
+    // 裁剪：商品列表在资源栏下方开始、底部停在常驻底栏之上（页签已移到顶部）
+    this._beginScrollClip(ctx, w, h, SUBPAGE_CONTENT_TOP, navScreenClipBottom(h));
 
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
