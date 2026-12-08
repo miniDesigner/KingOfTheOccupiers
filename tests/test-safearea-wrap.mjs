@@ -114,7 +114,7 @@ console.log('\n--- 2.5 运行时 applySafeArea 同步 Game/Render/Input ---');
   assertEq(game.inputSystem.touchTop, 47, '输入反推偏移同步');
 }
 
-// === 3. 渲染：只 translate(top)，非等比 scale 绝迹，黑底位置随逻辑高 ===
+// === 3. 渲染：只 translate(top)，非等比 scale 绝迹，背景铺满物理全屏 ===
 console.log('\n--- 3. 渲染入口只剩 translate，无 scale ---');
 {
   const ctx = createMockCtx();
@@ -135,14 +135,15 @@ console.log('\n--- 3. 渲染入口只剩 translate，无 scale ---');
   const nonUniformScale = calls.find(c => c.op === 'scale' && c.x === 1 && Math.abs(c.y - 1) > 1e-9);
   assert(!nonUniformScale, '方案 B：渲染链路无 ctx.scale(1, <1) 非等比压缩');
 
-  const notchBar = calls.filter(c => c.op === 'fillRect' && c.x === 0 && c.y === 0 && c.h === TOP);
-  assert(notchBar.length >= 1, `刘海黑底 fillRect(0,0,w,${TOP})`);
-
-  const homeBar = calls.filter(c => c.op === 'fillRect' && c.x === 0 && c.y === TOP + INNER && c.h === BOTTOM);
-  assert(homeBar.length >= 1, `底部黑底 fillRect(0,top+innerH=${TOP + INNER},w,${BOTTOM})`);
+  // 背景不受安全区影响：顶/底延伸进刘海与 home indicator 区，铺满物理全屏
+  const full = rs._bgFullRect();
+  assertEq(full.y, -TOP, `背景顶边延伸到物理屏顶（inner y=${-TOP}）`);
+  assertEq(full.h, H, `背景高度 = 物理屏高 ${H}`);
+  const bgFill = calls.filter(c => c.op === 'fillRect' && c.x === 0 && c.y === -TOP && c.h === H);
+  assert(bgFill.length >= 1, '背景 fillRect 铺满物理全屏（含刘海/indicator 区）');
 }
 
-// === 4. 浏览器环境（top/bottom 全 0）：无 translate、无缩放、无黑底 ===
+// === 4. 浏览器环境（top/bottom 全 0）：无 translate、无缩放、背景退化为 [0,h] ===
 console.log('\n--- 4. 浏览器环境回归保护 ---');
 {
   const ctx = createMockCtx();
@@ -153,8 +154,9 @@ console.log('\n--- 4. 浏览器环境回归保护 ---');
     'safeArea 全 0 时无刘海/底部偏移 translate');
   assert(!calls.some(c => c.op === 'scale' && c.x === 1 && Math.abs(c.y - 1) > 1e-9),
     'safeArea 全 0 时无非等比 scale');
-  assert(!calls.some(c => c.op === 'fillRect' && c.x === 0 && (c.y === 0 && c.h === 47 || c.y === 1300 && c.h === 34)),
-    'safeArea 全 0 时无黑底覆盖 fillRect');
+  const fullZero = rs._bgFullRect();
+  assertEq(fullZero.y, 0, 'safeArea 全 0 时背景顶边 = 0');
+  assertEq(fullZero.h, 1334, 'safeArea 全 0 时背景高度 = 屏高');
 }
 
 // === 5. Game.onTileClick 反推：inner_y = screen_y - top ===

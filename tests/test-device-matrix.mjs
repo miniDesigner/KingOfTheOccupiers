@@ -216,18 +216,18 @@ console.log('\n=========== 覆盖层安全区保护（P8 BUG 修复验证）====
   const calls = ctx.calls;
   const firstSave = calls.findIndex(c => c.op === 'save');
   const lastRestore = calls.map((c, i) => (c.op === 'restore' ? i : -1)).filter(i => i >= 0).pop();
-  const blackTop = calls.findIndex(c => c.op === 'fillRect' && c.y === 0 && c.h === TOP);
-  const blackBottom = calls.findIndex(c => c.op === 'fillRect' && c.y === TOP + INNER && c.h === BOTTOM);
+  const fullH = TOP + INNER + BOTTOM; // 物理屏高
+  const bgFull = rs._bgFullRect();
+  const bgFillIdx = calls.findIndex(c => c.op === 'fillRect' && c.x === 0 && c.y === -TOP && c.h === fullH);
 
   // 覆盖层绘制必须在 restore 之前（即受 translate/scale 包裹）
-  // 判据：在 save 与最后一个 restore 之间，fillRect 的调用次数 > 0，且黑底都在 restore 之后
   const innerFillRects = calls.slice(firstSave, lastRestore).filter(c => c.op === 'fillRect').length;
   assert(innerFillRects > 0, `覆盖层在 safeArea 包裹内绘制（包裹内 ${innerFillRects} 次 fillRect）`);
-  assert(lastRestore < blackTop, '刘海黑底在所有包裹内容（含覆盖层）之后绘制');
-  assert(lastRestore < blackBottom, 'home indicator 黑底在所有包裹内容（含覆盖层）之后绘制');
+  assert(bgFull.y === -TOP && bgFull.h === fullH, `背景矩形铺满物理全屏：y=${bgFull.y}, h=${bgFull.h}`);
+  assert(bgFillIdx > firstSave && bgFillIdx < lastRestore, '全屏背景在 safeArea 包裹内绘制（不被黑底/裁切覆盖）');
 
   console.log(`  ✓ 覆盖层已纳入 safeArea 包裹（save→…→restore 内 ${innerFillRects} 次 fillRect）`);
-  console.log('  ✓ 两道黑底仍在 restore 之后，覆盖刘海 / indicator 区');
+  console.log(`  ✓ 背景铺满物理全屏：y=${bgFull.y}, h=${bgFull.h}（含刘海 / indicator 区）`);
   passed += 2;
 }
 

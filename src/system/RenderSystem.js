@@ -549,6 +549,22 @@ export class RenderSystem {
   // 全部为纯绘制，不改 Layout 几何、不改点击命中；各界面按制作顺序逐个接入。
 
   /**
+   * 背景专用「物理全屏」矩形（inner 坐标系）。
+   *
+   * 方案 B 下布局/命中都活在内容区 [0, screenHeight]，renderScreen 只做
+   * ctx.translate(0, safeAreaTop)。因此在 inner 坐标里，物理全屏对应：
+   *   y ∈ [-top, screenHeight + bottom]，高度 = top + h + bottom = 物理屏高。
+   * 背景（底图 / 兜底色 / 压暗层）统一用这个矩形绘制，就能铺满刘海与 home
+   * indicator 区，不随安全区留黑边；UI 元素仍在内容区，命中几何完全不变。
+   * 浏览器/无安全区环境 top=bottom=0，退化为 [0, h]，行为与改造前一致。
+   */
+  _bgFullRect() {
+    const top = this.safeAreaTop || 0;
+    const bottom = this.safeAreaBottom || 0;
+    return { y: -top, h: this.screenHeight + top + bottom };
+  }
+
+  /**
    * 子界面统一背景：直接复用大厅底图（`bg/lobby_bg`），再叠一层压暗层当「舞台底」。
    *
    * 为什么不各自画渐变：大厅是深靛夜景，子界面若用天蓝→云白，切换时色调割裂。
@@ -563,16 +579,18 @@ export class RenderSystem {
     const w = this.screenWidth;
     const h = this.screenHeight;
     const a = artAlpha === undefined ? ArtSystem.subpageBgAlpha : artAlpha;
+    // 背景不受安全区影响：顶/底延伸进刘海与 home indicator 区，铺满物理全屏
+    const full = this._bgFullRect();
 
     // 兜底底色：底图未加载 / 加载失败时不能露出白底
     ctx.fillStyle = SUBPAGE_BG_FALLBACK;
-    ctx.fillRect(0, 0, w, h);
+    ctx.fillRect(0, full.y, w, full.h);
 
-    const drawn = a > 0 && this._art(bgKey || this._screenBgKey(), 0, 0, w, h, { fit: 'cover', alpha: a });
+    const drawn = a > 0 && this._art(bgKey || this._screenBgKey(), 0, full.y, w, full.h, { fit: 'cover', alpha: a });
     if (!drawn) {
       // 底图缺失时退化为一层夜景渐变，至少保持「深底 + 云白卡」的对比关系
       if (typeof ctx.createLinearGradient === 'function') {
-        const fb = ctx.createLinearGradient(0, 0, 0, h);
+        const fb = ctx.createLinearGradient(0, full.y, 0, full.y + full.h);
         fb.addColorStop(0, '#0B1424');
         fb.addColorStop(0.55, '#16243A');
         fb.addColorStop(1, '#0A1220');
@@ -580,12 +598,12 @@ export class RenderSystem {
       } else {
         ctx.fillStyle = SUBPAGE_BG_FALLBACK;
       }
-      ctx.fillRect(0, 0, w, h);
+      ctx.fillRect(0, full.y, w, full.h);
     }
 
     // 压暗层：中段留亮（保住远山与雾面层次），两端沉下去托住资源栏与底部按钮
     if (typeof ctx.createLinearGradient === 'function') {
-      const veil = ctx.createLinearGradient(0, 0, 0, h);
+      const veil = ctx.createLinearGradient(0, full.y, 0, full.y + full.h);
       veil.addColorStop(0, 'rgba(6, 14, 28, 0.52)');
       veil.addColorStop(0.42, 'rgba(6, 14, 28, 0.24)');
       veil.addColorStop(0.72, 'rgba(6, 14, 28, 0.34)');
@@ -594,7 +612,7 @@ export class RenderSystem {
     } else {
       ctx.fillStyle = 'rgba(6, 14, 28, 0.34)';
     }
-    ctx.fillRect(0, 0, w, h);
+    ctx.fillRect(0, full.y, w, full.h);
   }
 
   /**
@@ -1455,7 +1473,9 @@ export class RenderSystem {
   /** 界面清屏后叠加占位底图（cover 等比裁切，正式素材可设 alpha=1） */
   _drawBackdrop(w, h, alpha) {
     const a = alpha === undefined ? ArtSystem.alpha : alpha;
-    const ok = this._art(this._screenBgKey(), 0, 0, w, h, { fit: 'cover', alpha: a });
+    // 背景不受安全区影响：顶/底延伸进刘海与 home indicator 区，铺满物理全屏
+    const full = this._bgFullRect();
+    const ok = this._art(this._screenBgKey(), 0, full.y, w, full.h, { fit: 'cover', alpha: a });
 
     // === 氛围叠层：bg/* 与 tiles/* 共 16 张按「界面 + 本局布局」选择 ===
     // 全部为低不透明度叠加，不删改任何既有绘制；未启用 / 图片失败静默跳过。
@@ -1466,15 +1486,15 @@ export class RenderSystem {
     // 1) 界面专属氛围底图（lobby_fg / gacha_circle / bp_banner / match_panel / panel_bg）
     const sceneBg = BG_BY_SCREEN[this._curScreen];
     if (sceneBg && ART_INDEX[sceneBg]) {
-      this._art(sceneBg, 0, 0, w, h, { fit: 'cover', alpha: 0.12 * scale });
+      this._art(sceneBg, 0, full.y, w, full.h, { fit: 'cover', alpha: 0.12 * scale });
     }
 
     // 2) 战斗态：按本局 layoutId 选 5 套地图色调（bg + tiles 各一张）+ 领土边界纹理
     if (this._curScreen === 'playing') {
       const tone = BATTLE_TONE_BY_LAYOUT[this._layoutId];
       if (tone) {
-        if (ART_INDEX[tone[0]]) this._art(tone[0], 0, 0, w, h, { fit: 'cover', alpha: 0.10 * scale });
-        if (ART_INDEX[tone[1]]) this._art(tone[1], 0, 0, w, h, { fit: 'cover', alpha: 0.08 * scale });
+        if (ART_INDEX[tone[0]]) this._art(tone[0], 0, full.y, w, full.h, { fit: 'cover', alpha: 0.10 * scale });
+        if (ART_INDEX[tone[1]]) this._art(tone[1], 0, full.y, w, full.h, { fit: 'cover', alpha: 0.08 * scale });
       }
       if (ART_INDEX[TERRITORY_EDGE]) {
         this._art(TERRITORY_EDGE, 0, h * 0.24, w, 48, { alpha: 0.10 * scale });
@@ -1934,9 +1954,10 @@ export class RenderSystem {
     // === 游戏中渲染 ===
     const { map, players, marchGroups } = gameState;
 
-    // 清屏
+    // 清屏：底色同样铺满物理全屏，安全区不露底（背景不受安全区影响）
+    const full = this._bgFullRect();
     ctx.fillStyle = '#1a202c';
-    ctx.fillRect(0, 0, this.screenWidth, this.screenHeight);
+    ctx.fillRect(0, full.y, this.screenWidth, full.h);
     this._drawBackdrop(this.screenWidth, this.screenHeight);
 
     // 应用相机变换(含屏幕震动偏移)
@@ -4885,14 +4906,16 @@ export class RenderSystem {
     const art = (key, x, y, bw, bh, alpha = 1) => this._art(key, x, y, bw, bh, { alpha });
 
     // 背景：新 bg 已铺满（含天空暗纹），保留极轻暗角保证顶部/底部文字可读
+    // 暗角随背景一起延伸到物理全屏，避免安全区上下出现亮度断层
     this._drawBackdrop(w, h, 1);
-    const vg = ctx.createLinearGradient(0, 0, 0, h);
+    const full = this._bgFullRect();
+    const vg = ctx.createLinearGradient(0, full.y, 0, full.y + full.h);
     vg.addColorStop(0, 'rgba(6,18,38,0.26)');
     vg.addColorStop(0.18, 'rgba(6,18,38,0)');
     vg.addColorStop(0.82, 'rgba(6,18,38,0)');
     vg.addColorStop(1, 'rgba(6,18,38,0.20)');
     ctx.fillStyle = vg;
-    ctx.fillRect(0, 0, w, h);
+    ctx.fillRect(0, full.y, w, full.h);
 
     const ladderTier = gameState.ladderTier;
     const ladderProgress = gameState.ladderProgress;
