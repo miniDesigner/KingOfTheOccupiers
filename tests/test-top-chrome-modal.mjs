@@ -64,6 +64,29 @@ test('全部全屏模态遮罩都标记顶栏重绘', () => {
     '账号窗口内不再画半透明假图标');
 });
 
+test('弹窗遮罩铺满物理全屏，不留顶部安全区空白', () => {
+  // 统一辅助方法存在，且与背景共用 _bgFullRect（top/bottom 都延伸）
+  const helperStart = rsSrc.indexOf('  _drawModalScrim(color) {');
+  assert(helperStart > 0, '存在 _drawModalScrim 统一遮罩铺底方法');
+  const helper = rsSrc.slice(helperStart, rsSrc.indexOf('\n  }', helperStart));
+  assert(helper.includes('this._bgFullRect()'), '遮罩复用背景的物理全屏矩形');
+  assert(helper.includes('ctx.fillRect(0, full.y, this.screenWidth, full.h)'),
+    '遮罩矩形从 -top 铺到 h+bottom，覆盖刘海与 home indicator');
+
+  // 所有弹窗遮罩绘制点都改走统一方法（不再有内容区 [0,h] 的裸 fillRect）
+  const scrimCallCount = (rsSrc.match(/this\._drawModalScrim\(/g) || []).length;
+  assert(scrimCallCount >= 12, `至少 12 处弹窗/覆盖层调用统一遮罩（实际 ${scrimCallCount}）`);
+  assert(!/fillRect\(0, 0, w, h\)/.test(rsSrc), '不再有内容区 [0,h] 裸遮罩 fillRect');
+  assert(!/fillRect\(0, 0, this\.screenWidth, this\.screenHeight\)/.test(rsSrc),
+    '不再有内容区裸遮罩 fillRect(this.screenWidth...)');
+
+  // 引导挖洞外框同样延伸到物理全屏，挖洞坐标仍在内容区（nonzero 规则下洞内透明）
+  const tutStart = rsSrc.indexOf('  _drawTutorialOverlay(');
+  const tutBody = rsSrc.slice(tutStart, rsSrc.indexOf('\n  }', tutStart));
+  assert(tutBody.includes('ctx.rect(0, tutFull.y, w, tutFull.h)'),
+    '引导挖洞外框铺满物理全屏');
+});
+
 test('匹配 overlay 在 renderScreen 之后绘制，由 Game 手动补回顶栏', () => {
   assert(gameSrc.includes('this._drawMatchOverlay();') && gameSrc.includes(
     'this.renderSystem.redrawTopChrome({ screenState: this.screenState });'),

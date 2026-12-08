@@ -566,6 +566,19 @@ export class RenderSystem {
   }
 
   /**
+   * 模态遮罩铺底：与背景同口径铺满物理全屏（含刘海/home indicator）。
+   * 弹窗打开时若只画内容区 [0,h]，translate(0,top) 后刘海区会露出未压暗的背景，
+   * 形成一道「顶部安全区空白」。统一用 _bgFullRect 延伸即可消除断层。
+   * 只画一个矩形，不碰 save/restore；无安全区环境退化为 [0,h]，行为不变。
+   */
+  _drawModalScrim(color) {
+    const { ctx } = this;
+    const full = this._bgFullRect();
+    ctx.fillStyle = color;
+    ctx.fillRect(0, full.y, this.screenWidth, full.h);
+  }
+
+  /**
    * 子界面统一背景：直接复用大厅底图（`bg/lobby_bg`），再叠一层压暗层当「舞台底」。
    *
    * 为什么不各自画渐变：大厅是深靛夜景，子界面若用天蓝→云白，切换时色调割裂。
@@ -3432,8 +3445,7 @@ export class RenderSystem {
 
     // 遮罩（顶栏随后由 renderScreen 原样重绘，不被压暗）
     this._modalDimActive = true;
-    ctx.fillStyle = 'rgba(0,0,0,0.6)';
-    ctx.fillRect(0, 0, w, h);
+    this._drawModalScrim('rgba(0,0,0,0.6)');
 
     // 面板
     const panelW = Math.min(w - 20, 340);
@@ -3654,8 +3666,7 @@ export class RenderSystem {
 
     // 遮罩（顶栏随后由 renderScreen 原样重绘，不被压暗）
     this._modalDimActive = true;
-    ctx.fillStyle = 'rgba(0,0,0,0.6)';
-    ctx.fillRect(0, 0, w, h);
+    this._drawModalScrim('rgba(0,0,0,0.6)');
 
     const { panelW, panelH, panelX, panelY } = RenderSystem.synergyDetailPanelLayout(w, h);
     const styleColor = { melee: '#ef4444', ranged: '#22c55e', defense: '#3b82f6', magic: '#a855f7' }[d.style] || '#a855f7';
@@ -3840,8 +3851,7 @@ export class RenderSystem {
 
     // 遮罩（顶栏随后由 renderScreen 原样重绘，不被压暗）
     this._modalDimActive = true;
-    ctx.fillStyle = 'rgba(0,0,0,0.6)';
-    ctx.fillRect(0, 0, w, h);
+    this._drawModalScrim('rgba(0,0,0,0.6)');
 
     // 布局（与 Game._handleBuildingDetailTap 共享，含升级按钮命中区）
     const L = RenderSystem.buildingDetailPanelLayout(w, h);
@@ -3992,8 +4002,7 @@ export class RenderSystem {
 
     // 遮罩（顶栏随后由 renderScreen 原样重绘，不被压暗）
     this._modalDimActive = true;
-    ctx.fillStyle = 'rgba(0,0,0,0.6)';
-    ctx.fillRect(0, 0, w, h);
+    this._drawModalScrim('rgba(0,0,0,0.6)');
 
     // 面板（加高适配 6 行技能列表；布局与 Game._handleUnitDetailTap 共享 unitDetailPanelLayout）
     const { panelW, panelH, panelX, panelY } = RenderSystem.unitDetailPanelLayout(w, h);
@@ -4415,9 +4424,9 @@ export class RenderSystem {
     // 半透明遮罩会让残留特效以暗斑形式透出（实拍中卡片上方有红色雾斑），
     // 先铺满不透明夜色底，再叠 alpha 0.7 的结算背景，保证干净的舞台底。
     this._modalDimActive = true;
-    ctx.fillStyle = '#050914';
-    ctx.fillRect(0, 0, this.screenWidth, this.screenHeight);
-    this._art(RESULT_BG[isWin ? 'won' : 'lost'], 0, 0, this.screenWidth, this.screenHeight, { fit: 'cover', alpha: 0.7 });
+    this._drawModalScrim('#050914');
+    const full = this._bgFullRect();
+    this._art(RESULT_BG[isWin ? 'won' : 'lost'], 0, full.y, this.screenWidth, full.h, { fit: 'cover', alpha: 0.7 });
     // 结算装饰层与对应资源已于 2026-11-30 清理：result_star/promote/summary 是奶黄九宫格，
     // 以 0.12~0.14 alpha 压在夜色结算页上会变成悬浮灰框；rank_shine/defeat_* 同理只是脏斑。
     // 结果卡本身由下方 _cardBg 完整表达，奖牌保留。artResultDecor 键保留兼容但不再控制装饰。
@@ -4571,7 +4580,9 @@ export class RenderSystem {
     //    即圆圈内部完全透明，玩家能看到底下的真实按钮。
     ctx.save();
     ctx.beginPath();
-    ctx.rect(0, 0, w, h);
+    // 外框铺满物理全屏（含刘海），挖洞坐标仍在内容区；nonzero 规则下洞内保持透明
+    const tutFull = this._bgFullRect();
+    ctx.rect(0, tutFull.y, w, tutFull.h);
     if (L.kind === 'circle') {
       ctx.arc(L.cx, L.cy, L.circleR, 0, Math.PI * 2, true);
     } else {
@@ -6789,9 +6800,8 @@ export class RenderSystem {
     const w = this.screenWidth;
     const h = this.screenHeight;
 
-    // 全屏遮罩：海军蓝半透明，比纯黑更贴晴空乐园的冷色调
-    ctx.fillStyle = 'rgba(6,14,28,0.72)';
-    ctx.fillRect(0, 0, w, h);
+    // 全屏遮罩：海军蓝半透明，比纯黑更贴晴空乐园的冷色调；铺满物理全屏不留安全区空白
+    this._drawModalScrim('rgba(6,14,28,0.72)');
 
     const qualityColors = { 1: '#9ca3af', 2: '#22c55e', 3: '#3b82f6', 4: '#a855f7', 5: '#f97316', 6: '#ef4444' };
     const qualityNames = { 1: '普通', 2: '精良', 3: '稀有', 4: '史诗', 5: '传说', 6: '神话' };
@@ -6813,8 +6823,10 @@ export class RenderSystem {
     const glowGrad = ctx.createRadialGradient(w / 2, cardY + cardH / 2, 30, w / 2, cardY + cardH / 2, 200);
     glowGrad.addColorStop(0, glow);
     glowGrad.addColorStop(1, 'rgba(0,0,0,0)');
+    // 光晕同样铺满物理全屏，避免刘海区出现无光晕断层
+    const gachaFull = this._bgFullRect();
     ctx.fillStyle = glowGrad;
-    ctx.fillRect(0, 0, w, h);
+    ctx.fillRect(0, gachaFull.y, w, gachaFull.h);
 
     // 结果卡：2026-11-24 夜色统一——布阵同款深靛蓝渐变 + 品质色整卡边框
     this._cardBg({ x: cardX, y: cardY, w: cardW, h: cardH, r: 16 }, {
@@ -6929,8 +6941,7 @@ export class RenderSystem {
 
     // 该覆盖层在 Game.render 末段绘制，标记后由 Game 调用 redrawTopChrome 补回顶栏
     this._modalDimActive = true;
-    ctx.fillStyle = 'rgba(6,14,28,0.62)';
-    ctx.fillRect(0, 0, this.screenWidth, this.screenHeight);
+    this._drawModalScrim('rgba(6,14,28,0.62)');
     this._modalShell(panel, null, '对战匹配', { showClose: false });
 
     // 检索动效：明黄旋转环 + 正式战斗图标（无贴图环境退化为 ⚔ 字符）
@@ -7179,8 +7190,7 @@ export class RenderSystem {
 
     // 半透明遮罩（顶栏由 renderScreen 在遮罩后原样重绘，不再画半透明假图标）
     this._modalDimActive = true;
-    ctx.fillStyle = 'rgba(0,0,0,0.6)';
-    ctx.fillRect(0, 0, w, h);
+    this._drawModalScrim('rgba(0,0,0,0.6)');
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -7277,8 +7287,7 @@ export class RenderSystem {
     const cb = announceCloseLayout(list, w, h);
 
     this._modalDimActive = true;
-    ctx.fillStyle = 'rgba(0,0,0,0.6)';
-    ctx.fillRect(0, 0, w, h);
+    this._drawModalScrim('rgba(0,0,0,0.6)');
     ctx.textBaseline = 'middle';
 
     this._modalShell(panel, cb, '公告', {
@@ -7361,8 +7370,7 @@ export class RenderSystem {
     const cb = { x: p.x + p.w - L.closeSize - 8, y: p.y + 8, w: L.closeSize, h: L.closeSize };
 
     this._modalDimActive = true;
-    ctx.fillStyle = 'rgba(0,0,0,0.6)';
-    ctx.fillRect(0, 0, w, h);
+    this._drawModalScrim('rgba(0,0,0,0.6)');
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
@@ -7507,8 +7515,7 @@ export class RenderSystem {
 
     // 半透明遮罩（顶栏由 renderScreen 在遮罩后原样重绘）
     this._modalDimActive = true;
-    ctx.fillStyle = 'rgba(0,0,0,0.6)';
-    ctx.fillRect(0, 0, w, h);
+    this._drawModalScrim('rgba(0,0,0,0.6)');
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -7582,8 +7589,7 @@ export class RenderSystem {
     // 遮罩（顶栏随后由 renderScreen 原样重绘，不被压暗）
     this._modalDimActive = true;
     ctx.save();
-    ctx.fillStyle = 'rgba(8,15,30,0.78)';
-    ctx.fillRect(0, 0, w, h);
+    this._drawModalScrim('rgba(8,15,30,0.78)');
 
     this._modalShell(p, null, blocked ? '未成年人保护' : '适龄提示', { showClose: false });
 
