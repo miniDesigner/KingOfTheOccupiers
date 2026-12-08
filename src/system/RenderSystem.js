@@ -2022,7 +2022,7 @@ export class RenderSystem {
     const w = this.screenWidth;
     const profile = gameState.profile || {};
 
-    // 2026-12-08：统一资源栏改用大厅素材布局（ui/lobby_slot_gray 底板 + icons/currency_* + 大号数字），
+    // 2026-12-08：统一资源栏改用大厅素材布局（ui/lobby_resource 底板 + icons/currency_* + 大号数字），
     // 与 drawLobby 原资源栏同源；大厅内那份重复绘制已删除，避免叠画。
     // 设计稿 1206 → 逻辑宽等比换算，与 drawLobby 的 S/px 保持一致。
     const S = w / 1206;
@@ -2040,7 +2040,7 @@ export class RenderSystem {
     for (let i = 0; i < 3; i++) {
       const r = resVals[i];
       const x = rbX0 + i * (rbW + rbGap);
-      art('ui/lobby_slot_gray', x, rbY, rbW, rbH, 0.66);
+      art('ui/lobby_resource', x, rbY, rbW, rbH, 1);
       art(r.icon, x - px(6), rbY + px(2), rbH + px(8), rbH + px(8), 1);
       ctx.save();
       ctx.font = `bold ${px(40)}px sans-serif`;

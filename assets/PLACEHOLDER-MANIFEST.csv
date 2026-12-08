@@ -333,7 +333,7 @@ LO-05,ui/lobby_slot_gray.png,界面,大厅-灰卡底,152×238,PNG,,,大厅美术
 LO-06,ui/lobby_slot_blue.png,界面,大厅-蓝卡底,153×238,PNG,,,大厅美术资产,正式素材
 LO-07,ui/lobby_slot_green.png,界面,大厅-绿卡底,153×238,PNG,,,大厅美术资产,正式素材
 LO-08,ui/lobby_slot_purple.png,界面,大厅-紫卡底,152×238,PNG,,,大厅美术资产,正式素材
-LO-09,ui/lobby_rank_label.png,界面,大厅-段位标签底,247×68,PNG,,,大厅美术资产,正式素材
+LO-09,ui/lobby_resource.png,界面,大厅-资源栏数字底框,247×68,PNG,,,大厅美术资产,正式素材
 LO-10,ui/lobby_nav_bg.png,界面,大厅-导航底板,1206×302,PNG,,,大厅美术资产,正式素材
 LO-11,ui/lobby_nav_divider.png,界面,大厅-导航分隔线,6×171,PNG,,,大厅美术资产,正式素材
 LO-12,ui/lobby_progress_fill.png,界面,大厅-进度填充,667×44,PNG,,,大厅美术资产,正式素材

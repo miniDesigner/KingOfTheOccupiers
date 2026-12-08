@@ -181,16 +181,28 @@ console.log('\n=== 3. 羁绊详情/招募弹窗同场景 ===');
   assert(order.includes('bar'), '招募/羁绊弹窗场景资源栏仍绘制');
 }
 
+console.log('\n=== 3.5 资源栏底框素材已注册到清单（否则 _art 静默不绘制）===');
+{
+  const fs = await import('fs');
+  const csv = fs.readFileSync(join(ROOT, 'assets/PLACEHOLDER-MANIFEST.csv'), 'utf-8');
+  const manifest = fs.readFileSync(join(ROOT, 'src/system/ArtManifest.js'), 'utf-8');
+  assert(csv.includes('ui/lobby_resource.png'), '底框图已登记在 PLACEHOLDER-MANIFEST.csv');
+  assert(manifest.includes('"key": "ui/lobby_resource"'), '底框 key 已生成到 ArtManifest.js');
+  const rsSrc = fs.readFileSync(join(ROOT, 'src/system/RenderSystem.js'), 'utf-8');
+  assert(rsSrc.includes("art('ui/lobby_resource', x, rbY, rbW, rbH, 1)"),
+    '资源栏用 lobby_resource 底框且满不透明');
+}
+
 console.log('\n=== 4. 素材版货币簇：三张底板几何正确、不越界 ===');
 {
   const rs = new RenderSystem(makeCtx(), W, H);
   const slots = [];
   rs._art = (key, x, y, w, h) => {
-    if (key === 'ui/lobby_slot_gray') slots.push({ x, y, w, h });
+    if (key === 'ui/lobby_resource') slots.push({ x, y, w, h });
     return false;
   };
   rs._drawResourceBar({ profile });
-  assert(slots.length === 3, `三张 lobby_slot_gray 底板被绘制（实际 ${slots.length}）`);
+  assert(slots.length === 3, `三张 lobby_resource 底板被绘制（实际 ${slots.length}）`);
   if (slots.length === 3) {
     const S = W / 1206;
     const px = (v) => Math.round(v * S);

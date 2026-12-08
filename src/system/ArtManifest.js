@@ -5022,10 +5022,10 @@ export const ART_ENTRIES = [
     "note": "正式素材"
   },
   {
-    "key": "ui/lobby_rank_label",
+    "key": "ui/lobby_resource",
     "code": "LO-09",
-    "path": "ui/lobby_rank_label.png",
-    "label": "大厅-段位标签底",
+    "path": "ui/lobby_resource.png",
+    "label": "大厅-资源栏数字底框",
     "cat": "ui",
     "w": 247,
     "h": 68,
@@ -5758,7 +5758,7 @@ export const ART_BY_CODE = {
     "ui/lobby_slot_purple"
   ],
   "LO-09": [
-    "ui/lobby_rank_label"
+    "ui/lobby_resource"
   ],
   "LO-10": [
     "ui/lobby_nav_bg"
@@ -6398,7 +6398,7 @@ export const ART_BINDINGS = {
   "LO-09": {
     "hook": "widget",
     "keys": [
-      "ui/lobby_rank_label"
+      "ui/lobby_resource"
     ]
   },
   "LO-10": {
