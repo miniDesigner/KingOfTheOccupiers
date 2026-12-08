@@ -207,7 +207,7 @@ console.log('\n=== 4. 素材版货币簇：三张底板几何正确、不越界 
     const S = W / 1206;
     const px = (v) => Math.round(v * S);
     const gap = px(72);
-    const icS = Math.round(132 * S);
+    const icS = Math.round(90 * S);
     assert(slots[0].x === Math.round(24 * S) + icS / 2,
       `首张底板左缘 ${slots[0].x} = px(24)+图标半宽`);
     assert(slots[0].w === px(247) && slots[0].y === px(32) && slots[0].h === px(68),
@@ -234,8 +234,8 @@ console.log('\n=== 4b. 图标用原图尺寸、与底框居中对齐、数字右
   const px = (v) => Math.round(v * S);
   assert(icons.length === 3, `三张货币图标被绘制（实际 ${icons.length}）`);
   if (icons.length === 3 && slots.length === 3) {
-    assert(icons[0].w === px(132) && icons[0].h === px(132),
-      `图标使用原图尺寸 ${icons[0].w}×${icons[0].h} = px(132)×px(132)`);
+    assert(icons[0].w === px(90) && icons[0].h === px(90),
+      `图标使用原图尺寸 ${icons[0].w}×${icons[0].h} = px(90)×px(90)`);
     for (let i = 0; i < 3; i++) {
       const iconCx = icons[i].x + icons[i].w / 2;
       const iconCy = icons[i].y + icons[i].h / 2;
@@ -243,6 +243,18 @@ console.log('\n=== 4b. 图标用原图尺寸、与底框居中对齐、数字右
       assert(Math.abs(iconCx - slots[i].x) < 0.51, `第 ${i + 1} 图标中心 x 对齐底框左缘（居中）`);
       assert(Math.abs(iconCy - slotCy) < 0.51, `第 ${i + 1} 图标与底框垂直居中`);
     }
+  }
+  // 清单登记尺寸必须与实际源文件一致（历史曾把 90×90 误登记为 132×132）
+  const csv = fs.readFileSync(join(ROOT, 'assets/PLACEHOLDER-MANIFEST.csv'), 'utf-8');
+  const manifest = fs.readFileSync(join(ROOT, 'src/system/ArtManifest.js'), 'utf-8');
+  for (const key of ['coin', 'gem', 'stardust']) {
+    assert(csv.includes(`icons/currency_${key}.png,图标,`) &&
+      new RegExp(`icons/currency_${key}\\.png,[^\\n]*?,90×90,`).test(csv),
+      `CSV 中 currency_${key} 登记为 90×90（与实际文件一致）`);
+    const from = manifest.indexOf(`"key": "icons/currency_${key}"`);
+    const block = manifest.slice(from, from + 200);
+    assert(from > 0 && block.includes('"w": 90') && block.includes('"h": 90'),
+      `ArtManifest 中 currency_${key} 登记为 90×90`);
   }
   assert(rsSrc.includes("ctx.textAlign = 'right'"), '数字使用右对齐（textAlign=right）');
   assert(rsSrc.includes('x + rbW - px(30), cy'), '数字锚点在底框右缘内侧、垂直居中');
