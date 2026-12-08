@@ -17,6 +17,8 @@
  *          加载失败、环境不支持一律静默降级，绝不抛错、绝不改变游戏状态。
  *          正式字体同名覆盖主包 fonts/*.ttf 即可，无需改代码。
  */
+const FONT_FAMILY = 'SourceHanSansSC';
+
 class FontSystemClass {
   constructor() {
     /** @type {Object<string,string>} key -> 已成功加载的字体族名 */
@@ -43,11 +45,11 @@ class FontSystemClass {
    */
   family(key) { return this.families[key] || ''; }
 
-  /** 供 canvas ctx.font 使用：返回带自定义族名的字体串，未加载则回退 sans-serif */
+  /** 供 canvas ctx.font 使用：返回思源黑体族名，未加载则回退 sans-serif */
   font(size, weight, key) {
-    const fam = this.family(key);
+    const fam = this.family(key) || FONT_FAMILY;
     const w = weight ? weight + ' ' : '';
-    return `${w}${size}px ${fam ? `"${fam}", ` : ''}sans-serif`;
+    return `${w}${size}px "${fam}", sans-serif`;
   }
 
   /**
@@ -58,8 +60,8 @@ class FontSystemClass {
   load(paths = {}, opts = {}) {
     if (opts.enabled === false || !this.available) return this.families;
     const specs = [
-      ['title', paths.title || 'fonts/title.ttf', 'KingTitle'],
-      ['number', paths.number || 'fonts/number.ttf', 'KingNumber'],
+      ['title', paths.title || 'fonts/title.ttf', FONT_FAMILY],
+      ['number', paths.number || 'fonts/number.ttf', FONT_FAMILY],
     ];
     for (const [key, path, fallbackFamily] of specs) {
       if (this._attempted[key]) continue;
@@ -92,4 +94,39 @@ class FontSystemClass {
 }
 
 export const FontSystem = new FontSystemClass();
+
+/**
+ * 给真实 Canvas 上下文注入全局字体：源码里统一写 sans-serif，
+ * 这里在 setter 层把它替换为思源黑体，失败时浏览器/微信自动回退系统字体。
+ * 不改任何源码字面量，因此「守护字号几何」的静态测试断言完全不受影响。
+ * Node 测试环境传入的 mock ctx 无原生 font descriptor，安全跳过。
+ */
+export function installCanvasFont(ctx, family = FONT_FAMILY) {
+  if (!ctx) return false;
+  let desc = null;
+  let proto = ctx;
+  while (proto && !desc) {
+    desc = Object.getOwnPropertyDescriptor(proto, 'font');
+    proto = Object.getPrototypeOf(proto);
+  }
+  if (!desc || typeof desc.set !== 'function') return false;
+  const nativeSet = desc.set;
+  const nativeGet = typeof desc.get === 'function' ? desc.get : function () { return this.__font || ''; };
+  try {
+    Object.defineProperty(ctx, 'font', {
+      configurable: true,
+      enumerable: true,
+      get() { return nativeGet.call(this); },
+      set(value) {
+        const v = typeof value === 'string'
+          ? value.replace(/sans-serif/g, `"${family}", sans-serif`) : value;
+        this.__font = v;
+        nativeSet.call(this, v);
+      },
+    });
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
 export default FontSystem;

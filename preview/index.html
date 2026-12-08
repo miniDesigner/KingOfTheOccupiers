@@ -51,6 +51,7 @@
   </script>
   <script type="module">
     import { Game } from '../src/game/Game.js?v=2';
+    import { installCanvasFont } from '../src/system/FontSystem.js';
 
     // 设置Canvas尺寸
     const canvas = document.getElementById('gameCanvas');
@@ -64,6 +65,7 @@
     canvas.style.height = screenHeight + 'px';
 
     const ctx = canvas.getContext('2d');
+    installCanvasFont(ctx);
     ctx.scale(pixelRatio, pixelRatio);
 
     // 启动游戏(异步: 先加载JSON配置)

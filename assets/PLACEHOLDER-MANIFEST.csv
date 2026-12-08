@@ -325,3 +325,22 @@ BU-37,buildings/barracks_unit_37.png,建筑,兵种专属兵营·凤凰 Q5,312×3
 BU-38,buildings/barracks_unit_38.png,建筑,兵种专属兵营·幼龙 Q6,312×312,PNG,,,ART-BARRACKS-PER-UNIT-PROPOSAL.md,40兵种独立兵营图,正式素材
 BU-39,buildings/barracks_unit_39.png,建筑,兵种专属兵营·战争泰坦 Q6,312×312,PNG,,,ART-BARRACKS-PER-UNIT-PROPOSAL.md,40兵种独立兵营图,正式素材
 BU-40,buildings/barracks_unit_40.png,建筑,兵种专属兵营·古龙 Q6,312×312,PNG,,,ART-BARRACKS-PER-UNIT-PROPOSAL.md,40兵种独立兵营图,正式素材
+LO-01,ui/lobby_battle.png,界面,大厅-开战按钮,660×178,PNG,,,大厅美术资产,正式素材
+LO-02,ui/lobby_battle_icon.png,界面,大厅-开战图标,76×76,PNG,,,大厅美术资产,正式素材
+LO-03,ui/lobby_castle.png,界面,大厅-主城,399×400,PNG,,,大厅美术资产,正式素材，原798×800降采样
+LO-04,ui/lobby_panel.png,界面,大厅-主底板,1114×385,PNG,,,大厅美术资产,正式素材
+LO-05,ui/lobby_slot_gray.png,界面,大厅-灰卡底,152×238,PNG,,,大厅美术资产,正式素材
+LO-06,ui/lobby_slot_blue.png,界面,大厅-蓝卡底,153×238,PNG,,,大厅美术资产,正式素材
+LO-07,ui/lobby_slot_green.png,界面,大厅-绿卡底,153×238,PNG,,,大厅美术资产,正式素材
+LO-08,ui/lobby_slot_purple.png,界面,大厅-紫卡底,152×238,PNG,,,大厅美术资产,正式素材
+LO-09,ui/lobby_rank_label.png,界面,大厅-段位标签底,247×68,PNG,,,大厅美术资产,正式素材
+LO-10,ui/lobby_nav_bg.png,界面,大厅-导航底板,1206×302,PNG,,,大厅美术资产,正式素材
+LO-11,ui/lobby_nav_divider.png,界面,大厅-导航分隔线,6×171,PNG,,,大厅美术资产,正式素材
+LO-12,ui/lobby_progress_fill.png,界面,大厅-进度填充,667×44,PNG,,,大厅美术资产,正式素材
+LO-13,ui/lobby_progress_track.png,界面,大厅-进度槽,672×49,PNG,,,大厅美术资产,正式素材
+LO-14,ui/lobby_name_bar.png,界面,大厅-名称条,383×115,PNG,,,大厅美术资产,正式素材
+LO-15,ui/lobby_power_bar.png,界面,大厅-战力条,420×117,PNG,,,大厅美术资产,正式素材
+LO-16,ui/lobby_trophy.png,界面,大厅-奖杯,99×91,PNG,,,大厅美术资产,正式素材
+LO-17,ui/lobby_power_icon.png,界面,大厅-战力图标,26×28,PNG,,,大厅美术资产,正式素材
+LO-18,ui/lobby_setting_base.png,界面,大厅-设置底,192×139,PNG,,,大厅美术资产,正式素材
+LO-19,ui/lobby_arrow.png,界面,大厅-箭头,21×11,PNG,,,大厅美术资产,正式素材

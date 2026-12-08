@@ -19,10 +19,13 @@ import ShareSystem from './src/meta/ShareSystem.js';
 import { normalizeSafeAreaUnit } from './src/system/SafeArea.js';
 import tracker from './src/net/PlatformTracker.js';
 import { CloudClient } from './src/net/CloudClient.js';
+import { installCanvasFont } from './src/system/FontSystem.js';
 
 // ============ 1. Canvas + 屏幕信息 ============
 const canvas = wx.createCanvas();
 const ctx = canvas.getContext('2d');
+// 全局字体：源码统一写 sans-serif，入口处注入思源黑体（主包 fonts/），加载失败自动回退
+installCanvasFont(ctx);
 
 /**
  * 屏幕信息（新基础库优先拆分 API，旧库降级 getSystemInfoSync）

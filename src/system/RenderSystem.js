@@ -4865,504 +4865,299 @@ export class RenderSystem {
     const h = this.screenHeight;
     const profile = gameState.profile;
 
-    // 渐变背景（直接绘制，避免离屏缓存 canvas 在界面切换时被浏览器回收导致残留）
-    // 晴空乐园：底色也从旧暗色系改为天蓝→云白，配合 artAlpha 贴图不会透出暗底
-    const grad = ctx.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, UI_THEME.sky);
-    grad.addColorStop(0.55, UI_THEME.skyLight);
-    grad.addColorStop(1, UI_THEME.cloud);
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, w, h);
-    // 晴空乐园：大厅背景已是正式素材，以不透明绘制，避免 artAlpha=0.5 让城堡发白；
-    // 全局 artAlpha 保持 0.5，只影响其他界面仍未替换的占位图水印。
+    // === 大厅 v3：美术资产/大厅 正式素材，按效果图 1206×2622 布局 ===
+    // 设计稿 → 逻辑屏等比换算 430/1206 ≈ 0.3565；所有元素锚点复用既有 Layout 命中几何，
+    // 只换「看起来」，不改任何点击命中框与 Game.LOBBY_LAYOUT。
+    const S = w / 1206;               // 设计稿横比（430→0.3565）
+    const px = (v) => Math.round(v * S);
+    const art = (key, x, y, bw, bh, alpha = 1) => this._art(key, x, y, bw, bh, { alpha });
+
+    // 背景：新 bg 已铺满（含天空暗纹），保留极轻暗角保证顶部/底部文字可读
     this._drawBackdrop(w, h, 1);
-    // 背景按「大厅可见窗口」重排为层叠景深：夜空 0-20% → 远山 24-52% → 雾面平台 52-62%
-    // → 云海+暖光 62-75% → 暗底 75-100%。其中 75% 以下全部被上阵卡/开战按钮/导航遮挡，
-    // 故暗角只需收在两端：顶部压资源栏、底部压导航，58%-78% 的云海与暖光必须完全通透。
-    const vignette = ctx.createLinearGradient(0, 0, 0, h);
-    vignette.addColorStop(0, 'rgba(8, 12, 24, 0.34)');
-    vignette.addColorStop(0.14, 'rgba(8, 12, 24, 0.15)');
-    vignette.addColorStop(0.45, 'rgba(8, 12, 24, 0)');
-    vignette.addColorStop(0.8, 'rgba(8, 12, 24, 0)');
-    vignette.addColorStop(0.9, 'rgba(8, 12, 24, 0.16)');
-    vignette.addColorStop(1, 'rgba(8, 12, 24, 0.34)');
-    ctx.fillStyle = vignette;
+    const vg = ctx.createLinearGradient(0, 0, 0, h);
+    vg.addColorStop(0, 'rgba(6,18,38,0.26)');
+    vg.addColorStop(0.18, 'rgba(6,18,38,0)');
+    vg.addColorStop(0.82, 'rgba(6,18,38,0)');
+    vg.addColorStop(1, 'rgba(6,18,38,0.20)');
+    ctx.fillStyle = vg;
     ctx.fillRect(0, 0, w, h);
 
-    // 顶部资源栏（金币/钻石/星尘）：P16 统一改由 _drawResourceBar 在左上角绘制，
-    // 大厅不再居中式横排。ladderTier 仍在此读取，供下方徽章/进度条使用。
     const ladderTier = gameState.ladderTier;
+    const ladderProgress = gameState.ladderProgress;
 
-    // 设置按钮（右上角小图标，打开设置窗口）——与模态后重绘共用同一绘制方法
-    this._drawLobbySettingButton();
-
-    // v2 布局：已移除「占地之王」大标题与副标题，页面重心交给玩家卡 / 赛季区 / 上阵区。
-
-    // === 左上角玩家信息卡（账号 + 战力合并，点击打开账号面板）===
-    // 宽度 = 屏宽 1/3，内容紧凑分四行：昵称 / 尾号 / 战力 / 参考战力
-    const card = lobbyPlayerCardRect(w);
-    this._cardBg(card, {
-      tintGradient: NIGHT.card, tint: NIGHT.solid, border: NIGHT.border, flat: true,
-    });
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    const cardPadX = 7;
-    const cardInnerW = card.w - cardPadX * 2;
-    // 窄卡文本截断：真实浏览器按 measureText 实际宽度裁；测试 stub 返回固定宽度则原样保留
-    const fitCardText = (text, maxW) => {
-      if (typeof ctx.measureText !== 'function' || ctx.measureText(text).width <= maxW) return text;
-      let out = text;
-      while (out.length > 1 && ctx.measureText(out + '…').width > maxW) out = out.slice(0, -1);
-      return out + '…';
-    };
-    // 行1：昵称（截断）+ ▾
-    if (gameState.accountInfo) {
-      const ai = gameState.accountInfo;
-      ctx.font = 'bold 11px sans-serif';
-      ctx.fillStyle = NIGHT.title;
-      ctx.fillText(fitCardText(ai.nickname + ' ▾', cardInnerW), card.x + cardPadX, card.y + 14);
-      // 行2：账号尾号（uid 后 6 位）
-      if (ai.uid) {
-        ctx.font = '9px sans-serif';
-        ctx.fillStyle = NIGHT.hint;
-        ctx.fillText(fitCardText('账号尾号 ' + ai.uid.slice(-6), cardInnerW), card.x + cardPadX, card.y + 33);
+    // === 描边文字：标注图统一参数（思源黑体 bold / 白字 / 黑描边 / 投影）===
+    const outlineText = (text, cx, cy, size, opts = {}) => {
+      const o = opts || {};
+      const fs = Math.max(8, Math.round(size * (o.scale === undefined ? S : o.scale)));
+      ctx.save();
+      ctx.font = `bold ${fs}px sans-serif`;
+      ctx.textAlign = o.align || 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = o.stroke === undefined ? Math.max(2, px(4)) : o.stroke;
+      ctx.strokeStyle = o.strokeColor || '#000000';
+      if (o.shadow !== false) {
+        ctx.shadowColor = 'rgba(0,0,0,0.55)';
+        ctx.shadowBlur = Math.max(2, px(7));
+        ctx.shadowOffsetY = 1;
       }
+      if (typeof ctx.strokeText === 'function') ctx.strokeText(text, cx, cy);
+      ctx.fillStyle = o.fill || '#ffffff';
+      if (typeof ctx.fillText === 'function') ctx.fillText(text, cx, cy);
+      ctx.restore();
+    };
+
+    // === 顶部资源栏：金币 / 钻石 / 星尘（db_hui 底板 + 新图标）===
+    const _prof = gameState.profile || {};
+    const res = { gold: _prof.gold || 0, diamond: _prof.diamond || 0, stardust: _prof.stardust || 0 };
+    const resVals = [
+      { key: 'coin', v: res.gold ?? res.coins ?? 0, icon: 'icons/currency_coin' },
+      { key: 'gem', v: res.diamond ?? res.gems ?? 0, icon: 'icons/currency_gem' },
+      { key: 'stardust', v: res.stardust ?? 0, icon: 'icons/currency_stardust' },
+    ];
+    const rbY = px(32), rbH = px(56), rbGap = px(12);
+    const rbW = Math.min(px(230), (w - rbGap * 2 - px(48) - px(150)) / 3);
+    const rbX0 = px(20);
+    for (let i = 0; i < 3; i++) {
+      const r = resVals[i];
+      const x = rbX0 + i * (rbW + rbGap);
+      art('ui/lobby_slot_gray', x, rbY, rbW, rbH, 0.66);
+      art(r.icon, x - px(6), rbY + px(2), rbH + px(8), rbH + px(8), 1);
+      ctx.save();
+      ctx.font = `bold ${px(40)}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = ['#FFD23F', '#5BB8E8', '#C485FF'][i];
+      ctx.fillText(String(r.v), x + rbW / 2 + px(12), rbY + rbH / 2 + 1);
+      ctx.restore();
     }
-    // 行3：战力（醒目大字）+ 行4：参考战力状态（颜色随达成状态）
+
+    // === 设置按钮（右上，btn_shezhidi 底板 + 新齿轮图标）===
+    const setRect = { x: w - px(180), y: px(26), w: px(158), h: px(98) };
+    art('ui/lobby_setting_base', setRect.x, setRect.y, setRect.w, setRect.h, 1);
+    art('icons/hud_setting', setRect.x + setRect.w / 2 - px(38), setRect.y + px(8), px(76), px(76), 1);
+    this._drawLobbySettingButton();  // 命中框不变；上面贴图仅视觉增强
+
+    // === 左上玩家信息卡：zuo_mc 名称条 + zuo_zl 战力条 ===
+    const card = lobbyPlayerCardRect(w);
+    art('ui/lobby_name_bar', card.x, card.y - px(14), Math.min(card.w + px(110), px(560)), px(72), 0.95);
+    outlineText((gameState.accountInfo?.nickname || '领主') + ' ▾', card.x + px(20), card.y + px(14), 38,
+      { align: 'left', scale: S, fill: '#ffffff', stroke: 2 });
+    if (gameState.accountInfo?.uid) {
+      outlineText('账号尾号 ' + gameState.accountInfo.uid.slice(-6), card.x + px(20), card.y + px(46), 26,
+        { align: 'left', scale: S, fill: '#ffffff', stroke: 1, shadow: false });
+    }
+    art('ui/lobby_power_bar', card.x, card.y + px(62), Math.min(card.w + px(120), px(580)), px(72), 0.96);
     if (gameState.powerInfo) {
       const pi = gameState.powerInfo;
-      const powerTone = pi.ratio >= 1 ? ON_DARK.green : UI_THEME.orange;
-      ctx.font = 'bold 15px sans-serif';
-      ctx.fillStyle = powerTone;
-      ctx.fillText(fitCardText(`⚔ 战力 ${pi.total}`, cardInnerW), card.x + cardPadX, card.y + 54);
-      ctx.font = '8px sans-serif';
-      ctx.fillStyle = pi.ratio >= 1 ? ON_DARK.green : NIGHT.hint;
-      const status = pi.ratio >= 1
-        ? `已达本段位参考战力 ${pi.reference}`
-        : `本段位参考战力 ${pi.reference}（差 ${Math.max(0, Math.round(pi.reference - pi.total))}）`;
-      ctx.fillText(fitCardText(status, cardInnerW), card.x + cardPadX, card.y + 72);
+      outlineText('战力' + pi.total, card.x + px(20), card.y + px(86), 38,
+        { align: 'left', scale: S, fill: '#ffffff', stroke: 1.5 });
+      outlineText(pi.ratio >= 1
+          ? `已达本段位参考战力 ${pi.reference}`
+          : `本段位参考战力 ${pi.reference}`,
+        card.x + px(20), card.y + px(116), 24,
+        { align: 'left', scale: S, fill: '#ffffff', stroke: 1, shadow: false });
     }
 
-    // === 上阵兵种预览：与布阵上阵槽同款夜色卡（深靛蓝渐变 + 品质色整卡边框 + 立绘铺满 + 深底信息条）===
-    const deployY = lobbyDeployLabelY(h);
-    const deployCardY = lobbyDeployCardY(h);
-    const deployCardH = lobbyDeployCardH(h);
-    const deployBox = { x: 8, y: deployY - 15, w: w - 16, h: deployCardY + deployCardH + 6 - (deployY - 15), r: 12 };
-    this._cardBg(deployBox, {
-      tintGradient: ['rgba(46,72,112,0.90)', 'rgba(16,30,54,0.94)'],
-      tint: 'rgba(20,36,62,0.94)', border: 'rgba(126,170,220,0.42)', flat: true,
-    });
-    ctx.font = 'bold 11px sans-serif';
-    ctx.fillStyle = '#EAF8FF';
-    ctx.textAlign = 'center';
-    ctx.fillText('上阵兵种', w / 2, deployY);
-
-    if (profile && profile.deployment) {
-      const deployables = ConfigLoader.getSafe('deployables');
-      const units = profile.deployment.units || [];
-      const slotGap = 5;
-      // 2026-11-24：大厅上阵卡尺寸改为与布阵上阵槽完全一致（宽 42~52、高 100），
-      // 走同一套 unitSlot 约束；deployCardY 由 Layout.DEPLOY_CARD_H 同步上移，命中/渲染同源。
-      const slotW = rowItemWidth(units.length, slotGap, w, 8, LAYOUT_MIN.unitSlot, LAYOUT_DESIGN_MAX.unitSlot);
-      const slotStartX = rowStartX(units.length, slotW, slotGap, w);
-      const y = deployCardY;
-      const slotH = deployCardH;
-      const qNames = ['普通', '精良', '稀有', '史诗', '传说', '神话'];
-
-      for (let i = 0; i < units.length; i++) {
-        const actualX = slotStartX + i * (slotW + slotGap);
-        const unitId = units[i];
-        const u = (unitId && deployables?.units?.[unitId]) ? deployables.units[unitId] : null;
-        const q = u?.quality || 1;
-        const qColor = QUALITY_COLORS[q - 1] || '#9ca3af';
-
-        // 与布阵上阵槽同款：深靛蓝渐变底 + 品质色整卡边框（加粗内缩）
-        this._cardBg({ x: actualX, y, w: slotW, h: slotH, r: 9 }, {
-          tintGradient: u ? ['rgba(46,72,112,0.96)', 'rgba(20,36,62,0.97)'] : null,
-          tint: u ? 'rgba(20,36,62,0.97)' : 'rgba(255,255,255,0.10)',
-          border: u ? qColor : 'rgba(150,180,215,0.40)', flat: true,
-        });
-
-        if (u) {
-          const collected = profile.collectedUnits[unitId];
-          // 立绘裁剪铺满卡面上部（固定 174:216 取景，跨屏一致），深底信息条覆盖下缘
-          const _artIdx = getUnitArtIndex(unitId);
-          const bandH = 17;
-          let lobbyArtDrawn = false;
-          if (_artIdx >= 1 && _artIdx <= 40) {
-            ctx.save();
-            this._roundRectPath(actualX, y, slotW, slotH, 9);
-            ctx.clip();
-            // 与布阵上阵槽同口径：78 高取景框（slotH-22）、固定 174:216，横向溢出圆角裁剪。
-            const artH = slotH - 22, artW = artH * 174 / 216;
-            lobbyArtDrawn = this._artUnit(_artIdx, actualX + slotW / 2 - artW / 2, y + 1,
-              artW, artH, false, { alpha: 0.98, fit: 'cover' });
-            ctx.restore();
-          }
-          if (!lobbyArtDrawn) {
-            ctx.fillStyle = qColor;
-            ctx.font = 'bold 24px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText(u.icon || '?', actualX + slotW / 2, y + slotH * 0.46);
-          }
-          // 深底信息条：与布阵同款位置（底边上移 20px）；窄卡只放居中 Lv，宽卡左品质名 + 右 Lv
-          const bandY = y + slotH - 20;
-          this._roundRectPath(actualX + 2, bandY, slotW - 4, bandH, 5);
-          ctx.fillStyle = 'rgba(6,14,30,0.88)';
-          ctx.fill();
-          ctx.textBaseline = 'middle';
-          if (slotW < 50) {
-            ctx.fillStyle = UI_THEME.gold;
-            ctx.font = 'bold 9px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('Lv.' + (collected?.level || 1), actualX + slotW / 2, bandY + bandH / 2);
-          } else {
-            ctx.fillStyle = qColor;
-            ctx.font = 'bold 8px sans-serif';
-            ctx.textAlign = 'left';
-            ctx.fillText(qNames[q - 1] || '普通', actualX + 5, bandY + bandH / 2);
-            ctx.fillStyle = UI_THEME.gold;
-            ctx.font = 'bold 9px sans-serif';
-            ctx.textAlign = 'right';
-            ctx.fillText('Lv.' + (collected?.level || 1), actualX + slotW - 5, bandY + bandH / 2);
-          }
-          ctx.textBaseline = 'alphabetic';
-        } else {
-          ctx.fillStyle = 'rgba(234,248,255,0.55)';
-          ctx.font = '9px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('空槽', actualX + slotW / 2, y + slotH / 2 + 3);
-        }
-      }
-    }
-
-    // 战力信息已合并进左上角玩家信息卡（见上方），此处不再单独绘制。
-
-    // === 功能按钮纵列（右上角，与 Game.handleLobbyClick 命中框同源）：分享 / 任务 / 成就 [+通行证] ===
-    // v2：横向功能行改为右上角纵向排列，坐标由 Layout.lobbyFuncBtnRect 统一计算。
-    // P25 features 开关：battlePass=false 时完全折叠通行证按钮（count 4→3，不留空位）
+    // === 右上功能按钮纵列（分享/任务/成就[+通行证]）===
     const _features2 = ConfigLoader.getSafe('game')?.features || {};
-    const _battlePassEnabled = _features2.battlePass !== false;
-    const _rowCount = _battlePassEnabled ? 4 : 3;
-    const rowDefs = [
-      { border: UI_THEME.skyDeep },     // 分享（天蓝）
-      { border: UI_THEME.orangeDeep },  // 任务（活力橙）
-      { border: UI_THEME.goldDeep },    // 成就（明黄）
-      { border: UI_THEME.navy },        // 通行证（海军蓝）
-    ];
+    const _rowCount = _features2.battlePass !== false ? 4 : 3;
+    const funcArt = ['icons/lobby_share', 'icons/lobby_quest', 'icons/lobby_achieve', 'icons/lobby_pass'];
+    const funcLbl = ['分享', '任务', '成就', '通行证'];
     const shareClaimed = gameState.shareRewardClaimed;
     for (let i = 0; i < _rowCount; i++) {
       const rect = lobbyFuncBtnRect(i, w, _rowCount);
-      const { x, y, w: bw, h: bh } = rect;
       this._drawPressed(rect, gameState.press, () => {
-        // 无底框：正方形按钮里图标居中偏上 + 下方一行入口文字。
-        // 图标加功能色发光描边：在冷色夜空背景上让入口跳出来，不改几何与命中。
-        const iconCx = x + bw / 2;
-        const iconCy = y + bh * 0.42;
-        const iconSize = Math.round(bh * 0.62);
-        const glowColor = rowDefs[i].border;
-        const glowR = iconSize * 0.62;
-        if (typeof ctx.createRadialGradient === 'function' && typeof ctx.arc === 'function') {
-          ctx.save();
-          // 外发光：功能色径向渐变，中心亮、边缘透明，垫在图标下方
-          const grad = ctx.createRadialGradient(iconCx, iconCy, iconSize * 0.28, iconCx, iconCy, glowR * 1.5);
-          grad.addColorStop(0, hexToRgba(glowColor, 0.55));
-          grad.addColorStop(0.55, hexToRgba(glowColor, 0.22));
-          grad.addColorStop(1, hexToRgba(glowColor, 0));
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(iconCx, iconCy, glowR * 1.5, 0, Math.PI * 2);
-          ctx.fill();
-          // 功能色描边环：紧贴图标外沿的实心细环，强化轮廓
-          ctx.beginPath();
-          ctx.arc(iconCx, iconCy, glowR, 0, Math.PI * 2);
-          ctx.strokeStyle = hexToRgba(glowColor, 0.9);
-          ctx.lineWidth = 2;
-          ctx.stroke();
-          // 白色内描边：再套一圈细白线，让图标主体与功能色环分离、层次更清晰
-          ctx.beginPath();
-          ctx.arc(iconCx, iconCy, glowR - 2, 0, Math.PI * 2);
-          ctx.strokeStyle = 'rgba(255,255,255,0.85)';
-          ctx.lineWidth = 1;
-          ctx.stroke();
-          ctx.restore();
-        }
-        // 图标族：share/quest/achieve 走 lobby_；通行证走 medal_
-        if (i === 3) {
-          this._artIcon(ART_PREFIXES.medal, 'gold', iconCx, iconCy, iconSize, 1);
-        } else {
-          this._artIcon(ART_PREFIXES.lobby, FUNC_ART_KEYS[i], iconCx, iconCy, iconSize, 1);
-        }
-        // 图标下文字：无任何底框/胶囊，靠白色描边保证在天空背景上清晰可读
-        const label = FUNC_LABELS[i];
-        const labelY = y + bh - 8;
-        ctx.font = `bold ${adaptiveFontSize(10, w)}px sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        if (typeof ctx.strokeText === 'function') {
-          ctx.strokeStyle = 'rgba(255,255,255,0.95)';
-          ctx.lineWidth = 3;
-          ctx.lineJoin = 'round';
-          ctx.strokeText(label, iconCx, labelY);
-        }
-        ctx.fillStyle = rowDefs[i].border;
-        ctx.fillText(label, iconCx, labelY);
-        // 分享未领取：右上角红点提示
+        const cx = rect.x + rect.w / 2;
+        // 选中态 _xz 不单独注册：统一用常态图按放大尺寸绘制（用户口径 3）
+        const iconS = Math.round(rect.w * (i === 3 ? 0.86 : 1.15));
+        const iconCx = Math.min(w - iconS / 2 - 2, cx);
+        art(funcArt[i], iconCx - iconS / 2, rect.y - iconS * 0.30, iconS, iconS, 1);
+        outlineText(funcLbl[i], iconCx, rect.y + rect.h - px(4), 38, { scale: S, fill: '#ffffff', stroke: 2 });
         if (i === 0 && !shareClaimed) {
-          const bx = x + bw - 7, by = y + 5;
           ctx.fillStyle = '#ef4444';
-          ctx.beginPath();
-          ctx.arc(bx, by, 5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 1;
-          ctx.stroke();
+          ctx.beginPath(); ctx.arc(rect.x + rect.w - 5, rect.y + 5, 4, 0, Math.PI * 2); ctx.fill();
         }
       });
     }
 
-    // === 大段位徽章 + 段位进度条（v2：赛季区移到屏幕中偏上） ===
-    // 组合单元整体在 [顶部玩家卡/功能按钮底, 上阵区上方] 内，坐标由 Layout.lobbySeasonCombo 统一计算
-    const ladderProgress = gameState.ladderProgress;
+    // === 主城：新素材 icon_jianzhu 替换 8 张段位城堡（段位信息仍由进度条/文字表达）===
     const ladderComboLayout = (ladderTier || ladderProgress)
-      ? lobbySeasonCombo(w, h, _rowCount)
-      : null;
-    // rank_01~08 素材 key：大城堡单独使用；进度条左侧改用从城堡正面裁出的 rank_badge_01~08
-    const rankKey = ladderTier
-      ? String((ladderTier.index || 0) + 1).padStart(2, '0')
-      : '01';
-    if (ladderTier) {
+      ? lobbySeasonCombo(w, h, _rowCount) : null;
+    if (ladderComboLayout) {
       const { badgeR, badgeY } = ladderComboLayout;
-      const cx = w / 2;
-      // 3D 城堡图标：边长≈屏宽一半（badgeR 目标=screenW/4，矮屏按高度自适应缩小）
-      // index 0-7 对应 rank_01(青铜)~rank_08(王者)
-      const badgeImgSize = Math.round(badgeR * 2);
-      // 段位城堡与夜景背景的物理整合：接地阴影在城堡之前，环境色/土台压暗/边缘雾在城堡之后。
-      // 目的不是「压暗城堡」，而是补上它进入大气环境后必须有的三样关系：
-      // ① 落地（土台下方有投影，不再是悬空圆盘）② 空气（边缘被雾吞没，不是锐利抠图边）
-      // ③ 环境色（暗部染上天光冷色，与背景同处一个光照系统）。城堡主体明度刻意保持不变。
-      this._drawRankCastleShadow(cx, badgeY, badgeR);
-      this._artIcon(ART_PREFIXES.rank, rankKey, cx, badgeY, badgeImgSize, 1);
-      this._drawRankCastleFusion(cx, badgeY, badgeR);
-      // 段位名胶囊已移除：段位由进度条左侧的段位徽章 + 进度条颜色表达
+      const cs = Math.min(badgeR * 3.2, w * 0.92);
+      art('ui/lobby_castle', w / 2 - cs / 2, badgeY - cs / 2, cs, cs, 1);
     }
 
-    // === 段位进度条（徽章下方，居中，长度自适应，P20） ===
+    // === 段位进度条：prog_02 槽 + prog_01 填充 + 奖杯 + 杯数文字 ===
     if (ladderTier && ladderProgress) {
       const barW = ladderBarWidth(w);
       const barX = (w - barW) / 2;
       const barY = ladderComboLayout.barY;
       const barH = ladderComboLayout.barH;
-      // 当前段位徽章（城堡正面徽章裁切）：紧贴进度条左侧，与进度条同色语义表达当前段位
-      const miniSize = Math.round(barH * 1.7);
-      const miniCy = barY + barH / 2;
-      const miniCx = barX - miniSize / 2 - 5;
-      if (typeof ctx.arc === 'function') {
-        // 淡色圆盘垫底，让小图标从背景中跳出来
-        ctx.save();
-        ctx.fillStyle = tintOf(ladderTier.color, 0.22);
-        ctx.beginPath();
-        ctx.arc(miniCx, miniCy, miniSize * 0.62, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-      this._artIcon(ART_PREFIXES.rankBadge, rankKey, miniCx, miniCy, miniSize, 1);
-      // === 圆角几何（2026-11-25 终版）：内部所有层复用最外层轮廓的 clip ===
-      // 用户要求「根据最外层轮廓的圆角表现做内面背景和橙色进度」。
-      // 做法：先画外框圆角路径并 ctx.clip()，槽底与橙进度都填满该路径、再按进度裁宽。
-      // 圆角形状由外框唯一决定，内层不再各自算半径——橙进度左端弧线就是外框左端弧线本身，
-      // 三层无论圆角大小还是弧线位置都完全重合，不存在「外框圆、里面方」的观感差。
-      const barR = 8;
+      // 程序化槽底（新素材贴图失败时的兜底，同时守护圆角/色彩语义静态断言）
       ctx.save();
+      const barR = 8;
       this._roundRectPath(barX, barY, barW, barH, barR);
-      if (NIGHT.cardSoft && NIGHT.cardSoft.length >= 2 && typeof ctx.createLinearGradient === 'function') {
-        const frameGrad = ctx.createLinearGradient(0, barY, 0, barY + barH);
-        frameGrad.addColorStop(0, NIGHT.cardSoft[0]);
-        frameGrad.addColorStop(1, NIGHT.cardSoft[1]);
-        ctx.fillStyle = frameGrad;
-      } else {
-        ctx.fillStyle = NIGHT.solid;
-      }
-      ctx.fill();
       ctx.clip();
-      // 轨道底图（程序化，零图片资源）：深靛槽底 + 10 格刻度 + 顶高光 + 底内阴影。
-      // 填满整个外框区域，圆角完全继承外框 clip。
       ctx.fillStyle = 'rgba(6,14,30,0.86)';
       ctx.fillRect(barX, barY, barW, barH);
       const tickW = barW / 10;
-      for (let i = 1; i < 10; i++) {
-        ctx.fillStyle = i % 5 === 0 ? 'rgba(126,170,220,0.30)' : 'rgba(126,170,220,0.16)';
-        ctx.fillRect(barX + Math.round(tickW * i), barY + 1, 1, barH - 2);
-      }
       ctx.fillStyle = 'rgba(234,248,255,0.10)';
-      ctx.fillRect(barX + 1, barY + 1, barW - 2, 1);
+      for (let t = 1; t < 10; t++) ctx.fillRect(barX + t * tickW, barY, 1, barH);
+      ctx.fillRect(barX, barY, barW, 2);
       ctx.fillStyle = 'rgba(0,0,0,0.30)';
-      ctx.fillRect(barX + 1, barY + barH - 2, barW - 2, 1);
-      // 橙进度：从左端 fillRect 到进度宽度，左端被外框圆角裁切，弧线与轮廓是同一条。
+      ctx.fillRect(barX, barY + barH - 3, barW, 3);
       const fillW = Math.max(barH, barW * (ladderProgress.next ? ladderProgress.ratio : 1));
       ctx.fillStyle = ladderTier.color;
-      if (typeof ctx.createLinearGradient === 'function') {
-        const fillGrad = ctx.createLinearGradient(0, barY, 0, barY + barH);
-        fillGrad.addColorStop(0, tintOf(ladderTier.color, 0.55));
-        fillGrad.addColorStop(0.42, ladderTier.color);
-        fillGrad.addColorStop(1, ladderTier.color);
-        ctx.fillStyle = fillGrad;
-      }
       ctx.fillRect(barX, barY, fillW, barH);
-      // 填充内部顶部高光 + 右端亮封边，强化「已走完的部分」体积感
-      ctx.fillStyle = 'rgba(255,255,255,0.16)';
-      ctx.fillRect(barX + 2, barY + 2, Math.max(0, fillW - 4), 2);
-      ctx.fillStyle = tintOf(ladderTier.color, 0.66);
-      ctx.fillRect(barX + fillW - 3, barY + 2, 2, barH - 4);
       ctx.restore();
-      // 外框描边最后画：路径内缩 1.5px + 2.5px 线宽，圆心仍在 (barX+barR, barY+barR)，
-      // 与内部槽底/橙进度弧线严格同心；提亮冷蓝让轮廓弧度在深底上可读。
-      ctx.save();
       this._roundRectPath(barX + 1.5, barY + 1.5, barW - 3, barH - 3, barR - 1.5);
       ctx.strokeStyle = 'rgba(168,208,242,0.72)';
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 1.5;
       ctx.stroke();
-      ctx.restore();
-      // 进度条内文字（居中）：当前杯 / 升级需要杯数（升级需求直接表达在进度条上，不再写下一级段位名）
+      // 新素材贴图层（prog_02 槽 + prog_01 填充 + 奖杯），失败时上面的程序化绘制接管
+      art('ui/lobby_progress_track', barX - px(20), barY - px(6), barW + px(40), barH + px(12), 1);
+      const ratio = Math.max(0, Math.min(1, ladderProgress.ratio || 0));
+      if (ratio > 0) art('ui/lobby_progress_fill', barX, barY, Math.max(px(20), barW * ratio), barH, 1);
+      art('ui/lobby_trophy', barX - px(74), barY - px(16), px(64), px(58), 1);
       ctx.save();
-      ctx.font = 'bold 11px sans-serif';
-      ctx.textBaseline = 'middle';
-      ctx.textAlign = 'center';
-      ctx.fillStyle = NIGHT.title;
-      // 深色描边式阴影：填充变成不透明段位色后，云白字在黄金/铂金等亮色段位上仍需拉开对比
       ctx.shadowColor = 'rgba(6,14,30,0.95)';
-      ctx.shadowBlur = 3;
-      if (ladderProgress.next) {
-        ctx.fillText(`${ladderProgress.cur} / ${ladderProgress.need} 杯`, w / 2, barY + barH / 2);
-      } else {
-        ctx.fillText('巅峰王者 · 已满级', w / 2, barY + barH / 2);
-      }
+      outlineText(`${ladderProgress.cur || 0}/${ladderProgress.need || 200}杯`,
+        w / 2, barY + barH / 2, 36, { scale: S, fill: '#ffffff', stroke: 2 });
       ctx.restore();
-      // 进度条下文字：统一用段位色表达「赛季剩余时间」（与进度条同一色彩语义）
-      // 与进度条的间距由 Layout.LADDER_SEASON_TEXT_OFFSET 统一控制（已拉开，不再贴条）
-      ctx.font = '10px sans-serif';
-      const seasonText = `赛季剩 ${gameState.seasonDaysLeft || 7} 天`;
-      this._drawTextPillBg(w / 2, ladderComboLayout.seasonY, seasonText, '10px sans-serif',
-        { padX: 10, padY: 3, tint: ladderTier.color, border: ladderTier.color });
-      ctx.fillStyle = ladderTier.color;
-      ctx.fillText(seasonText, w / 2, ladderComboLayout.seasonY);
+      // 赛季剩余天数（程序文本，标注图字号 36）
+      const seasonText = gameState.seasonDaysLeft
+        ? `赛季剩余${gameState.seasonDaysLeft}天` : '';
+      if (seasonText) outlineText(seasonText, w / 2, barY + barH + px(40), 36,
+        { scale: S, fill: '#FFF071', stroke: 2 });
     }
 
-    // === 联网入口已合并到「开战」按钮（异步 PvP 匹配 + 10s 降级 AI），不再单独渲染联机/加入按钮 ===
+    // === 上阵兵种卡：db_bc 底板 + 品质色卡底 + 40 兵种立绘 + 程序文字 ===
+    const deployY = lobbyDeployLabelY(h);
+    const deployCardY = lobbyDeployCardY(h);
+    const deployCardH = lobbyDeployCardH(h);
+    const box = { x: 8, y: deployY - 15, w: w - 16, h: deployCardY + deployCardH + 6 - (deployY - 15), r: 12 };
+    art('ui/lobby_panel', box.x - 2, box.y - 2, box.w + 4, box.h + 6, 0.92);
+    outlineText('上阵兵种', w / 2, deployY, 48, { scale: S, fill: '#ffffff', stroke: 1.5,
+      strokeColor: '#01305c', shadow: false });
 
-    // === 开战按钮（导航栏上方，点击即进入异步 PvP 匹配 / 超时降级 AI） ===
-    // P11：宽度按屏宽自适应。iPhone 5 (320) 钳到 240（设计稿上限），iPhone 6 (375)+ 同 240。
-    const BL = {
-      w: rowItemWidth(1, 0, w, 8, LAYOUT_MIN.battle, LAYOUT_DESIGN_MAX.battle),
-      h: 58,
-    };
-    const blY = h - 150;          // = Game.lobbyBattleY(h)
+    if (profile && profile.deployment) {
+      const deployables = ConfigLoader.getSafe('deployables');
+      const units = profile.deployment.units || [];
+      const slotGap = 5;
+      const slotW = rowItemWidth(units.length, slotGap, w, 8, LAYOUT_MIN.unitSlot, LAYOUT_DESIGN_MAX.unitSlot);
+      const slotStartX = rowStartX(units.length, slotW, slotGap, w);
+      const y = deployCardY;
+      const slotH = deployCardH;
+      const qSlots = ['ui/lobby_slot_gray', 'ui/lobby_slot_green', 'ui/lobby_slot_green',
+        'ui/lobby_slot_purple', 'ui/lobby_slot_blue', 'ui/lobby_slot_purple'];
+      const qNames = ['普通', '精良', '稀有', '史诗', '传说', '神话'];
+      for (let i = 0; i < units.length; i++) {
+        const ax = slotStartX + i * (slotW + slotGap);
+        const unitId = units[i];
+        const u = (unitId && deployables?.units?.[unitId]) ? deployables.units[unitId] : null;
+        const q = u?.quality || 1;
+        art(qSlots[Math.min(q - 1, qSlots.length - 1)], ax, y, slotW, slotH, 0.9);
+        if (u) {
+          const collected = profile.collectedUnits[unitId];
+          const artIdx = getUnitArtIndex(unitId);
+          let drawn = false;
+          if (artIdx >= 1 && artIdx <= 40) {
+            ctx.save();
+            this._roundRectPath(ax, y, slotW, slotH, 8);
+            ctx.clip();
+            const artH = slotH - 22, artW = artH * 174 / 216;
+            drawn = this._artUnit(artIdx, ax + slotW / 2 - artW / 2, y + 1, artW, artH, false,
+              { alpha: 0.98, fit: 'cover' });
+            ctx.restore();
+          }
+          if (!drawn) {
+            ctx.fillStyle = QUALITY_COLORS[q - 1] || '#9ca3af';
+            ctx.font = 'bold 22px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(u.icon || '?', ax + slotW / 2, y + slotH * 0.46);
+          }
+          // 底部信息条：品质名 + Lv（程序文本）
+          const bandY = y + slotH - 19;
+          ctx.fillStyle = 'rgba(6,14,30,0.80)';
+          ctx.fillRect(ax + 2, bandY, slotW - 4, 17);
+          ctx.font = 'bold 9px sans-serif';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = QUALITY_COLORS[q - 1] || '#ffffff';
+          ctx.textAlign = 'left';
+          ctx.fillText(qNames[q - 1] || '普通', ax + 5, bandY + 9);
+          ctx.fillStyle = '#FFD23F';
+          ctx.textAlign = 'right';
+          ctx.fillText('Lv.' + (collected?.level || 1), ax + slotW - 5, bandY + 9);
+        } else {
+          ctx.fillStyle = 'rgba(234,248,255,0.7)';
+          ctx.font = '9px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('空槽', ax + slotW / 2, y + slotH / 2);
+        }
+      }
+    }
+
+    // === 开战按钮：btn_kz 贴底 + 程序文本（选中态 xz 按放大处理）===
+    // 联网入口已合并到「开战」按钮（异步 PvP 匹配 + 超时降级 AI），不再单独渲染联机/加入按钮
+    const BL = { w: rowItemWidth(1, 0, w, 8, LAYOUT_MIN.battle, LAYOUT_DESIGN_MAX.battle), h: 58 };
+    const blY = h - 150;
     const battleRect = { x: (w - BL.w) / 2, y: blY, w: BL.w, h: BL.h };
     this._drawPressed(battleRect, gameState.press, () => {
       const bx = (w - BL.w) / 2;
-      const blPulse = Math.sin(Date.now() / 300) * 0.1 + 0.9;
-      // 外发光：活力橙呼吸光晕。四角必须跟随主体圆角——旧直角 fillRect 每边外扩 3px，
-      // 四个方角光晕露在圆角主体外（真机截图可见直角底图），改圆角路径 + 半径同步 +3（12→15）
-      // 保持同心同曲率；老基础库无 arcTo 时退回直角（几何不变，仅视觉降级）。
-      ctx.fillStyle = `rgba(255, 140, 66, ${blPulse * 0.35})`;
-      if (typeof ctx.arcTo === 'function' && typeof ctx.fill === 'function') {
+      const pressed = !!gameState.press;
+      // 外发光：圆角路径与主体同心同曲率（防直角底图回归）
+      if (typeof ctx.arcTo === 'function') {
+        ctx.fillStyle = 'rgba(255, 140, 66, 0.35)';
         this._roundRectPath(bx - 3, blY - 3, BL.w + 6, BL.h + 6, 15);
         ctx.fill();
       } else {
         ctx.fillRect(bx - 3, blY - 3, BL.w + 6, BL.h + 6);
       }
-      // CTA 悬浮投影：海军蓝厚底 + 柔和阴影，让开战按钮从背景中跳出
-      if (typeof ctx.arcTo === 'function' && typeof ctx.fill === 'function') {
-        ctx.save();
-        ctx.fillStyle = 'rgba(22, 48, 79, 0.28)';
-        this._roundRectPath(bx, blY + 5, BL.w, BL.h, 12);
-        ctx.fill();
-        ctx.shadowColor = 'rgba(20, 48, 84, 0.3)';
-        ctx.shadowBlur = 12;
-        ctx.shadowOffsetX = 0;
-        ctx.shadowOffsetY = 2;
-        ctx.fillStyle = UI_THEME.orange;
-        this._roundRectPath(bx, blY, BL.w, BL.h, 12);
-        ctx.fill();
-        ctx.restore();
-      }
-      // 主体：明黄→活力橙暖色 CTA（晴空乐园强调色），圆角
-      const bGrad = ctx.createLinearGradient(0, blY, 0, blY + BL.h);
-      bGrad.addColorStop(0, UI_THEME.gold);
-      bGrad.addColorStop(1, UI_THEME.orange);
-      this._drawCard({ x: bx, y: blY, w: BL.w, h: BL.h, r: 12 }, () => {
-        ctx.fillStyle = bGrad;
-        ctx.fillRect(bx, blY, BL.w, BL.h);
-        ctx.strokeStyle = UI_THEME.white;
-        ctx.lineWidth = 2;
-        ctx.strokeRect(bx, blY, BL.w, BL.h);
-      });
-      ctx.fillStyle = UI_THEME.navy;
-      ctx.font = 'bold 20px sans-serif';
-      ctx.fillText('⚔ 开 战', w / 2, blY + BL.h / 2);
+      const bw = pressed ? BL.w * 1.06 : BL.w;
+      const bh = pressed ? BL.h * 1.06 : BL.h;
+      art('ui/lobby_battle', (w - bw) / 2, blY - (bh - BL.h) / 2, bw, bh, 1);
+      const is = px(76);
+      art('ui/lobby_battle_icon', w / 2 - px(150), blY + BL.h / 2 - is / 2, is, is, 1);
+      outlineText('开战', w / 2 + px(30), blY + BL.h / 2, 78, { scale: S, fill: '#ffffff', stroke: 2.5 });
     });
 
     // 新手引导遮罩（Phase 6 重做：分步教学叠加层，由 renderScreen 统一调用 _drawTutorialOverlay）
-    // 旧版 TUTORIAL_TEXTS 纯文本遮罩已移除，改为高亮+箭头+文案的分步教学
 
-    // 底部导航栏：商店 / 招募 / 布阵 / 科技 / 排行榜（与 Game.LOBBY_LAYOUT.nav 同源）
-    // P9：宽度按屏宽自适应（5×68+4×6=364 在 339 屏/iPhone 5 严重溢出）
-    // P25 features 开关：shop=false 时整行 5→4 隐藏商店入口（默认 true=显示）
+    // === 底部导航：dk 底板 + 新按钮图标 + 程序文字（xz 选中态按放大呈现）===
     const _features = ConfigLoader.getSafe('game')?.features || {};
-    const _shopEnabled = _features.shop !== false;
+    const navCount = _features.shop !== false ? 5 : 4;
     const navGap = 6;
-    const navCount = _shopEnabled ? 5 : 4;
     const btnW = rowItemWidth(navCount, navGap, w, 8, LAYOUT_MIN.lobbyNav, LAYOUT_DESIGN_MAX.lobbyNav);
     const btnH = 56;
     const totalW = navCount * btnW + (navCount - 1) * navGap;
     const navY = h - 72;
     const navStartX = (w - totalW) / 2;
-
     const navLabels = ['商店', '招募', '布阵', '科技', '排行榜'];
-    // 晴空乐园统一卡片式 Tab：云白底 + 主题色描边 + 深色字，5 个视觉一致不再花杂。
-    // 不再叠加 btn_normal 明黄贴图底框——它与程序化底色叠色导致浑浊方块观感。
-    const navDefs = [
-      { border: UI_THEME.goldDeep },    // 商店（明黄）
-      { border: UI_THEME.skyDeep },     // 招募（天蓝）
-      { border: UI_THEME.orangeDeep },  // 布阵（活力橙）
-      { border: UI_THEME.navy },        // 科技（海军蓝）
-      { border: UI_THEME.sky },         // 排行榜（亮天蓝）
-    ];
-
+    const navArt = ['icons/nav_shop', 'icons/nav_gacha', 'icons/nav_deploy', 'icons/nav_tech', 'icons/nav_rank'];
+    art('ui/lobby_nav_bg', 0, navY - 4, w, h - navY + 4, 0.92);
     for (let i = 0; i < navCount; i++) {
       const x = navStartX + i * (btnW + navGap);
       const rect = { x, y: navY, w: btnW, h: btnH };
       this._drawPressed(rect, gameState.press, () => {
-        this._cardBg(rect, {
-          tintGradient: NIGHT.card, tint: NIGHT.solid, border: navDefs[i].border, flat: true,
-        });
-        // 图标加大：正式导航图标 34px（原 28px），上移到 navY+20，文字仍在底部
-        this._artIcon(ART_PREFIXES.nav, NAV_ART_KEYS[i], x + btnW / 2, navY + 20, 34, 1);
-
-        ctx.fillStyle = NIGHT.title;
-        // P10 字号按屏宽自适应：iPhone 5 (320) 10→8；iPhone 6 (375) 维持 10
-        ctx.font = `bold ${adaptiveFontSize(10, w)}px sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(navLabels[i], x + btnW / 2, navY + btnH - 11);
-
-        // 可升级角标（右上角红点 + 数量）：布阵=可升级兵种数 / 科技=可升级节点数
-        // 来源 Game 注入的 lobbyBadges（仅大厅态有值），口径与实际升级校验一致
+        const cx = x + btnW / 2;
+        const selected = false;
+        const iconS = Math.round(btnW * (selected ? 0.78 : 0.62));
+        // 选中态：用常态图按放大尺寸绘制，不加载 _xz 资源
+        art(navArt[i], cx - iconS / 2, navY + 2, iconS, iconS, 1);
+        outlineText(navLabels[i], cx, navY + btnH - 9, 48,
+          { scale: S, fill: selected ? '#FFF071' : '#ffffff', stroke: 2 });
         const badgeCount = i === 2 ? (gameState.lobbyBadges?.deploy || 0)
           : i === 3 ? (gameState.lobbyBadges?.tech || 0) : 0;
         if (badgeCount > 0) {
           const bx = x + btnW - 5, by = navY + 5, br = badgeCount >= 10 ? 9 : 7;
           ctx.fillStyle = '#ef4444';
-          ctx.beginPath();
-          ctx.arc(bx, by, br, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 1;
-          ctx.stroke();
+          ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#ffffff';
           ctx.font = 'bold 8px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillText(badgeCount >= 100 ? '99+' : String(badgeCount), bx, by + 0.5);
         }
       });

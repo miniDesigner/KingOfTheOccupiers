@@ -1,6 +1,6 @@
 /**
  * 自动生成，请勿手改。由 tools/gen-art-manifest.mjs 从
- * assets/PLACEHOLDER-MANIFEST.csv 生成，共 326 条。
+ * assets/PLACEHOLDER-MANIFEST.csv 生成，共 345 条。
  *
  * 全量贴图映射：ART_ENTRIES / ART_INDEX / ART_BY_CODE / ART_BINDINGS
  * 界面背景：SCREEN_BG / RESULT_BG / LOADING_BG
@@ -8,7 +8,7 @@
  *
  * 占位图被正式素材「同名覆盖」时本文件无需改动。
  */
-export const ART_COUNT = 326;
+export const ART_COUNT = 345;
 
 export const ART_ENTRIES = [
   {
@@ -4900,6 +4900,291 @@ export const ART_ENTRIES = [
     "quality": "",
     "source": "ART-BARRACKS-PER-UNIT-PROPOSAL.md",
     "note": "40兵种独立兵营图"
+  },
+  {
+    "key": "ui/lobby_battle",
+    "code": "LO-01",
+    "path": "ui/lobby_battle.png",
+    "label": "大厅-开战按钮",
+    "cat": "ui",
+    "w": 660,
+    "h": 178,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "大厅美术资产",
+    "note": "正式素材"
+  },
+  {
+    "key": "ui/lobby_battle_icon",
+    "code": "LO-02",
+    "path": "ui/lobby_battle_icon.png",
+    "label": "大厅-开战图标",
+    "cat": "ui",
+    "w": 76,
+    "h": 76,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "大厅美术资产",
+    "note": "正式素材"
+  },
+  {
+    "key": "ui/lobby_castle",
+    "code": "LO-03",
+    "path": "ui/lobby_castle.png",
+    "label": "大厅-主城",
+    "cat": "ui",
+    "w": 399,
+    "h": 400,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "大厅美术资产",
+    "note": "正式素材，原798×800降采样"
+  },
+  {
+    "key": "ui/lobby_panel",
+    "code": "LO-04",
+    "path": "ui/lobby_panel.png",
+    "label": "大厅-主底板",
+    "cat": "ui",
+    "w": 1114,
+    "h": 385,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "大厅美术资产",
+    "note": "正式素材"
+  },
+  {
+    "key": "ui/lobby_slot_gray",
+    "code": "LO-05",
+    "path": "ui/lobby_slot_gray.png",
+    "label": "大厅-灰卡底",
+    "cat": "ui",
+    "w": 152,
+    "h": 238,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "大厅美术资产",
+    "note": "正式素材"
+  },
+  {
+    "key": "ui/lobby_slot_blue",
+    "code": "LO-06",
+    "path": "ui/lobby_slot_blue.png",
+    "label": "大厅-蓝卡底",
+    "cat": "ui",
+    "w": 153,
+    "h": 238,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "大厅美术资产",
+    "note": "正式素材"
+  },
+  {
+    "key": "ui/lobby_slot_green",
+    "code": "LO-07",
+    "path": "ui/lobby_slot_green.png",
+    "label": "大厅-绿卡底",
+    "cat": "ui",
+    "w": 153,
+    "h": 238,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "大厅美术资产",
+    "note": "正式素材"
+  },
+  {
+    "key": "ui/lobby_slot_purple",
+    "code": "LO-08",
+    "path": "ui/lobby_slot_purple.png",
+    "label": "大厅-紫卡底",
+    "cat": "ui",
+    "w": 152,
+    "h": 238,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "大厅美术资产",
+    "note": "正式素材"
+  },
+  {
+    "key": "ui/lobby_rank_label",
+    "code": "LO-09",
+    "path": "ui/lobby_rank_label.png",
+    "label": "大厅-段位标签底",
+    "cat": "ui",
+    "w": 247,
+    "h": 68,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "大厅美术资产",
+    "note": "正式素材"
+  },
+  {
+    "key": "ui/lobby_nav_bg",
+    "code": "LO-10",
+    "path": "ui/lobby_nav_bg.png",
+    "label": "大厅-导航底板",
+    "cat": "ui",
+    "w": 1206,
+    "h": 302,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "大厅美术资产",
+    "note": "正式素材"
+  },
+  {
+    "key": "ui/lobby_nav_divider",
+    "code": "LO-11",
+    "path": "ui/lobby_nav_divider.png",
+    "label": "大厅-导航分隔线",
+    "cat": "ui",
+    "w": 6,
+    "h": 171,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "大厅美术资产",
+    "note": "正式素材"
+  },
+  {
+    "key": "ui/lobby_progress_fill",
+    "code": "LO-12",
+    "path": "ui/lobby_progress_fill.png",
+    "label": "大厅-进度填充",
+    "cat": "ui",
+    "w": 667,
+    "h": 44,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "大厅美术资产",
+    "note": "正式素材"
+  },
+  {
+    "key": "ui/lobby_progress_track",
+    "code": "LO-13",
+    "path": "ui/lobby_progress_track.png",
+    "label": "大厅-进度槽",
+    "cat": "ui",
+    "w": 672,
+    "h": 49,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "大厅美术资产",
+    "note": "正式素材"
+  },
+  {
+    "key": "ui/lobby_name_bar",
+    "code": "LO-14",
+    "path": "ui/lobby_name_bar.png",
+    "label": "大厅-名称条",
+    "cat": "ui",
+    "w": 383,
+    "h": 115,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "大厅美术资产",
+    "note": "正式素材"
+  },
+  {
+    "key": "ui/lobby_power_bar",
+    "code": "LO-15",
+    "path": "ui/lobby_power_bar.png",
+    "label": "大厅-战力条",
+    "cat": "ui",
+    "w": 420,
+    "h": 117,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "大厅美术资产",
+    "note": "正式素材"
+  },
+  {
+    "key": "ui/lobby_trophy",
+    "code": "LO-16",
+    "path": "ui/lobby_trophy.png",
+    "label": "大厅-奖杯",
+    "cat": "ui",
+    "w": 99,
+    "h": 91,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "大厅美术资产",
+    "note": "正式素材"
+  },
+  {
+    "key": "ui/lobby_power_icon",
+    "code": "LO-17",
+    "path": "ui/lobby_power_icon.png",
+    "label": "大厅-战力图标",
+    "cat": "ui",
+    "w": 26,
+    "h": 28,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "大厅美术资产",
+    "note": "正式素材"
+  },
+  {
+    "key": "ui/lobby_setting_base",
+    "code": "LO-18",
+    "path": "ui/lobby_setting_base.png",
+    "label": "大厅-设置底",
+    "cat": "ui",
+    "w": 192,
+    "h": 139,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "大厅美术资产",
+    "note": "正式素材"
+  },
+  {
+    "key": "ui/lobby_arrow",
+    "code": "LO-19",
+    "path": "ui/lobby_arrow.png",
+    "label": "大厅-箭头",
+    "cat": "ui",
+    "w": 21,
+    "h": 11,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "大厅美术资产",
+    "note": "正式素材"
   }
 ];
 
@@ -5447,6 +5732,63 @@ export const ART_BY_CODE = {
   ],
   "BU-40": [
     "buildings/barracks_unit_40"
+  ],
+  "LO-01": [
+    "ui/lobby_battle"
+  ],
+  "LO-02": [
+    "ui/lobby_battle_icon"
+  ],
+  "LO-03": [
+    "ui/lobby_castle"
+  ],
+  "LO-04": [
+    "ui/lobby_panel"
+  ],
+  "LO-05": [
+    "ui/lobby_slot_gray"
+  ],
+  "LO-06": [
+    "ui/lobby_slot_blue"
+  ],
+  "LO-07": [
+    "ui/lobby_slot_green"
+  ],
+  "LO-08": [
+    "ui/lobby_slot_purple"
+  ],
+  "LO-09": [
+    "ui/lobby_rank_label"
+  ],
+  "LO-10": [
+    "ui/lobby_nav_bg"
+  ],
+  "LO-11": [
+    "ui/lobby_nav_divider"
+  ],
+  "LO-12": [
+    "ui/lobby_progress_fill"
+  ],
+  "LO-13": [
+    "ui/lobby_progress_track"
+  ],
+  "LO-14": [
+    "ui/lobby_name_bar"
+  ],
+  "LO-15": [
+    "ui/lobby_power_bar"
+  ],
+  "LO-16": [
+    "ui/lobby_trophy"
+  ],
+  "LO-17": [
+    "ui/lobby_power_icon"
+  ],
+  "LO-18": [
+    "ui/lobby_setting_base"
+  ],
+  "LO-19": [
+    "ui/lobby_arrow"
   ]
 };
 
@@ -6003,6 +6345,120 @@ export const ART_BINDINGS = {
       "icons/achieve_unit",
       "icons/achieve_synergy",
       "icons/achieve_season"
+    ]
+  },
+  "LO-01": {
+    "hook": "widget",
+    "keys": [
+      "ui/lobby_battle"
+    ]
+  },
+  "LO-02": {
+    "hook": "widget",
+    "keys": [
+      "ui/lobby_battle_icon"
+    ]
+  },
+  "LO-03": {
+    "hook": "widget",
+    "keys": [
+      "ui/lobby_castle"
+    ]
+  },
+  "LO-04": {
+    "hook": "widget",
+    "keys": [
+      "ui/lobby_panel"
+    ]
+  },
+  "LO-05": {
+    "hook": "widget",
+    "keys": [
+      "ui/lobby_slot_gray"
+    ]
+  },
+  "LO-06": {
+    "hook": "widget",
+    "keys": [
+      "ui/lobby_slot_blue"
+    ]
+  },
+  "LO-07": {
+    "hook": "widget",
+    "keys": [
+      "ui/lobby_slot_green"
+    ]
+  },
+  "LO-08": {
+    "hook": "widget",
+    "keys": [
+      "ui/lobby_slot_purple"
+    ]
+  },
+  "LO-09": {
+    "hook": "widget",
+    "keys": [
+      "ui/lobby_rank_label"
+    ]
+  },
+  "LO-10": {
+    "hook": "widget",
+    "keys": [
+      "ui/lobby_nav_bg"
+    ]
+  },
+  "LO-11": {
+    "hook": "widget",
+    "keys": [
+      "ui/lobby_nav_divider"
+    ]
+  },
+  "LO-12": {
+    "hook": "widget",
+    "keys": [
+      "ui/lobby_progress_fill"
+    ]
+  },
+  "LO-13": {
+    "hook": "widget",
+    "keys": [
+      "ui/lobby_progress_track"
+    ]
+  },
+  "LO-14": {
+    "hook": "widget",
+    "keys": [
+      "ui/lobby_name_bar"
+    ]
+  },
+  "LO-15": {
+    "hook": "widget",
+    "keys": [
+      "ui/lobby_power_bar"
+    ]
+  },
+  "LO-16": {
+    "hook": "widget",
+    "keys": [
+      "ui/lobby_trophy"
+    ]
+  },
+  "LO-17": {
+    "hook": "widget",
+    "keys": [
+      "ui/lobby_power_icon"
+    ]
+  },
+  "LO-18": {
+    "hook": "widget",
+    "keys": [
+      "ui/lobby_setting_base"
+    ]
+  },
+  "LO-19": {
+    "hook": "widget",
+    "keys": [
+      "ui/lobby_arrow"
     ]
   },
   "RG-01": {
