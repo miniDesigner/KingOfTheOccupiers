@@ -680,34 +680,12 @@ export class RenderSystem {
   }
 
   /**
-   * 大厅右上角设置按钮：几何与 Game 命中（x∈[w-45,w-10], y∈[10,40]）同源。
-   * 抽成独立方法供 drawLobby 与遮罩后的顶栏重绘共用，保证两处像素完全一致。
-   * 始终位于所有顶部遮罩之前，任何状态（含设置/公告/账号面板打开）都保持常态亮度。
-   */
-  _drawLobbySettingButton() {
-    const { ctx } = this;
-    const w = this.screenWidth;
-    const rect = { x: w - 45, y: 10, w: 35, h: 30, r: 9 };
-    this._cardBg(rect, { tintGradient: NIGHT.cardSoft, tint: NIGHT.solid, border: NIGHT.border });
-    if (!this._artIcon(ART_PREFIXES.hud, 'setting', rect.x + rect.w / 2, rect.y + rect.h / 2, 18, 1)) {
-      ctx.fillStyle = NIGHT.title;
-      ctx.font = 'bold 15px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('⚙', rect.x + rect.w / 2, rect.y + rect.h / 2 + 1);
-    }
-  }
-
-  /**
-   * 模态遮罩之后重绘顶栏：大厅设置按钮 + 当前界面右上角标题胶囊。
+   * 模态遮罩之后重绘顶栏：当前界面右上角标题胶囊。
    * 只重绘本帧已经画过的元素，不改几何、不改命中；每帧统一调用，避免阴影重复叠加。
+   * 2026-12-08：大厅设置按钮改为唯一素材版（drawLobby 内 lobby_setting_base + hud_setting），
+   * 程序化小按钮已移除，故此处不再重绘设置按钮。
    */
   redrawTopChrome(gameState) {
-    const state = gameState || {};
-    // 设置按钮与标题同属顶部 chrome，统一置于遮罩之前、保持常态亮度。
-    // 此前设置/公告/账号面板打开时传 dim=true(alpha 0.6) 手动压暗，等于把它退回遮罩之后；
-    // 用户要求「放到遮罩图层前面」——所有模态下一律常亮重绘，入口始终清晰可辨。
-    if (state.screenState === 'lobby') this._drawLobbySettingButton();
     const cached = this._lastHeader;
     // noShadow：遮罩后再画一遍卡面本体即可，抬起阴影只保留首次绘制的那层
     if (cached) this._screenHeader(cached.title, { ...cached.opts, noShadow: true });
@@ -4928,11 +4906,11 @@ export class RenderSystem {
     // 2026-12-08：统一由 renderScreen 尾部的 _drawResourceBar 绘制（同款素材布局），
     // 此处原有重复绘制已移除，避免大厅叠画两份。
 
-    // === 设置按钮（右上，btn_shezhidi 底板 + 新齿轮图标）===
+    // === 设置按钮（右上，唯一素材版：lobby_setting_base 底板 + hud_setting 齿轮）===
+    // 2026-12-08：已移除重叠的程序化小按钮；Game 命中区 [w-45,w-10]×[10,40] 仍落在底板内，交互不变。
     const setRect = { x: w - px(192), y: px(26), w: px(192), h: px(139) };
     art('ui/lobby_setting_base', setRect.x, setRect.y, setRect.w, setRect.h, 1);
     art('icons/hud_setting', setRect.x + setRect.w / 2 - px(50), setRect.y + setRect.h / 2 - px(50), px(100), px(99), 1);
-    this._drawLobbySettingButton();  // 命中框不变；上面贴图仅视觉增强
 
     // === 左上玩家信息卡：zuo_mc 名称条 + zuo_zl 战力条 ===
     const card = lobbyPlayerCardRect(w);

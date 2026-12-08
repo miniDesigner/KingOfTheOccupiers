@@ -1,4 +1,4 @@
-// 模态遮罩不压暗顶栏（设置按钮 / 右上角标题）的源码级守护
+// 模态遮罩不压暗顶栏（右上角标题）的源码级守护
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -17,32 +17,31 @@ test('顶栏缓存每帧重建，避免跨界面串台', () => {
     '_screenHeader 缓存本帧标题与解析后的几何');
 });
 
-test('顶栏无条件在遮罩之后重绘，标题不被资源栏暗条压暗', () => {
+test('顶栏无条件在遮罩之后重绘，标题不被遮罩压暗', () => {
   const overlayIdx = screenSrc.indexOf('this._drawComplianceOverlay(gameState);');
   const redrawIdx = screenSrc.indexOf('this.redrawTopChrome(gameState);');
   const restoreIdx = screenSrc.indexOf('ctx.restore();');
   assert(redrawIdx > overlayIdx && redrawIdx < restoreIdx,
     '重绘位于所有覆盖层之后、安全区 restore 之前');
   assert(!screenSrc.includes('if (this._modalDimActive) this.redrawTopChrome(gameState);'),
-    '不再只在模态时重绘：无模态也要重绘，否则资源栏暗条会压暗标题');
-  assert(rsSrc.includes('this._drawResourceBar(gameState);'), '存在常驻资源栏暗条');
+    '不再只在模态时重绘：无模态也要重绘，避免标题被遮罩压暗');
+  assert(rsSrc.includes('this._drawResourceBar(gameState);'), '存在常驻资源栏');
   assert(rsSrc.includes('if (o.flat) this._drawCard(headerRect, paintHeader);') ||
     rsSrc.includes('if (o.noShadow) this._drawCard(headerRect, paintHeader);'),
   '标题重绘走无阴影版本，避免阴影二次叠加');
-  assert(rsSrc.includes('if (state.screenState === \'lobby\') this._drawLobbySettingButton();'),
-    '大厅设置按钮在遮罩后无参重绘（常亮，不再压暗）');
-  assert(!rsSrc.includes('settingOverlayOpen'), '不再按覆盖层状态压暗设置按钮');
-  assert(!rsSrc.includes('ctx.globalAlpha = 0.6;'), '设置按钮绘制不再有 0.6 压暗分支');
+  assert(!rsSrc.includes('_drawLobbySettingButton'), '程序化设置按钮已移除，遮罩后不再重绘');
+  assert(!rsSrc.includes('settingOverlayOpen'), '不再按覆盖层状态压暗标题');
+  assert(!rsSrc.includes('ctx.globalAlpha = 0.6;'), '顶栏绘制不再有 0.6 压暗分支');
   assert(rsSrc.includes('if (cached) this._screenHeader(cached.title, { ...cached.opts, noShadow: true });'),
     '右上角标题按缓存几何原样重绘（无阴影版）');
 });
 
-test('设置按钮抽成单一绘制方法，几何与命中不变', () => {
-  const helperStart = rsSrc.indexOf('  _drawLobbySettingButton() {');
-  assert(helperStart > 0, '存在独立设置按钮绘制方法（无压暗参数）');
-  const helper = rsSrc.slice(helperStart, rsSrc.indexOf('\n  }', helperStart));
-  assert(helper.includes('{ x: w - 45, y: 10, w: 35, h: 30, r: 9 }'), '按钮几何与原版一致');
-  assert(!rsSrc.includes('const lobbySet = { x: w - 45'), '旧内联绘制已移除');
+test('大厅设置按钮仅保留素材版，程序化小按钮已移除，命中不变', () => {
+  assert(!rsSrc.includes('_drawLobbySettingButton'), '程序化设置按钮方法已删除');
+  assert(rsSrc.includes("art('ui/lobby_setting_base', setRect.x, setRect.y, setRect.w, setRect.h, 1);"),
+    '大厅保留 lobby_setting_base 素材底板');
+  assert(rsSrc.includes("art('icons/hud_setting', setRect.x + setRect.w / 2 - px(50)"),
+    '大厅保留 hud_setting 素材齿轮');
   assert(gameSrc.includes('screenX >= w - 45 && screenX <= w - 10'), '点击命中区未改动');
 });
 
