@@ -19,13 +19,11 @@ import ShareSystem from './src/meta/ShareSystem.js';
 import { normalizeSafeAreaUnit } from './src/system/SafeArea.js';
 import tracker from './src/net/PlatformTracker.js';
 import { CloudClient } from './src/net/CloudClient.js';
-import { installCanvasFont } from './src/system/FontSystem.js';
 
 // ============ 1. Canvas + 屏幕信息 ============
 const canvas = wx.createCanvas();
 const ctx = canvas.getContext('2d');
-// 全局字体：源码统一写 sans-serif，入口处注入思源黑体（主包 fonts/），加载失败自动回退
-installCanvasFont(ctx);
+// 全局字体：源码所有 ctx.font 直接使用 "SourceHanSansSC"（主包 fonts/ 思源黑体子集），加载失败自动回退
 
 /**
  * 屏幕信息（新基础库优先拆分 API，旧库降级 getSystemInfoSync）
@@ -122,7 +120,7 @@ function drawBootProgress(p) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#EAF8FF';
-    ctx.font = '14px sans-serif';
+    ctx.font = '14px "SourceHanSansSC"';
     ctx.fillText(`资源加载中 ${Math.round(p * 100)}%`, screenWidth / 2, screenHeight * 0.84);
   } catch (e) {
     // 进度页绘制失败不应阻断启动（真机 canvas 状态异常时由 Game 自己的加载页兜底）
@@ -152,10 +150,10 @@ function bootstrap() {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#f87171';
-    ctx.font = 'bold 16px sans-serif';
+    ctx.font = 'bold 16px "SourceHanSansSC"';
     ctx.fillText('游戏启动失败，请退出后重试', screenWidth / 2, screenHeight / 2 - 14);
     ctx.fillStyle = '#9ca3af';
-    ctx.font = '12px sans-serif';
+    ctx.font = '12px "SourceHanSansSC"';
     const msg = String((err && err.message) || err).slice(0, 60);
     ctx.fillText(msg, screenWidth / 2, screenHeight / 2 + 14);
   });

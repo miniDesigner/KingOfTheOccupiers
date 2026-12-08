@@ -90,9 +90,9 @@ console.log('=== 测试4: 兵种圆盘尺寸约束 ===');
 console.log('=== 测试5: 渲染字号放大常量 ===');
 {
   const src = rf(ROOT + 'src/system/RenderSystem.js', 'utf-8');
-  assert(src.includes('bold 30px sans-serif'), '建筑图标兜底字号 30（正式图放大到 72 同步，旧 26/24/15）');
-  assert(src.includes("'13px sans-serif'"), '建筑等级字号 13（旧 9）');
-  assert(src.includes('bold 14px sans-serif'), '兵种有效生命值字号 14（旧 10）');
+  assert(src.includes('bold 30px "SourceHanSansSC"'), '建筑图标兜底字号 30（正式图放大到 72 同步，旧 26/24/15）');
+  assert(src.includes(`'13px "SourceHanSansSC"'`), '建筑等级字号 13（旧 9）');
+  assert(src.includes('bold 14px "SourceHanSansSC"'), '兵种有效生命值字号 14（旧 10）');
   // 2026-11-25：兵种改为真实立绘角色 + 四态动画，旧的 emoji 图标与通用行走帧叠图已移除
   assert(src.includes('const UNIT_ACTOR_SIZE = 46'), '兵种角色贴图世界尺寸 46（≈0.9 格）');
   assert(src.includes('const UNIT_SPAWN_MS = 420'), '出生动画 420ms');

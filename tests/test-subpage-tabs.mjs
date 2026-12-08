@@ -32,7 +32,7 @@ test('商店页签改为科技/排行榜同款夜色卡，不再走 _tabs', () =
     '选中态明黄边框');
   assert(drawShop.includes('edge: active ? UI_THEME.gold : null') &&
     drawShop.includes("edgeSide: 'top'"), '选中态顶部强调条');
-  assert(drawShop.includes("ctx.font = 'bold 11px sans-serif';"),
+  assert(drawShop.includes('ctx.font = \'bold 11px "SourceHanSansSC"\';'),
     '页签字号 11px，与科技/排行榜一致');
   assert(drawTech.includes('border: isSelected ? branch.color : NIGHT.borderDim'),
     '科技页签同为夜色卡强调边框');

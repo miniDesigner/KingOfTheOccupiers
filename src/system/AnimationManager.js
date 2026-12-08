@@ -568,7 +568,7 @@ class FloatingText extends ComplexAnimation {
     const alpha = p < 0.7 ? 1 : 1 - (p - 0.7) / 0.3;
     ctx.globalAlpha = alpha;
     ctx.fillStyle = this.color;
-    ctx.font = `bold ${this.size}px sans-serif`;
+    ctx.font = `bold ${this.size}px "SourceHanSansSC"`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     // 描边

@@ -6,7 +6,7 @@
  * 三环境行为：
  *  - 微信小游戏：wx.loadFont('fonts/title.ttf') → 返回字体族名
  *  - 浏览器预览：FontFace API 加载 '../fonts/title.ttf'（相对 preview/index.html）
- *  - Node 测试：无 wx / document → 静默降级，families 为空，渲染层继续用 sans-serif
+ *  - Node 测试：无 wx / document → 静默降级，families 为空，渲染层字形交由 Canvas 回退默认字体
  *
  * 【2026-11-21 分包铁律】字体放在主包根目录 fonts/，绝不能放 assets/ 分包内。
  * 微信小游戏有分包资源隔离：主包代码 wx.loadFont('assets/...') 走主包 HTTP 服务，
@@ -45,11 +45,11 @@ class FontSystemClass {
    */
   family(key) { return this.families[key] || ''; }
 
-  /** 供 canvas ctx.font 使用：返回思源黑体族名，未加载则回退 sans-serif */
+  /** 供 canvas ctx.font 使用：返回思源黑体族名（加载失败由 Canvas 自行回退默认字体） */
   font(size, weight, key) {
     const fam = this.family(key) || FONT_FAMILY;
     const w = weight ? weight + ' ' : '';
-    return `${w}${size}px "${fam}", sans-serif`;
+    return `${w}${size}px "${fam}"`;
   }
 
   /**
@@ -95,38 +95,6 @@ class FontSystemClass {
 
 export const FontSystem = new FontSystemClass();
 
-/**
- * 给真实 Canvas 上下文注入全局字体：源码里统一写 sans-serif，
- * 这里在 setter 层把它替换为思源黑体，失败时浏览器/微信自动回退系统字体。
- * 不改任何源码字面量，因此「守护字号几何」的静态测试断言完全不受影响。
- * Node 测试环境传入的 mock ctx 无原生 font descriptor，安全跳过。
- */
-export function installCanvasFont(ctx, family = FONT_FAMILY) {
-  if (!ctx) return false;
-  let desc = null;
-  let proto = ctx;
-  while (proto && !desc) {
-    desc = Object.getOwnPropertyDescriptor(proto, 'font');
-    proto = Object.getPrototypeOf(proto);
-  }
-  if (!desc || typeof desc.set !== 'function') return false;
-  const nativeSet = desc.set;
-  const nativeGet = typeof desc.get === 'function' ? desc.get : function () { return this.__font || ''; };
-  try {
-    Object.defineProperty(ctx, 'font', {
-      configurable: true,
-      enumerable: true,
-      get() { return nativeGet.call(this); },
-      set(value) {
-        const v = typeof value === 'string'
-          ? value.replace(/sans-serif/g, `"${family}", sans-serif`) : value;
-        this.__font = v;
-        nativeSet.call(this, v);
-      },
-    });
-    return true;
-  } catch (e) {
-    return false;
-  }
-}
+// 2026-12-08：源码所有 ctx.font 字面量已直接使用 "SourceHanSansSC"，
+// 不再需要 Canvas setter 注入层；字体加载失败时由 Canvas 自行回退默认字体。
 export default FontSystem;

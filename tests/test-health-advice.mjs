@@ -108,7 +108,7 @@ console.log('=== 测试3: 绘制函数真的写出文案 ===');
     const L = healthAdviceLayout(430, 932);
     return calls[0].y === L.title.y && calls.slice(1).every((c, i) => c.y === L.lines[i].y);
   })());
-  check('中文回退系统字体（不误用数字字体）', calls.every(c => c.font.includes('sans-serif') && !c.font.includes('KingNumber')));
+  check('中文使用思源黑体（不误用数字字体）', calls.every(c => c.font.includes('SourceHanSansSC') && !c.font.includes('KingNumber')));
   check('使用浅色字承托于底部蒙层', calls.every(c => String(c.fill).startsWith('rgba(234,248,255')));
 }
 

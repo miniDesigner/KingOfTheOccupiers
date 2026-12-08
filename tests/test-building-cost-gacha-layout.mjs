@@ -311,7 +311,7 @@ console.log('\n=== 测试15: 概率卡轮廓 + 两个抽卡按钮始终显示消
   assert(multiPart.includes("'十连 ×10'"), '十连按钮始终显示功能文案「十连 ×10」');
   assert(!singlePart.includes("'金币不足'"), '单抽按钮文案不切换为「金币不足」');
   // 两按钮内部锚点统一为旧单抽表现：文案 +17、金币 +36（相对按钮顶部），字号同为 14px
-  assert(singlePart.includes("ctx.font = 'bold 14px sans-serif';"),
+  assert(singlePart.includes(`ctx.font = 'bold 14px "SourceHanSansSC"';`),
     '单抽文案字号为 14px');
   assert(singlePart.includes("'单抽 ×1', L.singleX + L.btnW / 2, L.btnY + 17"),
     '单抽文案锚点恢复为旧表现 btnY+17');
@@ -326,9 +326,9 @@ console.log('\n=== 测试15: 概率卡轮廓 + 两个抽卡按钮始终显示消
     '_primaryButton 支持 labelY 覆盖且默认居中不变');
   assert(primarySrc.includes('const labelFont = o.labelFontSize === undefined ? 16 : o.labelFontSize;'),
     '_primaryButton 支持 labelFontSize 覆盖且默认 16px 不变');
-  assert((primarySrc.match(/ctx\.font = `bold \$\{labelFont\}px sans-serif`;/g) || []).length === 2,
+  assert((primarySrc.match(/ctx\.font = `bold \$\{labelFont\}px "SourceHanSansSC"`;/g) || []).length === 2,
     '_primaryButton 充足/禁用两态文案均使用 labelFont');
-  assert(!primarySrc.includes("ctx.font = 'bold 16px sans-serif';"),
+  assert(!primarySrc.includes(`ctx.font = 'bold 16px "SourceHanSansSC"';`),
     '_primaryButton 不再硬编码 16px 文案字号');
   assert(!primarySrc.includes('ctx.fillText(label, x + bw / 2, y + bh / 2 + 1);'),
     '_primaryButton 文案统一走 labelY 变量');

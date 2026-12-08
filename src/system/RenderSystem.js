@@ -641,7 +641,7 @@ export class RenderSystem {
     const w = this.screenWidth;
     const text = String(title || '');
     const fontSize = o.fontSize || 17;
-    const font = `bold ${fontSize}px sans-serif`;
+    const font = `bold ${fontSize}px "SourceHanSansSC"`;
     let tw = fontSize * text.length * 0.9;
     if (typeof ctx.measureText === 'function') {
       ctx.save();
@@ -722,12 +722,12 @@ export class RenderSystem {
     ctx.fillStyle = accent;
     if (typeof ctx.fillRect === 'function') ctx.fillRect(x, y - 7, 3, 14);
     ctx.fillStyle = onLight ? UI_THEME.navy : ON_DARK.title;
-    ctx.font = 'bold 12px sans-serif';
+    ctx.font = 'bold 12px "SourceHanSansSC"';
     ctx.fillText(text, x + 8, y);
     if (o.hint) {
       ctx.textAlign = 'right';
       ctx.fillStyle = onLight ? 'rgba(22,48,79,0.45)' : ON_DARK.hint;
-      ctx.font = '9px sans-serif';
+      ctx.font = '9px "SourceHanSansSC"';
       ctx.fillText(o.hint, o.hintRight === undefined ? this.screenWidth - 15 : o.hintRight, y);
       ctx.textAlign = 'left';
     }
@@ -824,7 +824,7 @@ export class RenderSystem {
         flat: true,
       });
       ctx.fillStyle = 'rgba(234,248,255,0.45)';
-      ctx.font = `bold ${labelFont}px sans-serif`;
+      ctx.font = `bold ${labelFont}px "SourceHanSansSC"`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(label, x + bw / 2, labelY);
@@ -857,7 +857,7 @@ export class RenderSystem {
     }
     ctx.restore();
     ctx.fillStyle = '#4A2A00';
-    ctx.font = `bold ${labelFont}px sans-serif`;
+    ctx.font = `bold ${labelFont}px "SourceHanSansSC"`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(label, x + bw / 2, labelY);
@@ -881,7 +881,7 @@ export class RenderSystem {
       flat: true,
     });
     ctx.fillStyle = o.color || NIGHT.title;
-    ctx.font = 'bold 15px sans-serif';
+    ctx.font = 'bold 15px "SourceHanSansSC"';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(label, x + bw / 2, y + bh / 2 + 1);
@@ -971,7 +971,7 @@ export class RenderSystem {
         }
       }
       ctx.fillStyle = isActive ? '#FFFFFF' : NIGHT.hint;
-      ctx.font = isActive ? 'bold 13px sans-serif' : '12px sans-serif';
+      ctx.font = isActive ? 'bold 13px "SourceHanSansSC"' : '12px "SourceHanSansSC"';
       ctx.fillText(list[i], x + segW / 2, rect.y + rect.h / 2 + 1);
       cells.push({ x, y: rect.y, w: segW, h: rect.h, cx: x + segW / 2 });
     }
@@ -1003,7 +1003,7 @@ export class RenderSystem {
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = NIGHT.body;
-      ctx.font = `${o.compact ? 11 : 13}px sans-serif`;
+      ctx.font = `${o.compact ? 11 : 13}px "SourceHanSansSC"`;
       if (o.leadingText !== undefined) ctx.fillText(String(o.leadingText), rect.x + 10, rect.y + rect.h / 2);
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
@@ -1035,7 +1035,7 @@ export class RenderSystem {
         { tint: 'rgba(90,130,175,0.22)', flat: true });
       if (d.icon) {
         ctx.fillStyle = NIGHT.hint;
-        ctx.font = `${Math.round(iconS * 0.42)}px sans-serif`;
+        ctx.font = `${Math.round(iconS * 0.42)}px "SourceHanSansSC"`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(d.icon, iconX + iconS / 2, iconY + iconS / 2);
@@ -1048,11 +1048,11 @@ export class RenderSystem {
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = d.disabled ? NIGHT.hint : NIGHT.title;
-    ctx.font = 'bold 12px sans-serif';
+    ctx.font = 'bold 12px "SourceHanSansSC"';
     this._fitText(String(d.name || ''), tx, y + 16, tw, 12);
     if (d.desc) {
       ctx.fillStyle = NIGHT.hint;
-      ctx.font = '9px sans-serif';
+      ctx.font = '9px "SourceHanSansSC"';
       this._fitText(String(d.desc), tx, y + 33, tw, 9);
     }
     // 价格文案或购买按钮
@@ -1069,13 +1069,13 @@ export class RenderSystem {
           { tint: d.free ? UI_THEME.gold : UI_THEME.skyDeep, flat: true });
         ctx.fillStyle = d.free ? '#4A2A00' : '#FFFFFF';
       }
-      ctx.font = 'bold 10px sans-serif';
+      ctx.font = 'bold 10px "SourceHanSansSC"';
       ctx.textAlign = 'center';
       ctx.fillText(String(d.button), bx + btnW / 2, by + btnH / 2 + 1);
       ctx.textAlign = 'left';
     } else if (d.price) {
       ctx.fillStyle = UI_THEME.gold;
-      ctx.font = 'bold 11px sans-serif';
+      ctx.font = 'bold 11px "SourceHanSansSC"';
       ctx.fillText(String(d.price), bx, by + btnH / 2);
     }
     // 免费角标：左上明黄小旗，盖在卡边角
@@ -1092,7 +1092,7 @@ export class RenderSystem {
         ctx.fillRect(x, y, tagW, tagH);
       }
       ctx.fillStyle = '#4A2A00';
-      ctx.font = 'bold 10px sans-serif';
+      ctx.font = 'bold 10px "SourceHanSansSC"';
       ctx.textAlign = 'center';
       ctx.fillText('免费', x + tagW / 2, y + tagH / 2 + 1);
       ctx.textAlign = 'left';
@@ -1129,7 +1129,7 @@ export class RenderSystem {
         { tint: 'rgba(90,130,175,0.22)', flat: true });
       if (d.icon) {
         ctx.fillStyle = locked ? NIGHT.hint : NIGHT.body;
-        ctx.font = `${Math.round(iconS * 0.42)}px sans-serif`;
+        ctx.font = `${Math.round(iconS * 0.42)}px "SourceHanSansSC"`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(d.icon, ix + iconS / 2, iy + iconS / 2);
@@ -1141,7 +1141,7 @@ export class RenderSystem {
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = locked ? NIGHT.hint : NIGHT.title;
-    ctx.font = 'bold 12px sans-serif';
+    ctx.font = 'bold 12px "SourceHanSansSC"';
     this._fitText(String(d.name || ''), tx, y + 22, Math.max(20, cw - 130), 12);
     // 右上 Lv / MAX 角标
     const badgeW = 30, badgeH = 16;
@@ -1156,7 +1156,7 @@ export class RenderSystem {
       ctx.fillRect(bgx, bgy, badgeW, badgeH);
     }
     ctx.fillStyle = max ? '#4ADE80' : NIGHT.body;
-    ctx.font = 'bold 9px sans-serif';
+    ctx.font = 'bold 9px "SourceHanSansSC"';
     ctx.textAlign = 'center';
     ctx.fillText(max ? 'MAX' : `Lv${d.level || 1}`, bgx + badgeW / 2, bgy + badgeH / 2 + 1);
     ctx.textAlign = 'left';
@@ -1166,21 +1166,21 @@ export class RenderSystem {
       this._cardBg({ x: barX, y: barY, w: barW, h: barH, r: 7 },
         { tint: 'rgba(90,130,175,0.22)', flat: true });
       ctx.fillStyle = NIGHT.hint;
-      ctx.font = '10px sans-serif';
+      ctx.font = '10px "SourceHanSansSC"';
       ctx.textAlign = 'center';
       ctx.fillText('前置未解锁', barX + barW / 2, barY + barH / 2 + 1);
     } else if (max) {
       this._cardBg({ x: barX, y: barY, w: barW, h: barH, r: 7 },
         { tint: 'rgba(74,222,128,0.22)', flat: true });
       ctx.fillStyle = '#4ADE80';
-      ctx.font = '10px sans-serif';
+      ctx.font = '10px "SourceHanSansSC"';
       ctx.textAlign = 'center';
       ctx.fillText('已满级', barX + barW / 2, barY + barH / 2 + 1);
     } else {
       this._cardBg({ x: barX, y: barY, w: barW, h: barH, r: 7 },
         { tint: UI_THEME.gold, flat: true });
       ctx.fillStyle = '#4A2A00';
-      ctx.font = 'bold 10px sans-serif';
+      ctx.font = 'bold 10px "SourceHanSansSC"';
       ctx.textAlign = 'center';
       ctx.fillText(String(d.cost || ''), barX + barW / 2, barY + barH / 2 + 1);
     }
@@ -1222,7 +1222,7 @@ export class RenderSystem {
       ctx.fill();
       ctx.restore();
       ctx.fillStyle = '#4A2A00';
-      ctx.font = 'bold 9px sans-serif';
+      ctx.font = 'bold 9px "SourceHanSansSC"';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('锁', x + 16, y + ch / 2 + 1);
@@ -1230,7 +1230,7 @@ export class RenderSystem {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = premium ? NIGHT.hint : (claimable ? NIGHT.title : NIGHT.body);
-    ctx.font = `${claimable ? 'bold ' : ''}10px sans-serif`;
+    ctx.font = `${claimable ? 'bold ' : ''}10px "SourceHanSansSC"`;
     const text = premium ? '需高级' : (claimed ? '已领取' : (claimable ? `${d.label || ''} · 领` : String(d.label || '')));
     this._fitText(text, x + cw / 2 + (premium ? 6 : 0), y + ch / 2, cw - (premium ? 18 : 6), 10, 'center');
     ctx.textAlign = 'left';
@@ -1277,7 +1277,7 @@ export class RenderSystem {
     }
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = 'bold 13px sans-serif';
+    ctx.font = 'bold 13px "SourceHanSansSC"';
     ctx.fillText(String(rank), rankX + rankW / 2, rankY + 13);
     // 头像位 36
     const avS = Math.min(36, ch - 12);
@@ -1294,16 +1294,16 @@ export class RenderSystem {
     const tx = avX + avS + 8;
     ctx.textAlign = 'left';
     ctx.fillStyle = NIGHT.title;
-    ctx.font = 'bold 12px sans-serif';
+    ctx.font = 'bold 12px "SourceHanSansSC"';
     this._fitText(self ? '我' : String(d.name || ''), tx, y + ch / 2 - 7, Math.max(20, cw - (tx - x) - 90), 12);
     if (d.sub) {
       ctx.fillStyle = NIGHT.hint;
-      ctx.font = '9px sans-serif';
+      ctx.font = '9px "SourceHanSansSC"';
       this._fitText(String(d.sub), tx, y + ch / 2 + 9, Math.max(20, cw - (tx - x) - 90), 9);
     }
     ctx.textAlign = 'right';
     ctx.fillStyle = self ? UI_THEME.gold : '#7FC9EC';
-    ctx.font = 'bold 12px sans-serif';
+    ctx.font = 'bold 12px "SourceHanSansSC"';
     ctx.fillText(String(d.value || ''), x + cw - 12, y + ch / 2);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
@@ -1322,7 +1322,7 @@ export class RenderSystem {
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = NIGHT.title;
-    ctx.font = 'bold 14px sans-serif';
+    ctx.font = 'bold 14px "SourceHanSansSC"';
     this._fitText(String(d.title || ''), x + 16, y + ch / 2 - 8, cw - 120, 14);
     if (d.level) {
       const lx = x + cw - 76;
@@ -1336,7 +1336,7 @@ export class RenderSystem {
         ctx.fillRect(lx, y + 10, 60, 22);
       }
       ctx.fillStyle = '#4A2A00';
-      ctx.font = 'bold 11px sans-serif';
+      ctx.font = 'bold 11px "SourceHanSansSC"';
       ctx.textAlign = 'center';
       ctx.fillText(String(d.level), lx + 30, y + 21);
       ctx.textAlign = 'left';
@@ -1345,7 +1345,7 @@ export class RenderSystem {
       { color: d.color || UI_THEME.skyDeep });
     if (d.ratioText) {
       ctx.fillStyle = NIGHT.hint;
-      ctx.font = '9px sans-serif';
+      ctx.font = '9px "SourceHanSansSC"';
       ctx.textAlign = 'center';
       ctx.fillText(String(d.ratioText), x + cw / 2, y + ch - 17);
       ctx.textAlign = 'left';
@@ -1364,7 +1364,7 @@ export class RenderSystem {
     let fs = size;
     const measure = (t) => {
       if (typeof ctx.measureText === 'function') {
-        ctx.save(); ctx.font = `${fs}px sans-serif`;
+        ctx.save(); ctx.font = `${fs}px "SourceHanSansSC"`;
         const mw = ctx.measureText(t); ctx.restore();
         return mw && mw.width ? mw.width : String(t).length * fs;
       }
@@ -1372,7 +1372,7 @@ export class RenderSystem {
     };
     while (fs > 8 && measure(text) > maxW) fs -= 1;
     ctx.save();
-    ctx.font = `bold ${fs}px sans-serif`;
+    ctx.font = `bold ${fs}px "SourceHanSansSC"`;
     ctx.textAlign = align || 'left';
     ctx.textBaseline = baseline || 'middle';
     // 仍超宽则逐字截断加省略号
@@ -1427,15 +1427,15 @@ export class RenderSystem {
     ctx.textBaseline = 'middle';
     if (!iconDrawn) {
       ctx.fillStyle = onLight ? 'rgba(43,74,111,0.26)' : (o.card ? 'rgba(126,170,220,0.30)' : 'rgba(234,248,255,0.24)');
-      ctx.font = 'bold 34px sans-serif';
+      ctx.font = 'bold 34px "SourceHanSansSC"';
       ctx.fillText(o.icon || '▤', cx, cy);
     }
     ctx.fillStyle = onLight ? 'rgba(22,48,79,0.58)' : (o.card ? NIGHT.title : ON_DARK.body);
-    ctx.font = 'bold 12px sans-serif';
+    ctx.font = 'bold 12px "SourceHanSansSC"';
     ctx.fillText(text, cx, cy + 34);
     if (o.hint) {
       ctx.fillStyle = onLight ? 'rgba(22,48,79,0.40)' : (o.card ? NIGHT.hint : ON_DARK.hint);
-      ctx.font = '10px sans-serif';
+      ctx.font = '10px "SourceHanSansSC"';
       ctx.fillText(o.hint, cx, cy + 52);
     }
     ctx.textAlign = 'left';
@@ -1625,7 +1625,7 @@ export class RenderSystem {
       this._cardBg(rect, { r, flat: true, ...bg });
     }
     ctx.fillStyle = o.color || (style === 'night' ? NIGHT.title : UI_THEME.cloud);
-    ctx.font = `bold ${o.fontSize || 14}px sans-serif`;
+    ctx.font = `bold ${o.fontSize || 14}px "SourceHanSansSC"`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(o.glyph || '✕', cx, cy + 1);
@@ -1670,7 +1670,7 @@ export class RenderSystem {
 
     const prevAlign = ctx.textAlign, prevBaseline = ctx.textBaseline;
     ctx.save();
-    ctx.font = `${o.bold === false ? '' : 'bold '}${fontSize}px sans-serif`;
+    ctx.font = `${o.bold === false ? '' : 'bold '}${fontSize}px "SourceHanSansSC"`;
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
     if (o.color) ctx.fillStyle = o.color;
@@ -2047,7 +2047,7 @@ export class RenderSystem {
       art('ui/lobby_resource', x, rbY, rbW, rbH, 1);
       art(r.icon, x, cy - icS / 2, icS, icS, 1);
       ctx.save();
-      ctx.font = `bold ${px(40)}px sans-serif`;
+      ctx.font = `bold ${px(40)}px "SourceHanSansSC"`;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = ['#FFD23F', '#5BB8E8', '#C485FF'][i];
@@ -2110,7 +2110,7 @@ export class RenderSystem {
       ctx.stroke();
       // 方向标签
       ctx.fillStyle = '#fca5a5';
-      ctx.font = 'bold 11px sans-serif';
+      ctx.font = 'bold 11px "SourceHanSansSC"';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('⬆ 敌方大本营', x, y - HEX_SIZE - 10);
@@ -2165,7 +2165,7 @@ export class RenderSystem {
     ctx.stroke();
     // 背面图案（石砖压暗后原 #4a5568 与底同色不可见，提亮到可读的冷灰）
     ctx.fillStyle = '#8b9bb0';
-    ctx.font = 'bold 13px sans-serif';
+    ctx.font = 'bold 13px "SourceHanSansSC"';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('?', x, y);
@@ -2204,7 +2204,7 @@ export class RenderSystem {
       // 消耗（沿用原口径：随机格固定 5 金，其余按配置）
       const cost = preset.type === 'random' ? 5 : getFlipCost(preset);
       ctx.fillStyle = cost <= 30 ? '#4ade80' : cost <= 60 ? '#fbbf24' : '#f87171';
-      ctx.font = '10px sans-serif';
+      ctx.font = '10px "SourceHanSansSC"';
       ctx.fillText(cost + '金', x, y + 12);
     }
   }
@@ -2247,7 +2247,7 @@ export class RenderSystem {
       const ART_SIZE = 72;
       const ART_LIFT_RATIO = 0.25;
       const ART_CY = y - ART_SIZE * ART_LIFT_RATIO;
-      ctx.font = 'bold 30px sans-serif';
+      ctx.font = 'bold 30px "SourceHanSansSC"';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       // 先落投影再贴图：投影接触点在建筑底部
@@ -2275,7 +2275,7 @@ export class RenderSystem {
     } else {
       // 空地
       ctx.fillStyle = 'rgba(255,255,255,0.1)';
-      ctx.font = '10px sans-serif';
+      ctx.font = '10px "SourceHanSansSC"';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('~', x, y);
@@ -2619,7 +2619,7 @@ export class RenderSystem {
       // === 有效生命值（战士数 × 生命系数，反映兵种耐久差异） ===
       const effectiveHP = Math.round(group.warriors * (group.hpCoeff || 1.0));
       ctx.save();
-      ctx.font = 'bold 14px sans-serif';
+      ctx.font = 'bold 14px "SourceHanSansSC"';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.lineWidth = 3;
@@ -2760,7 +2760,7 @@ export class RenderSystem {
     // 标题自适应：居中绘制，右端不得越过右侧敌资源(enemyRight=w-109)左缘留出的安全区，
     // 否则长昵称（如「PvP对战 vs 荣耀守护者」）会与敌金币贴边重叠（HUD 复查 2026-11-20）。
     // 用 measureText 逐字收缩昵称，保留完整前缀「PvP对战 vs」。
-    ctx.font = 'bold 13px sans-serif';
+    ctx.font = 'bold 13px "SourceHanSansSC"';
     const prefix = 'PvP对战 vs ';
     const enemyName = String(gameState.enemyName || 'AI');
     // 居中标题右端 = w/2 + textW/2，须 ≤ 敌资源左缘(enemyRight-8)。→ textW ≤ 2×(w/2 -117) = w-234
@@ -2778,7 +2778,7 @@ export class RenderSystem {
     const seconds = Math.floor(gameState.elapsedTime % 60);
     const timeStr = minutes + ':' + (seconds < 10 ? '0' : '') + seconds;
     ctx.fillStyle = '#a0aec0';
-    ctx.font = '11px sans-serif';
+    ctx.font = '11px "SourceHanSansSC"';
     const layoutTag = gameState.layoutName ? ' ⬆' + gameState.layoutName : ' ⬆向上进攻';
     ctx.fillText(timeStr + ' ·' + layoutTag, w / 2, 32);
 
@@ -2786,14 +2786,14 @@ export class RenderSystem {
     ctx.textAlign = 'left';
     const goldText = String(Math.floor(player.gold));
     ctx.fillStyle = '#fbbf24';
-    ctx.font = 'bold 15px sans-serif';
+    ctx.font = 'bold 15px "SourceHanSansSC"';
     if (!this._artIcon(ART_PREFIXES.currency, 'coin', 15, 17, 14, 1)) ctx.fillText('◆', 8, 18);
     ctx.fillText(goldText, 24, 18);
     const marchingWarriors = player.getTotalMarchingWarriors(gameState.marchGroups);
     const bufferedWarriors = player.getBufferedWarriors();
     const warText = String(Math.floor(marchingWarriors + bufferedWarriors));
     ctx.fillStyle = '#EAF8FF';
-    ctx.font = 'bold 13px sans-serif';
+    ctx.font = 'bold 13px "SourceHanSansSC"';
     if (!this._artIcon(ART_PREFIXES.hud, 'battle', 15, 37, 14, 1)) ctx.fillText('⚔', 8, 38);
     ctx.fillText(warText, 24, 38);
 
@@ -2804,7 +2804,7 @@ export class RenderSystem {
       ctx.textAlign = 'right';
       const eGold = String(Math.floor(firstEnemy.gold));
       ctx.fillStyle = '#FCA5A5';
-      ctx.font = 'bold 13px sans-serif';
+      ctx.font = 'bold 13px "SourceHanSansSC"';
       ctx.fillText(eGold, enemyRight, 18);
       const eWar = String(Math.floor(firstEnemy.getTotalMarchingWarriors(gameState.marchGroups) + firstEnemy.getBufferedWarriors()));
       ctx.fillText(eWar, enemyRight, 38);
@@ -2823,7 +2823,7 @@ export class RenderSystem {
     if (player.base && player.base.building) {
       const hpRatio = player.base.building.currentHp / player.base.building.maxHp;
       ctx.fillStyle = '#4ade80';
-      ctx.font = '10px sans-serif';
+      ctx.font = '10px "SourceHanSansSC"';
       ctx.fillText(truncateName(player.name) || '我方', leftCX, 69);
       this.drawHPBar(leftCX, 81, hpRatio, barW);
     }
@@ -2833,14 +2833,14 @@ export class RenderSystem {
         const firstEnemy = aliveEnemies[0];
         const hpRatio = firstEnemy.base.building.currentHp / firstEnemy.base.building.maxHp;
         ctx.fillStyle = '#f87171';
-        ctx.font = '10px sans-serif';
+        ctx.font = '10px "SourceHanSansSC"';
         ctx.fillText(truncateName(firstEnemy.name) || '敌方', rightCX, 69);
         this.drawHPBar(rightCX, 81, hpRatio, barW);
       }
     }
     // VS 徽章（纯文字装饰，标记对战关系，非按钮）
     ctx.fillStyle = '#FFD23F';
-    ctx.font = 'bold 14px sans-serif';
+    ctx.font = 'bold 14px "SourceHanSansSC"';
     ctx.fillText('VS', w / 2, 79);
 
     // ===== 棋盘视口内浮层胶囊（栅格图 docs/archive/ui/battle-grid.html：right 2%，top 13.6% ≈ y124）=====
@@ -2862,7 +2862,7 @@ export class RenderSystem {
       ctx.lineWidth = 1;
       ctx.stroke();
       ctx.fillStyle = '#EAF8FF';
-      ctx.font = '10px sans-serif';
+      ctx.font = '10px "SourceHanSansSC"';
       ctx.textAlign = 'center';
       ctx.fillText('领地 ' + myTiles + ' : ' + foeTiles, terrPillX + chipW / 2, chipY + chipH / 2 + 1);
     }
@@ -2874,7 +2874,7 @@ export class RenderSystem {
     const hints = ['点击 · 翻转', '拖动 · 平移', '双指 · 缩放'];
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = '11px sans-serif';
+    ctx.font = '11px "SourceHanSansSC"';
     ctx.fillStyle = '#a0aec0';
     for (let i = 0; i < hints.length; i++) {
       ctx.fillText(hints[i], w * (i + 0.5) / 3, hintY + 40);
@@ -2976,14 +2976,14 @@ export class RenderSystem {
 
       if (slotData.empty && !isDragSource) {
         ctx.fillStyle = 'rgba(234,248,255,0.55)';
-        ctx.font = '9px sans-serif';
+        ctx.font = '9px "SourceHanSansSC"';
         ctx.textAlign = 'center';
         ctx.fillText('空槽位', sx + uslot.w / 2, uslot.y + uslot.h / 2);
       } else if (!isDragSource) {
         // emoji 兜底：立绘加载失败时才画，避免与人物图叠字
         if (!slotArtDrawn) {
           ctx.fillStyle = qColor;
-          ctx.font = 'bold 26px sans-serif';
+          ctx.font = 'bold 26px "SourceHanSansSC"';
           ctx.textAlign = 'center';
           ctx.fillText(slotData.icon || '?', sx + uslot.w / 2, uslot.y + uslot.h * 0.46);
         }
@@ -2997,16 +2997,16 @@ export class RenderSystem {
         if (uslot.w < 50) {
           // 窄卡只放居中 Lv，品质已由整卡边框色表达
           ctx.fillStyle = UI_THEME.gold;
-          ctx.font = 'bold 9px sans-serif';
+          ctx.font = 'bold 9px "SourceHanSansSC"';
           ctx.textAlign = 'center';
           ctx.fillText('Lv.' + (slotData.level || 1), sx + uslot.w / 2, bandY + 9);
         } else {
           ctx.fillStyle = qColor;
-          ctx.font = 'bold 8px sans-serif';
+          ctx.font = 'bold 8px "SourceHanSansSC"';
           ctx.textAlign = 'left';
           ctx.fillText(qNames[(slotData.quality || 1) - 1] || '普通', sx + 5, bandY + 9);
           ctx.fillStyle = UI_THEME.gold;
-          ctx.font = 'bold 9px sans-serif';
+          ctx.font = 'bold 9px "SourceHanSansSC"';
           ctx.textAlign = 'right';
           ctx.fillText('Lv.' + (slotData.level || 1), sx + uslot.w - 5, bandY + 9);
         }
@@ -3026,7 +3026,7 @@ export class RenderSystem {
           ctx.setLineDash([]);
         }
         ctx.fillStyle = 'rgba(234,248,255,0.62)';
-        ctx.font = '9px sans-serif';
+        ctx.font = '9px "SourceHanSansSC"';
         ctx.textAlign = 'center';
         ctx.fillText('移出中', sx + uslot.w / 2, uslot.y + uslot.h / 2 + 3);
         ctx.restore();
@@ -3065,7 +3065,7 @@ export class RenderSystem {
       let synArtDrawn = this._artIcon(ART_PREFIXES.synergy, styleKey, synCX, ap.y + 34, 48, isActive ? 0.98 : 0.42);
       if (!synArtDrawn) {
         ctx.fillStyle = isActive ? styleColor : 'rgba(234,248,255,0.42)';
-        ctx.font = 'bold 34px sans-serif';
+        ctx.font = 'bold 34px "SourceHanSansSC"';
         ctx.textAlign = 'center';
         ctx.fillText(syn?.icon || '?', synCX, ap.y + 45);
       }
@@ -3077,10 +3077,10 @@ export class RenderSystem {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = isActive ? UI_THEME.cloud : 'rgba(234,248,255,0.58)';
-      ctx.font = 'bold 10px sans-serif';
+      ctx.font = 'bold 10px "SourceHanSansSC"';
       ctx.fillText(syn?.name || '羁绊', synCX, synBandY + 9);
       ctx.fillStyle = isActive ? UI_THEME.gold : 'rgba(234,248,255,0.50)';
-      ctx.font = 'bold 9px sans-serif';
+      ctx.font = 'bold 9px "SourceHanSansSC"';
       ctx.fillText(isActive ? `Lv.${syn.level}/${syn.maxLevel || 6}` : '未激活', synCX, synBandY + 18);
       ctx.textBaseline = 'alphabetic';
     }
@@ -3116,7 +3116,7 @@ export class RenderSystem {
         sx + bldSlotW / 2, bldSlotY + 27, 40, 0.98);
       if (!bldArtDrawn) {
         ctx.fillStyle = UI_THEME.orangeDeep;
-        ctx.font = 'bold 30px sans-serif';
+        ctx.font = 'bold 30px "SourceHanSansSC"';
         ctx.textAlign = 'center';
         ctx.fillText(bldFallback[i], sx + bldSlotW / 2, bldSlotY + 38);
       }
@@ -3128,11 +3128,11 @@ export class RenderSystem {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = UI_THEME.cloud;
-      ctx.font = 'bold 10px sans-serif';
+      ctx.font = 'bold 10px "SourceHanSansSC"';
       ctx.fillText(bldNames[bldType] || bldType, sx + bldSlotW / 2, bldBandY + 8);
       const isMaxLevel = bldData.level >= bldData.maxLevel;
       ctx.fillStyle = isMaxLevel ? '#4ADE80' : UI_THEME.gold;
-      ctx.font = 'bold 9px sans-serif';
+      ctx.font = 'bold 9px "SourceHanSansSC"';
       ctx.fillText(`Lv.${bldData.level}/${bldData.maxLevel}` + (isMaxLevel ? '' : '  ▸'),
         sx + bldSlotW / 2, bldBandY + 17);
       ctx.textBaseline = 'alphabetic';
@@ -3229,7 +3229,7 @@ export class RenderSystem {
         ctx.save();
         if (!owned) ctx.globalAlpha = 0.4;
         ctx.fillStyle = qColor;
-        ctx.font = 'bold 40px sans-serif';
+        ctx.font = 'bold 40px "SourceHanSansSC"';
         ctx.textAlign = 'center';
         ctx.fillText(unit.icon || '?', centerX, cy + card.h * 0.52);
         ctx.restore();
@@ -3254,11 +3254,11 @@ export class RenderSystem {
       if (owned) {
         // 2026-11-30：风格标签移除，信息条只保留一行——等级（左）+ 招募进度（右，无「招募」字样），垂直居中。
         ctx.textAlign = 'left';
-        ctx.font = 'bold 10px sans-serif';
+        ctx.font = 'bold 10px "SourceHanSansSC"';
         ctx.fillStyle = UI_THEME.gold;
         ctx.fillText('Lv.' + unit.level, cx + infoInset, infoMidY);
         ctx.textAlign = 'right';
-        ctx.font = 'bold 10px sans-serif';
+        ctx.font = 'bold 10px "SourceHanSansSC"';
         if (unit.level >= MAX_UNIT_LEVEL) {
           ctx.fillStyle = '#6ee7a8';
           ctx.fillText('MAX', cx + card.w - infoInset, infoMidY);
@@ -3272,11 +3272,11 @@ export class RenderSystem {
         // 2026-11-24：图鉴不是招募商店，解锁花费数值放在卡下无决策语境，去掉。
         // 2026-11-30：信息条压到单行，品质名（左）+ 行动提示（右）同排；卡框已表达品质色。
         ctx.textAlign = 'left';
-        ctx.font = 'bold 9px sans-serif';
+        ctx.font = 'bold 9px "SourceHanSansSC"';
         ctx.fillStyle = qColor;
         ctx.fillText(QUALITY_NAMES[(unit.quality || 1) - 1] || '普通', cx + infoInset, infoMidY);
         ctx.textAlign = 'right';
-        ctx.font = '9px sans-serif';
+        ctx.font = '9px "SourceHanSansSC"';
         ctx.fillStyle = 'rgba(234,248,255,0.72)';
         ctx.fillText('去招募', cx + card.w - infoInset, infoMidY);
       }
@@ -3293,7 +3293,7 @@ export class RenderSystem {
         ctx.fill();
         ctx.restore();
         ctx.fillStyle = UI_THEME.white;
-        ctx.font = 'bold 9px sans-serif';
+        ctx.font = 'bold 9px "SourceHanSansSC"';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('上阵', tagX + tagW / 2, tagY + tagH / 2 + 0.5);
@@ -3309,7 +3309,7 @@ export class RenderSystem {
         ctx.lineWidth = 1.5;
         ctx.stroke();
         ctx.fillStyle = '#7A4A00';
-        ctx.font = 'bold 11px sans-serif';
+        ctx.font = 'bold 11px "SourceHanSansSC"';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('↑', cx + card.w - 9, cy + 9 + 0.5);
@@ -3324,7 +3324,7 @@ export class RenderSystem {
         ctx.fill();
         ctx.restore();
         ctx.fillStyle = 'rgba(234,248,255,0.9)';
-        ctx.font = 'bold 8px sans-serif';
+        ctx.font = 'bold 8px "SourceHanSansSC"';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('未拥有', tagX + tagW / 2, tagY + tagH / 2 + 0.5);
@@ -3348,7 +3348,7 @@ export class RenderSystem {
       tint: 'rgba(16,30,54,0.96)', border: 'rgba(126,170,220,0.42)', flat: true,
     });
     ctx.fillStyle = '#EAF8FF';
-    ctx.font = '9px sans-serif';
+    ctx.font = '9px "SourceHanSansSC"';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('点击卡片查看详情  |  长按0.5秒后拖动兵种卡上阵', tip.x + tip.w / 2, tip.y + 16);
@@ -3392,7 +3392,7 @@ export class RenderSystem {
         ctx.restore();
         if (!dragArtDrawn) {
           ctx.fillStyle = dqColor;
-          ctx.font = 'bold 40px sans-serif';
+          ctx.font = 'bold 40px "SourceHanSansSC"';
           ctx.textAlign = 'center';
           ctx.fillText(cfg.icon || '?', dCX, drag.y - 6);
         }
@@ -3404,10 +3404,10 @@ export class RenderSystem {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = UI_THEME.cloud;
-        ctx.font = 'bold 10px sans-serif';
+        ctx.font = 'bold 10px "SourceHanSansSC"';
         ctx.fillText(cfg.name || '?', dCX, dBandY + 8);
         ctx.fillStyle = UI_THEME.gold;
-        ctx.font = 'bold 9px sans-serif';
+        ctx.font = 'bold 9px "SourceHanSansSC"';
         const collectedUnit = profile?.collectedUnits?.[drag.id];
         ctx.fillText('Lv.' + (collectedUnit?.level || 1), dCX, dBandY + 17);
         ctx.textBaseline = 'alphabetic';
@@ -3467,7 +3467,7 @@ export class RenderSystem {
     // 标题（浅色文字 + 正式图标）
     this._artIcon(ART_PREFIXES.nav, 'gacha', panelX + 36, panelY + 20, 18, 0.95);
     ctx.fillStyle = NIGHT.title;
-    ctx.font = 'bold 16px sans-serif';
+    ctx.font = 'bold 16px "SourceHanSansSC"';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('招募兵种', panelX + panelW / 2, panelY + 20);
@@ -3490,7 +3490,7 @@ export class RenderSystem {
 
     if (recruitable.length === 0) {
       ctx.fillStyle = NIGHT.hint;
-      ctx.font = '13px sans-serif';
+      ctx.font = '13px "SourceHanSansSC"';
       ctx.textAlign = 'center';
       ctx.fillText('所有兵种已招募完毕！', panelX + panelW / 2, listStartY + 40);
       return;
@@ -3519,7 +3519,7 @@ export class RenderSystem {
       }
       if (!recruitArtDrawn) {
         ctx.fillStyle = unit.affordable ? '#7FC9EC' : NIGHT.hint;
-        ctx.font = 'bold 22px sans-serif';
+        ctx.font = 'bold 22px "SourceHanSansSC"';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(unit.icon || '?', cx + 25, cy + 25);
@@ -3527,20 +3527,20 @@ export class RenderSystem {
 
       // 名称
       ctx.fillStyle = unit.affordable ? NIGHT.title : NIGHT.hint;
-      ctx.font = 'bold 11px sans-serif';
+      ctx.font = 'bold 11px "SourceHanSansSC"';
       ctx.textAlign = 'left';
       ctx.fillText(unit.name || '?', cx + 48, cy + 18);
 
       // 战斗风格
       ctx.fillStyle = NIGHT.hint;
-      ctx.font = '9px sans-serif';
+      ctx.font = '9px "SourceHanSansSC"';
       const styles = (unit.combatStyles || []).map(s => styleNames[s] || s).join('/');
       ctx.fillText(styles, cx + 48, cy + 32);
 
       // 特殊能力
       if (unit.special) {
         ctx.fillStyle = NIGHT.hint;
-        ctx.font = '8px sans-serif';
+        ctx.font = '8px "SourceHanSansSC"';
         ctx.fillText('特: ' + (unit.special.desc || unit.special.type || '未知'), cx + 48, cy + 45);
       }
 
@@ -3550,7 +3550,7 @@ export class RenderSystem {
 
       // 招募提示
       ctx.fillStyle = unit.affordable ? ON_DARK.green : '#F87171';
-      ctx.font = '9px sans-serif';
+      ctx.font = '9px "SourceHanSansSC"';
       ctx.textAlign = 'right';
       ctx.fillText(unit.affordable ? '点击招募' : '资源不足', cx + cardW - 8, cy + 68);
       ctx.textBaseline = 'alphabetic';
@@ -3710,7 +3710,7 @@ export class RenderSystem {
     let heroDrawn = this._artIcon(ART_PREFIXES.synergy, d.style, heroCX, heroCY, 80, d.active ? 1 : 0.5);
     if (!heroDrawn) {
       ctx.fillStyle = styleColor;
-      ctx.font = 'bold 66px sans-serif';
+      ctx.font = 'bold 66px "SourceHanSansSC"';
       ctx.textAlign = 'center';
       ctx.fillText(d.icon || '?', heroCX, heroCY);
     }
@@ -3725,10 +3725,10 @@ export class RenderSystem {
     ctx.stroke();
     ctx.textAlign = 'center';
     ctx.fillStyle = UI_THEME.cloud;
-    ctx.font = 'bold 15px sans-serif';
+    ctx.font = 'bold 15px "SourceHanSansSC"';
     ctx.fillText(d.name || '?', panelX + panelW / 2, bandY + 15);
     ctx.fillStyle = d.active ? UI_THEME.gold : 'rgba(234,248,255,0.60)';
-    ctx.font = 'bold 11px sans-serif';
+    ctx.font = 'bold 11px "SourceHanSansSC"';
     ctx.fillText(d.active ? `Lv.${d.level}/${d.maxLevel} · ${d.count} 个上阵` : '未激活 · 上阵对应风格兵种',
       panelX + panelW / 2, bandY + 32);
 
@@ -3737,20 +3737,20 @@ export class RenderSystem {
     const leftX = panelX + 18;
     ctx.textAlign = 'left';
     ctx.fillStyle = styleColor;
-    ctx.font = 'bold 12px sans-serif';
+    ctx.font = 'bold 12px "SourceHanSansSC"';
     ctx.fillText('如何激活', leftX, y);
     y += 18;
     ctx.fillStyle = 'rgba(234,248,255,0.86)';
-    ctx.font = '11px sans-serif';
+    ctx.font = '11px "SourceHanSansSC"';
     ctx.fillText(d.activateDesc, leftX + 6, y);
     y += 16;
     ctx.fillStyle = d.active ? '#6ee7a8' : 'rgba(234,248,255,0.60)';
-    ctx.font = 'bold 11px sans-serif';
+    ctx.font = 'bold 11px "SourceHanSansSC"';
     ctx.fillText(d.currentDesc, leftX + 6, y);
     y += 16;
     if (d.sourceUnits && d.sourceUnits.length > 0) {
       ctx.fillStyle = 'rgba(234,248,255,0.60)';
-      ctx.font = '10px sans-serif';
+      ctx.font = '10px "SourceHanSansSC"';
       const line = '贡献兵种: ' + d.sourceUnits.map((u) => `${u.icon}${u.name}`).join(' ');
       ctx.fillText(line.length > 30 ? line.slice(0, 29) + '…' : line, leftX + 6, y);
       y += 16;
@@ -3758,16 +3758,16 @@ export class RenderSystem {
 
     y += 6;
     ctx.fillStyle = styleColor;
-    ctx.font = 'bold 12px sans-serif';
+    ctx.font = 'bold 12px "SourceHanSansSC"';
     ctx.fillText('等级效果', leftX, y);
     y += 18;
     for (const lv of d.levels || []) {
       if (y > panelY + panelH - 30) break;
-      ctx.font = 'bold 10px sans-serif';
+      ctx.font = 'bold 10px "SourceHanSansSC"';
       ctx.fillStyle = lv.isCurrent ? UI_THEME.gold : (lv.active ? '#6ee7a8' : 'rgba(234,248,255,0.46)');
       ctx.textAlign = 'left';
       ctx.fillText(`Lv.${lv.level}`, leftX + 6, y);
-      ctx.font = '10px sans-serif';
+      ctx.font = '10px "SourceHanSansSC"';
       ctx.fillStyle = lv.isCurrent ? UI_THEME.gold : (lv.active ? 'rgba(234,248,255,0.86)' : 'rgba(234,248,255,0.46)');
       ctx.fillText((lv.effects || []).join('  '), leftX + 50, y);
       y += 15;
@@ -3776,7 +3776,7 @@ export class RenderSystem {
     // 底部提示
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(234,248,255,0.50)';
-    ctx.font = '9px sans-serif';
+    ctx.font = '9px "SourceHanSansSC"';
     ctx.fillText(d.tip || '', panelX + panelW / 2, panelY + panelH - 14);
     ctx.textBaseline = 'alphabetic';
   }
@@ -3897,7 +3897,7 @@ export class RenderSystem {
     let heroDrawn = this._artIcon(ART_PREFIXES.buildingUp, _buKey, heroCX, heroCY, 76, 1);
     if (!heroDrawn) {
       ctx.fillStyle = UI_THEME.gold;
-      ctx.font = 'bold 62px sans-serif';
+      ctx.font = 'bold 62px "SourceHanSansSC"';
       ctx.textAlign = 'center';
       ctx.fillText(bld.icon || '▣', heroCX, heroCY);
     }
@@ -3913,10 +3913,10 @@ export class RenderSystem {
     const maxLv = bld.maxLevel || (bld.upgradeCost && bld.upgradeCost.maxLevel) || bld.level || 1;
     ctx.textAlign = 'center';
     ctx.fillStyle = UI_THEME.cloud;
-    ctx.font = 'bold 15px sans-serif';
+    ctx.font = 'bold 15px "SourceHanSansSC"';
     ctx.fillText(bld.name || bld.type, L.panelX + L.panelW / 2, bandY + 15);
     ctx.fillStyle = UI_THEME.gold;
-    ctx.font = 'bold 11px sans-serif';
+    ctx.font = 'bold 11px "SourceHanSansSC"';
     ctx.fillText(`Lv.${bld.level}/${maxLv}`, L.panelX + L.panelW / 2, bandY + 32);
 
     const leftX = L.panelX + 18;
@@ -3925,11 +3925,11 @@ export class RenderSystem {
     // ---- 当前效果 ----
     ctx.textAlign = 'left';
     ctx.fillStyle = UI_THEME.gold;
-    ctx.font = 'bold 11px sans-serif';
+    ctx.font = 'bold 11px "SourceHanSansSC"';
     ctx.fillText(`当前效果 (Lv.${bld.level})`, leftX, y);
     y += 17;
     ctx.fillStyle = 'rgba(234,248,255,0.86)';
-    ctx.font = '11px sans-serif';
+    ctx.font = '11px "SourceHanSansSC"';
     for (const line of RenderSystem.buildingEffectLines(bld.type, bld.stats)) {
       ctx.fillText(line, leftX + 8, y);
       y += 15;
@@ -3941,15 +3941,15 @@ export class RenderSystem {
     y += 6;
     if (maxed) {
       ctx.fillStyle = '#6ee7a8';
-      ctx.font = 'bold 11px sans-serif';
+      ctx.font = 'bold 11px "SourceHanSansSC"';
       ctx.fillText('已满级，无法继续强化', leftX, y);
     } else {
       ctx.fillStyle = UI_THEME.gold;
-      ctx.font = 'bold 11px sans-serif';
+      ctx.font = 'bold 11px "SourceHanSansSC"';
       ctx.fillText(`升级至 Lv.${bld.level + 1}`, leftX, y);
       y += 17;
       ctx.fillStyle = 'rgba(234,248,255,0.86)';
-      ctx.font = '11px sans-serif';
+      ctx.font = '11px "SourceHanSansSC"';
       for (const line of RenderSystem.buildingDiffLines(bld.type, bld.stats, bld.nextStats)) {
         ctx.fillText(line, leftX + 8, y);
         y += 15;
@@ -3985,7 +3985,7 @@ export class RenderSystem {
         r: 10, tint: 'rgba(8,18,38,0.92)', border: 'rgba(234,248,255,0.30)', flat: true,
       });
       ctx.fillStyle = 'rgba(234,248,255,0.72)';
-      ctx.font = 'bold 14px sans-serif';
+      ctx.font = 'bold 14px "SourceHanSansSC"';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(maxed ? '已满级' : '资源不足', L.btnX + L.btnW / 2, L.btnY + L.btnH / 2);
@@ -4064,7 +4064,7 @@ export class RenderSystem {
         { alpha: isOwned ? 1 : 0.72, fit: 'contain', crop: { bottom: 0.35 } });
     }
     if (!detailArtDrawn) {
-      ctx.font = 'bold 76px sans-serif';
+      ctx.font = 'bold 76px "SourceHanSansSC"';
       ctx.fillStyle = qColor;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -4081,7 +4081,7 @@ export class RenderSystem {
       ctx.fill();
       ctx.restore();
       ctx.fillStyle = 'rgba(234,248,255,0.92)';
-      ctx.font = 'bold 10px sans-serif';
+      ctx.font = 'bold 10px "SourceHanSansSC"';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('未拥有', tagX + tagW / 2, tagY + tagH / 2 + 0.5);
@@ -4099,7 +4099,7 @@ export class RenderSystem {
 
     ctx.textAlign = 'center';
     ctx.fillStyle = UI_THEME.cloud;
-    ctx.font = 'bold 17px sans-serif';
+    ctx.font = 'bold 17px "SourceHanSansSC"';
     ctx.textBaseline = 'middle';
     ctx.fillText(unit.name || '?', artCX, nameY + 14);
 
@@ -4107,7 +4107,7 @@ export class RenderSystem {
     const styleNames = { melee: '近战', ranged: '远程', defense: '防御', magic: '法术' };
     const styles = (unit.combatStyles || []).map(s => styleNames[s] || s).join('/');
     const lvText = isOwned ? `Lv.${unit.level}` : 'Lv.1 预览';
-    ctx.font = 'bold 10px sans-serif';
+    ctx.font = 'bold 10px "SourceHanSansSC"';
     const meta = `[${qName}]  ${lvText}${styles ? '  ·  ' + styles : ''}`;
     ctx.fillStyle = qColor;
     ctx.fillText(meta, artCX, nameY + 31);
@@ -4120,7 +4120,7 @@ export class RenderSystem {
     });
 
     ctx.textAlign = 'left';
-    ctx.font = '11px sans-serif';
+    ctx.font = '11px "SourceHanSansSC"';
     const colX1 = panelX + 22;
     const colX2 = panelX + panelW / 2 + 8;
     const rowH = 17;
@@ -4135,7 +4135,7 @@ export class RenderSystem {
     ctx.fillText('建筑生命', colX2, statsY + 15 + rowH * 2);
 
     ctx.fillStyle = UI_THEME.cloud;
-    ctx.font = 'bold 11px sans-serif';
+    ctx.font = 'bold 11px "SourceHanSansSC"';
     ctx.textAlign = 'right';
     ctx.fillText(unit.attackCoeff.toFixed(2), colX1 + 62, statsY + 15);
     ctx.fillText(unit.hpCoeff.toFixed(2), colX2 + 62, statsY + 15);
@@ -4149,7 +4149,7 @@ export class RenderSystem {
     if (unit.special && unit.special.desc) {
       ctx.textAlign = 'left';
       ctx.fillStyle = 'rgba(234,248,255,0.58)';
-      ctx.font = '10px sans-serif';
+      ctx.font = '10px "SourceHanSansSC"';
       ctx.fillText('特殊:', panelX + 15, nextY);
       ctx.fillStyle = UI_THEME.skyLight;
       ctx.fillText(unit.special.desc, panelX + 50, nextY);
@@ -4169,10 +4169,10 @@ export class RenderSystem {
       // 区块标题行
       ctx.textAlign = 'left';
       ctx.fillStyle = UI_THEME.skyLight;
-      ctx.font = 'bold 10px sans-serif';
+      ctx.font = 'bold 10px "SourceHanSansSC"';
       ctx.fillText(`技能 (${unlockedCount}/${skills.length})`, panelX + 15, nextY);
       ctx.textAlign = 'right';
-      ctx.font = '9px sans-serif';
+      ctx.font = '9px "SourceHanSansSC"';
       ctx.fillStyle = 'rgba(234,248,255,0.5)';
       ctx.fillText('紫6/12级 · 橙18级解锁', panelX + panelW - 15, nextY);
       nextY += 5;
@@ -4223,27 +4223,27 @@ export class RenderSystem {
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = unlocked ? UI_THEME.cloud : 'rgba(234,248,255,0.42)';
-        ctx.font = 'bold 10px sans-serif';
+        ctx.font = 'bold 10px "SourceHanSansSC"';
         ctx.fillText(sk.name, panelX + 27, nextY - 3);
 
         // 被动/主动 + 数值标签
         ctx.fillStyle = unlocked ? 'rgba(234,248,255,0.62)' : 'rgba(234,248,255,0.28)';
-        ctx.font = '9px sans-serif';
+        ctx.font = '9px "SourceHanSansSC"';
         ctx.fillText(`${sk.kind === 'active' ? '主动' : '被动'}·${skLabel(sk)}`, panelX + 92, nextY - 3);
 
         // 右侧解锁状态
         ctx.textAlign = 'right';
         if (!unlocked) {
           ctx.fillStyle = '#F87171';
-          ctx.font = '9px sans-serif';
+          ctx.font = '9px "SourceHanSansSC"';
           ctx.fillText('锁 Lv.' + sk.unlockLevel, panelX + panelW - 15, nextY - 3);
         } else if (sk.kind === 'active') {
           ctx.fillStyle = UI_THEME.orange;
-          ctx.font = 'bold 9px sans-serif';
+          ctx.font = 'bold 9px "SourceHanSansSC"';
           ctx.fillText('主动', panelX + panelW - 15, nextY - 3);
         } else {
           ctx.fillStyle = '#4ADE80';
-          ctx.font = '9px sans-serif';
+          ctx.font = '9px "SourceHanSansSC"';
           ctx.fillText('✓', panelX + panelW - 15, nextY - 3);
         }
       }
@@ -4262,7 +4262,7 @@ export class RenderSystem {
       const uc = unit.unlockCost || {};
       ctx.textAlign = 'left';
       ctx.fillStyle = 'rgba(234,248,255,0.58)';
-      ctx.font = '10px sans-serif';
+      ctx.font = '10px "SourceHanSansSC"';
       ctx.fillText('解锁消耗:', panelX + 15, nextY);
       ctx.textAlign = 'right';
       this._drawCurrencyRun(
@@ -4273,19 +4273,19 @@ export class RenderSystem {
       );
       ctx.textAlign = 'left';
       ctx.fillStyle = unit.affordable ? '#4ADE80' : '#F87171';
-      ctx.font = '9px sans-serif';
+      ctx.font = '9px "SourceHanSansSC"';
       ctx.fillText(unit.affordable ? '资源充足，去招募吧' : '资源不足，可先攒材料', panelX + 15, nextY + 16);
       nextY += 32;
       // 未拥有不展示升级消耗，直接把 nextY 推到按钮区之前
     } else {
     ctx.textAlign = 'left';
     ctx.fillStyle = 'rgba(234,248,255,0.58)';
-    ctx.font = '10px sans-serif';
+    ctx.font = '10px "SourceHanSansSC"';
     ctx.fillText('招募进度:', panelX + 15, nextY);
 
     ctx.fillStyle = isMaxLevel ? UI_THEME.orange : (recruitReady ? '#4ADE80' : 'rgba(234,248,255,0.7)');
     ctx.textAlign = 'right';
-    ctx.font = 'bold 10px sans-serif';
+    ctx.font = 'bold 10px "SourceHanSansSC"';
     if (isMaxLevel) {
       ctx.fillText('已满级', panelX + panelW - 15, nextY);
     } else {
@@ -4315,7 +4315,7 @@ export class RenderSystem {
 
       ctx.textAlign = 'left';
       ctx.fillStyle = 'rgba(234,248,255,0.58)';
-      ctx.font = '10px sans-serif';
+      ctx.font = '10px "SourceHanSansSC"';
       ctx.fillText('升级消耗:', panelX + 15, nextY);
 
       // 2026-12-04：升级消耗接入正式资源图标（与解锁消耗同源），不再用 ✦/◆ 文本符号。
@@ -4361,7 +4361,7 @@ export class RenderSystem {
         flat: true,
       });
       ctx.fillStyle = isDeployed ? '#6EE7B7' : NIGHT.hint;
-      ctx.font = 'bold 13px sans-serif';
+      ctx.font = 'bold 13px "SourceHanSansSC"';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(isDeployed ? '✓ 已上阵' : '槽位已满', deployRect.x + deployRect.w / 2, btnCenterY(acts));
@@ -4375,7 +4375,7 @@ export class RenderSystem {
       } else {
         this._cardBg(upgradeRect, { r: 10, tintGradient: NIGHT.cardSoft, tint: NIGHT.solid, border: NIGHT.borderDim, flat: true });
         ctx.fillStyle = NIGHT.hint;
-        ctx.font = 'bold 13px sans-serif';
+        ctx.font = 'bold 13px "SourceHanSansSC"';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('条件不足', upgradeRect.x + upgradeRect.w / 2, btnCenterY(acts));
@@ -4383,7 +4383,7 @@ export class RenderSystem {
     } else {
       this._cardBg(upgradeRect, { r: 10, tintGradient: ['rgba(92,64,24,0.95)', 'rgba(48,32,16,0.96)'], tint: 'rgba(48,32,16,0.96)', border: 'rgba(251,191,36,0.6)', flat: true });
       ctx.fillStyle = '#FCD34D';
-      ctx.font = 'bold 14px sans-serif';
+      ctx.font = 'bold 14px "SourceHanSansSC"';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('★ 已满级 ★', upgradeRect.x + upgradeRect.w / 2, btnCenterY(acts));
@@ -4456,7 +4456,7 @@ export class RenderSystem {
 
     // 对手信息
     ctx.fillStyle = NIGHT.body;
-    ctx.font = '12px sans-serif';
+    ctx.font = '12px "SourceHanSansSC"';
     ctx.fillText('对手: ' + (gameState.enemyName || 'AI'), cx, cy - 48);
 
     // 奖励信息（贴图 + 数字）
@@ -4475,18 +4475,18 @@ export class RenderSystem {
     if (rewards.trophyDelta !== undefined && rewards.tier) {
       const up = rewards.trophyDelta >= 0;
       ctx.fillStyle = up ? ON_DARK.green : '#F87171';
-      ctx.font = 'bold 14px sans-serif';
+      ctx.font = 'bold 14px "SourceHanSansSC"';
       // 箭头已含方向，数值取绝对值，避免出现「▼-22」双负号
       const arrow = up ? '▲+' : '▼';
       ctx.fillText(`奖杯 ${arrow}${Math.abs(rewards.trophyDelta)}  →  ${rewards.trophies}杯`, cx, cy - 10);
       // 段位变动标记
       if (rewards.tierUp) {
         ctx.fillStyle = UI_THEME.gold;
-        ctx.font = 'bold 12px sans-serif';
+        ctx.font = 'bold 12px "SourceHanSansSC"';
         ctx.fillText(`⬆ 晋升【${rewards.tier.icon}${rewards.tier.label}】！`, cx, cy + 8);
       } else {
         ctx.fillStyle = NIGHT.hint;
-        ctx.font = '11px sans-serif';
+        ctx.font = '11px "SourceHanSansSC"';
         ctx.fillText(`${rewards.tier.icon}${rewards.tier.label}段位`, cx, cy + 8);
       }
     }
@@ -4496,20 +4496,20 @@ export class RenderSystem {
     if (recruitSummary.length > 0) {
       const recruitText = recruitSummary.slice(0, 4).map(r => `${r.icon}×${r.count}`).join('  ');
       ctx.fillStyle = NIGHT.hint;
-      ctx.font = '11px sans-serif';
+      ctx.font = '11px "SourceHanSansSC"';
       ctx.fillText('本局招募: ' + recruitText + (recruitSummary.length > 4 ? ' ...' : ''), cx, cy + 24);
 
       // 胜利时显示招募进度减半提示
       if (isWin) {
         ctx.fillStyle = '#C4B5FD';
-        ctx.font = '10px sans-serif';
+        ctx.font = '10px "SourceHanSansSC"';
         ctx.fillText('（胜利招募进度×0.5，通过抽卡获取更多兵种）', cx, cy + 40);
       }
     }
 
     if (!isWin) {
       ctx.fillStyle = NIGHT.hint;
-      ctx.font = 'bold 13px sans-serif';
+      ctx.font = 'bold 13px "SourceHanSansSC"';
       ctx.fillText('你的大本营被摧毁了', cx, cy + 24);
     }
 
@@ -4522,7 +4522,7 @@ export class RenderSystem {
           border: 'rgba(34,211,238,0.62)', flat: true,
         });
         ctx.fillStyle = '#67E8F9';
-        ctx.font = 'bold 13px sans-serif';
+        ctx.font = 'bold 13px "SourceHanSansSC"';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         const shareCx = s.x + s.w / 2;
@@ -4542,7 +4542,7 @@ export class RenderSystem {
           tint: UI_THEME.gold, border: UI_THEME.goldDeep, edge: UI_THEME.orangeDeep, flat: true,
         });
         ctx.fillStyle = UI_THEME.ink;
-        ctx.font = 'bold 17px sans-serif';
+        ctx.font = 'bold 17px "SourceHanSansSC"';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('返回大厅', b.x + b.w / 2, b.y + b.h / 2);
@@ -4615,7 +4615,7 @@ export class RenderSystem {
 
     // 3. 指示箭头（固定落在「高亮区 ↔ 文案卡」之间，朝高亮区指）
     ctx.fillStyle = '#fbbf24';
-    ctx.font = 'bold 20px sans-serif';
+    ctx.font = 'bold 20px "SourceHanSansSC"';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(L.arrowChar, L.arrowX, L.arrowY);
@@ -4636,14 +4636,14 @@ export class RenderSystem {
 
     // 步骤标题
     ctx.fillStyle = NIGHT.title;
-    ctx.font = 'bold 14px sans-serif';
+    ctx.font = 'bold 14px "SourceHanSansSC"';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(`\u65b0\u624b\u5f15\u5bfc ${tut.step + 1}/4`, w / 2, cardY + 20);
 
     // 正文（按字符宽度自动换行，最多3行）
     ctx.fillStyle = NIGHT.body;
-    ctx.font = '12px sans-serif';
+    ctx.font = '12px "SourceHanSansSC"';
     const maxW = cardW - 32;
     const lines = [];
     let line = '';
@@ -4663,7 +4663,7 @@ export class RenderSystem {
 
     // 底部提示
     ctx.fillStyle = NIGHT.hint;
-    ctx.font = '10px sans-serif';
+    ctx.font = '10px "SourceHanSansSC"';
     ctx.fillText('\u70b9\u51fb\u9ad8\u4eae\u7684\u533a\u57df\u7ee7\u7eed\u5f15\u5bfc', w / 2, cardY + cardH - 12);
   }
 
@@ -4900,7 +4900,7 @@ export class RenderSystem {
       const o = opts || {};
       const fs = Math.max(8, Math.round(size * (o.scale === undefined ? S : o.scale)));
       ctx.save();
-      ctx.font = `bold ${fs}px sans-serif`;
+      ctx.font = `bold ${fs}px "SourceHanSansSC"`;
       ctx.textAlign = o.align || 'center';
       ctx.textBaseline = 'middle';
       ctx.lineJoin = 'round';
@@ -5066,7 +5066,7 @@ export class RenderSystem {
           }
           if (!drawn) {
             ctx.fillStyle = QUALITY_COLORS[q - 1] || '#9ca3af';
-            ctx.font = 'bold 22px sans-serif';
+            ctx.font = 'bold 22px "SourceHanSansSC"';
             ctx.textAlign = 'center';
             ctx.fillText(u.icon || '?', ax + slotW / 2, y + slotH * 0.46);
           }
@@ -5074,7 +5074,7 @@ export class RenderSystem {
           const bandY = y + slotH - 19;
           ctx.fillStyle = 'rgba(6,14,30,0.80)';
           ctx.fillRect(ax + 2, bandY, slotW - 4, 17);
-          ctx.font = 'bold 9px sans-serif';
+          ctx.font = 'bold 9px "SourceHanSansSC"';
           ctx.textBaseline = 'middle';
           ctx.fillStyle = QUALITY_COLORS[q - 1] || '#ffffff';
           ctx.textAlign = 'left';
@@ -5084,7 +5084,7 @@ export class RenderSystem {
           ctx.fillText('Lv.' + (collected?.level || 1), ax + slotW - 5, bandY + 9);
         } else {
           ctx.fillStyle = 'rgba(234,248,255,0.7)';
-          ctx.font = '9px sans-serif';
+          ctx.font = '9px "SourceHanSansSC"';
           ctx.textAlign = 'center';
           ctx.fillText('空槽', ax + slotW / 2, y + slotH / 2);
         }
@@ -5139,7 +5139,7 @@ export class RenderSystem {
       const o = opts || {};
       const fs = Math.max(8, Math.round(size * (o.scale === undefined ? S : o.scale)));
       ctx.save();
-      ctx.font = `bold ${fs}px sans-serif`;
+      ctx.font = `bold ${fs}px "SourceHanSansSC"`;
       ctx.textAlign = o.align || 'center';
       ctx.textBaseline = 'middle';
       ctx.lineJoin = 'round';
@@ -5186,7 +5186,7 @@ export class RenderSystem {
           ctx.fillStyle = '#ef4444';
           ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#ffffff';
-          ctx.font = 'bold 8px sans-serif';
+          ctx.font = 'bold 8px "SourceHanSansSC"';
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillText(badgeCount >= 100 ? '99+' : String(badgeCount), bx, by + 0.5);
         }
@@ -5246,7 +5246,7 @@ export class RenderSystem {
       });
 
       ctx.fillStyle = isSelected ? NIGHT.title : NIGHT.hint;
-      ctx.font = 'bold 11px sans-serif';
+      ctx.font = 'bold 11px "SourceHanSansSC"';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(branch.icon + ' ' + branch.name, x + tabW / 2, tabY + tabH / 2);
@@ -5317,14 +5317,14 @@ export class RenderSystem {
 
       // 节点名
       ctx.fillStyle = !hasPrereq ? NIGHT.hint : (isMax ? ON_DARK.green : NIGHT.title);
-      ctx.font = 'bold 12px sans-serif';
+      ctx.font = 'bold 12px "SourceHanSansSC"';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       ctx.fillText(node.name, x + pad, y + pad);
 
       // 描述
       ctx.fillStyle = !hasPrereq ? NIGHT.hint : NIGHT.body;
-      ctx.font = '9px sans-serif';
+      ctx.font = '9px "SourceHanSansSC"';
       ctx.fillText(node.description, x + pad, y + pad + 17);
 
       // 等级条
@@ -5338,14 +5338,14 @@ export class RenderSystem {
 
       // 等级文字
       ctx.fillStyle = isMax ? ON_DARK.green : (level > 0 ? NIGHT.body : NIGHT.hint);
-      ctx.font = '9px sans-serif';
+      ctx.font = '9px "SourceHanSansSC"';
       ctx.textAlign = 'left';
       ctx.fillText('Lv.' + level + '/' + node.maxLevel, x + pad, y + pad + 46);
 
       // 消耗：星尘前缀改用正式资源图标（与顶部资源栏同源），图片未就绪时回退 ✦ 文本
       if (!isMax && hasPrereq) {
         const costStr = String(nextCost);
-        ctx.font = '9px sans-serif';
+        ctx.font = '9px "SourceHanSansSC"';
         ctx.textAlign = 'right';
         const numRight = x + nodeW - pad;
         const numW = ctx.measureText(costStr).width;
@@ -5360,12 +5360,12 @@ export class RenderSystem {
       } else if (!hasPrereq) {
         const prereqNode = branch.nodes.find(n => n.id === node.prerequisite.node);
         ctx.fillStyle = NIGHT.hint;
-        ctx.font = '8px sans-serif';
+        ctx.font = '8px "SourceHanSansSC"';
         ctx.textAlign = 'right';
         ctx.fillText('需' + (prereqNode?.name || '?') + node.prerequisite.level + '级', x + nodeW - pad, y + pad + 46);
       } else {
         ctx.fillStyle = ON_DARK.green;
-        ctx.font = 'bold 9px sans-serif';
+        ctx.font = 'bold 9px "SourceHanSansSC"';
         ctx.textAlign = 'right';
         ctx.fillText('MAX', x + nodeW - pad, y + pad + 46);
       }
@@ -5373,7 +5373,7 @@ export class RenderSystem {
       // 可升级标记
       if (hasPrereq && !isMax && canAfford) {
         ctx.fillStyle = ON_DARK.green;
-        ctx.font = 'bold 10px sans-serif';
+        ctx.font = 'bold 10px "SourceHanSansSC"';
         ctx.textAlign = 'right';
         ctx.fillText('↑', x + nodeW - pad, y + pad);
       }
@@ -5423,7 +5423,7 @@ export class RenderSystem {
         const yOffset = -25 * progress;
         ctx.globalAlpha = alpha;
         ctx.fillStyle = color;
-        ctx.font = 'bold 14px sans-serif';
+        ctx.font = 'bold 14px "SourceHanSansSC"';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('-' + e.value, e.x, e.y + yOffset);
@@ -5534,7 +5534,7 @@ export class RenderSystem {
       ctx.translate(x, y);
       ctx.scale(k, k);
       ctx.fillStyle = c;
-      ctx.font = 'bold 27px sans-serif';
+      ctx.font = 'bold 27px "SourceHanSansSC"';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(type === 'empty' ? '·' : '?', 0, 0);
@@ -5672,7 +5672,7 @@ export class RenderSystem {
         flat: true,
       });
       ctx.fillStyle = active ? UI_THEME.gold : NIGHT.hint;
-      ctx.font = 'bold 11px sans-serif';
+      ctx.font = 'bold 11px "SourceHanSansSC"';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(items[i].categoryName, x + L.tabW / 2, L.tabY + L.tabH / 2);
@@ -5709,7 +5709,7 @@ export class RenderSystem {
       // 夜色卡上文字统一浅色三级；按钮沿用夜色次级体系。
       if (item.isFree) {
         ctx.fillStyle = item.exhausted ? NIGHT.hint : NIGHT.title;
-        ctx.font = 'bold 13px sans-serif';
+        ctx.font = 'bold 13px "SourceHanSansSC"';
         ctx.fillText(item.name, cardX + 8, iy + 8);
 
         // 单次奖励（贴图 + 数字；贴图未就绪时回落 ◆✧✦券）
@@ -5720,7 +5720,7 @@ export class RenderSystem {
 
         // 可领次数 + 领取规则
         ctx.fillStyle = item.exhausted ? NIGHT.hint : NIGHT.body;
-        ctx.font = '10px sans-serif';
+        ctx.font = '10px "SourceHanSansSC"';
         const ruleText = item.exhausted
           ? '今日已领完，明日再来'
           : (item.needAd ? '观看广告后领取' : '首次直接领取，无需广告');
@@ -5728,7 +5728,7 @@ export class RenderSystem {
 
         // 右上：已领 / 上限
         ctx.fillStyle = NIGHT.hint;
-        ctx.font = '10px sans-serif';
+        ctx.font = '10px "SourceHanSansSC"';
         ctx.textAlign = 'right';
         // 计数挪到按钮左缘外侧：原右对齐到卡片右缘会压在领取按钮上（夜色卡下同样暴露）
         ctx.fillText(`已领 ${item.dailyClaimed}/${item.dailyLimit}`, cardX + itemW - btnW - 20, iy + 8);
@@ -5743,7 +5743,7 @@ export class RenderSystem {
             border: 'rgba(125,211,252,0.55)', flat: true,
           });
           ctx.fillStyle = '#7DD3FC';
-          ctx.font = 'bold 11px sans-serif';
+          ctx.font = 'bold 11px "SourceHanSansSC"';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           if (item.needAd && !this._artIcon(ART_PREFIXES.state, 'ad', bx + 13, by + btnH / 2, 13, 1)) {
@@ -5759,13 +5759,13 @@ export class RenderSystem {
       // ============ 普通商品 ============
       // 名称
       ctx.fillStyle = item.canAfford ? NIGHT.title : NIGHT.hint;
-      ctx.font = 'bold 13px sans-serif';
+      ctx.font = 'bold 13px "SourceHanSansSC"';
       ctx.fillText(item.name, cardX + 8, iy + 8);
 
       // 描述
       if (item.desc) {
         ctx.fillStyle = NIGHT.hint;
-        ctx.font = '10px sans-serif';
+        ctx.font = '10px "SourceHanSansSC"';
         ctx.fillText(item.desc, cardX + 8, iy + 28);
       }
 
@@ -5778,7 +5778,7 @@ export class RenderSystem {
       // 限购
       if (item.limit > 0) {
         ctx.fillStyle = NIGHT.hint;
-        ctx.font = '10px sans-serif';
+        ctx.font = '10px "SourceHanSansSC"';
         ctx.textAlign = 'right';
         ctx.fillText(`${item.remaining >= 0 ? item.remaining : '∞'}/${item.limit}`, cardX + itemW - btnW - 20, iy + 8);
         ctx.textAlign = 'left';
@@ -5794,7 +5794,7 @@ export class RenderSystem {
         ctx.lineWidth = 1.5;
         ctx.strokeRect(bx, by, btnW, btnH);
         ctx.fillStyle = '#6EE7B7';
-        ctx.font = 'bold 11px sans-serif';
+        ctx.font = 'bold 11px "SourceHanSansSC"';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('购买', bx + btnW / 2, by + btnH / 2);
@@ -5815,7 +5815,7 @@ export class RenderSystem {
         });
         // 标题带
         ctx.fillStyle = NIGHT.title;
-        ctx.font = 'bold 13px sans-serif';
+        ctx.font = 'bold 13px "SourceHanSansSC"';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
         ctx.fillText('每日福利日历', cardX + 14, emptyY + 12);
@@ -5837,10 +5837,10 @@ export class RenderSystem {
           // 标题 + 说明
           ctx.textAlign = 'left';
           ctx.fillStyle = NIGHT.body;
-          ctx.font = 'bold 12px sans-serif';
+          ctx.font = 'bold 12px "SourceHanSansSC"';
           ctx.fillText(row.t, cardX + 36, ry);
           ctx.fillStyle = NIGHT.hint;
-          ctx.font = '10px sans-serif';
+          ctx.font = '10px "SourceHanSansSC"';
           ctx.fillText(row.d, cardX + 36, ry + 18);
         });
         ctx.textBaseline = 'alphabetic';
@@ -6076,7 +6076,7 @@ export class RenderSystem {
       tint: UI_THEME.gold, border: UI_THEME.goldDeep, flat: true,
     });
     ctx.fillStyle = UI_THEME.ink;
-    ctx.font = 'bold 12px sans-serif';
+    ctx.font = 'bold 12px "SourceHanSansSC"';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('一键领取', rect.x + rect.w / 2, rect.y + rect.h / 2);
@@ -6102,7 +6102,7 @@ export class RenderSystem {
     });
 
     ctx.fillStyle = item.claimed ? NIGHT.hint : NIGHT.title;
-    ctx.font = '12px sans-serif';
+    ctx.font = '12px "SourceHanSansSC"';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     // 用 top 基线让 12px 描述从卡片上沿 +9 开始（原 +6 太贴边），均匀留白约 9px
@@ -6110,7 +6110,7 @@ export class RenderSystem {
 
     // 进度：与描述底（约 y+21）间隔约 9px
     ctx.fillStyle = NIGHT.body;
-    ctx.font = '10px sans-serif';
+    ctx.font = '10px "SourceHanSansSC"';
     ctx.fillText(`进度: ${Math.min(item.progress, item.target)}/${item.target}`, x + 8, y + 30);
 
     // 奖励（贴图 + 数字）：中心 +55，图标上沿约 y+49.5，与进度底约 y+40 间隔约 9px
@@ -6124,7 +6124,7 @@ export class RenderSystem {
         tint: UI_THEME.gold, border: accent, flat: true,
       });
       ctx.fillStyle = '#4A2A00';
-      ctx.font = 'bold 11px sans-serif';
+      ctx.font = 'bold 11px "SourceHanSansSC"';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('领取', x + itemW - 40, y + 25);
@@ -6132,7 +6132,7 @@ export class RenderSystem {
       ctx.textBaseline = 'top';
     } else if (item.claimed) {
       ctx.fillStyle = NIGHT.hint;
-      ctx.font = 'bold 11px sans-serif';
+      ctx.font = 'bold 11px "SourceHanSansSC"';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('✓ 已领', x + itemW - 40, y + 25);
@@ -6166,7 +6166,7 @@ export class RenderSystem {
     const drawCatTitle = (iconName, label, y, color) => {
       this._artIcon(ART_PREFIXES.quest, iconName, 27, y + 9, 16, 0.95);
       ctx.fillStyle = color;
-      ctx.font = 'bold 14px sans-serif';
+      ctx.font = 'bold 14px "SourceHanSansSC"';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       ctx.fillText(label, 40, y);
@@ -6231,7 +6231,7 @@ export class RenderSystem {
     this._beginScrollClip(ctx, w, h, 88);
 
     ctx.fillStyle = UI_THEME.gold;
-    ctx.font = 'bold 14px sans-serif';
+    ctx.font = 'bold 14px "SourceHanSansSC"';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     ctx.fillText('成就', 20, layout.headerY);
@@ -6287,7 +6287,7 @@ export class RenderSystem {
     ctx.textAlign = 'center';
     // 列头在夜景底上（不在云白格内），用 ON_DARK 浅色保证对比
     ctx.textBaseline = 'top';
-    ctx.font = 'bold 10px sans-serif';
+    ctx.font = 'bold 10px "SourceHanSansSC"';
     // 列头下移到赛季卡（底 100）下方，避免浅色字压在白卡下沿发虚
     ctx.fillStyle = '#22D3EE';
     ctx.fillText('免费轨道', colFreeX + cellW / 2, startY - 10);
@@ -6301,7 +6301,7 @@ export class RenderSystem {
 
       // 等级标签：右对齐避免被左缘裁切；夜景底上用 ON_DARK 浅色
       ctx.fillStyle = r.unlocked ? '#F472B6' : ON_DARK.hint;
-      ctx.font = 'bold 10px sans-serif';
+      ctx.font = 'bold 10px "SourceHanSansSC"';
       ctx.textAlign = 'right';
       ctx.fillText(`Lv${r.level}`, 35, ry + 18);
 
@@ -6338,7 +6338,7 @@ export class RenderSystem {
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = '10px sans-serif';
+    ctx.font = '10px "SourceHanSansSC"';
     if (locked) {
       ctx.fillStyle = NIGHT.hint;
       ctx.fillText('需高级', x + w / 2, y + h / 2);
@@ -6388,7 +6388,7 @@ export class RenderSystem {
         flat: true,
       });
       ctx.fillStyle = active ? UI_THEME.gold : NIGHT.hint;
-      ctx.font = 'bold 11px sans-serif';
+      ctx.font = 'bold 11px "SourceHanSansSC"';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(boards[i].label, x + tabW / 2, tabY + tabH / 2);
@@ -6398,7 +6398,7 @@ export class RenderSystem {
     const data = gameState.leaderboardData;
     if (!data || data.entries.length === 0) {
       ctx.fillStyle = ON_DARK.hint;
-      ctx.font = '13px sans-serif';
+      ctx.font = '13px "SourceHanSansSC"';
       ctx.textAlign = 'center';
       ctx.fillText('暂无数据', w / 2, h / 2);
       return;
@@ -6410,7 +6410,7 @@ export class RenderSystem {
     const listStartY = LEADERBOARD_LIST_Y;
     const rowH = LEADERBOARD_ROW_H;
 
-    ctx.font = '12px sans-serif';
+    ctx.font = '12px "SourceHanSansSC"';
     for (let i = 0; i < data.entries.length; i++) {
       const e = data.entries[i];
       const y = listStartY + i * rowH;
@@ -6436,7 +6436,7 @@ export class RenderSystem {
       }
       if (medalArt) {
         // 图标本身不带数字，右下角补 9px 角标，金银铜底上都能读出名次
-        ctx.font = 'bold 9px sans-serif';
+        ctx.font = 'bold 9px "SourceHanSansSC"';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         const badgeX = 43, badgeY = y + 7;
@@ -6466,14 +6466,14 @@ export class RenderSystem {
           }
         }
         ctx.fillStyle = rankColor;
-        ctx.font = 'bold 12px sans-serif';
+        ctx.font = 'bold 12px "SourceHanSansSC"';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
         ctx.fillText(`${i + 1}`, 28, y);
       }
       // 名字
       ctx.fillStyle = e.isPlayer ? UI_THEME.gold : NIGHT.title;
-      ctx.font = e.isPlayer ? 'bold 12px sans-serif' : '12px sans-serif';
+      ctx.font = e.isPlayer ? 'bold 12px "SourceHanSansSC"' : '12px "SourceHanSansSC"';
       this._fitText(e.isPlayer ? e.name + '（你）' : e.name, 55, y, w - 55 - 90, 12);
       // 数值
       ctx.fillStyle = e.isPlayer ? UI_THEME.gold : '#7FC9EC';
@@ -6496,7 +6496,7 @@ export class RenderSystem {
         tint: 'rgba(40,34,20,0.97)', border: UI_THEME.gold, flat: true,
       });
       ctx.fillStyle = UI_THEME.gold;
-      ctx.font = 'bold 12px sans-serif';
+      ctx.font = 'bold 12px "SourceHanSansSC"';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(`你的排名: 第${data.playerRank}名`, tipX + tipW / 2, tipY + 17);
@@ -6505,7 +6505,7 @@ export class RenderSystem {
 
     // 底部说明：移到分页按钮上方（列表末行与页签之间的空隙），避免与下移后的排名胶囊争用底行
     ctx.fillStyle = ON_DARK.hint;
-    ctx.font = '10px sans-serif';
+    ctx.font = '10px "SourceHanSansSC"';
     ctx.textAlign = 'center';
     ctx.fillText('微信好友排行榜将在小游戏版接入', w / 2, subpageTabY(h) - 12);
   }
@@ -6539,7 +6539,7 @@ export class RenderSystem {
 
     if (!info) {
       ctx.fillStyle = '#64748b';
-      ctx.font = '13px sans-serif';
+      ctx.font = '13px "SourceHanSansSC"';
       ctx.fillText('加载中...', w / 2, h / 2);
       return;
     }
@@ -6555,11 +6555,11 @@ export class RenderSystem {
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = NIGHT.title;
-    ctx.font = 'bold 12px sans-serif';
+    ctx.font = 'bold 12px "SourceHanSansSC"';
     ctx.fillText('图鉴收集', 24, L.ownedY + 2);
     ctx.textAlign = 'right';
     ctx.fillStyle = '#A855F7';
-    ctx.font = 'bold 12px sans-serif';
+    ctx.font = 'bold 12px "SourceHanSansSC"';
     ctx.fillText(`${info.ownedUnits}/${info.totalUnits}`, w - 24, L.ownedY + 2);
 
     // 收集进度条
@@ -6572,7 +6572,7 @@ export class RenderSystem {
     // 保底计数
     ctx.textAlign = 'center';
     ctx.fillStyle = NIGHT.body;
-    ctx.font = '10px sans-serif';
+    ctx.font = '10px "SourceHanSansSC"';
     ctx.fillText(`保底进度 ${info.pityCount}/${info.pityThreshold} · 必出史诗+`, w / 2, L.pityTextY + 2);
 
     // 保底进度条
@@ -6593,7 +6593,7 @@ export class RenderSystem {
       tintGradient: NIGHT.card, tint: NIGHT.solid, border: NIGHT.border,
     });
     ctx.fillStyle = NIGHT.title;
-    ctx.font = 'bold 11px sans-serif';
+    ctx.font = 'bold 11px "SourceHanSansSC"';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillText('概率一览', 24, L.rateTitleY);
@@ -6602,7 +6602,7 @@ export class RenderSystem {
       const r = info.rates[i];
       const ry = L.rateStartY + i * L.rateStep;
       ctx.fillStyle = qualityColors[r.quality];
-      ctx.font = 'bold 11px sans-serif';
+      ctx.font = 'bold 11px "SourceHanSansSC"';
       ctx.textAlign = 'right';
       ctx.fillText(qualityNames[r.quality], L.rateLabelRightX, ry);
       // 概率条
@@ -6611,7 +6611,7 @@ export class RenderSystem {
       ctx.fillStyle = qualityColors[r.quality];
       ctx.fillRect(L.rateBarX, ry - 4, L.rateBarW * r.rate, 8);
       ctx.fillStyle = NIGHT.body;
-      ctx.font = '10px sans-serif';
+      ctx.font = '10px "SourceHanSansSC"';
       ctx.textAlign = 'left';
       ctx.fillText((r.rate * 100).toFixed(0) + '%', L.ratePctX, ry);
     }
@@ -6634,7 +6634,7 @@ export class RenderSystem {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = ON_DARK.hint;
-    ctx.font = '10px sans-serif';
+    ctx.font = '10px "SourceHanSansSC"';
     ctx.fillText('重复兵种将转化为招募进度 + 星尘', w / 2, L.noteY1);
     ctx.fillText('保底：每 10 抽必出史诗品质以上兵种', w / 2, L.noteY2);
     ctx.textBaseline = 'alphabetic';
@@ -6649,7 +6649,7 @@ export class RenderSystem {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = canSingle ? NIGHT.title : NIGHT.hint;
-    ctx.font = 'bold 14px sans-serif';
+    ctx.font = 'bold 14px "SourceHanSansSC"';
     // 以旧单抽表现统一两按钮内部锚点：文案 +17、金币 +36（相对按钮顶部）
     ctx.fillText('单抽 ×1', L.singleX + L.btnW / 2, L.btnY + 17);
     // 消耗数量始终显示：金币不足时也要让玩家看到单抽需要多少。
@@ -6676,7 +6676,7 @@ export class RenderSystem {
 
     // 十连优惠提示（按钮下方，与广告按钮保持间隙）
     ctx.fillStyle = UI_THEME.gold;
-    ctx.font = 'bold 10px sans-serif';
+    ctx.font = 'bold 10px "SourceHanSansSC"';
     ctx.fillText('9 折优惠 · 保底史诗+', L.multiX + L.btnW / 2, L.discountY);
 
     // === 激励视频：看广告免费抽 ===
@@ -6692,7 +6692,7 @@ export class RenderSystem {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = adCan ? '#C4B5FD' : NIGHT.hint;
-    ctx.font = 'bold 13px sans-serif';
+    ctx.font = 'bold 13px "SourceHanSansSC"';
     const adLabel = adCan ? '看广告免费抽 ×1' : `今日已用完 (${adWatched}/${adLimit})`;
     const adCy = L.adBtnY + L.adBtnH / 2 - 6;
     if (!this._artIcon(ART_PREFIXES.state, 'ad', L.adBtnX + 30, adCy, 16, adCan ? 1 : 0.5)) {
@@ -6700,7 +6700,7 @@ export class RenderSystem {
     }
     ctx.fillText(adLabel, L.adBtnX + L.adBtnW / 2 + 12, adCy);
     ctx.fillStyle = NIGHT.hint;
-    ctx.font = '9px sans-serif';
+    ctx.font = '9px "SourceHanSansSC"';
     ctx.fillText(adCan ? '观看完整视频可获得一次免费单抽' : '明天再来', L.adBtnX + L.adBtnW / 2, L.adBtnY + L.adBtnH - 9);
     ctx.textBaseline = 'alphabetic';
   }
@@ -6789,7 +6789,7 @@ export class RenderSystem {
       ctx.stroke();
     }
     ctx.fillStyle = `rgba(124,58,237,${0.75 + pulse * 0.25})`;
-    ctx.font = 'bold 26px sans-serif';
+    ctx.font = 'bold 26px "SourceHanSansSC"';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('✦', cx, cy + 1);
@@ -6851,7 +6851,7 @@ export class RenderSystem {
 
     // 品质标签
     ctx.fillStyle = color;
-    ctx.font = 'bold 12px sans-serif';
+    ctx.font = 'bold 12px "SourceHanSansSC"';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(qualityNames[current.quality] || '', w / 2, cardY + 18);
@@ -6866,20 +6866,20 @@ export class RenderSystem {
     }
     if (!resultArtDrawn) {
       ctx.fillStyle = current.isNew ? color : '#64748b';
-      ctx.font = 'bold 64px sans-serif';
+      ctx.font = 'bold 64px "SourceHanSansSC"';
       ctx.fillText(current.icon || '?', w / 2, cardY + 80);
     }
 
     // 兵种名称
     ctx.fillStyle = current.isNew ? NIGHT.title : NIGHT.hint;
-    ctx.font = 'bold 18px sans-serif';
+    ctx.font = 'bold 18px "SourceHanSansSC"';
     ctx.fillText(current.name, w / 2, cardY + 140);
 
     // 新获得 / 重复（emoji 换正式状态图标，无贴图时退化为纯符号）
     if (current.isNew) {
       const badgeX = w / 2 - 46;
       ctx.fillStyle = ON_DARK.green;
-      ctx.font = 'bold 14px sans-serif';
+      ctx.font = 'bold 14px "SourceHanSansSC"';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       if (!this._artIcon(ART_PREFIXES.state, 'skill', badgeX, cardY + 165, 13, 1)) {
@@ -6892,7 +6892,7 @@ export class RenderSystem {
       if (dr) {
         const badgeX = w / 2 - 46;
         ctx.fillStyle = UI_THEME.orange;
-        ctx.font = '12px sans-serif';
+        ctx.font = '12px "SourceHanSansSC"';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         if (!this._artIcon(ART_PREFIXES.state, 'stardust', badgeX, cardY + 160, 13, 1)) {
@@ -6900,7 +6900,7 @@ export class RenderSystem {
         }
         ctx.fillText('重复转化', w / 2 + 8, cardY + 160);
         ctx.fillStyle = NIGHT.body;
-        ctx.font = '11px sans-serif';
+        ctx.font = '11px "SourceHanSansSC"';
         ctx.fillText(`招募进度 +${dr.recruit}`, w / 2 - 32, cardY + 178);
         this._drawCurrencyRun([['stardust', dr.stardust]], w / 2 + 60, cardY + 178, {
           align: 'center', plus: true, iconSize: 11, fontSize: 11, color: UI_THEME.gold,
@@ -6925,7 +6925,7 @@ export class RenderSystem {
 
     // 点击提示
     ctx.fillStyle = 'rgba(255,255,255,0.80)';
-    ctx.font = '13px sans-serif';
+    ctx.font = '13px "SourceHanSansSC"';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     if (isLast) {
@@ -6967,7 +6967,7 @@ export class RenderSystem {
     }
     if (!this._artIcon(ART_PREFIXES.hud, 'battle', cx, cy, 26, 1)) {
       ctx.fillStyle = NIGHT.title;
-      ctx.font = 'bold 20px sans-serif';
+      ctx.font = 'bold 20px "SourceHanSansSC"';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('⚔', cx, cy + 1);
@@ -6976,12 +6976,12 @@ export class RenderSystem {
     // 检索状态（不显示倒计时/等待秒数/超时信息；超时降级由 Game._fallbackToAI 自动处理）
     const dots = '.'.repeat(1 + Math.floor((Date.now() / 400) % 3));
     ctx.fillStyle = NIGHT.title;
-    ctx.font = 'bold 15px sans-serif';
+    ctx.font = 'bold 15px "SourceHanSansSC"';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(`正在检索实力相近的对手${dots}`, cx, panel.y + 121);
     ctx.fillStyle = NIGHT.hint;
-    ctx.font = '12px sans-serif';
+    ctx.font = '12px "SourceHanSansSC"';
     ctx.fillText('通常几秒内即可开战', cx, panel.y + 148);
     ctx.textBaseline = 'alphabetic';
 
@@ -7028,13 +7028,13 @@ export class RenderSystem {
     if (o.iconPrefix && o.iconName) {
       this._artIcon(o.iconPrefix, o.iconName, panel.x + 32, titleY, 18, 0.95);
       ctx.fillStyle = NIGHT.title;
-      ctx.font = 'bold 17px sans-serif';
+      ctx.font = 'bold 17px "SourceHanSansSC"';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.fillText(title, panel.x + 46, titleY);
     } else {
       ctx.fillStyle = NIGHT.title;
-      ctx.font = 'bold 17px sans-serif';
+      ctx.font = 'bold 17px "SourceHanSansSC"';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(title, panel.x + panel.w / 2, titleY);
@@ -7066,7 +7066,7 @@ export class RenderSystem {
       this._artIcon(o.iconPrefix, o.iconName, rect.x + 24, rect.y + rect.h / 2, iconSize, 0.95);
     }
     ctx.fillStyle = NIGHT.body;
-    ctx.font = 'bold 14px sans-serif';
+    ctx.font = 'bold 14px "SourceHanSansSC"';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillText(label, textX, rect.y + rect.h / 2);
@@ -7088,7 +7088,7 @@ export class RenderSystem {
       ctx.fillRect(pill.x, pill.y, pill.w, pill.h);
     }
     ctx.fillStyle = on ? '#4A2A00' : NIGHT.hint;
-    ctx.font = 'bold 12px sans-serif';
+    ctx.font = 'bold 12px "SourceHanSansSC"';
     ctx.textAlign = 'center';
     ctx.fillText(on ? '开启' : '关闭', pill.x + pill.w / 2, pill.y + pill.h / 2 + 1);
     ctx.textBaseline = 'alphabetic';
@@ -7108,7 +7108,7 @@ export class RenderSystem {
         border: pressed ? UI_THEME.sky : NIGHT.border,
       });
       ctx.fillStyle = NIGHT.title;
-      ctx.font = 'bold 12px sans-serif';
+      ctx.font = 'bold 12px "SourceHanSansSC"';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('← 返回', bx + bw / 2, by + bh / 2 + 1);
@@ -7124,7 +7124,7 @@ export class RenderSystem {
       ctx.strokeRect(bx, by, bw, bh);
     }
     ctx.fillStyle = '#e2e8f0';
-    ctx.font = '12px sans-serif';
+    ctx.font = '12px "SourceHanSansSC"';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('← 返回', bx + bw / 2, by + bh / 2);
@@ -7170,7 +7170,7 @@ export class RenderSystem {
       this._cardBg(r, { tint: o.accent, border: 'rgba(234,248,255,0.22)', flat: true });
       const { ctx } = this;
       ctx.fillStyle = ON_DARK.title;
-      ctx.font = 'bold 15px sans-serif';
+      ctx.font = 'bold 15px "SourceHanSansSC"';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(label, r.x + r.w / 2, r.y + r.h / 2 + 1);
@@ -7251,7 +7251,7 @@ export class RenderSystem {
             ctx.fill();
           }
           ctx.fillStyle = NIGHT.body;
-          ctx.font = 'bold 14px sans-serif';
+          ctx.font = 'bold 14px "SourceHanSansSC"';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(half.label, hr.x + hr.w / 2 + 8, hr.y + hr.h / 2);
@@ -7261,7 +7261,7 @@ export class RenderSystem {
         // 次按钮：青少年模式（夜色卡）
         this._cardBg(r, { r: 12, tintGradient: NIGHT.cardSoft, tint: NIGHT.solid, border: NIGHT.border });
         ctx.fillStyle = NIGHT.body;
-        ctx.font = 'bold 15px sans-serif';
+        ctx.font = 'bold 15px "SourceHanSansSC"';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(plainRows[i], r.x + r.w / 2, r.y + r.h / 2);
@@ -7271,7 +7271,7 @@ export class RenderSystem {
 
     // 底部版本信息（弱提示色）
     ctx.fillStyle = NIGHT.hint;
-    ctx.font = '10px sans-serif';
+    ctx.font = '10px "SourceHanSansSC"';
     ctx.textAlign = 'center';
     ctx.fillText('占地之王 v1.7 · 设置自动保存', w / 2, p.y + p.h - 16);
   }
@@ -7326,12 +7326,12 @@ export class RenderSystem {
       // 日期徽标：11px 弱提示色独立行（不再与标题挤在一行）
       ctx.textAlign = 'left';
       ctx.fillStyle = NIGHT.hint;
-      ctx.font = '11px sans-serif';
+      ctx.font = '11px "SourceHanSansSC"';
       ctx.fillText(this._clipTextByWidth(item.date || '', contentW), contentX, iy + L.dateH / 2);
 
       // 标题：14px 亮色粗体，与日期形成两级视觉层级；超宽折行而非字符数截断
       ctx.fillStyle = NIGHT.title;
-      ctx.font = `bold ${L.titleFontPx}px sans-serif`;
+      ctx.font = `bold ${L.titleFontPx}px "SourceHanSansSC"`;
       for (let ti = 0; ti < titleLines.length; ti++) {
         ctx.fillText(this._clipTextByWidth(titleLines[ti], contentW),
           contentX, iy + L.dateH + ti * L.titleH + L.titleH / 2);
@@ -7339,7 +7339,7 @@ export class RenderSystem {
 
       // 正文：12px body 色（对比度 ≥ 4.5:1），行距 18（8px 基线），按宽度折行完整展示
       ctx.fillStyle = NIGHT.body;
-      ctx.font = `${L.bodyFontPx}px sans-serif`;
+      ctx.font = `${L.bodyFontPx}px "SourceHanSansSC"`;
       let ly = iy + L.dateH + titleLines.length * L.titleH + L.bodyGap + L.lineH / 2;
       for (const line of bodyLines) {
         ctx.fillText(this._clipTextByWidth(line, contentW), contentX, ly);
@@ -7353,7 +7353,7 @@ export class RenderSystem {
     if (shown < items.length) {
       ctx.textAlign = 'center';
       ctx.fillStyle = NIGHT.hint;
-      ctx.font = '11px sans-serif';
+      ctx.font = '11px "SourceHanSansSC"';
       const tip = `··· 另有 ${items.length - shown} 条公告，请从设置重新打开`;
       ctx.fillText(this._clipTextByWidth(tip, panel.w - 24), w / 2, panel.y + panel.h - 12);
     }
@@ -7388,10 +7388,10 @@ export class RenderSystem {
       // 空态：图标 + 主提示 + 副说明（有信息量，避免纯文字悬在空白面板中央）
       this._artIcon(ART_PREFIXES.setting, 'notify', w / 2, p.y + p.h / 2 - 30, 34, 0.5);
       ctx.fillStyle = NIGHT.title;
-      ctx.font = 'bold 14px sans-serif';
+      ctx.font = 'bold 14px "SourceHanSansSC"';
       ctx.fillText('暂无邮件', w / 2, p.y + p.h / 2 + 12);
       ctx.fillStyle = NIGHT.hint;
-      ctx.font = '11px sans-serif';
+      ctx.font = '11px "SourceHanSansSC"';
       ctx.fillText('活动奖励与系统通知会送达这里', w / 2, p.y + p.h / 2 + 36);
       return;
     }
@@ -7430,12 +7430,12 @@ export class RenderSystem {
       // 标题行：未读圆点 + 标题（左），短日期 MM-DD（右）
       ctx.textAlign = 'left';
       ctx.fillStyle = unread ? UI_THEME.gold : NIGHT.body;
-      ctx.font = 'bold 13px sans-serif';
+      ctx.font = 'bold 13px "SourceHanSansSC"';
       const titleText = `${unread ? '● ' : ''}${mail.title || '邮件'}`;
       ctx.fillText(this._clipTextByWidth(titleText, textRight - (r.x + 12)), r.x + 12, r.y + 19);
       ctx.textAlign = 'right';
       ctx.fillStyle = NIGHT.hint;
-      ctx.font = '11px sans-serif';
+      ctx.font = '11px "SourceHanSansSC"';
       // 日期只保留 MM-DD，避免与标题挤压导致末位被裁（原 2026-12-2 截断）
       const rawDate = String(mail.date || '');
       const shortDate = rawDate.length >= 10 ? rawDate.slice(5) : rawDate;
@@ -7444,7 +7444,7 @@ export class RenderSystem {
       // 正文首行摘要：12px body 色，右边界避开领取按钮
       ctx.textAlign = 'left';
       ctx.fillStyle = NIGHT.body;
-      ctx.font = '12px sans-serif';
+      ctx.font = '12px "SourceHanSansSC"';
       const firstLine = (mail.body && mail.body[0]) || '';
       const maxLineW = textRight - (r.x + 12);
       ctx.fillText(this._clipTextByWidth(firstLine, maxLineW), r.x + 12, r.y + 42);
@@ -7460,7 +7460,7 @@ export class RenderSystem {
           flat: true,
         });
         ctx.fillStyle = claimed ? NIGHT.hint : UI_THEME.ink;
-        ctx.font = 'bold 11px sans-serif';
+        ctx.font = 'bold 11px "SourceHanSansSC"';
         ctx.textAlign = 'center';
         ctx.fillText(claimed ? '已领取' : '领取', btn.x + btn.w / 2, btn.y + btn.h / 2 + 1);
       }
@@ -7497,7 +7497,7 @@ export class RenderSystem {
       border: deletable > 0 ? NIGHT.border : NIGHT.borderDim,
       flat: true,
     });
-    ctx.font = 'bold 12px sans-serif';
+    ctx.font = 'bold 12px "SourceHanSansSC"';
     ctx.textAlign = 'center';
     ctx.fillStyle = claimable > 0 ? UI_THEME.ink : NIGHT.hint;
     ctx.fillText(this._clipTextByWidth(claimable > 0 ? `⚡ 一键领取（${claimable}）` : '✓ 已全部领取', allBtn.w - 12),
@@ -7545,15 +7545,15 @@ export class RenderSystem {
     });
     ctx.textAlign = 'left';
     ctx.fillStyle = UI_THEME.gold;
-    ctx.font = 'bold 16px sans-serif';
+    ctx.font = 'bold 16px "SourceHanSansSC"';
     ctx.fillText(displayName, r.x + 16, r.y + 24);
     ctx.fillStyle = NIGHT.hint;
-    ctx.font = '11px sans-serif';
+    ctx.font = '11px "SourceHanSansSC"';
     ctx.fillText(`微信账号 · ${info.wxAuthorized ? '已授权微信资料' : '未授权微信资料（可正常游玩）'} · ID ${tail}`, r.x + 16, r.y + 48);
 
     ctx.textAlign = 'center';
     ctx.fillStyle = NIGHT.hint;
-    ctx.font = '11px sans-serif';
+    ctx.font = '11px "SourceHanSansSC"';
     ctx.fillText('玩家身份直接绑定微信账号，进度自动云端保存', w / 2, p.y + L.rowStartOffset + L.rowH + 18);
     ctx.fillText('无需也不能在本游戏内注销或切换账号', w / 2, p.y + L.rowStartOffset + L.rowH + 36);
 
@@ -7567,7 +7567,7 @@ export class RenderSystem {
       flat: true,
     });
     ctx.fillStyle = UI_THEME.gold;
-    ctx.font = 'bold 15px sans-serif';
+    ctx.font = 'bold 15px "SourceHanSansSC"';
     ctx.fillText('授权/更新微信资料', w / 2, profileRect.y + profileRect.h / 2);
   }
 
@@ -7613,7 +7613,7 @@ export class RenderSystem {
       ctx.fillStyle = blocked ? '#ef4444' : '#FF8C42';
       ctx.fill();
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 18px sans-serif';
+      ctx.font = 'bold 18px "SourceHanSansSC"';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(blocked ? '!' : (c.ageRating || '8+'), badgeX, badgeY + 1);
@@ -7627,7 +7627,7 @@ export class RenderSystem {
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = '13px sans-serif';
+    ctx.font = '13px "SourceHanSansSC"';
     ctx.fillStyle = NIGHT.body;
     let ty = p.y + 122;
     for (const line of lines) {
@@ -7638,7 +7638,7 @@ export class RenderSystem {
     if (blocked) {
       const remain = Math.max(0, Math.ceil((c.remainingSeconds || 0) / 60));
       ctx.fillStyle = NIGHT.hint;
-      ctx.font = '11px sans-serif';
+      ctx.font = '11px "SourceHanSansSC"';
       ctx.fillText(`今日剩余可玩时长 ${remain} 分钟`, w / 2, ty + 2);
     }
 
@@ -7646,7 +7646,7 @@ export class RenderSystem {
     const main = complianceButtonLayout(w, h);
     this._cardBg(main, { r: 12, tint: '#FFD23F', border: 'rgba(43,74,111,0.35)' });
     ctx.fillStyle = '#2B4A6F';
-    ctx.font = 'bold 15px sans-serif';
+    ctx.font = 'bold 15px "SourceHanSansSC"';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(blocked ? '我知道了' : '已知悉，进入游戏', w / 2, main.y + main.h / 2);
@@ -7669,7 +7669,7 @@ export class RenderSystem {
     ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
 
     // 测量文本宽度
-    ctx.font = 'bold 14px sans-serif';
+    ctx.font = 'bold 14px "SourceHanSansSC"';
     const metrics = ctx.measureText(text);
     const textW = metrics.width;
     const boxW = textW + 40;
