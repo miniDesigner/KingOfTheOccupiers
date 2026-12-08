@@ -2029,54 +2029,35 @@ export class RenderSystem {
   _drawResourceBar(gameState) {
     const { ctx } = this;
     const w = this.screenWidth;
-    const profile = gameState.profile;
+    const profile = gameState.profile || {};
 
-    // 顶栏底色 + 底部分隔线：深底上用压暗条，浅色条会变成一道亮带把画面切开
-    ctx.fillStyle = 'rgba(6,14,28,0.55)';
-    ctx.fillRect(0, 0, w, 50);
-    ctx.fillStyle = 'rgba(234,248,255,0.14)';
-    ctx.fillRect(0, 50, w, 1);
+    // 2026-12-08：统一资源栏改用大厅素材布局（ui/lobby_slot_gray 底板 + icons/currency_* + 大号数字），
+    // 与 drawLobby 原资源栏同源；大厅内那份重复绘制已删除，避免叠画。
+    // 设计稿 1206 → 逻辑宽等比换算，与 drawLobby 的 S/px 保持一致。
+    const S = w / 1206;
+    const px = (v) => Math.round(v * S);
+    const art = (key, x, y, bw, bh, alpha = 1) => this._art(key, x, y, bw, bh, { alpha });
 
-    // 左上角货币簇（2×2 网格，当前 3 项）—— 自适应宽度（详见 Layout.resourceBarLayout）
-    const cells = [
-      { icon: '◆', value: profile ? profile.gold : 0, color: UI_THEME.gold },
-      { icon: '✧', value: profile ? profile.diamond : 0, color: '#7FC9EC' },
-      { icon: '✦', value: profile ? profile.stardust : 0, color: NIGHT.body },
+    const resVals = [
+      { key: 'coin', v: profile.gold ?? 0, icon: 'icons/currency_coin' },
+      { key: 'gem', v: profile.diamond ?? 0, icon: 'icons/currency_gem' },
+      { key: 'stardust', v: profile.stardust ?? 0, icon: 'icons/currency_stardust' },
     ];
-
-    // safeRight：右上角预留区（大厅设置按钮在 [w-45, w-10]，此处取更保守的 w-103 留间隙；
-    // 战斗界面设置按钮已于 2026-11-20 移除，不再占用右上角）
-    const layout = resourceBarLayout(cells.map(c => c.value), w, w - 103);
-    const cellW = layout.cellW;
-    const cellH = layout.cellH;
-    const pad = layout.pad;
-    const fontSize = layout.fontSize;
-    const clusterW = layout.clusterW;
-    const clusterH = cellH * 2 + pad * 2;
-    const clusterX = 8;
-    const clusterY = 4;
-    // 货币簇夜色卡（2026-11-24 全局统一）：深底上的浅蓝描边看得清
-    this._cardBg(
-      { x: clusterX, y: clusterY, w: clusterW, h: clusterH, r: 9 },
-      { tintGradient: NIGHT.cardSoft, tint: NIGHT.solid, border: NIGHT.border, flat: false }
-    );
-
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    for (let i = 0; i < cells.length; i++) {
-      const cx = clusterX + pad + (i % 2) * cellW;
-      const cy = clusterY + pad + Math.floor(i / 2) * cellH + cellH / 2;
-      ctx.font = '11px sans-serif';
-      ctx.fillStyle = NIGHT.hint;
-      // 贴图优先：IC-01 货币图标 3 张（132×132 @3x → 44×44 逻辑）
-      const _currencyKeys = [ART_PREFIXES.currency + 'coin', ART_PREFIXES.currency + 'gem',
-        ART_PREFIXES.currency + 'stardust'];
-      if (!this._art(_currencyKeys[i], cx - 1, cy - 7, 14, 14, { alpha: 0.95 })) {
-        ctx.fillText(cells[i].icon, cx, cy);
-      }
-      ctx.font = `bold ${fontSize}px sans-serif`;
-      ctx.fillStyle = cells[i].color === UI_THEME.navySoft ? NIGHT.body : cells[i].color;
-      ctx.fillText(String(cells[i].value), cx + 16, cy);
+    const rbY = px(32), rbH = px(56), rbGap = px(12);
+    const rbW = Math.min(px(230), (w - rbGap * 2 - px(48) - px(150)) / 3);
+    const rbX0 = px(20);
+    for (let i = 0; i < 3; i++) {
+      const r = resVals[i];
+      const x = rbX0 + i * (rbW + rbGap);
+      art('ui/lobby_slot_gray', x, rbY, rbW, rbH, 0.66);
+      art(r.icon, x - px(6), rbY + px(2), rbH + px(8), rbH + px(8), 1);
+      ctx.save();
+      ctx.font = `bold ${px(40)}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = ['#FFD23F', '#5BB8E8', '#C485FF'][i];
+      ctx.fillText(String(r.v), x + rbW / 2 + px(12), rbY + rbH / 2 + 1);
+      ctx.restore();
     }
   }
 
@@ -4943,30 +4924,9 @@ export class RenderSystem {
       ctx.restore();
     };
 
-    // === 顶部资源栏：金币 / 钻石 / 星尘（db_hui 底板 + 新图标）===
-    const _prof = gameState.profile || {};
-    const res = { gold: _prof.gold || 0, diamond: _prof.diamond || 0, stardust: _prof.stardust || 0 };
-    const resVals = [
-      { key: 'coin', v: res.gold ?? res.coins ?? 0, icon: 'icons/currency_coin' },
-      { key: 'gem', v: res.diamond ?? res.gems ?? 0, icon: 'icons/currency_gem' },
-      { key: 'stardust', v: res.stardust ?? 0, icon: 'icons/currency_stardust' },
-    ];
-    const rbY = px(32), rbH = px(56), rbGap = px(12);
-    const rbW = Math.min(px(230), (w - rbGap * 2 - px(48) - px(150)) / 3);
-    const rbX0 = px(20);
-    for (let i = 0; i < 3; i++) {
-      const r = resVals[i];
-      const x = rbX0 + i * (rbW + rbGap);
-      art('ui/lobby_slot_gray', x, rbY, rbW, rbH, 0.66);
-      art(r.icon, x - px(6), rbY + px(2), rbH + px(8), rbH + px(8), 1);
-      ctx.save();
-      ctx.font = `bold ${px(40)}px sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = ['#FFD23F', '#5BB8E8', '#C485FF'][i];
-      ctx.fillText(String(r.v), x + rbW / 2 + px(12), rbY + rbH / 2 + 1);
-      ctx.restore();
-    }
+    // === 顶部资源栏 ===
+    // 2026-12-08：统一由 renderScreen 尾部的 _drawResourceBar 绘制（同款素材布局），
+    // 此处原有重复绘制已移除，避免大厅叠画两份。
 
     // === 设置按钮（右上，btn_shezhidi 底板 + 新齿轮图标）===
     const setRect = { x: w - px(192), y: px(26), w: px(192), h: px(139) };

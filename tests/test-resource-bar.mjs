@@ -116,12 +116,10 @@ for (const s of screens) {
     texts.includes('12345') && texts.includes('67') && texts.includes('890'),
     `${s}: 资源栏显示金币12345 / 钻石67 / 星尘890`
   );
-  // 顶栏底色应在货币文字之前绘制
-  const fillRects = ctx.calls.filter(c => c.m === 'fillRect');
-  const barBg = fillRects.find(c => c.args[2] === W && c.args[3] === 50);
-  const firstValue = ctx.calls.findIndex(c => c.m === 'fillText' && c.args[0] === '12345');
-  const barBgIdx = ctx.calls.indexOf(barBg);
-  assert(!!barBg && barBgIdx >= 0 && barBgIdx < firstValue, `${s}: 顶栏底色(0,0,${W},50)先于货币文字`);
+  // 2026-12-08：素材版资源栏无暗条，货币数字必须落在顶栏带 0~50 内
+  const firstValue = ctx.calls.find(c => c.m === 'fillText' && c.args[0] === '12345');
+  assert(!!firstValue && firstValue.args[2] < 50,
+    `${s}: 资源栏数字位于顶栏带内（y=${firstValue && firstValue.args[2]}）`);
 }
 
 console.log('\n=== 2. 兵种详情弹窗打开时资源栏仍在其上绘制 ===');
@@ -183,20 +181,25 @@ console.log('\n=== 3. 羁绊详情/招募弹窗同场景 ===');
   assert(order.includes('bar'), '招募/羁绊弹窗场景资源栏仍绘制');
 }
 
-console.log('\n=== 4. 货币簇位于左上角且不越界 ===');
+console.log('\n=== 4. 素材版货币簇：三张底板几何正确、不越界 ===');
 {
-  const { ctx } = renderScreenAt({ screenState: 'tech_panel' });
-  const fillRects = ctx.calls.filter(c => c.m === 'fillRect');
-  // 簇背景：宽 120 高 42，左缘距屏幕左边界 8
-  const cluster = fillRects.find(c => c.args[2] === 120 && c.args[3] === 42);
-  assert(!!cluster, '货币簇背景 120×42 存在');
-  if (cluster) {
-    const [x, y, w, h] = cluster.args;
-    assert(x >= 8 - 0.01, `簇左缘 ${x} ≥ 8（留 8px 左边距）`);
-    assert(x + w <= W, `簇右缘 ${x + w} ≤ ${W}（不越界）`);
-    assert(y >= 0 && y + h <= 50, `簇纵向 ${y}~${y + h} 位于顶栏 0~50 内`);
-    // P16：资源簇定位左上角，返回按钮已移左下角，顶部不再冲突
-    assert(x === 8, `簇左缘 ${x} 定位左上角(=8)`);
+  const rs = new RenderSystem(makeCtx(), W, H);
+  const slots = [];
+  rs._art = (key, x, y, w, h) => {
+    if (key === 'ui/lobby_slot_gray') slots.push({ x, y, w, h });
+    return false;
+  };
+  rs._drawResourceBar({ profile });
+  assert(slots.length === 3, `三张 lobby_slot_gray 底板被绘制（实际 ${slots.length}）`);
+  if (slots.length === 3) {
+    const S = W / 1206;
+    const px = (v) => Math.round(v * S);
+    const gap = px(12);
+    assert(slots[0].x === px(20), `首张底板左缘 ${slots[0].x} = px(20)=${px(20)}`);
+    assert(slots[0].y === px(32) && slots[0].h === px(56),
+      `纵向 ${slots[0].y}~${slots[0].y + slots[0].h} 为素材版 px(32)+px(56)`);
+    assert(slots[2].x + slots[2].w <= W, `簇右缘 ${slots[2].x + slots[2].w} ≤ ${W}（不越界）`);
+    assert(Math.abs(slots[1].x - slots[0].x - (slots[0].w + gap)) < 1, '三张底板等间距排列');
   }
 }
 
