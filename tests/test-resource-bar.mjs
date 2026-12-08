@@ -207,9 +207,8 @@ console.log('\n=== 4. 素材版货币簇：三张底板几何正确、不越界 
     const S = W / 1206;
     const px = (v) => Math.round(v * S);
     const gap = px(72);
-    const icS = Math.round(90 * S);
-    assert(slots[0].x === Math.round(24 * S) + icS / 2,
-      `首张底板左缘 ${slots[0].x} = px(24)+图标半宽`);
+    assert(slots[0].x === px(24),
+      `首张底板左缘 ${slots[0].x} = px(24)（图标与之左对齐）`);
     assert(slots[0].w === px(247) && slots[0].y === px(32) && slots[0].h === px(68),
       `底板使用原图尺寸 ${slots[0].w}×${slots[0].h} = px(247)×px(68)，纵向 px(32) 起`);
     assert(slots[2].x + slots[2].w <= W, `簇右缘 ${slots[2].x + slots[2].w} ≤ ${W}（不越界）`);
@@ -217,7 +216,7 @@ console.log('\n=== 4. 素材版货币簇：三张底板几何正确、不越界 
   }
 }
 
-console.log('\n=== 4b. 图标用原图尺寸、与底框居中对齐、数字右对齐 ===');
+console.log('\n=== 4b. 图标用原图尺寸、与底框左对齐+垂直居中、数字右对齐 ===');
 {
   const fs = await import('fs');
   const rsSrc = fs.readFileSync(join(ROOT, 'src/system/RenderSystem.js'), 'utf-8');
@@ -237,10 +236,9 @@ console.log('\n=== 4b. 图标用原图尺寸、与底框居中对齐、数字右
     assert(icons[0].w === px(90) && icons[0].h === px(90),
       `图标使用原图尺寸 ${icons[0].w}×${icons[0].h} = px(90)×px(90)`);
     for (let i = 0; i < 3; i++) {
-      const iconCx = icons[i].x + icons[i].w / 2;
       const iconCy = icons[i].y + icons[i].h / 2;
       const slotCy = slots[i].y + slots[i].h / 2;
-      assert(Math.abs(iconCx - slots[i].x) < 0.51, `第 ${i + 1} 图标中心 x 对齐底框左缘（居中）`);
+      assert(Math.abs(icons[i].x - slots[i].x) < 0.51, `第 ${i + 1} 图标左缘与底框左缘对齐`);
       assert(Math.abs(iconCy - slotCy) < 0.51, `第 ${i + 1} 图标与底框垂直居中`);
     }
   }

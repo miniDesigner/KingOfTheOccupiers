@@ -2036,16 +2036,16 @@ export class RenderSystem {
     ];
     // 2026-12-08(2)：底框与图标按素材原始尺寸绘制（底框 247×68、图标 90×90，
     // 均为设计稿像素，经 px() 等比换算到逻辑屏），不再拉伸底框 / 缩小图标。
-    // 图标中心对齐底框左缘并垂直居中，数字在底框内靠右（与标注图一致）。
+    // 图标左缘与底框左缘对齐并垂直居中（图标完整落在框内），数字在底框内靠右。
     const rbW = px(247), rbH = px(68), rbGap = px(72), rbY = px(32);
     const icS = px(90);                  // 图标原始边长（正方形，源文件 90×90）
-    const rbX0 = px(24) + icS / 2;       // 图标左缘距屏幕 px(24)，故底框左缘右移半个图标
+    const rbX0 = px(24);                 // 底框左缘距屏幕 px(24)，图标左缘与之对齐
     for (let i = 0; i < 3; i++) {
       const r = resVals[i];
       const x = rbX0 + i * (rbW + rbGap);
       const cy = rbY + rbH / 2;
       art('ui/lobby_resource', x, rbY, rbW, rbH, 1);
-      art(r.icon, x - icS / 2, cy - icS / 2, icS, icS, 1);
+      art(r.icon, x, cy - icS / 2, icS, icS, 1);
       ctx.save();
       ctx.font = `bold ${px(40)}px sans-serif`;
       ctx.textAlign = 'right';
