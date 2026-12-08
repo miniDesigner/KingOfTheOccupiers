@@ -86,12 +86,12 @@ console.log('\n--- 2. 模拟 iPhone 14 Pro（safeArea 47/34）---');
 {
   const SAFE = { top: 47, bottom: 34, left: 0, right: 0 };
   const H = 1334;
-  const INNER = H - 47 - 34; // 1253
+  const INNER = H - 47; // 1287（bottom 归零）
   const game = new Game(mockCanvas, null, 750, H, SAFE);
   assertEq(game.safeAreaTop, 47, 'iPhone 刘海 safeAreaTop=47');
-  assertEq(game.safeAreaBottom, 34, 'iPhone home indicator safeAreaBottom=34');
+  assertEq(game.safeAreaBottom, 0, '底部安全区距离归零（底栏贴物理屏底）');
   assertEq(game.safeAreaScaleY, 1, '方案 B：无缩放，scaleY 恒 1（旧为 0.939）');
-  assertEq(game.screenHeight, INNER, '逻辑屏高 = 物理高 - top - bottom = 1253');
+  assertEq(game.screenHeight, INNER, '逻辑屏高 = 物理高 - top（bottom 归零）= 1287');
   assertEq(game.physScreenHeight, H, '物理屏高单独保留（仅黑底/调试用）');
   assertEq(game.renderSystem.screenHeight, INNER, 'RenderSystem 用同一逻辑屏高布局');
   assertEq(game.inputSystem.screenHeight, INNER, 'InputSystem 用同一逻辑屏高');
@@ -105,11 +105,11 @@ console.log('\n--- 2.5 运行时 applySafeArea 同步 Game/Render/Input ---');
   const game = new Game(mockCanvas, null, 750, 1334); // 构造期无安全区
   assertEq(game.renderSystem.screenHeight, 1334, '初始 renderSystem 高度 = 物理高');
 
-  // 运行时注入刘海（自动化截图 / 热切换场景）
+  // 运行时注入刘海（自动化截图 / 热切换场景）；bottom 归零
   game.applySafeArea({ top: 47, bottom: 34 }, 1334);
-  assertEq(game.screenHeight, 1253, 'Game 逻辑高更新为 1253');
-  assertEq(game.renderSystem.screenHeight, 1253, 'RenderSystem 逻辑高同步（否则布局溢出黑底区）');
-  assertEq(game.inputSystem.screenHeight, 1253, 'InputSystem 逻辑高同步');
+  assertEq(game.screenHeight, 1287, 'Game 逻辑高更新为 1287（物理高 - top）');
+  assertEq(game.renderSystem.screenHeight, 1287, 'RenderSystem 逻辑高同步');
+  assertEq(game.inputSystem.screenHeight, 1287, 'InputSystem 逻辑高同步');
   assertEq(game.safeAreaTop, 47, '顶部偏移同步');
   assertEq(game.inputSystem.touchTop, 47, '输入反推偏移同步');
 }
@@ -118,7 +118,7 @@ console.log('\n--- 2.5 运行时 applySafeArea 同步 Game/Render/Input ---');
 console.log('\n--- 3. 渲染入口只剩 translate，无 scale ---');
 {
   const ctx = createMockCtx();
-  const TOP = 47, BOTTOM = 34, H = 1334, INNER = H - TOP - BOTTOM;
+  const TOP = 47, BOTTOM = 34, H = 1334, INNER = H - TOP; // bottom 归零
   const rs = new RenderSystem(ctx, 750, INNER); // 产品路径：Game 传逻辑高
   rs.setSafeArea({ top: TOP, bottom: BOTTOM });
   rs.renderScreen(lobbyState, fakeInput(), 0.016);
@@ -162,7 +162,7 @@ console.log('\n--- 4. 浏览器环境回归保护 ---');
 // === 5. Game.onTileClick 反推：inner_y = screen_y - top ===
 console.log('\n--- 5. onTileClick 反推 inner_y = screen_y - top ---');
 {
-  const TOP = 47, BOTTOM = 34, H = 1334, INNER = H - TOP - BOTTOM;
+  const TOP = 47, BOTTOM = 34, H = 1334, INNER = H - TOP; // bottom 归零
   const game = new Game(mockCanvas, null, 750, H, { top: TOP, bottom: BOTTOM });
   game.inputSystem = createFakeInputSystem();
   let arg = null;
@@ -186,7 +186,7 @@ console.log('\n--- 5. onTileClick 反推 inner_y = screen_y - top ---');
 // === 6. Game.onDeployTouch* 反推同 onTileClick ===
 console.log('\n--- 6. onDeployTouch* 反推 ---');
 {
-  const TOP = 47, BOTTOM = 34, H = 1334, INNER = H - TOP - BOTTOM;
+  const TOP = 47, BOTTOM = 34, H = 1334, INNER = H - TOP; // bottom 归零
   const game = new Game(mockCanvas, null, 750, H, { top: TOP, bottom: BOTTOM });
   game.inputSystem = createFakeInputSystem();
   let captured = { startY: null, moveY: null, endY: null };
@@ -225,14 +225,14 @@ console.log('\n--- 7. safeArea 边界值（不存在 / null / 无字段）---');
 // === 8. 数学验证：inner ↔ screen 为 1:1 等距映射 ===
 console.log('\n--- 8. 数学验证：1:1 等距映射（零变形）---');
 {
-  const TOP = 47, BOTTOM = 34, H = 1334, INNER = H - TOP - BOTTOM;
+  const TOP = 47, H = 1334, INNER = H - TOP; // bottom 归零：inner 底贴物理底
   const screenFromInner = (innerY) => TOP + innerY;
   const innerFromScreen = (screenY) => screenY - TOP;
 
   assertNear(screenFromInner(0), TOP, 1e-9, 'inner_y=0 → screen_y=47（刘海下沿）');
-  assertNear(screenFromInner(INNER), H - BOTTOM, 1e-9, 'inner_y=innerH → screen_y=1300（home 上沿）');
+  assertNear(screenFromInner(INNER), H, 1e-9, 'inner_y=innerH → screen_y=1334（物理底，底栏贴底）');
   assertNear(innerFromScreen(TOP), 0, 1e-9, 'screen_y=47 → inner_y=0');
-  assertNear(innerFromScreen(H - BOTTOM), INNER, 1e-9, 'screen_y=1300 → inner_y=innerH');
+  assertNear(innerFromScreen(H), INNER, 1e-9, 'screen_y=1334 → inner_y=innerH');
 
   for (const iy of [0, 100, INNER / 2, INNER - 16, INNER]) {
     assertNear(innerFromScreen(screenFromInner(iy)), iy, 1e-9, `往返一致 inner_y=${iy.toFixed(0)}`);

@@ -96,16 +96,17 @@ for (const d of DEVICES) {
 
   // --- 0. 防御钳制：真实设备不触发，异常值被钳到 SAFE_AREA_MAX ---
   const effTop = Math.min(d.top, SAFE_AREA_MAX.top);
-  const effBottom = Math.min(d.bottom, SAFE_AREA_MAX.bottom);
-  if (d.top > SAFE_AREA_MAX.top || d.bottom > SAFE_AREA_MAX.bottom) {
+  // 2026-12-08：底部安全区距离归零（底栏贴物理屏底），bottom 全程为 0
+  const effBottom = 0;
+  if (d.top > SAFE_AREA_MAX.top) {
     assert(rs.safeAreaTop === effTop && rs.safeAreaBottom === effBottom,
-      `[${d.name}] 异常 safeArea 被钳制（${d.top}/${d.bottom} → ${effTop}/${effBottom}）`);
+      `[${d.name}] 异常 safeArea 被钳制（top ${d.top} → ${effTop}，bottom 归零）`);
   } else {
-    assert(rs.safeAreaTop === d.top && rs.safeAreaBottom === d.bottom,
-      `[${d.name}] 真实设备 safeArea 未被误钳`);
+    assert(rs.safeAreaTop === d.top && rs.safeAreaBottom === effBottom,
+      `[${d.name}] 真实设备 top 未被误钳、bottom 归零`);
   }
 
-  // --- 1. 方案 B：逻辑屏高 = 物理高 - top - bottom，三处同步 ---
+  // --- 1. 方案 B：逻辑屏高 = 物理高 - top（bottom 归零），三处同步 ---
   const innerH = d.h - effTop - effBottom;
   assertEq(game.safeAreaScaleY, 1, `[${d.name}] Game.safeAreaScaleY 恒 1（无压缩）`);
   assertEq(rs.safeAreaScaleY, 1, `[${d.name}] RenderSystem.safeAreaScaleY 恒 1`);
@@ -192,8 +193,8 @@ console.log('\n=========== 覆盖层安全区保护（P8 BUG 修复验证）====
     };
   }
 
-  const H = 852, TOP = 59, BOTTOM = 34; // iPhone 14 Pro
-  const INNER = H - TOP - BOTTOM;
+  const H = 852, TOP = 59, BOTTOM = 34; // iPhone 14 Pro（bottom 按产品要求归零）
+  const INNER = H - TOP;
   const ctx = createCtx();
   const rs = new RenderSystem(ctx, 393, INNER); // 产品路径：Game 传逻辑高
   rs.setSafeArea({ top: TOP, bottom: BOTTOM, left: 0, right: 0 });
@@ -216,7 +217,7 @@ console.log('\n=========== 覆盖层安全区保护（P8 BUG 修复验证）====
   const calls = ctx.calls;
   const firstSave = calls.findIndex(c => c.op === 'save');
   const lastRestore = calls.map((c, i) => (c.op === 'restore' ? i : -1)).filter(i => i >= 0).pop();
-  const fullH = TOP + INNER + BOTTOM; // 物理屏高
+  const fullH = TOP + INNER + 0; // 物理屏高（bottom 归零）
   const bgFull = rs._bgFullRect();
   const bgFillIdx = calls.findIndex(c => c.op === 'fillRect' && c.x === 0 && c.y === -TOP && c.h === fullH);
 
@@ -237,13 +238,13 @@ console.log('\n=========== 异常 safeArea 防御钳制 ===========\n');
   const rs = new RenderSystem({}, 375, 667);
   rs.setSafeArea({ top: 120, bottom: 80 });
   assert(rs.safeAreaTop === SAFE_AREA_MAX.top, `top 120 钳到 ${SAFE_AREA_MAX.top}（got ${rs.safeAreaTop}）`);
-  assert(rs.safeAreaBottom === SAFE_AREA_MAX.bottom, `bottom 80 钳到 ${SAFE_AREA_MAX.bottom}（got ${rs.safeAreaBottom}）`);
+  assert(rs.safeAreaBottom === 0, `bottom 恒归零（got ${rs.safeAreaBottom}）`);
   const rawInner = 667 - 120 - 80; // 未钳制时内容区仅 467px
   // 钳制价值：限制伪造 safeArea 的避让量，保住内容区高度；图片始终零变形
   const gameExtreme = new Game(mockCanvas, null, 375, 667, { top: 120, bottom: 80 });
   const clampedInner = gameExtreme.screenHeight;
-  assertEq(clampedInner, 667 - SAFE_AREA_MAX.top - SAFE_AREA_MAX.bottom,
-    `钳制后逻辑高 = 667 - ${SAFE_AREA_MAX.top} - ${SAFE_AREA_MAX.bottom}（未钳制仅 ${rawInner}）`);
+  assertEq(clampedInner, 667 - SAFE_AREA_MAX.top,
+    `钳制后逻辑高 = 667 - ${SAFE_AREA_MAX.top}（bottom 归零，未钳制仅 ${rawInner}）`);
   assert(clampedInner > rawInner, '钳制后内容区更高（防御伪造 safeArea）');
   assertEq(gameExtreme.safeAreaScaleY, 1, '方案 B：钳制不改变 scaleY（恒 1）');
   console.log(`  ✓ 异常 safeArea 被钳制：内容区 ${rawInner} → ${clampedInner}px，图片始终零变形`);

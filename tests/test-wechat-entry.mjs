@@ -158,8 +158,9 @@ console.log('\n=== 2.5 灵动岛安全区接线（入口取值 → 归一化 →
   // 若入口没传或忘了归一化，Game.safeAreaTop 会是 0 / 44*dpr=88，这里就会失败。
   check('入口把 wx.getWindowInfo().safeArea 传给 Game（top=44）',
     game.safeAreaTop === 44, `game.safeAreaTop=${game.safeAreaTop}`);
-  check('入口归一化 bottom 边界 → 避让高度（bottom=44）',
-    game.safeAreaBottom === 44, `game.safeAreaBottom=${game.safeAreaBottom}`);
+  // 2026-12-08：入口归一化照常算出 44，但 clamp 阶段按产品要求把底部距离归零（底栏贴底）
+  check('底部安全区距离归零（底栏贴物理屏底）',
+    game.safeAreaBottom === 0, `game.safeAreaBottom=${game.safeAreaBottom}`);
   check('RenderSystem 与 Game 共用同一份钳制结果',
     game.renderSystem.safeAreaTop === game.safeAreaTop &&
     game.renderSystem.safeAreaScaleY === game.safeAreaScaleY);

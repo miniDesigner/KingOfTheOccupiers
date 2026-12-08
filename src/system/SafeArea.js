@@ -80,6 +80,12 @@ export function normalizeSafeAreaUnit(sa, screenWidth, screenHeight, pixelRatio)
  *   旧方案 inner 高度 = 全屏 h，靠 scaleY 压进可见区 → 图片被纵向压扁；
  *   新方案 inner 高度 = 可见区高度，1:1 映射 → 图片零变形。
  *
+ * 2026-12-08 产品要求：底部栏对齐物理屏底，安全区不再预留底部距离。
+ *   clamp 后 bottom 恒为 0 → innerHeight = 屏高 - top（只避让刘海）。
+ *   底栏 navY=h-72、背景铺底、子界面裁剪全部随 innerHeight 自动贴底，无需逐处加偏移。
+ *   SAFE_AREA_MAX.bottom / normalizeSafeAreaUnit 仍保留 bottom 口径供数据层参考，
+ *   但布局/命中链路统一忽略，不再在底部留 home indicator 空隙。
+ *
  * scaleY 字段保留为 1  purely for 向后兼容（测试 / 外部若引用不会 NaN），
  * 但渲染与输入都不再使用它做变换。
  *
@@ -89,7 +95,8 @@ export function normalizeSafeAreaUnit(sa, screenWidth, screenHeight, pixelRatio)
  */
 export function clampSafeArea(safeArea, screenHeight) {
   const top = Math.min(Math.max(0, (safeArea && safeArea.top) || 0), SAFE_AREA_MAX.top);
-  const bottom = Math.min(Math.max(0, (safeArea && safeArea.bottom) || 0), SAFE_AREA_MAX.bottom);
+  // 底部不避让：bottom 恒为 0（产品要求底栏贴物理屏底），仅保留 top 刘海避让
+  const bottom = 0;
   const innerHeight = Math.max(1, screenHeight - top - bottom);
   // 方案 B：不做非等比缩放，恒为 1（保留字段兼容旧引用）
   return { top, bottom, innerHeight, scaleY: 1 };
