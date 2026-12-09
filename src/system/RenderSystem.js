@@ -5008,8 +5008,13 @@ export class RenderSystem {
       const slotStartX = Math.round(box.x + (box.w - totalW) / 2);
       const y = deployCardY;
       const slotH = deployCardH;
-      const qSlots = ['ui/lobby_slot_gray', 'ui/lobby_slot_green', 'ui/lobby_slot_green',
-        'ui/lobby_slot_purple', 'ui/lobby_slot_blue', 'ui/lobby_slot_purple'];
+      // 2026-12-09：卡背景与底部文字条统一按 6 档品质对应色（灰/绿/蓝/紫/橙/红）。
+      // 橙/红两档暂无正式美术，用紫色素材同名占位（lobby_slot_orange/red、lobby_text_orange/red），
+      // 后续拿到正式图直接同名覆盖 assets/ui/ 即可，无需改代码。
+      const qSlots = ['ui/lobby_slot_gray', 'ui/lobby_slot_green', 'ui/lobby_slot_blue',
+        'ui/lobby_slot_purple', 'ui/lobby_slot_orange', 'ui/lobby_slot_red'];
+      const qTextBg = ['ui/lobby_text_gray', 'ui/lobby_text_green', 'ui/lobby_text_blue',
+        'ui/lobby_text_purple', 'ui/lobby_text_orange', 'ui/lobby_text_red'];
       const qNames = ['普通', '精良', '稀有', '史诗', '传说', '神话'];
       for (let i = 0; i < units.length; i++) {
         const ax = slotStartX + i * (slotW + slotGap);
@@ -5036,18 +5041,25 @@ export class RenderSystem {
             ctx.textAlign = 'center';
             ctx.fillText(u.icon || '?', ax + slotW / 2, y + slotH * 0.46);
           }
-          // 底部信息条：品质名 + Lv（程序文本）
-          const bandY = y + slotH - 19;
-          ctx.fillStyle = 'rgba(6,14,30,0.80)';
-          ctx.fillRect(ax + 2, bandY, slotW - 4, 17);
+          // 底部信息条：品质色底图（137×31）+ 品质名 + Lv 程序文本叠加
+          const bandW = slotW - 4;
+          const bandH = Math.round(bandW * 31 / 137);
+          const bandY = y + slotH - bandH - 2;
+          const bandKey = qTextBg[Math.min(q - 1, qTextBg.length - 1)];
+          const bandDrawn = art(bandKey, ax + 2, bandY, bandW, bandH, 1);
+          if (!bandDrawn) {
+            ctx.fillStyle = 'rgba(6,14,30,0.80)';
+            ctx.fillRect(ax + 2, bandY, bandW, bandH);
+          }
           ctx.font = 'bold 9px "SourceHanSansSC"';
           ctx.textBaseline = 'middle';
+          const bandTextY = bandY + bandH / 2;
           ctx.fillStyle = QUALITY_COLORS[q - 1] || '#ffffff';
           ctx.textAlign = 'left';
-          ctx.fillText(qNames[q - 1] || '普通', ax + 5, bandY + 9);
+          ctx.fillText(qNames[q - 1] || '普通', ax + 5, bandTextY);
           ctx.fillStyle = '#FFD23F';
           ctx.textAlign = 'right';
-          ctx.fillText('Lv.' + (collected?.level || 1), ax + slotW - 5, bandY + 9);
+          ctx.fillText('Lv.' + (collected?.level || 1), ax + slotW - 5, bandTextY);
         } else {
           ctx.fillStyle = 'rgba(234,248,255,0.7)';
           ctx.font = '9px "SourceHanSansSC"';
@@ -5125,7 +5137,7 @@ export class RenderSystem {
     const navStartX = (w - totalW) / 2;
     // 顺序与 Game._handleLobbyNavClick 完全一致：商店/招募/大厅/布阵/科技
     const navLabels = ['商店', '招募', '大厅', '布阵', '科技'];
-    const navArt = ['icons/nav_shop', 'icons/nav_gacha', 'ui/lobby_castle',
+    const navArt = ['icons/nav_shop', 'icons/nav_gacha', 'icons/nav_gacha',
       'icons/nav_deploy', 'icons/nav_tech'];
     // nav_bg 顶与 Layout.lobbyNavBgTop 同源（= navY-4 = screenH-76），作为屏幕底端适配基准
     const navBgTop = lobbyNavBgTop(h);
@@ -5138,7 +5150,7 @@ export class RenderSystem {
         const selected = i === activeIndex;
         if (selected) {
           // 标注图 dk_xz：选中项铺蓝色斜纹底图（原图 333×316，按按钮宽拉伸填满底栏）
-          art('ui/lobby_nav_selected', x, navY - 4, btnW, h - navY + 4, 1);
+          art('ui/lobby_nav_selected', x, h - 80, btnW, 80, 1);
         }
         // 选中态 _xz 不单独注册：沿用常态图标放大绘制（设计稿 210×210，常态 132×132）
         const iconS = selected ? Math.min(px(210), Math.round(btnW * 0.96))

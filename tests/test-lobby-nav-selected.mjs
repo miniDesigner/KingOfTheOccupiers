@@ -19,8 +19,8 @@ console.log('=== 大厅底部导航选中态 ===');
   const block = rsSrc.slice(start, end);
 
   assert(block.includes('const selected = i === activeIndex;'), '选中态由 activeIndex 驱动');
-  assert(block.includes("art('ui/lobby_nav_selected', x, navY - 4, btnW, h - navY + 4, 1)"),
-    '选中项绘制 dk_xz 底图，按按钮宽拉伸并填满底栏');
+  assert(/art\('ui\/lobby_nav_selected', x, h - 80, btnW, 80, 1\)/.test(block),
+    '选中项绘制 dk_xz 底图，固定高 80 贴底（2026-12-09 用户手调）');
   assert(/if \(selected\) \{[\s\S]*?art\('ui\/lobby_nav_selected'/.test(block),
     '底图只在选中分支绘制');
   assert(block.includes('Math.min(px(210), Math.round(btnW * 0.96))'),

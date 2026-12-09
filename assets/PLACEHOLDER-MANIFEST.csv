@@ -345,3 +345,11 @@ LO-17,ui/lobby_power_icon.png,界面,大厅-战力图标,26×28,PNG,,,大厅美�
 LO-18,ui/lobby_setting_base.png,界面,大厅-设置底,192×139,PNG,,,大厅美术资产,正式素材
 LO-19,ui/lobby_arrow.png,界面,大厅-箭头,21×11,PNG,,,大厅美术资产,正式素材
 LO-20,ui/lobby_nav_selected.png,界面,大厅-导航选中底图,333×316,PNG,,,大厅美术资产,正式素材
+LO-21,ui/lobby_text_gray.png,界面,大厅-文字条底-普通(灰),137×31,PNG,,,大厅美术资产,正式素材
+LO-22,ui/lobby_text_green.png,界面,大厅-文字条底-精良(绿),137×31,PNG,,,大厅美术资产,正式素材
+LO-23,ui/lobby_text_blue.png,界面,大厅-文字条底-稀有(蓝),137×31,PNG,,,大厅美术资产,正式素材
+LO-24,ui/lobby_text_purple.png,界面,大厅-文字条底-史诗(紫),137×31,PNG,,,大厅美术资产,正式素材
+LO-25,ui/lobby_text_orange.png,界面,大厅-文字条底-传说(橙),137×31,PNG,,,紫色素材占位,用同尺寸橙底图同名覆盖即可替换
+LO-26,ui/lobby_text_red.png,界面,大厅-文字条底-神话(红),137×31,PNG,,,紫色素材占位,用同尺寸红底图同名覆盖即可替换
+LO-27,ui/lobby_slot_orange.png,界面,大厅-橙卡底-传说,152×238,PNG,,,紫色素材占位,用同尺寸橙卡底同名覆盖即可替换
+LO-28,ui/lobby_slot_red.png,界面,大厅-红卡底-神话,152×238,PNG,,,紫色素材占位,用同尺寸红卡底同名覆盖即可替换

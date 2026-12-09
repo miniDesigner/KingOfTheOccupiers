@@ -53,9 +53,9 @@ console.log('=== 大厅段位图标按段位显示 rank_01~08 ===');
 }
 
 {
-  // ui/lobby_castle 仍被底栏「大厅」按钮使用，不能从清单删除
-  assert(csv.includes('ui/lobby_castle.png'), '清单保留 ui/lobby_castle（底栏大厅按钮在用）');
-  assert(rsSrc.includes("'ui/lobby_castle',"), '底栏 navArt 仍引用 ui/lobby_castle');
+  // 底栏「大厅」图标 2026-12-09 用户手调改为 icons/nav_gacha；清单保留 castle 素材不删
+  assert(csv.includes('ui/lobby_castle.png'), '清单保留 ui/lobby_castle 素材（用户手调后底栏暂未引用，不删）');
+  assert(rsSrc.includes("'icons/nav_gacha', 'icons/nav_gacha',"), '底栏 navArt 第3项已改 icons/nav_gacha（用户手调）');
   console.log('  ✓ 底栏大厅按钮素材未受影响');
 }
 

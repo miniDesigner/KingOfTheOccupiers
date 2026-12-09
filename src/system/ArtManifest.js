@@ -1,6 +1,6 @@
 /**
  * 自动生成，请勿手改。由 tools/gen-art-manifest.mjs 从
- * assets/PLACEHOLDER-MANIFEST.csv 生成，共 346 条。
+ * assets/PLACEHOLDER-MANIFEST.csv 生成，共 354 条。
  *
  * 全量贴图映射：ART_ENTRIES / ART_INDEX / ART_BY_CODE / ART_BINDINGS
  * 界面背景：SCREEN_BG / RESULT_BG / LOADING_BG
@@ -8,7 +8,7 @@
  *
  * 占位图被正式素材「同名覆盖」时本文件无需改动。
  */
-export const ART_COUNT = 346;
+export const ART_COUNT = 354;
 
 export const ART_ENTRIES = [
   {
@@ -5200,6 +5200,126 @@ export const ART_ENTRIES = [
     "quality": "",
     "source": "大厅美术资产",
     "note": "正式素材"
+  },
+  {
+    "key": "ui/lobby_text_gray",
+    "code": "LO-21",
+    "path": "ui/lobby_text_gray.png",
+    "label": "大厅-文字条底-普通(灰)",
+    "cat": "ui",
+    "w": 137,
+    "h": 31,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "大厅美术资产",
+    "note": "正式素材"
+  },
+  {
+    "key": "ui/lobby_text_green",
+    "code": "LO-22",
+    "path": "ui/lobby_text_green.png",
+    "label": "大厅-文字条底-精良(绿)",
+    "cat": "ui",
+    "w": 137,
+    "h": 31,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "大厅美术资产",
+    "note": "正式素材"
+  },
+  {
+    "key": "ui/lobby_text_blue",
+    "code": "LO-23",
+    "path": "ui/lobby_text_blue.png",
+    "label": "大厅-文字条底-稀有(蓝)",
+    "cat": "ui",
+    "w": 137,
+    "h": 31,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "大厅美术资产",
+    "note": "正式素材"
+  },
+  {
+    "key": "ui/lobby_text_purple",
+    "code": "LO-24",
+    "path": "ui/lobby_text_purple.png",
+    "label": "大厅-文字条底-史诗(紫)",
+    "cat": "ui",
+    "w": 137,
+    "h": 31,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "大厅美术资产",
+    "note": "正式素材"
+  },
+  {
+    "key": "ui/lobby_text_orange",
+    "code": "LO-25",
+    "path": "ui/lobby_text_orange.png",
+    "label": "大厅-文字条底-传说(橙)",
+    "cat": "ui",
+    "w": 137,
+    "h": 31,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "紫色素材占位",
+    "note": "用同尺寸橙底图同名覆盖即可替换"
+  },
+  {
+    "key": "ui/lobby_text_red",
+    "code": "LO-26",
+    "path": "ui/lobby_text_red.png",
+    "label": "大厅-文字条底-神话(红)",
+    "cat": "ui",
+    "w": 137,
+    "h": 31,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "紫色素材占位",
+    "note": "用同尺寸红底图同名覆盖即可替换"
+  },
+  {
+    "key": "ui/lobby_slot_orange",
+    "code": "LO-27",
+    "path": "ui/lobby_slot_orange.png",
+    "label": "大厅-橙卡底-传说",
+    "cat": "ui",
+    "w": 152,
+    "h": 238,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "紫色素材占位",
+    "note": "用同尺寸橙卡底同名覆盖即可替换"
+  },
+  {
+    "key": "ui/lobby_slot_red",
+    "code": "LO-28",
+    "path": "ui/lobby_slot_red.png",
+    "label": "大厅-红卡底-神话",
+    "cat": "ui",
+    "w": 152,
+    "h": 238,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "紫色素材占位",
+    "note": "用同尺寸红卡底同名覆盖即可替换"
   }
 ];
 
@@ -5807,6 +5927,30 @@ export const ART_BY_CODE = {
   ],
   "LO-20": [
     "ui/lobby_nav_selected"
+  ],
+  "LO-21": [
+    "ui/lobby_text_gray"
+  ],
+  "LO-22": [
+    "ui/lobby_text_green"
+  ],
+  "LO-23": [
+    "ui/lobby_text_blue"
+  ],
+  "LO-24": [
+    "ui/lobby_text_purple"
+  ],
+  "LO-25": [
+    "ui/lobby_text_orange"
+  ],
+  "LO-26": [
+    "ui/lobby_text_red"
+  ],
+  "LO-27": [
+    "ui/lobby_slot_orange"
+  ],
+  "LO-28": [
+    "ui/lobby_slot_red"
   ]
 };
 
@@ -6483,6 +6627,54 @@ export const ART_BINDINGS = {
     "hook": "widget",
     "keys": [
       "ui/lobby_nav_selected"
+    ]
+  },
+  "LO-21": {
+    "hook": "widget",
+    "keys": [
+      "ui/lobby_text_gray"
+    ]
+  },
+  "LO-22": {
+    "hook": "widget",
+    "keys": [
+      "ui/lobby_text_green"
+    ]
+  },
+  "LO-23": {
+    "hook": "widget",
+    "keys": [
+      "ui/lobby_text_blue"
+    ]
+  },
+  "LO-24": {
+    "hook": "widget",
+    "keys": [
+      "ui/lobby_text_purple"
+    ]
+  },
+  "LO-25": {
+    "hook": "widget",
+    "keys": [
+      "ui/lobby_text_orange"
+    ]
+  },
+  "LO-26": {
+    "hook": "widget",
+    "keys": [
+      "ui/lobby_text_red"
+    ]
+  },
+  "LO-27": {
+    "hook": "widget",
+    "keys": [
+      "ui/lobby_slot_orange"
+    ]
+  },
+  "LO-28": {
+    "hook": "widget",
+    "keys": [
+      "ui/lobby_slot_red"
     ]
   },
   "RG-01": {
