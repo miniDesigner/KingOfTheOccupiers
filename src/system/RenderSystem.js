@@ -24,7 +24,7 @@ import { drawArtLayer, BATTLE_TONE_BY_LAYOUT, BG_BY_SCREEN, TERRITORY_EDGE,
   pick_unitDetail, pick_buildingDetail,
   pick_tutorialDots, pick_btnHover,
   iconKey, ICON_NAMES } from './ArtLayer.js';
-import { rowItemWidth, rowStartX, adaptiveFontSize, techNodeWidth, techTabWidth, TECH_NODE_H, TECH_NODE_PAD, ladderBarWidth, resourceBarLayout, LAYOUT_DESIGN_MAX, LAYOUT_MIN, DEPLOY_UNIT_SLOT_H, lobbyDeployCardH, lobbyFuncBtnRect, lobbyPlayerCardRect, lobbySeasonCombo, lobbyDeployCardY, lobbyDeployLabelY, lobbyDeployCardW, lobbyDeployPanelW, lobbyDeployPanelH, lobbyDeployPanelTop,
+import { rowItemWidth, rowStartX, adaptiveFontSize, techNodeWidth, techTabWidth, TECH_NODE_H, TECH_NODE_PAD, ladderBarWidth, resourceBarLayout, LAYOUT_DESIGN_MAX, LAYOUT_MIN, DEPLOY_UNIT_SLOT_H, lobbyDeployCardH, lobbyFuncBtnRect, lobbyPlayerCardRect, lobbySeasonCombo, lobbyDeployCardY, lobbyDeployLabelY, lobbyDeployCardW, lobbyDeploySlotGap, lobbyDeployPanelW, lobbyDeployPanelH, lobbyDeployPanelTop,
   LOBBY_BATTLE_BOTTOM, LOBBY_BATTLE_H, settingsSplitRect, ANNOUNCE_UI, announcePanelLayout, announceCloseLayout, MAIL_UI, mailPanelLayout, mailClipLayout, mailRowLayout, mailClaimLayout, mailClaimAllLayout, mailDeleteReadLayout, mailScrollBarLayout, mailMaxScroll } from './Layout.js';
 // 安全区常量的单一真相源在 SafeArea.js，这里 re-export 保持既有引用兼容
 export { SAFE_AREA_MAX } from './SafeArea.js';
@@ -4985,7 +4985,7 @@ export class RenderSystem {
     // === 上阵兵种卡：db_bc 底板 + 品质色卡底 + 40 兵种立绘 + 程序文字 ===
     const deployY = lobbyDeployLabelY(w, h);
     const deployCardY = lobbyDeployCardY(w, h);
-    const deployCardH = lobbyDeployCardH(h);
+    const deployCardH = lobbyDeployCardH(w);
     const panelW = lobbyDeployPanelW(w);
     const panelTop = lobbyDeployPanelTop(w, h);
     const box = { x: (w - panelW) / 2, y: panelTop, w: panelW, h: lobbyDeployPanelH(w), r: 12 };
@@ -4996,11 +4996,15 @@ export class RenderSystem {
     if (profile && profile.deployment) {
       const deployables = ConfigLoader.getSafe('deployables');
       const units = profile.deployment.units || [];
-      const slotGap = 5;
-      const slotW = Math.min(
-        rowItemWidth(units.length, slotGap, w, 8, LAYOUT_MIN.unitSlot, LAYOUT_DESIGN_MAX.unitSlot),
-        lobbyDeployCardW(w));
-      const slotStartX = rowStartX(units.length, slotW, slotGap, w);
+      // 2026-12-09：卡牌固定为设计稿 152×238、间隙 20（1206×2622 比例），队列在 panel 内水平居中。
+      // 仅当极端窄屏总宽超出 panel 时按比例压缩卡宽兜底，标准屏严格保持设计稿比例。
+      const n = units.length;
+      const slotGap = lobbyDeploySlotGap(w);
+      const wantedW = lobbyDeployCardW(w);
+      const maxSlotW = n > 0 ? Math.floor((panelW - (n - 1) * slotGap) / n) : wantedW;
+      const slotW = Math.max(1, Math.min(wantedW, maxSlotW));
+      const totalW = n * slotW + Math.max(0, n - 1) * slotGap;
+      const slotStartX = Math.round(box.x + (box.w - totalW) / 2);
       const y = deployCardY;
       const slotH = deployCardH;
       const qSlots = ['ui/lobby_slot_gray', 'ui/lobby_slot_green', 'ui/lobby_slot_green',
