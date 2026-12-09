@@ -3128,7 +3128,9 @@ export class Game {
           console.log('[Cloud] 已从云端恢复存档');
         }
       } catch (e) {
-        console.warn('[Cloud] 初始同步失败', e);
+        // 不把整个错误对象丢给 console：微信云开发错误对象可能含循环引用，
+        // IDE 的 console 钩子序列化时会无限递归（RangeError: Maximum call stack size exceeded）
+        console.warn('[Cloud] 初始同步失败', e && e.message || e);
       }
       // 4.3.1 平台运营/GM 下发的资源变更（含存量待下发指令）在云同步后立即请求。
       // 必须走 _requestPlatformProfileSync() → _pullPlatformProfileChanges()：后者除了改内存存档，
@@ -3137,7 +3139,8 @@ export class Game {
       // 不 await：云函数冷启动 + 跨环境查询曾触发 3s 硬超时，不能让首屏陪着等；
       // 放在 try 之外、云开关之内：即使 syncFromCloud 异常，独立的下发链路仍可自愈。
       this._requestPlatformProfileSync().catch((e) => {
-        console.warn('[Cloud] 平台档案下发同步失败', e);
+        // 同上：只打 message，避免云开发错误对象被 IDE console 钩子递归序列化爆栈
+        console.warn('[Cloud] 平台档案下发同步失败', e && e.message || e);
       });
     }
 
