@@ -68,7 +68,7 @@ export const LAYOUT_DESIGN_MAX = {
   battle: 220,     // 开战按钮
   techNode: 150,   // 科技树节点（设计稿原值，2 列）
   techTab: 80,     // 科技树分支标签
-  ladderBadgeR: 100, // 大厅段位城堡图标半径上限（图标边长=2R≈屏宽一半；受可用高度钳制）
+  ladderBadgeR: 200, // 大厅段位城堡图标半径上限（图标边长=2R=2/3屏宽；受可用高度钳制）
 };
 
 /**
@@ -176,8 +176,8 @@ export function ladderCombo(rowBottom, battleTop, screenW = 390) {
   const avail = battleTop - rowBottom;
   // 城堡图标边长之外的固定开销
   const fixed = LADDER_PAD_TOP + LADDER_GAP_CASTLE_BAR + LADDER_BAR_H + LADDER_PAD_BOTTOM;
-  // 目标：图标边长 = 屏宽一半 → 半径 = screenW/4；矮屏按可用高度自动缩小，绝不压开战按钮
-  const targetR = Math.round(screenW / 4);
+  // 目标：城堡正方形边长 = 屏宽 2/3 → 半径 = screenW/3；矮屏按可用高度自动缩小，绝不压上阵区
+  const targetR = Math.round(screenW / 3);
   const badgeR = Math.max(
     LAYOUT_MIN.ladderBadgeR,
     Math.min(targetR, LAYOUT_DESIGN_MAX.ladderBadgeR, Math.floor((avail - fixed) / 2))

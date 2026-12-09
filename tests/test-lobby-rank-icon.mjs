@@ -5,6 +5,7 @@ import { TIERS, getTier } from '../src/meta/LadderSystem.js';
 
 const ROOT = new URL('..', import.meta.url);
 const rsSrc = readFileSync(new URL('src/system/RenderSystem.js', ROOT), 'utf-8');
+const layoutSrc = readFileSync(new URL('src/system/Layout.js', ROOT), 'utf-8');
 const manifestSrc = readFileSync(new URL('src/system/ArtManifest.js', ROOT), 'utf-8');
 const csv = readFileSync(new URL('assets/PLACEHOLDER-MANIFEST.csv', ROOT), 'utf-8');
 
@@ -20,12 +21,18 @@ console.log('=== 大厅段位图标按段位显示 rank_01~08 ===');
     'rankKey 由段位 index+1 补零得到');
   assert(block.includes('this._artIcon(ART_PREFIXES.rank, rankKey'),
     '按段位 key 绘制大图');
-  assert(block.includes('this._drawRankCastleShadow(') &&
-    block.includes('this._drawRankCastleFusion('),
-  '保留接地阴影与环境融合');
   assert(block.includes('Math.round(badgeR * 2)'),
-    '沿用历史 badgeR*2 尺寸，不挤压下方进度条');
+    '图标边长 = 2 × badgeR（不挤压下方进度条）');
   console.log('  ✓ 段位大图按 rankKey 选择，无 ui/lobby_castle');
+}
+
+{
+  // 2026-12-09：城堡正方形边长定义为屏幕宽度 2/3（半径 screenW/3），上限放开以允许目标生效
+  assert(layoutSrc.includes('const targetR = Math.round(screenW / 3)'),
+    '目标半径 = screenW/3 → 边长 = 2/3 屏宽');
+  assert(layoutSrc.includes('ladderBadgeR: 200'),
+    '半径上限 200，不把 2/3 目标钳回屏宽一半');
+  console.log('  ✓ 边长目标 2/3 屏宽，上限已放开');
 }
 
 {

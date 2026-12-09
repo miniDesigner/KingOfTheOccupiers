@@ -4801,78 +4801,6 @@ export class RenderSystem {
     ctx.closePath();
   }
 
-  /**
-   * 段位城堡接地阴影：土台正下方的椭圆软投影，在城堡之前绘制。
-   * 用 translate + scale + arc 画椭圆径向渐变（不依赖 ctx.ellipse，跨基础库安全）。
-   * 只画在土台下方，不会在贴图矩形边缘留下硬边。
-   */
-  _drawRankCastleShadow(cx, cy, r) {
-    const { ctx } = this;
-    if (typeof ctx.createRadialGradient !== 'function' || typeof ctx.arc !== 'function') return;
-    ctx.save();
-    ctx.translate(cx, cy + r * 0.72);
-    ctx.scale(1, 0.30);
-    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 0.98);
-    g.addColorStop(0, 'rgba(7, 10, 22, 0.66)');
-    g.addColorStop(0.46, 'rgba(7, 10, 22, 0.32)');
-    g.addColorStop(1, 'rgba(7, 10, 22, 0)');
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 0.98, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-
-  /**
-   * 段位城堡环境整合：在城堡之后绘制三层，全部用渐变叠加。
-   * ① 冷调渗透 —— 极淡夜空蓝拉近色温，几乎不改明度
-   * ② 土台压暗 —— 只作用于圆盘侧壁（cy+0.34r 以下），塔身明度完全不受影响
-   * ③ 边缘雾吞没 —— 以土台底部为中心的环形雾，把锐利贴图边缘融进背景空气
-   */
-  _drawRankCastleFusion(cx, cy, r) {
-    const { ctx } = this;
-    if (typeof ctx.createLinearGradient !== 'function' || typeof ctx.createRadialGradient !== 'function') return;
-
-    if (typeof ctx.arc === 'function' && typeof ctx.clip === 'function') {
-      // ① 冷调渗透
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx, cy, r * 0.99, 0, Math.PI * 2);
-      ctx.clip();
-      const gc = ctx.createLinearGradient(0, cy - r, 0, cy + r);
-      gc.addColorStop(0, 'rgba(54, 68, 122, 0.03)');
-      gc.addColorStop(0.6, 'rgba(46, 58, 108, 0.05)');
-      gc.addColorStop(1, 'rgba(28, 34, 66, 0.09)');
-      ctx.fillStyle = gc;
-      ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-      ctx.restore();
-
-      // ② 土台压暗（椭圆裁剪，只覆盖圆盘侧壁）
-      ctx.save();
-      ctx.translate(cx, cy + r * 0.12);
-      ctx.scale(1, 0.946);
-      ctx.beginPath();
-      ctx.arc(0, 0, r * 0.93, 0, Math.PI * 2);
-      ctx.clip();
-      const gd = ctx.createLinearGradient(0, r * 0.38, 0, r * 0.98);
-      gd.addColorStop(0, 'rgba(24, 28, 46, 0)');
-      gd.addColorStop(0.55, 'rgba(24, 28, 46, 0.13)');
-      gd.addColorStop(1, 'rgba(22, 26, 44, 0.28)');
-      ctx.fillStyle = gd;
-      ctx.fillRect(-r, -r, r * 2, r * 2);
-      ctx.restore();
-    }
-
-    // ③ 边缘雾吞没
-    const gb = ctx.createRadialGradient(cx, cy + r * 0.62, r * 0.26, cx, cy + r * 0.62, r * 0.95);
-    gb.addColorStop(0, 'rgba(31, 37, 60, 0)');
-    gb.addColorStop(0.52, 'rgba(31, 37, 60, 0.08)');
-    gb.addColorStop(0.80, 'rgba(31, 37, 60, 0.24)');
-    gb.addColorStop(1, 'rgba(33, 39, 64, 0.38)');
-    ctx.fillStyle = gb;
-    ctx.fillRect(cx - r, cy, r * 2, r);
-  }
-
   drawLobby(gameState) {
     const { ctx } = this;
     const w = this.screenWidth;
@@ -5028,9 +4956,7 @@ export class RenderSystem {
       // 历史尺寸 badgeR*2（小于标注图时期的 2.6 系数），不挤压下方进度条
       const badgeImgSize = Math.round(badgeR * 2);
       // 段位城堡与夜景背景的物理整合：接地阴影在城堡之前，环境色/土台压暗/边缘雾在城堡之后。
-      this._drawRankCastleShadow(cx, badgeY, badgeR);
       this._artIcon(ART_PREFIXES.rank, rankKey, cx, badgeY, badgeImgSize, 1);
-      this._drawRankCastleFusion(cx, badgeY, badgeR);
     }
 
     // === 段位进度条：prog_02 槽 + prog_01 填充 + 奖杯 + 杯数文字 ===
