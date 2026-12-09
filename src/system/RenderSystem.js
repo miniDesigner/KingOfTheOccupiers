@@ -25,7 +25,7 @@ import { drawArtLayer, BATTLE_TONE_BY_LAYOUT, BG_BY_SCREEN, TERRITORY_EDGE,
   pick_tutorialDots, pick_btnHover,
   iconKey, ICON_NAMES } from './ArtLayer.js';
 import { rowItemWidth, rowStartX, adaptiveFontSize, techNodeWidth, techTabWidth, TECH_NODE_H, TECH_NODE_PAD, ladderBarWidth, resourceBarLayout, LAYOUT_DESIGN_MAX, LAYOUT_MIN, DEPLOY_UNIT_SLOT_H, lobbyDeployCardH, lobbyFuncBtnRect, lobbyPlayerCardRect, lobbySeasonCombo, lobbyDeployCardY, lobbyDeployLabelY, lobbyDeployCardW, lobbyDeploySlotGap, lobbyDeployPanelW, lobbyDeployPanelH, lobbyDeployPanelTop,
-  lobbyBattleBtnW, lobbyBattleBtnH,
+  lobbyBattleBtnW, lobbyBattleBtnH, lobbyNavBgTop,
   lobbyBattleY, LOBBY_BATTLE_H, settingsSplitRect, ANNOUNCE_UI, announcePanelLayout, announceCloseLayout, MAIL_UI, mailPanelLayout, mailClipLayout, mailRowLayout, mailClaimLayout, mailClaimAllLayout, mailDeleteReadLayout, mailScrollBarLayout, mailMaxScroll } from './Layout.js';
 // 安全区常量的单一真相源在 SafeArea.js，这里 re-export 保持既有引用兼容
 export { SAFE_AREA_MAX } from './SafeArea.js';
@@ -4991,7 +4991,7 @@ export class RenderSystem {
     const panelTop = lobbyDeployPanelTop(w, h);
     const box = { x: (w - panelW) / 2, y: panelTop, w: panelW, h: lobbyDeployPanelH(w), r: 12 };
     art('ui/lobby_panel', box.x - 2, box.y - 2, box.w + 4, box.h + 6, 0.92);
-    outlineText('上阵兵种', w / 2, deployY, 48, { scale: S, fill: '#ffffff', stroke: 1.5,
+    outlineText('上阵兵种', w / 2, deployY, 48, {vAlign: 'top', scale: S, fill: '#ffffff', stroke: 2,
       strokeColor: '#01305c', shadow: false });
 
     if (profile && profile.deployment) {
@@ -5065,14 +5065,6 @@ export class RenderSystem {
     this._drawPressed(battleRect, gameState.press, () => {
       const bx = (w - BL.w) / 2;
       const pressed = !!gameState.press;
-      // 外发光：圆角路径与主体同心同曲率（防直角底图回归）
-      if (typeof ctx.arcTo === 'function') {
-        ctx.fillStyle = 'rgba(255, 140, 66, 0.35)';
-        this._roundRectPath(bx - 3, blY - 3, BL.w + 6, BL.h + 6, 12);
-        ctx.fill();
-      } else {
-        ctx.fillRect(bx - 3, blY - 3, BL.w + 6, BL.h + 6);
-      }
       const bw = pressed ? BL.w * 1.06 : BL.w;
       const bh = pressed ? BL.h * 1.06 : BL.h;
       art('ui/lobby_battle', (w - bw) / 2, blY - (bh - BL.h) / 2, bw, bh, 1);
@@ -5135,7 +5127,9 @@ export class RenderSystem {
     const navLabels = ['商店', '招募', '大厅', '布阵', '科技'];
     const navArt = ['icons/nav_shop', 'icons/nav_gacha', 'ui/lobby_castle',
       'icons/nav_deploy', 'icons/nav_tech'];
-    art('ui/lobby_nav_bg', 0, navY - 4, w, h - navY + 4, 0.92);
+    // nav_bg 顶与 Layout.lobbyNavBgTop 同源（= navY-4 = screenH-76），作为屏幕底端适配基准
+    const navBgTop = lobbyNavBgTop(h);
+    art('ui/lobby_nav_bg', 0, navBgTop, w, h - navBgTop, 0.92);
     for (let i = 0; i < navCount; i++) {
       const x = navStartX + i * (btnW + navGap);
       const rect = { x, y: navY, w: btnW, h: btnH };

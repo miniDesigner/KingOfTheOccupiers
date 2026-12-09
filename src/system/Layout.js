@@ -234,10 +234,14 @@ const PLAYER_CARD_H = 82;        // 左上玩家信息卡高
 export const DEPLOY_UNIT_SLOT_H = 100;
 // 2026-12-09 以 panel 1114×385 / 开战按钮 660×178 为基准重校（1206×2622 设计稿）：
 //   panel 实测 x56~1143(宽1088≈1114)、y1793~2077(填充高285，含边框约385)
-//   开战按钮 660×178 设计像素 → 430 屏约 235×63；按钮顶距 panel 底 25 设计像素 → 430 屏约 9px
+//   开战按钮 660×178 设计像素 → 430 屏约 235×63
 //   卡片 152×238 设计像素、卡顶距 panel 顶 110、卡间隙 20、标题距 panel 顶 20（均 1206×2622 比例）
-//   2026-12-09 锚点改为自上而下：进度条底 →(PANEL_BAR_GAP 125)→ panel顶 →(385)→ panel底 →(25)→ 按钮顶
-export const LOBBY_PANEL_BAR_GAP_DESIGN = 125; // panel 顶距段位进度条底：设计稿 125 像素（1206×2622 比例）
+//   2026-12-09 锚点改为**以屏幕底端为基准、自下而上**：
+//     lobby_nav_bg 顶(= screenH-76) →(BATTLE_NAV_GAP 38)→ 按钮底 →(按钮高 178)→ 按钮顶
+//     →(BATTLE_PANEL_GAP 35)→ panel底 →(385)→ panel顶
+//   段位进度条仍锚屏幕中线独立表现，不再作为 panel 的定位基准。
+export const LOBBY_PANEL_BAR_GAP_DESIGN = 125; // 【已弃用】旧锚点：panel 顶距进度条底 125px（现 panel 以屏幕底端为基准）
+export const LOBBY_BATTLE_NAV_GAP_DESIGN = 38; // 开战按钮底 → lobby_nav_bg 顶：设计稿 38 像素（1206×2622 比例）
 export const LOBBY_BATTLE_BOTTOM = 185; // 430 屏参考值（旧锚点残留在 LAYOUT 常量中；实际按钮 Y 走 lobbyBattleY(w,h)）
 export const LOBBY_BATTLE_H = 63;       // 开战按钮高 430 屏基准参考值：178/1206×430≈63（实际渲染/命中走 lobbyBattleBtnH(w)）
 
@@ -251,9 +255,24 @@ export function lobbyBattleBtnH(screenW) {
   return Math.round(screenW * 178 / 1206);
 }
 
-/** 上阵 panel 底 → 开战按钮顶间距：设计稿 25/1206（430 屏约 9px） */
+/**
+ * 底部导航背景（lobby_nav_bg）顶 Y —— 屏幕底端适配基准。
+ * 与 Game.lobbyNavY(screenH)=screenH-72 及 RenderSystem 绘制 art('ui/lobby_nav_bg',0,navY-4,...) 同源：
+ *   navY-4 = screenH-72-4 = screenH-76。
+ * 注意：这里不直接 import Game（避免循环依赖），-76 与 Game.lobbyNavY 的 -72 需保持同步。
+ */
+export function lobbyNavBgTop(screenH) {
+  return screenH - 76;
+}
+
+/** 开战按钮底 → lobby_nav_bg 顶间距：设计稿 38/1206（430 屏约 14px） */
+export function lobbyBattleNavGap(screenW) {
+  return Math.round(screenW * LOBBY_BATTLE_NAV_GAP_DESIGN / 1206);
+}
+
+/** 上阵 panel 底 → 开战按钮顶间距：设计稿 35/1206（430 屏约 12px，用户 2026-12-09 手调） */
 export function lobbyBattlePanelGap(screenW) {
-  return Math.round(screenW * 25 / 1206);
+  return Math.round(screenW * 35 / 1206);
 }
 
 /** 右上角功能按钮正方形边长（390 基准 48，窄屏线性缩到 38，避免 4 个按钮挤爆赛季区） */
@@ -325,31 +344,29 @@ export function lobbyLadderBarBottom(screenW, screenH) {
 }
 
 /**
- * 上阵兵种面板顶 Y = 段位进度条底 + 设计稿间距（125/1206）。
- * 430 屏：进度条底 518 + 45 = 563 —— 自上而下锚定，随屏高/屏宽联动。
- * 矮屏兜底：段位区锚屏幕中线，若整条链（panel+按钮）会压到底部导航，则整体上移；
- *   clamp 施加在 panel 顶这一层，保证「进度条→panel→按钮」三段相对间距始终一致。
- */
-export function lobbyDeployPanelTop(screenW, screenH) {
-  const idealTop = lobbyLadderBarBottom(screenW, screenH) + Math.round(screenW * LOBBY_PANEL_BAR_GAP_DESIGN / 1206);
-  const navTop = screenH - 72; // 与 Game.lobbyNavY 同源：底部导航顶 Y
-  const maxTop = navTop - 8 - lobbyBattleBtnH(screenW) - lobbyBattlePanelGap(screenW) - lobbyDeployPanelH(screenW);
-  return Math.min(idealTop, maxTop);
-}
-
-/**
- * 上阵兵种面板底 Y = 面板顶 + panel 基准高（385/1206，430 屏约 137px）。
- */
-export function lobbyDeployPanelBottom(screenW, screenH) {
-  return lobbyDeployPanelTop(screenW, screenH) + lobbyDeployPanelH(screenW);
-}
-
-/**
- * 开战按钮顶 Y = 面板底 + 设计稿间距（25/1206）。
- * 渲染 / 命中 / 引导高亮共用此单一真相源，保证「看到的=点到的」。
+ * 开战按钮顶 Y —— 以屏幕底端为基准、自下而上的单一真相源。
+ * 按钮底 = lobby_nav_bg 顶 − 38/1206；按钮顶 = 按钮底 − 按钮高。
+ * 渲染 / 命中 / 引导高亮 / panel 定位全部由此派生，保证「看到的=点到的」。
+ * 430×932：nav_bg 顶 856 − 14 − 63 = 779。
  */
 export function lobbyBattleY(screenW, screenH) {
-  return lobbyDeployPanelBottom(screenW, screenH) + lobbyBattlePanelGap(screenW);
+  return lobbyNavBgTop(screenH) - lobbyBattleNavGap(screenW) - lobbyBattleBtnH(screenW);
+}
+
+/**
+ * 上阵兵种面板底 Y = 按钮顶 − 设计稿间距（35/1206，430 屏约 12px）。
+ * 由按钮反推，保证 panel 与按钮相对间距恒定。
+ */
+export function lobbyDeployPanelBottom(screenW, screenH) {
+  return lobbyBattleY(screenW, screenH) - lobbyBattlePanelGap(screenW);
+}
+
+/**
+ * 上阵兵种面板顶 Y = 面板底 − panel 基准高（385/1206，430 屏约 137px）。
+ * 以屏幕底端为基准，不再锚段位进度条；段位区锚屏幕中线独立表现。
+ */
+export function lobbyDeployPanelTop(screenW, screenH) {
+  return lobbyDeployPanelBottom(screenW, screenH) - lobbyDeployPanelH(screenW);
 }
 
 /** 上阵兵种卡片顶 Y：面板顶 + 设计稿 110/1206（430 屏约 39px），卡片随面板走 */

@@ -62,8 +62,8 @@ function assert(cond, msg) {
 const { lobbyDeployCardH, lobbyDeployCardW, lobbyDeploySlotGap,
   lobbyDeployPanelW, lobbyDeployPanelH, lobbyDeployPanelTop, lobbyDeployPanelBottom,
   lobbyDeployCardY, lobbyDeployLabelY,
-  lobbyBattleBtnW, lobbyBattleBtnH, lobbyBattlePanelGap, lobbyLadderBarBottom, lobbyBattleY,
-  LOBBY_PANEL_BAR_GAP_DESIGN, LOBBY_BATTLE_BOTTOM, LOBBY_BATTLE_H, DEPLOY_UNIT_SLOT_H } =
+  lobbyBattleBtnW, lobbyBattleBtnH, lobbyBattlePanelGap, lobbyBattleNavGap, lobbyNavBgTop, lobbyBattleY,
+  LOBBY_BATTLE_NAV_GAP_DESIGN, LOBBY_BATTLE_BOTTOM, LOBBY_BATTLE_H, DEPLOY_UNIT_SLOT_H } =
   await import('../src/system/Layout.js');
 const ConfigLoader = (await import('../src/data/ConfigLoader.js')).default;
 const { Game } = await import('../src/game/Game.js');
@@ -142,14 +142,17 @@ console.log('=== 测试4: 大厅上阵卡按 1206×2622 设计稿比例（卡 15
     `卡顶距 panel 顶 = 110/1206 换算 (${cardY - panelTop})`);
   assert(labelY - panelTop === Math.round(w * 20 / 1206),
     `标题距 panel 顶 = 20/1206 换算 (${labelY - panelTop})`);
-  // 2026-12-09 锚点改为自上而下：进度条底 →(125/1206)→ panel顶 →(385/1206)→ panel底 →(25/1206)→ 按钮顶
-  const barBottom = lobbyLadderBarBottom(w, 932);
-  assert(LOBBY_PANEL_BAR_GAP_DESIGN === 125, 'panel 顶距进度条底设计稿基准 = 125px');
-  assert(panelTop - barBottom === Math.round(w * 125 / 1206),
-    `面板顶距进度条底 = 125/1206 换算 (${panelTop - barBottom})`);
+  // 2026-12-09 锚点改为以屏幕底端为基准、自下而上：
+  //   nav_bg顶(=h-76) →(38/1206)→ 按钮底 →(按钮高 178/1206)→ 按钮顶 →(35/1206)→ panel底 →(385/1206)→ panel顶
+  assert(LOBBY_BATTLE_NAV_GAP_DESIGN === 38, '按钮底距 nav_bg 顶设计稿基准 = 38px');
+  assert(lobbyNavBgTop(932) === 932 - 76, 'nav_bg 顶 = screenH - 76（与 Game.lobbyNavY-4 同源）');
+  const battleTop = lobbyBattleY(w, 932);
+  const battleBottom = battleTop + lobbyBattleBtnH(w);
+  assert(lobbyNavBgTop(932) - battleBottom === lobbyBattleNavGap(w),
+    `按钮底距 nav_bg 顶 = 38/1206 换算 (${lobbyNavBgTop(932) - battleBottom})`);
   assert(panelTop + lobbyDeployPanelH(w) === panelBottom, '面板顶 + 基准高 = 面板底');
-  assert(lobbyBattleY(w, 932) - panelBottom === lobbyBattlePanelGap(w),
-    '按钮顶 = 面板底 + 设计稿间距 25/1206');
+  assert(battleTop - panelBottom === lobbyBattlePanelGap(w),
+    '按钮顶 = 面板底 + 设计稿间距 35/1206（用户手调）');
   assert(labelY < cardY && cardY - labelY > 10, `标题在卡片上方且不相压 (label=${labelY}, card=${cardY})`);
   assert(cardY + lobbyDeployCardH(w) < panelBottom, '卡片落在面板内部，不压面板下沿');
   // 开战按钮：设计稿 660×178（1206 基准），渲染/命中同源走同一 Layout 函数
@@ -158,8 +161,10 @@ console.log('=== 测试4: 大厅上阵卡按 1206×2622 设计稿比例（卡 15
       `屏宽 ${bw}: 按钮宽 ${lobbyBattleBtnW(bw)} = 660/1206 换算`);
     assert(lobbyBattleBtnH(bw) === Math.round(bw * 178 / 1206),
       `屏宽 ${bw}: 按钮高 ${lobbyBattleBtnH(bw)} = 178/1206 换算`);
-    assert(lobbyBattlePanelGap(bw) === Math.round(bw * 25 / 1206),
-      `屏宽 ${bw}: 按钮顶距 panel 底 ${lobbyBattlePanelGap(bw)} = 25/1206 换算`);
+    assert(lobbyBattlePanelGap(bw) === Math.round(bw * 35 / 1206),
+      `屏宽 ${bw}: 按钮顶距 panel 底 ${lobbyBattlePanelGap(bw)} = 35/1206 换算（用户手调）`);
+    assert(lobbyBattleNavGap(bw) === Math.round(bw * 38 / 1206),
+      `屏宽 ${bw}: 按钮底距 nav_bg 顶 ${lobbyBattleNavGap(bw)} = 38/1206 换算`);
     assert(Game.battleBtnW(bw) === lobbyBattleBtnW(bw), `屏宽 ${bw}: 命中宽与渲染同源`);
     assert(Game.battleBtnH(bw) === lobbyBattleBtnH(bw), `屏宽 ${bw}: 命中高与渲染同源`);
   }
