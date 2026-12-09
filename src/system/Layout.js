@@ -144,9 +144,10 @@ export const TECH_NODE_PAD = 10;
 export const LADDER_BAR_H = 16;
 
 /**
- * 大厅段位进度条最大宽度（标注图 482×37 设计像素，430 屏约 172×16）
+ * 大厅段位进度条最大宽度守护上限。
+ * 实际宽度由 ladderCombo() 按奖杯/inset 派生（430 屏约 252），此值仅作测试断言的合理上界。
  */
-export const LADDER_BAR_MAX_W = 220;
+export const LADDER_BAR_MAX_W = 260;
 
 /**
  * 大厅段位进度条最小宽度（文字可读下限）
@@ -164,8 +165,8 @@ const LADDER_GAP_CASTLE_BAR = 36;  // 城堡底 → 进度条顶（标注图：�
  *   按 430/1206 换算 ≈ 27 逻辑像素，取整 30；与进度条高 16 的比例≈1.9，贴合标注图。
  *   历史值 75 逻辑像素相当于设计稿 210px，约为标注图的 2.5 倍，故下调。
  */
-export const LADDER_TROPHY_SIZE = 30;
-export const LADDER_COMBO_INSET = 25;
+export const LADDER_TROPHY_SIZE = 32;
+export const LADDER_COMBO_INSET = 9;
 
 /** 赛季剩余时间文字中心相对进度条底的偏移（拉开间距，避免文字贴条） */
 export const LADDER_SEASON_TEXT_OFFSET = 16;
@@ -231,8 +232,13 @@ const FUNC_BTN_GAP = 6;          // 功能按钮纵列：间距
 const PLAYER_CARD_H = 82;        // 左上玩家信息卡高
 /** 上阵兵种槽高（布阵与大厅共用同一真相源，2026-11-24 统一为 100px） */
 export const DEPLOY_UNIT_SLOT_H = 100;
-const DEPLOY_BATTLE_GAP = 40;    // 标注图：上阵卡片底 → 开战按钮顶（设计稿 130px → 430 屏约 46px）
-export const LOBBY_BATTLE_BOTTOM = 176; // 开战按钮顶距屏底（标注图设计稿 2128/2622 → 430×932 约 756）
+// 2026-12-09 以 panel 1114×385 为基准重校（1206×2622 设计稿）：
+//   panel 实测 x56~1143(宽1088≈1114)、y1793~2077(填充高285，含边框约385)
+//   开战按钮 616×137 设计像素 → 430 屏 220×49
+//   卡片约 172×190 设计像素 → 430 屏 61×68；卡片底→按钮顶约 52 设计像素 → 18 逻辑像素
+const DEPLOY_BATTLE_GAP = 18;    // 上阵卡片底 → 开战按钮顶（430 屏 18px）
+export const LOBBY_BATTLE_BOTTOM = 176; // 开战按钮顶距屏底
+export const LOBBY_BATTLE_H = 50;       // 开战按钮高：设计稿 137/1206×430≈49，取整 50（渲染/命中同源）
 
 /** 右上角功能按钮正方形边长（390 基准 48，窄屏线性缩到 38，避免 4 个按钮挤爆赛季区） */
 export function lobbyFuncBtnW(screenW) {
@@ -272,24 +278,42 @@ export function lobbyDeployCardH(screenH) {
   return Math.max(DEPLOY_CARD_H_SMALL, Math.round(screenH * 190 / 2622));
 }
 
-/** 上阵兵种卡宽：标注图设计稿 126/1206（430 屏约 45px），受最小可读宽钳制 */
+/** 上阵兵种卡宽：效果图实测约 172/1206 设计像素（430 屏约 61px），受最小可读宽钳制 */
 export function lobbyDeployCardW(screenW) {
-  return Math.max(LAYOUT_MIN.lobbySlot, Math.round(screenW * 126 / 1206));
+  return Math.max(LAYOUT_MIN.lobbySlot, Math.round(screenW * 172 / 1206));
 }
 
-/** 上阵兵种面板宽：标注图设计稿 885/1206（430 屏约 315px） */
+/** 上阵兵种面板宽：设计稿 1114/1206（430 屏约 397px），即 panel 基准宽 */
 export function lobbyDeployPanelW(screenW) {
-  return Math.min(screenW - 16, Math.round(screenW * 885 / 1206));
+  return Math.min(screenW - 16, Math.round(screenW * 1114 / 1206));
 }
 
-/** 上阵兵种卡片顶 Y（开战按钮上方） */
-export function lobbyDeployCardY(screenH) {
-  return screenH - LOBBY_BATTLE_BOTTOM - DEPLOY_BATTLE_GAP - lobbyDeployCardH(screenH);
+/** 上阵兵种面板高：设计稿 385/1206（430 屏约 137px），即 panel 基准高 */
+export function lobbyDeployPanelH(screenW) {
+  return Math.round(screenW * 385 / 1206);
 }
 
-/** 上阵兵种标签中心 Y */
-export function lobbyDeployLabelY(screenH) {
-  return lobbyDeployCardY(screenH) - 26;
+/**
+ * 上阵兵种面板底 Y（开战按钮顶上方留 DEPLOY_BATTLE_GAP 呼吸位）。
+ * 面板高按 panel 基准 385/1206 换算，宽 1114/1206；按钮位于面板下方，不再与面板重叠。
+ */
+export function lobbyDeployPanelBottom(screenH) {
+  return screenH - LOBBY_BATTLE_BOTTOM - DEPLOY_BATTLE_GAP;
+}
+
+/** 上阵兵种面板顶 Y：由底 Y 减去 panel 基准高（430 屏约 137px） */
+export function lobbyDeployPanelTop(screenW, screenH) {
+  return lobbyDeployPanelBottom(screenH) - lobbyDeployPanelH(screenW);
+}
+
+/** 上阵兵种卡片顶 Y：面板顶 + 标题条预留高度（52 设计像素，430 屏约 19px），卡片随面板走 */
+export function lobbyDeployCardY(screenW, screenH) {
+  return Math.round(lobbyDeployPanelTop(screenW, screenH) + screenW * 52 / 1206);
+}
+
+/** 上阵兵种标签中心 Y：面板顶 + 标题条中线（14 设计像素，430 屏约 5px），在卡片上方，不再被卡片遮挡 */
+export function lobbyDeployLabelY(screenW, screenH) {
+  return Math.round(lobbyDeployPanelTop(screenW, screenH) + screenW * 14 / 1206);
 }
 
 /** 赛季区顶部 Y（顶部玩家卡/功能按钮列下方的可用区起点） */

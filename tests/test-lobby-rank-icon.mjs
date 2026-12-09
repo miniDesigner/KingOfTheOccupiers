@@ -63,14 +63,14 @@ console.log('=== 大厅段位图标按段位显示 rank_01~08 ===');
   // 2026-12-09：奖杯 + 进度条合并计算（运行时几何守护）
   const { ladderCombo } = await import('../src/system/Layout.js');
   const c = ladderCombo(430, 932);
-  assert.equal(c.trophySize, 30, '奖杯 30×30（效果图实测 76 设计像素≈27 逻辑像素，取整 30）');
-  assert.equal(c.comboW, c.badgeImgSize - 50, '组合宽度 = 城堡边长 - 左右各 25');
+  assert.equal(c.trophySize, 32, '奖杯 32×32（用户手调，效果图实测约 27 逻辑像素基准）');
+  assert.equal(c.comboW, c.badgeImgSize - 18, '组合宽度 = 城堡边长 - 左右各 9（用户手调 inset=9）');
   assert.equal(c.barX, c.trophyCx, '进度条左侧在奖杯中轴');
   assert.equal(c.trophyCy, c.barY + c.barH / 2, '奖杯与进度条共用水平中线');
   assert(Math.abs((c.comboLeft + c.comboW / 2) - 430 / 2) < 0.5, '组合横向居中');
   assert(Math.abs((c.barX + c.barW) - (c.comboLeft + c.comboW)) < 0.5, '进度条右端对齐组合右边缘');
   assert(ladderCombo(430, 932).barW === ladderBarWidth(430), '命中宽度函数与渲染宽度同源');
-  console.log('  ✓ 奖杯30² / 组合宽=城堡-50 / 左端在奖杯中轴 / 横向居中');
+  console.log('  ✓ 奖杯32² / 组合宽=城堡-18 / 左端在奖杯中轴 / 横向居中');
 }
 
 console.log('结果: 全部通过\n');

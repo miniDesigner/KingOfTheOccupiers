@@ -46,7 +46,7 @@ import { syncRaces, RACES } from '../data/races.js';
 import ConfigLoader from '../data/ConfigLoader.js';
 import { pixelToHex, hexToPixel } from '../world/HexMath.js';
 import { setBattleRng, createRng } from '../utils/rng.js';
-import { rowItemWidth, rowStartX, techNodeWidth, techTabWidth, TECH_NODE_H, ladderBarWidth, LAYOUT_DESIGN_MAX, LAYOUT_MIN, lobbyFuncBtnRect as layoutFuncBtnRect, lobbyFuncBottom, lobbyPlayerCardRect as layoutPlayerCardRect, lobbySeasonTop, lobbySeasonCombo as layoutSeasonCombo, lobbyDeployCardY as layoutDeployCardY, lobbyDeployLabelY as layoutDeployLabelY, settingsSplitRect, ANNOUNCE_UI, announcePanelLayout, announceCloseLayout, MAIL_UI, mailPanelLayout, mailCloseLayout, mailClipLayout, mailRowLayout, mailClaimLayout, mailClaimAllLayout, mailDeleteReadLayout, mailMaxScroll } from '../system/Layout.js';
+import { rowItemWidth, rowStartX, techNodeWidth, techTabWidth, TECH_NODE_H, ladderBarWidth, LAYOUT_DESIGN_MAX, LAYOUT_MIN, lobbyFuncBtnRect as layoutFuncBtnRect, lobbyFuncBottom, lobbyPlayerCardRect as layoutPlayerCardRect, lobbySeasonTop, lobbySeasonCombo as layoutSeasonCombo, lobbyDeployCardY as layoutDeployCardY, lobbyDeployLabelY as layoutDeployLabelY, LOBBY_BATTLE_BOTTOM, LOBBY_BATTLE_H, settingsSplitRect, ANNOUNCE_UI, announcePanelLayout, announceCloseLayout, MAIL_UI, mailPanelLayout, mailCloseLayout, mailClipLayout, mailRowLayout, mailClaimLayout, mailClaimAllLayout, mailDeleteReadLayout, mailMaxScroll } from '../system/Layout.js';
 
 // 局外养成系统
 import ProfileManager from '../meta/ProfileManager.js';
@@ -803,7 +803,8 @@ export class Game {
       // P25：battlePass=false 时 count=3，battlePass=true 时 count=4，默认 4 向后兼容
       row: { w: LAYOUT_DESIGN_MAX.lobbyRow, h: 40, gap: 8, y: 262, count: 4 },
       // 开战按钮（底部导航上方）：使用当前布阵直接开战
-      battle: { w: LAYOUT_DESIGN_MAX.battle, h: 58, yOffset: 150 },
+      // 命中与渲染同源（Layout.LOBBY_BATTLE_H / LOBBY_BATTLE_BOTTOM）；历史硬编码 h58/yOffset150 已废弃
+      battle: { w: LAYOUT_DESIGN_MAX.battle, h: LOBBY_BATTLE_H, yOffset: LOBBY_BATTLE_BOTTOM },
       // 底部导航：商店 / 招募 / 大厅 / 布阵 / 科技（常驻；排行榜已移至右上角功能按钮）
       nav: { w: LAYOUT_DESIGN_MAX.lobbyNav, h: 56, gap: 6, count: 5 },
       // 天梯区：大段位徽章 + 奖杯文字 + 段位进度条（v2 已移到屏幕中偏上）
@@ -886,10 +887,10 @@ export class Game {
   static lobbyPlayerCardRect(screenW) { return layoutPlayerCardRect(screenW); }
   /** 赛季区顶部 Y（徽章上界锚点，替代旧 rowBottom=302） */
   static lobbySeasonTop(screenW) { return lobbySeasonTop(screenW, Game.lobbyRowCount()); }
-  /** 上阵卡片顶 Y（开战按钮上方） */
-  static lobbyDeployCardY(screenH) { return layoutDeployCardY(screenH); }
-  /** 上阵兵种标签 Y */
-  static lobbyDeployLabelY(screenH) { return layoutDeployLabelY(screenH); }
+  /** 上阵卡片顶 Y（面板基准布局，需屏宽换算 panel 高） */
+  static lobbyDeployCardY(screenW, screenH) { return layoutDeployCardY(screenW, screenH); }
+  /** 上阵兵种标签 Y（面板内标题条中线） */
+  static lobbyDeployLabelY(screenW, screenH) { return layoutDeployLabelY(screenW, screenH); }
 
   /** 底部导航 Y */
   static lobbyNavY(screenH) { return screenH - 72; }
