@@ -3008,13 +3008,10 @@ export class RenderSystem {
           ctx.textAlign = 'center';
           ctx.fillText('Lv.' + (slotData.level || 1), sx + uslot.w / 2, bandY + 9);
         } else {
-          // 2026-12-09：品质名改为白字 + 品质色描边 2（轮廓表达品质，正文统一白色）
+          // 2026-12-09：品质名统一白字、无描边（品质色由整卡边框 + 底图表达）
           const qNameText = qNames[(slotData.quality || 1) - 1] || '普通';
           ctx.font = 'bold 8px "SourceHanSansSC"';
           ctx.textAlign = 'left';
-          ctx.lineWidth = 2;
-          ctx.strokeStyle = qColor;
-          if (typeof ctx.strokeText === 'function') ctx.strokeText(qNameText, sx + 5, bandY + 9);
           ctx.fillStyle = '#ffffff';
           ctx.fillText(qNameText, sx + 5, bandY + 9);
           ctx.fillStyle = UI_THEME.gold;
@@ -5059,11 +5056,8 @@ export class RenderSystem {
           ctx.font = 'bold 9px "SourceHanSansSC"';
           ctx.textBaseline = 'middle';
           const bandTextY = bandY + bandH / 2;
-          // 2026-12-09：品质名改为白字 + 品质色描边 2（轮廓表达品质，正文统一白色）
+          // 2026-12-09：品质名统一白字、无描边（品质色由整卡边框 + 底图表达）
           const qNameText = qNames[q - 1] || '普通';
-          ctx.lineWidth = 2;
-          ctx.strokeStyle = QUALITY_COLORS[q - 1] || '#ffffff';
-          if (typeof ctx.strokeText === 'function') ctx.strokeText(qNameText, ax + 5, bandTextY);
           ctx.fillStyle = '#ffffff';
           ctx.textAlign = 'left';
           ctx.fillText(qNameText, ax + 5, bandTextY);

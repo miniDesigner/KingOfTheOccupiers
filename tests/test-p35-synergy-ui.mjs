@@ -158,14 +158,16 @@ console.log('=== 测试3: 大厅上阵兵种品质名按品质着色（布阵同
   for (let i = 0; i < 3; i++) {
     const unitCfg = cfg.units[picked[i]];
     const q = unitCfg.quality || 1;
-    const expect = QUALITY_COLORS[q - 1];
     const expectName = Q_NAMES[q - 1] || '普通';
-    // 2026-12-09：品质名白字 + 品质色描边 2（fillStyle 白、strokeStyle 品质色、lineWidth 2）
-    const hit = nameTexts.some((t) => t.text === expectName && t.color === '#ffffff'
-      && t.stroke === expect && t.lineWidth === 2);
-    if (!hit) { allMatch = false; console.log(`      (缺少 ${picked[i]} Q${q} 品质名「${expectName}」白字+描边${expect})`); }
+    // 2026-12-09：品质名统一白字、无描边（品质色由整卡边框 + 底图表达）
+    const hit = nameTexts.some((t) => t.text === expectName && t.color === '#ffffff');
+    if (!hit) { allMatch = false; console.log(`      (缺少 ${picked[i]} Q${q} 品质名「${expectName}」白字)`); }
   }
-  assert(allMatch, '每个上阵兵种夜色卡信息条品质名 = 白字 + 品质色描边2（布阵同款）');
+  assert(allMatch, '每个上阵兵种夜色卡信息条品质名 = 白字、无描边（布阵同款）');
+  const renderSrc = rf(ROOT + 'src/system/RenderSystem.js', 'utf8');
+  const qNameBlocks = [...renderSrc.matchAll(/const qNameText[\s\S]*?ctx\.fillText\(qNameText[^\n]*/g)].map((m) => m[0]);
+  assert(qNameBlocks.length >= 2, '大厅卡 + 布阵卡两处品质名代码均存在');
+  assert(qNameBlocks.every((b) => !b.includes('strokeText')), '两处品质名文本均无描边');
 
   // 还原上阵数据（临时兵种可能未收集，会让 bundle 为空）
   profile.deployment.units = origUnits;
