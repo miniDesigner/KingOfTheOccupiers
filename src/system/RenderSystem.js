@@ -5079,10 +5079,10 @@ export class RenderSystem {
       const pressed = !!gameState.press;
       const bw = pressed ? BL.w * 1.06 : BL.w;
       const bh = pressed ? BL.h * 1.06 : BL.h;
-      art('ui/lobby_battle', (w - bw) / 2, blY - (bh - BL.h) / 2, bw, bh, 1);
+      art('ui/lobby_battle', (w - bw) / 2, blY - (bh - BL.h) / 2 + px(10), bw, bh, 1);
       const is = px(76);
       art('ui/lobby_battle_icon', w / 2 - px(150), blY + BL.h / 2 - is / 2, is, is, 1);
-      outlineText('开战', w / 2 + px(30), blY + BL.h / 2, 78, { scale: S, fill: '#ffffff', stroke: 2.5 });
+      outlineText('开战', w / 2 + px(30), blY + BL.h / 2 , 78, { scale: S, fill: '#ffffff', stroke: 4,shadow: 7 });
     });
 
     // 新手引导遮罩（Phase 6 重做：分步教学叠加层，由 renderScreen 统一调用 _drawTutorialOverlay）
@@ -5142,6 +5142,15 @@ export class RenderSystem {
     // nav_bg 顶与 Layout.lobbyNavBgTop 同源（= navY-4 = screenH-76），作为屏幕底端适配基准
     const navBgTop = lobbyNavBgTop(h);
     art('ui/lobby_nav_bg', 0, navBgTop, w, h - navBgTop, 0.92);
+    // 2026-12-09 按钮之间的间隙中间补分隔线（原图 6×171 设计像素，1206 基准）
+    // 条数 = navCount-1，随商店开关自适应；画在按钮之前作为底图层，不侵入选中态底图
+    const divW = px(6);
+    const divH = px(171);
+    const divY = navY + btnH / 2 - divH / 2; // 垂直居中于按钮区
+    for (let i = 0; i < navCount - 1; i++) {
+      const gapCx = navStartX + i * (btnW + navGap) + btnW + navGap / 2;
+      art('ui/lobby_nav_divider', gapCx - divW / 2, divY, divW, divH, 1);
+    }
     for (let i = 0; i < navCount; i++) {
       const x = navStartX + i * (btnW + navGap);
       const rect = { x, y: navY, w: btnW, h: btnH };
@@ -5153,8 +5162,8 @@ export class RenderSystem {
           art('ui/lobby_nav_selected', x, h - 80, btnW, 80, 1);
         }
         // 选中态 _xz 不单独注册：沿用常态图标放大绘制（设计稿 210×210，常态 132×132）
-        const iconS = selected ? Math.min(px(210), Math.round(btnW * 0.96))
-          : Math.round(btnW * 0.62);
+        const iconS = selected ? Math.min(px(210), Math.round(btnW * 1))
+          : Math.round(btnW * 0.8);
         const iconY = selected ? navY - px(18) : navY + 2;
         art(navArt[i], cx - iconS / 2, iconY, iconS, iconS, 1);
         // 标注图底栏文字：字色 ffffff / 描边 000000 / 描边 4 / 投影 7 / 字号 48
