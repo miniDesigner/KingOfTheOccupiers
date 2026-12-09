@@ -5136,8 +5136,8 @@ export class RenderSystem {
 
     // 新手引导遮罩（Phase 6 重做：分步教学叠加层，由 renderScreen 统一调用 _drawTutorialOverlay）
 
-    // 底部导航：统一由 _drawLobbyNav 绘制（大厅与常驻子界面共用）
-    this._drawLobbyNav(gameState, -1);
+    // 底部导航：大厅界面固定选中第 3 项「大厅」（索引 2），默认态与从子界面点回大厅都显示选中底图
+    this._drawLobbyNav(gameState, 2);
   }
 
 
@@ -5146,7 +5146,7 @@ export class RenderSystem {
    * 底部导航栏（大厅与 4 个常驻子界面共用，常驻显示）
    * 5 项：商店 / 招募 / 大厅 / 布阵 / 科技；排行榜已移至右上角功能按钮。
    * @param {object} gameState
-   * @param {number} activeIndex 当前选中项索引（-1 表示无选中/大厅态）
+   * @param {number} activeIndex 当前选中项索引（大厅界面固定传 2，即「大厅」项）
    */
   _drawLobbyNav(gameState, activeIndex) {
     const ctx = this.ctx;

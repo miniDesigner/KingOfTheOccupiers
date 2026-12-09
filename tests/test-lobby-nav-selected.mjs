@@ -32,6 +32,13 @@ console.log('=== 大厅底部导航选中态 ===');
 }
 
 {
+  assert(rsSrc.includes('this._drawLobbyNav(gameState, 2);'),
+    '大厅界面固定选中「大厅」项（默认进入与子界面返回均显示选中底图）');
+  assert(!/this\._drawLobbyNav\(gameState, -1\)/.test(rsSrc), '不再存在 -1 无选中态调用');
+  console.log('  ✓ drawLobby 传 2：大厅按钮默认有选中表现');
+}
+
+{
   assert(csv.includes('LO-20,ui/lobby_nav_selected.png,界面,大厅-导航选中底图,333×316,PNG'),
     '选中底图已登记素材清单');
   assert(manifestSrc.includes('"key": "ui/lobby_nav_selected"'), 'ArtManifest 注册选中底图 key');
