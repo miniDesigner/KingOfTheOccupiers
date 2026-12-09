@@ -1,6 +1,6 @@
 /**
  * 自动生成，请勿手改。由 tools/gen-art-manifest.mjs 从
- * assets/PLACEHOLDER-MANIFEST.csv 生成，共 354 条。
+ * assets/PLACEHOLDER-MANIFEST.csv 生成，共 324 条。
  *
  * 全量贴图映射：ART_ENTRIES / ART_INDEX / ART_BY_CODE / ART_BINDINGS
  * 界面背景：SCREEN_BG / RESULT_BG / LOADING_BG
@@ -8,7 +8,7 @@
  *
  * 占位图被正式素材「同名覆盖」时本文件无需改动。
  */
-export const ART_COUNT = 354;
+export const ART_COUNT = 324;
 
 export const ART_ENTRIES = [
   {
@@ -85,21 +85,6 @@ export const ART_ENTRIES = [
     "quality": "",
     "source": "占地之王-逐界面素材清单.csv",
     "note": "文档标注 3 层（远景/中景暗纹/前景）；中景六边形暗纹合入 lobby_bg"
-  },
-  {
-    "key": "bg/gacha_bg",
-    "code": "BG-02",
-    "path": "bg/gacha_bg.jpg",
-    "label": "渐变底",
-    "cat": "bg",
-    "w": 1500,
-    "h": 2115,
-    "fmt": "JPG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
   },
   {
     "key": "bg/gacha_circle",
@@ -477,21 +462,6 @@ export const ART_ENTRIES = [
     "note": ""
   },
   {
-    "key": "tiles/hex_dark",
-    "code": "TL-01",
-    "path": "tiles/hex_dark.png",
-    "label": "背面暗格",
-    "cat": "tiles",
-    "w": 312,
-    "h": 312,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
     "key": "tiles/hex_flippable",
     "code": "TL-01",
     "path": "tiles/hex_flippable.png",
@@ -507,40 +477,10 @@ export const ART_ENTRIES = [
     "note": ""
   },
   {
-    "key": "tiles/hex_empty",
-    "code": "TL-01",
-    "path": "tiles/hex_empty.png",
-    "label": "空地",
-    "cat": "tiles",
-    "w": 312,
-    "h": 312,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
     "key": "tiles/mountain",
     "code": "TL-02",
     "path": "tiles/mountain.png",
     "label": "山脉障碍",
-    "cat": "tiles",
-    "w": 312,
-    "h": 312,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "tiles/river",
-    "code": "TL-02",
-    "path": "tiles/river.png",
-    "label": "河流障碍",
     "cat": "tiles",
     "w": 312,
     "h": 312,
@@ -728,21 +668,6 @@ export const ART_ENTRIES = [
     "is9": false,
     "slice": 0,
     "quality": "#ef4444",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "effects/firework",
-    "code": "FX-03",
-    "path": "effects/firework.png",
-    "label": "胜利烟花",
-    "cat": "effects",
-    "w": 384,
-    "h": 384,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
     "source": "占地之王-逐界面素材清单.csv",
     "note": ""
   },
@@ -1414,156 +1339,6 @@ export const ART_ENTRIES = [
     "cat": "icons",
     "w": 132,
     "h": 132,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "icons/quality_mark_q1",
-    "code": "IC-07",
-    "path": "icons/quality_mark_q1.png",
-    "label": "品质角标 Q1",
-    "cat": "icons",
-    "w": 72,
-    "h": 72,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#9ca3af",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "icons/quality_mark_q2",
-    "code": "IC-07",
-    "path": "icons/quality_mark_q2.png",
-    "label": "品质角标 Q2",
-    "cat": "icons",
-    "w": 72,
-    "h": 72,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#22c55e",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "icons/quality_mark_q3",
-    "code": "IC-07",
-    "path": "icons/quality_mark_q3.png",
-    "label": "品质角标 Q3",
-    "cat": "icons",
-    "w": 72,
-    "h": 72,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#3b82f6",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "icons/quality_mark_q4",
-    "code": "IC-07",
-    "path": "icons/quality_mark_q4.png",
-    "label": "品质角标 Q4",
-    "cat": "icons",
-    "w": 72,
-    "h": 72,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#a855f7",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "icons/quality_mark_q5",
-    "code": "IC-07",
-    "path": "icons/quality_mark_q5.png",
-    "label": "品质角标 Q5",
-    "cat": "icons",
-    "w": 72,
-    "h": 72,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#f97316",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "icons/quality_mark_q6",
-    "code": "IC-07",
-    "path": "icons/quality_mark_q6.png",
-    "label": "品质角标 Q6",
-    "cat": "icons",
-    "w": 72,
-    "h": 72,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#ef4444",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "icons/tech_branch_military",
-    "code": "IC-08",
-    "path": "icons/tech_branch_military.png",
-    "label": "军事分支",
-    "cat": "icons",
-    "w": 144,
-    "h": 144,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "icons/tech_branch_economy",
-    "code": "IC-08",
-    "path": "icons/tech_branch_economy.png",
-    "label": "经济分支",
-    "cat": "icons",
-    "w": 144,
-    "h": 144,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "icons/tech_branch_tech",
-    "code": "IC-08",
-    "path": "icons/tech_branch_tech.png",
-    "label": "科技分支",
-    "cat": "icons",
-    "w": 144,
-    "h": 144,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "icons/tech_branch_buff",
-    "code": "IC-08",
-    "path": "icons/tech_branch_buff.png",
-    "label": "增益分支",
-    "cat": "icons",
-    "w": 144,
-    "h": 144,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2292,21 +2067,6 @@ export const ART_ENTRIES = [
     "note": ""
   },
   {
-    "key": "ui/btn_normal",
-    "code": "UI-01",
-    "path": "ui/btn_normal.9.png",
-    "label": "按钮·常态",
-    "cat": "ui",
-    "w": 264,
-    "h": 120,
-    "fmt": "PNG",
-    "is9": true,
-    "slice": 19,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": "另有 6 组主题配色（开战/返回/分享/任务/成就/通行证），后续在 5 态基础上叠加"
-  },
-  {
     "key": "ui/btn_hover",
     "code": "UI-01",
     "path": "ui/btn_hover.9.png",
@@ -2320,156 +2080,6 @@ export const ART_ENTRIES = [
     "quality": "",
     "source": "占地之王-逐界面素材清单.csv",
     "note": "另有 6 组主题配色（开战/返回/分享/任务/成就/通行证），后续在 5 态基础上叠加"
-  },
-  {
-    "key": "ui/btn_pressed",
-    "code": "UI-01",
-    "path": "ui/btn_pressed.9.png",
-    "label": "按钮·按压",
-    "cat": "ui",
-    "w": 264,
-    "h": 120,
-    "fmt": "PNG",
-    "is9": true,
-    "slice": 19,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": "另有 6 组主题配色（开战/返回/分享/任务/成就/通行证），后续在 5 态基础上叠加"
-  },
-  {
-    "key": "ui/btn_disabled",
-    "code": "UI-01",
-    "path": "ui/btn_disabled.9.png",
-    "label": "按钮·禁用",
-    "cat": "ui",
-    "w": 264,
-    "h": 120,
-    "fmt": "PNG",
-    "is9": true,
-    "slice": 19,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": "另有 6 组主题配色（开战/返回/分享/任务/成就/通行证），后续在 5 态基础上叠加"
-  },
-  {
-    "key": "ui/btn_selected",
-    "code": "UI-01",
-    "path": "ui/btn_selected.9.png",
-    "label": "按钮·选中",
-    "cat": "ui",
-    "w": 264,
-    "h": 120,
-    "fmt": "PNG",
-    "is9": true,
-    "slice": 19,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": "另有 6 组主题配色（开战/返回/分享/任务/成就/通行证），后续在 5 态基础上叠加"
-  },
-  {
-    "key": "ui/panel",
-    "code": "UI-02",
-    "path": "ui/panel.9.png",
-    "label": "面板九宫格",
-    "cat": "ui",
-    "w": 900,
-    "h": 1395,
-    "fmt": "PNG",
-    "is9": true,
-    "slice": 144,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "ui/quality_q1",
-    "code": "UI-03",
-    "path": "ui/quality_q1.9.png",
-    "label": "品质框 白 Q1",
-    "cat": "ui",
-    "w": 156,
-    "h": 255,
-    "fmt": "PNG",
-    "is9": true,
-    "slice": 24,
-    "quality": "#9ca3af",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "ui/quality_q2",
-    "code": "UI-03",
-    "path": "ui/quality_q2.9.png",
-    "label": "品质框 绿 Q2",
-    "cat": "ui",
-    "w": 156,
-    "h": 255,
-    "fmt": "PNG",
-    "is9": true,
-    "slice": 24,
-    "quality": "#22c55e",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "ui/quality_q3",
-    "code": "UI-03",
-    "path": "ui/quality_q3.9.png",
-    "label": "品质框 蓝 Q3",
-    "cat": "ui",
-    "w": 156,
-    "h": 255,
-    "fmt": "PNG",
-    "is9": true,
-    "slice": 24,
-    "quality": "#3b82f6",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "ui/quality_q4",
-    "code": "UI-03",
-    "path": "ui/quality_q4.9.png",
-    "label": "品质框 紫 Q4",
-    "cat": "ui",
-    "w": 156,
-    "h": 255,
-    "fmt": "PNG",
-    "is9": true,
-    "slice": 24,
-    "quality": "#a855f7",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "ui/quality_q5",
-    "code": "UI-03",
-    "path": "ui/quality_q5.9.png",
-    "label": "品质框 橙 Q5",
-    "cat": "ui",
-    "w": 156,
-    "h": 255,
-    "fmt": "PNG",
-    "is9": true,
-    "slice": 24,
-    "quality": "#f97316",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "ui/quality_q6",
-    "code": "UI-03",
-    "path": "ui/quality_q6.9.png",
-    "label": "品质框 红 Q6",
-    "cat": "ui",
-    "w": 156,
-    "h": 255,
-    "fmt": "PNG",
-    "is9": true,
-    "slice": 24,
-    "quality": "#ef4444",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
   },
   {
     "key": "ui/bar_track",
@@ -2572,36 +2182,6 @@ export const ART_ENTRIES = [
     "fmt": "PNG",
     "is9": true,
     "slice": 14,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "ui/card",
-    "code": "UI-06",
-    "path": "ui/card.9.png",
-    "label": "通用卡底",
-    "cat": "ui",
-    "w": 174,
-    "h": 216,
-    "fmt": "PNG",
-    "is9": true,
-    "slice": 27,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "ui/card_empty",
-    "code": "UI-06",
-    "path": "ui/card_empty.9.png",
-    "label": "空槽位",
-    "cat": "ui",
-    "w": 174,
-    "h": 216,
-    "fmt": "PNG",
-    "is9": true,
-    "slice": 27,
     "quality": "",
     "source": "占地之王-逐界面素材清单.csv",
     "note": ""
@@ -2884,36 +2464,6 @@ export const ART_ENTRIES = [
     "cat": "ui",
     "w": 900,
     "h": 360,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "ui/slot_empty",
-    "code": "UI-20",
-    "path": "ui/slot_empty.9.png",
-    "label": "布阵槽位空态",
-    "cat": "ui",
-    "w": 156,
-    "h": 255,
-    "fmt": "PNG",
-    "is9": true,
-    "slice": 24,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "ui/slot_drag",
-    "code": "UI-20",
-    "path": "ui/slot_drag.png",
-    "label": "拖拽卡面高亮",
-    "cat": "ui",
-    "w": 156,
-    "h": 255,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -5338,7 +4888,6 @@ export const ART_BY_CODE = {
     "bg/lobby_fg"
   ],
   "BG-02": [
-    "bg/gacha_bg",
     "bg/gacha_circle"
   ],
   "BG-03": [
@@ -5388,13 +4937,10 @@ export const ART_BY_CODE = {
   ],
   "TL-01": [
     "tiles/hex_bright",
-    "tiles/hex_dark",
-    "tiles/hex_flippable",
-    "tiles/hex_empty"
+    "tiles/hex_flippable"
   ],
   "TL-02": [
-    "tiles/mountain",
-    "tiles/river"
+    "tiles/mountain"
   ],
   "TL-03": [
     "tiles/territory_edge",
@@ -5411,9 +4957,6 @@ export const ART_BY_CODE = {
     "effects/quality_glow_q4",
     "effects/quality_glow_q5",
     "effects/quality_glow_q6"
-  ],
-  "FX-03": [
-    "effects/firework"
   ],
   "FX-05": [
     "effects/combat_hit",
@@ -5481,20 +5024,6 @@ export const ART_BY_CODE = {
     "icons/quest_pay",
     "icons/quest_reward_coin",
     "icons/quest_reward_item"
-  ],
-  "IC-07": [
-    "icons/quality_mark_q1",
-    "icons/quality_mark_q2",
-    "icons/quality_mark_q3",
-    "icons/quality_mark_q4",
-    "icons/quality_mark_q5",
-    "icons/quality_mark_q6"
-  ],
-  "IC-08": [
-    "icons/tech_branch_military",
-    "icons/tech_branch_economy",
-    "icons/tech_branch_tech",
-    "icons/tech_branch_buff"
   ],
   "IC-09": [
     "icons/synergy_melee",
@@ -5565,22 +5094,7 @@ export const ART_BY_CODE = {
     "icons/rank_badge_08"
   ],
   "UI-01": [
-    "ui/btn_normal",
-    "ui/btn_hover",
-    "ui/btn_pressed",
-    "ui/btn_disabled",
-    "ui/btn_selected"
-  ],
-  "UI-02": [
-    "ui/panel"
-  ],
-  "UI-03": [
-    "ui/quality_q1",
-    "ui/quality_q2",
-    "ui/quality_q3",
-    "ui/quality_q4",
-    "ui/quality_q5",
-    "ui/quality_q6"
+    "ui/btn_hover"
   ],
   "UI-04": [
     "ui/bar_track",
@@ -5592,10 +5106,6 @@ export const ART_BY_CODE = {
     "ui/tab_normal",
     "ui/tab_selected",
     "ui/tab_indicator"
-  ],
-  "UI-06": [
-    "ui/card",
-    "ui/card_empty"
   ],
   "UI-07": [
     "ui/badge"
@@ -5631,10 +5141,6 @@ export const ART_BY_CODE = {
   ],
   "UI-19": [
     "ui/tutorial_dots"
-  ],
-  "UI-20": [
-    "ui/slot_empty",
-    "ui/slot_drag"
   ],
   "UI-21": [
     "ui/unit_detail"
@@ -5978,7 +5484,6 @@ export const ART_BINDINGS = {
   "BG-02": {
     "hook": "backdrop",
     "keys": [
-      "bg/gacha_bg",
       "bg/gacha_circle"
     ]
   },
@@ -6311,12 +5816,6 @@ export const ART_BINDINGS = {
       "effects/quality_glow_q6"
     ]
   },
-  "FX-03": {
-    "hook": "effect",
-    "keys": [
-      "effects/firework"
-    ]
-  },
   "FX-05": {
     "hook": "effect",
     "keys": [
@@ -6415,26 +5914,6 @@ export const ART_BINDINGS = {
       "icons/quest_pay",
       "icons/quest_reward_coin",
       "icons/quest_reward_item"
-    ]
-  },
-  "IC-07": {
-    "hook": "icon",
-    "keys": [
-      "icons/quality_mark_q1",
-      "icons/quality_mark_q2",
-      "icons/quality_mark_q3",
-      "icons/quality_mark_q4",
-      "icons/quality_mark_q5",
-      "icons/quality_mark_q6"
-    ]
-  },
-  "IC-08": {
-    "hook": "icon",
-    "keys": [
-      "icons/tech_branch_military",
-      "icons/tech_branch_economy",
-      "icons/tech_branch_tech",
-      "icons/tech_branch_buff"
     ]
   },
   "IC-09": {
@@ -6707,16 +6186,13 @@ export const ART_BINDINGS = {
     "hook": "tile",
     "keys": [
       "tiles/hex_bright",
-      "tiles/hex_dark",
-      "tiles/hex_flippable",
-      "tiles/hex_empty"
+      "tiles/hex_flippable"
     ]
   },
   "TL-02": {
     "hook": "tile",
     "keys": [
-      "tiles/mountain",
-      "tiles/river"
+      "tiles/mountain"
     ]
   },
   "TL-03": {
@@ -6733,28 +6209,7 @@ export const ART_BINDINGS = {
   "UI-01": {
     "hook": "widget",
     "keys": [
-      "ui/btn_normal",
-      "ui/btn_hover",
-      "ui/btn_pressed",
-      "ui/btn_disabled",
-      "ui/btn_selected"
-    ]
-  },
-  "UI-02": {
-    "hook": "widget",
-    "keys": [
-      "ui/panel"
-    ]
-  },
-  "UI-03": {
-    "hook": "widget",
-    "keys": [
-      "ui/quality_q1",
-      "ui/quality_q2",
-      "ui/quality_q3",
-      "ui/quality_q4",
-      "ui/quality_q5",
-      "ui/quality_q6"
+      "ui/btn_hover"
     ]
   },
   "UI-04": {
@@ -6772,13 +6227,6 @@ export const ART_BINDINGS = {
       "ui/tab_normal",
       "ui/tab_selected",
       "ui/tab_indicator"
-    ]
-  },
-  "UI-06": {
-    "hook": "widget",
-    "keys": [
-      "ui/card",
-      "ui/card_empty"
     ]
   },
   "UI-07": {
@@ -6838,13 +6286,6 @@ export const ART_BINDINGS = {
     "hook": "widget",
     "keys": [
       "ui/tutorial_dots"
-    ]
-  },
-  "UI-20": {
-    "hook": "widget",
-    "keys": [
-      "ui/slot_empty",
-      "ui/slot_drag"
     ]
   },
   "UI-21": {
@@ -7016,26 +6457,14 @@ export const LOADING_LOGO = "bg/loading_logo";
 export const ART_HOOKS = {
   "backButton": "ui/back_normal",
   "backPressed": "ui/back_pressed",
-  "panel": "ui/panel",
-  "card": "ui/card",
-  "cardEmpty": "ui/card_empty",
-  "slotEmpty": "ui/slot_empty",
-  "slotDrag": "ui/slot_drag",
-  "btnNormal": "ui/btn_normal",
-  "btnPressed": "ui/btn_pressed",
-  "btnDisabled": "ui/btn_disabled",
-  "btnSelected": "ui/btn_selected",
   "barTrack": "ui/bar_track",
   "barFill": "ui/bar_fill",
   "toastInfo": "ui/toast_info",
   "toastSuccess": "ui/toast_success",
   "toastWarn": "ui/toast_warn",
   "hexBright": "tiles/hex_bright",
-  "hexDark": "tiles/hex_dark",
   "hexFlippable": "tiles/hex_flippable",
-  "hexEmpty": "tiles/hex_empty",
   "mountain": "tiles/mountain",
-  "river": "tiles/river",
   "tower": "buildings/tower",
   "mine": "buildings/mine",
   "hqAlly": "buildings/hq_ally",
@@ -7043,12 +6472,10 @@ export const ART_HOOKS = {
   "ruin": "buildings/ruin",
   "medalGold": "icons/medal_gold",
   "settingNotify": "icons/setting_notify",
-  "firework": "effects/firework",
   "tutorialHalo": "effects/tutorial_halo"
 };
 
 export const ART_PREFIXES = {
-  "quality": "ui/quality_q",
   "barracks": "buildings/barracks_",
   "barracksUnit": "buildings/barracks_unit_",
   "unit": "units/unit_",
@@ -7056,7 +6483,6 @@ export const ART_PREFIXES = {
   "currency": "icons/currency_",
   "rank": "icons/rank_",
   "rankBadge": "icons/rank_badge_",
-  "qualityMark": "icons/quality_mark_q",
   "nav": "icons/nav_",
   "lobby": "icons/lobby_",
   "hud": "icons/hud_",
@@ -7065,7 +6491,6 @@ export const ART_PREFIXES = {
   "achieve": "icons/achieve_",
   "setting": "icons/setting_",
   "account": "icons/account_",
-  "techBranch": "icons/tech_branch_",
   "synergy": "icons/synergy_",
   "buildingUp": "icons/building_up_",
   "shopCat": "icons/shop_cat_",

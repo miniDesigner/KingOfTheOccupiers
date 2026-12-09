@@ -1,7 +1,8 @@
 # 占地之王 · 按界面 UI 美术素材需求文档
 
-> 版本：v1（2026-11-30）。配套栅格设计见 `UI-GRID-DESIGN.md`；风格语言与色板唯一真相源见 `docs/art/ART-STYLE.md`。
+> 版本：v1（2026-11-30，2026-12-09 资源清理补记）。配套栅格设计见 `UI-GRID-DESIGN.md`；风格语言与色板唯一真相源见 `docs/art/ART-STYLE.md`。
 > **判断依据**：素材编号、文件名和尺寸以素材清单为准；每个界面用到哪些图片，以游戏里实际显示的效果为准。
+> **2026-12-09 清理**：下列 30 项经静态引用审计（`tools/diag-asset-usage.mjs`）确认无任何运行时绘制/播放路径，已从 `assets/` 与清单移除——`bg/gacha_bg`；`effects/firework`；`tiles/hex_dark`、`hex_empty`、`river`；`ui/panel`、`card`、`card_empty`、`slot_empty`、`slot_drag`、`btn_normal/pressed/disabled/selected`、`quality_q1~q6`；`icons/quality_mark_q1~q6`、`tech_branch_{military,economy,tech,buff}`。清单 354→324 项。保留项：`ui/lobby_castle`（底栏暂未引用但测试明确守护）、`units/unit_walk_*`（装饰层静态证据）、`icons/tutorial_arrow/hand`（`iconKey('tutorial',…)` 动态调用）。下表为原始需求记录，标注"已移除"的编号不再出图。
 
 ---
 

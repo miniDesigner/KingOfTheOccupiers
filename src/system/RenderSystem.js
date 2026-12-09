@@ -1728,29 +1728,6 @@ export class RenderSystem {
     ctx.textBaseline = prevBaseline;
   }
 
-  /** 按钮 4 态（normal / pressed / disabled / selected）；叠加在按钮底色之上 */
-  _artButton(x, y, w, h, state) {
-    const map = {
-      normal: ART_HOOKS.btnNormal,
-      pressed: ART_HOOKS.btnPressed,
-      disabled: ART_HOOKS.btnDisabled,
-      selected: ART_HOOKS.btnSelected,
-    };
-    return this._art(map[state] || map.normal, x, y, w, h, { alpha: 0.5 });
-  }
-
-  /** 面板 / 卡片 / 空卡 / 空槽 / 拖拽槽 */
-  _artPanel(x, y, w, h, kind) {
-    const map = {
-      panel: ART_HOOKS.panel,
-      card: ART_HOOKS.card,
-      cardEmpty: ART_HOOKS.cardEmpty,
-      slotEmpty: ART_HOOKS.slotEmpty,
-      slotDrag: ART_HOOKS.slotDrag,
-    };
-    return this._art(map[kind] || map.panel, x, y, w, h, { alpha: 0.4 });
-  }
-
   /** 进度条：底轨 + 填充两层叠加 */
   _artBar(x, y, w, h, ratio) {
     const a = this._art(ART_HOOKS.barTrack, x, y, w, h, { alpha: 0.45 });
@@ -1779,17 +1756,13 @@ export class RenderSystem {
 
   /**
    * 杂项 / 特效贴图：集中登记剩余 ART_HOOKS，保证全部活跃钩子可达。
-   * name ∈ hexEmpty / river / ruin / medalGold / settingNotify /
-   *        firework / tutorialHalo / backPressed
+   * name ∈ ruin / medalGold / settingNotify / tutorialHalo / backPressed
    */
   _artFx(name, x, y, w, h, alpha) {
     const FX_KEYS = {
-      hexEmpty: ART_HOOKS.hexEmpty,
-      river: ART_HOOKS.river,
       ruin: ART_HOOKS.ruin,
       medalGold: ART_HOOKS.medalGold,
       settingNotify: ART_HOOKS.settingNotify,
-      firework: ART_HOOKS.firework,
       tutorialHalo: ART_HOOKS.tutorialHalo,
       backPressed: ART_HOOKS.backPressed,
     };
@@ -5053,7 +5026,7 @@ export class RenderSystem {
             ctx.fillStyle = 'rgba(6,14,30,0.80)';
             ctx.fillRect(ax + 2, bandY, bandW, bandH);
           }
-          ctx.font = 'bold 9px "SourceHanSansSC"';
+          ctx.font = '7px "SourceHanSansSC"';
           ctx.textBaseline = 'middle';
           const bandTextY = bandY + bandH / 2;
           // 2026-12-09：品质名统一白字、无描边（品质色由整卡边框 + 底图表达）
@@ -5066,7 +5039,7 @@ export class RenderSystem {
           ctx.fillText('Lv.' + (collected?.level || 1), ax + slotW - 5, bandTextY);
         } else {
           ctx.fillStyle = 'rgba(234,248,255,0.7)';
-          ctx.font = '9px "SourceHanSansSC"';
+          ctx.font = '7px "SourceHanSansSC"';
           ctx.textAlign = 'center';
           ctx.fillText('空槽', ax + slotW / 2, y + slotH / 2);
         }
