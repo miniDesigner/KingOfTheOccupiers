@@ -4967,7 +4967,7 @@ export class RenderSystem {
       art('ui/lobby_progress_track', barX - px(24), barY - px(8), barW + px(48), barH + px(16), 1);
       const ratio = Math.max(0, Math.min(1, ladderProgress.ratio || 0));
       if (ratio > 0) art('ui/lobby_progress_fill', barX, barY, Math.max(px(20), barW * ratio), barH, 1);
-      // 奖杯 75×75 正方形，中轴即进度条左端；与进度条共用水平中线
+      // 奖杯 30×30 正方形，中轴即进度条左端；与进度条共用水平中线
       art('ui/lobby_trophy', trophyCx - trophySize / 2, trophyCy - trophySize / 2,
         trophySize, trophySize, 1);
       ctx.save();

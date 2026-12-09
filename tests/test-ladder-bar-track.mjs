@@ -30,7 +30,7 @@ test('进度填充按 ratio 计算，最小一个可视宽度', () => {
 
 test('奖杯按正方形绘制，坐标与尺寸来自 ladderCombo', () => {
   assert(/art\('ui\/lobby_trophy', trophyCx - trophySize \/ 2, trophyCy - trophySize \/ 2,\s*trophySize, trophySize, 1\)/.test(block),
-    '奖杯 75×75 以中轴/中线为基准绘制');
+    '奖杯 30×30 以中轴/中线为基准绘制');
   assert(src.includes('const { barX, barY, barH, trophyCx, trophyCy, trophySize } = ladderComboLayout;'),
     '奖杯与进度条几何同源，不各自算');
 });

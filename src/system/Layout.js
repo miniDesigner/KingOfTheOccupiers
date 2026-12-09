@@ -158,8 +158,13 @@ export const LADDER_BAR_MIN_W = 150;
 //             原 LADDER_PAD_TOP / LADDER_PAD_BOTTOM 随旧定位逻辑一并移除。
 const LADDER_GAP_CASTLE_BAR = 36;  // 城堡底 → 进度条顶（标注图：城堡主体下沿留出呼吸位，避免进度条压城堡）
 
-/** 奖杯 + 进度条整体组合（2026-12-09）：奖杯正方形边长 75px；组合宽度 = 城堡边长左右各收 25px */
-export const LADDER_TROPHY_SIZE = 75;
+/**
+ * 奖杯 + 进度条整体组合（2026-12-09）：组合宽度 = 城堡边长左右各收 25px。
+ * 奖杯正方形边长 30（逻辑像素）：效果图实测奖杯约 76 设计像素、进度条约 43 设计像素，
+ *   按 430/1206 换算 ≈ 27 逻辑像素，取整 30；与进度条高 16 的比例≈1.9，贴合标注图。
+ *   历史值 75 逻辑像素相当于设计稿 210px，约为标注图的 2.5 倍，故下调。
+ */
+export const LADDER_TROPHY_SIZE = 30;
 export const LADDER_COMBO_INSET = 25;
 
 /** 赛季剩余时间文字中心相对进度条底的偏移（拉开间距，避免文字贴条） */
@@ -176,7 +181,7 @@ export const LADDER_SEASON_TEXT_OFFSET = 16;
  * @param {number} screenW  屏宽（决定城堡边长）
  * @param {number} screenH  屏高（决定城堡底边中心 Y）
  *   奖杯 + 进度条合并计算：整体宽度 = 城堡边长 - 左右各 25px，整体横向居中；
- *   奖杯 75×75，进度条左端落在奖杯中轴，奖杯与进度条共用同一水平中线。
+ *   奖杯 30×30，进度条左端落在奖杯中轴，奖杯与进度条共用同一水平中线。
  *
  * @returns {{badgeR:number, badgeY:number, badgeImgSize:number, comboW:number,
  *            barX:number, barW:number, barY:number, barH:number,
