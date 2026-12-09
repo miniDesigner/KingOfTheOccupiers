@@ -194,13 +194,13 @@ console.log('=== 测试6: 大厅战力渲染 ===');
 
   const powerText = texts.find(t => t.includes('战力'));
   assert(!!powerText, `大厅绘制战力文本: "${powerText}"`);
-  assert(!!texts.find(t => t.includes('参考战力')), '大厅绘制段位参考战力');
+  assert(!!texts.find(t => t.includes('段位参考')), '大厅绘制段位参考战力');
 
-  // 高战力达成状态（ratio ≥ 1 → 已达参考）
+  // 2026-12-09 用户手改：参考文案统一为「段位参考 N」，不再区分 ratio ≥ 1 的"已达"态
   texts.length = 0;
   gameState.powerInfo = { total: 9999, reference: 2000, ratio: 5 };
   renderer.drawLobby(gameState);
-  assert(!!texts.find(t => t.includes('已达本段位参考战力')), '超参考带显示"已达"状态');
+  assert(!!texts.find(t => t.includes('段位参考 2000')), '超参考带仍显示段位参考（用户手改不再区分已达）');
 }
 
 console.log(`\n结果: ${passed} 通过, ${failed} 失败`);

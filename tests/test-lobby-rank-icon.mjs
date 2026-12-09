@@ -53,10 +53,23 @@ console.log('=== 大厅段位图标按段位显示 rank_01~08 ===');
 }
 
 {
-  // 底栏「大厅」图标 2026-12-09 用户手调改为 icons/nav_gacha；清单保留 castle 素材不删
+  // 底栏「大厅」图标 2026-12-09 用户手调改为 icons/nav_lobby；清单保留 castle 素材不删
   assert(csv.includes('ui/lobby_castle.png'), '清单保留 ui/lobby_castle 素材（用户手调后底栏暂未引用，不删）');
-  assert(rsSrc.includes("'icons/nav_gacha', 'icons/nav_gacha',"), '底栏 navArt 第3项已改 icons/nav_gacha（用户手调）');
+  assert(rsSrc.includes("'icons/nav_gacha', 'icons/nav_lobby',"), '底栏 navArt 第3项已改 icons/nav_lobby（用户手调）');
   console.log('  ✓ 底栏大厅按钮素材未受影响');
+}
+
+{
+  // 2026-12-09 新增 icons/nav_lobby：清单 / ArtManifest / 源图三方一致
+  assert(csv.includes('IC-02,icons/nav_lobby.png,图标,大厅,132×132,PNG'),
+    'nav_lobby 已登记素材清单');
+  assert(manifestSrc.includes('"key": "icons/nav_lobby"'), 'ArtManifest 注册 nav_lobby key');
+  assert(/"key": "icons\/nav_lobby"[\s\S]*?"w": 132,\s*"h": 132/.test(manifestSrc),
+    'ArtManifest 尺寸与源图一致');
+  const png = readFileSync(new URL('assets/icons/nav_lobby.png', ROOT));
+  assert.equal(png.readUInt32BE(16), 132, '源图宽 132');
+  assert.equal(png.readUInt32BE(20), 132, '源图高 132');
+  console.log('  ✓ nav_lobby 新增资源：清单 / ArtManifest / 源图三方一致');
 }
 
 {

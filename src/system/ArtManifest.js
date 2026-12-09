@@ -1,6 +1,6 @@
 /**
  * 自动生成，请勿手改。由 tools/gen-art-manifest.mjs 从
- * assets/PLACEHOLDER-MANIFEST.csv 生成，共 324 条。
+ * assets/PLACEHOLDER-MANIFEST.csv 生成，共 325 条。
  *
  * 全量贴图映射：ART_ENTRIES / ART_INDEX / ART_BY_CODE / ART_BINDINGS
  * 界面背景：SCREEN_BG / RESULT_BG / LOADING_BG
@@ -8,7 +8,7 @@
  *
  * 占位图被正式素材「同名覆盖」时本文件无需改动。
  */
-export const ART_COUNT = 324;
+export const ART_COUNT = 325;
 
 export const ART_ENTRIES = [
   {
@@ -886,6 +886,21 @@ export const ART_ENTRIES = [
     "code": "IC-02",
     "path": "icons/nav_gacha.png",
     "label": "招募",
+    "cat": "icons",
+    "w": 132,
+    "h": 132,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "占地之王-逐界面素材清单.csv",
+    "note": ""
+  },
+  {
+    "key": "icons/nav_lobby",
+    "code": "IC-02",
+    "path": "icons/nav_lobby.png",
+    "label": "大厅",
     "cat": "icons",
     "w": 132,
     "h": 132,
@@ -4986,6 +5001,7 @@ export const ART_BY_CODE = {
   "IC-02": [
     "icons/nav_shop",
     "icons/nav_gacha",
+    "icons/nav_lobby",
     "icons/nav_deploy",
     "icons/nav_tech",
     "icons/nav_rank"
@@ -5864,6 +5880,7 @@ export const ART_BINDINGS = {
     "keys": [
       "icons/nav_shop",
       "icons/nav_gacha",
+      "icons/nav_lobby",
       "icons/nav_deploy",
       "icons/nav_tech",
       "icons/nav_rank"
