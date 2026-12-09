@@ -1,5 +1,5 @@
 // 大厅右上角功能按钮视觉参数守护
-// 标注图：思源黑体 bold / 图标 84×84（2026-12-09 用户手调为 100）/ 字号 38 / 描边 4 / 投影 7
+// 标注图：思源黑体 bold / 图标 84×84（2026-12-09 用户手调为 110）/ 字号 38 / 描边 4 / 投影 7
 // 这些数字均为设计稿像素（1206 宽基准），经 px() 等比换算到逻辑屏
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -15,8 +15,8 @@ console.log('=== 大厅右上角功能按钮视觉参数 ===');
   assert(start > 0 && end > start, '定位到功能按钮绘制块');
   const block = rsSrc.slice(start, end);
 
-  assert(block.includes('const iconS = px(100)'),
-    '图标边长 100（2026-12-09 用户手调，标注图原值 84），经 px 等比换算');
+  assert(block.includes('const iconS = px(110)'),
+    '图标边长 110（2026-12-09 用户手调，标注图原值 84），经 px 等比换算');
   // 正方形边长线框基准：调试开关 + 与图标同源的框（开关当前值由用户手调，不强求 true/false）
   assert(block.includes('if (this.showFuncIconGuide)'),
     '线框受 showFuncIconGuide 调试开关控制');
@@ -30,7 +30,7 @@ console.log('=== 大厅右上角功能按钮视觉参数 ===');
     '文字字号 38 / 描边 4（用户手调裸值）');
   assert(block.includes('shadowBlur: 7'),
     '文字投影 7（用户手调裸值）');
-  console.log('  ✓ 图标 px(100) / 线框基准同源 / 字号 38 / 描边 4 / 投影 7');
+  console.log('  ✓ 图标 px(110) / 线框基准同源 / 字号 38 / 描边 4 / 投影 7');
 }
 
 {

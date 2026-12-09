@@ -4908,12 +4908,12 @@ export class RenderSystem {
         // 选中态 _xz 不单独注册：统一用常态图放大绘制（用户口径 3）
         // 2026-12-08 标注图：图标 84×84 设计稿像素（经 px 等比换算），文字字号 38 / 描边 4 / 投影 7
         // 2026-12-09 用户手调图标边长为 px(144)；线框基准与图标共用同一组坐标，不写死数字。
-        const iconS = px(100);
+        const iconS = px(110);
         const iconCx = Math.min(w - iconS / 2 - 2, cx);
         const iconX = iconCx - iconS / 2;
         const iconY = rect.y + px(20);
         art(funcArt[i], iconX, iconY, iconS, iconS, 1);
-        outlineText(funcLbl[i], iconCx, rect.y + rect.h - px(20), 38,
+        outlineText(funcLbl[i], iconCx, rect.y + rect.h - px(10), 38,
         { scale: S, fill: '#ffffff', stroke: 4, shadowBlur: 7 });
         if (i === 0 && !shareClaimed) {
         ctx.fillStyle = '#ef4444';
@@ -4956,45 +4956,24 @@ export class RenderSystem {
       // 历史尺寸 badgeR*2（小于标注图时期的 2.6 系数），不挤压下方进度条
       const badgeImgSize = Math.round(badgeR * 2);
       // 段位城堡与夜景背景的物理整合：接地阴影在城堡之前，环境色/土台压暗/边缘雾在城堡之后。
-      this._artIcon(ART_PREFIXES.rank, rankKey, cx, badgeY, badgeImgSize, 1);
+      this._artIcon(ART_PREFIXES.rank, rankKey, cx, badgeY + px(80), badgeImgSize, 1);
     }
 
     // === 段位进度条：prog_02 槽 + prog_01 填充 + 奖杯 + 杯数文字 ===
     if (ladderTier && ladderProgress) {
+      const { barX, barY, barH, trophyCx, trophyCy, trophySize } = ladderComboLayout;
       const barW = ladderBarWidth(w);
-      const barX = (w - barW) / 2;
-      const barY = ladderComboLayout.barY;
-      const barH = ladderComboLayout.barH;
-      // 程序化槽底（新素材贴图失败时的兜底，同时守护圆角/色彩语义静态断言）
-      ctx.save();
-      const barR = 8;
-      this._roundRectPath(barX, barY, barW, barH, barR);
-      ctx.clip();
-      ctx.fillStyle = 'rgba(6,14,30,0.86)';
-      ctx.fillRect(barX, barY, barW, barH);
-      const tickW = barW / 10;
-      ctx.fillStyle = 'rgba(234,248,255,0.10)';
-      for (let t = 1; t < 10; t++) ctx.fillRect(barX + t * tickW, barY, 1, barH);
-      ctx.fillRect(barX, barY, barW, 2);
-      ctx.fillStyle = 'rgba(0,0,0,0.30)';
-      ctx.fillRect(barX, barY + barH - 3, barW, 3);
-      const fillW = Math.max(barH, barW * (ladderProgress.next ? ladderProgress.ratio : 1));
-      ctx.fillStyle = ladderTier.color;
-      ctx.fillRect(barX, barY, fillW, barH);
-      ctx.restore();
-      this._roundRectPath(barX + 1.5, barY + 1.5, barW - 3, barH - 3, barR - 1.5);
-      ctx.strokeStyle = 'rgba(168,208,242,0.72)';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
       // 新素材贴图层（prog_02 槽 + prog_01 填充 + 奖杯），失败时上面的程序化绘制接管
       art('ui/lobby_progress_track', barX - px(24), barY - px(8), barW + px(48), barH + px(16), 1);
       const ratio = Math.max(0, Math.min(1, ladderProgress.ratio || 0));
       if (ratio > 0) art('ui/lobby_progress_fill', barX, barY, Math.max(px(20), barW * ratio), barH, 1);
-      art('ui/lobby_trophy', barX - px(96), barY - px(22), px(90), px(82), 1);
+      // 奖杯 75×75 正方形，中轴即进度条左端；与进度条共用水平中线
+      art('ui/lobby_trophy', trophyCx - trophySize / 2, trophyCy - trophySize / 2,
+        trophySize, trophySize, 1);
       ctx.save();
       ctx.shadowColor = 'rgba(6,14,30,0.95)';
       outlineText(`${ladderProgress.cur || 0}/${ladderProgress.need || 200}杯`,
-        w / 2, barY + barH / 2, 36, { scale: S, fill: '#ffffff', stroke: 2 });
+        barX + barW / 2, barY + barH / 2, 36, { scale: S, fill: '#ffffff', stroke: 2 });
       ctx.restore();
       // 赛季剩余天数（程序文本，标注图字号 30）
       const seasonText = gameState.seasonDaysLeft

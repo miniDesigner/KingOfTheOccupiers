@@ -158,6 +158,10 @@ export const LADDER_BAR_MIN_W = 150;
 //             原 LADDER_PAD_TOP / LADDER_PAD_BOTTOM 随旧定位逻辑一并移除。
 const LADDER_GAP_CASTLE_BAR = 36;  // 城堡底 → 进度条顶（标注图：城堡主体下沿留出呼吸位，避免进度条压城堡）
 
+/** 奖杯 + 进度条整体组合（2026-12-09）：奖杯正方形边长 75px；组合宽度 = 城堡边长左右各收 25px */
+export const LADDER_TROPHY_SIZE = 75;
+export const LADDER_COMBO_INSET = 25;
+
 /** 赛季剩余时间文字中心相对进度条底的偏移（拉开间距，避免文字贴条） */
 export const LADDER_SEASON_TEXT_OFFSET = 16;
 
@@ -171,7 +175,12 @@ export const LADDER_SEASON_TEXT_OFFSET = 16;
  *
  * @param {number} screenW  屏宽（决定城堡边长）
  * @param {number} screenH  屏高（决定城堡底边中心 Y）
- * @returns {{badgeR:number, badgeY:number, barY:number, barH:number, seasonY:number}}
+ *   奖杯 + 进度条合并计算：整体宽度 = 城堡边长 - 左右各 25px，整体横向居中；
+ *   奖杯 75×75，进度条左端落在奖杯中轴，奖杯与进度条共用同一水平中线。
+ *
+ * @returns {{badgeR:number, badgeY:number, badgeImgSize:number, comboW:number,
+ *            barX:number, barW:number, barY:number, barH:number,
+ *            trophySize:number, trophyCx:number, trophyCy:number, seasonY:number}}
  */
 export function ladderCombo(screenW = 390, screenH = 800) {
   const badgeR = Math.max(
@@ -180,19 +189,30 @@ export function ladderCombo(screenW = 390, screenH = 800) {
   );
   // 底边中心 = 屏幕纵向一半 → 中心 Y = screenH/2 - badgeR
   const badgeY = Math.round(screenH / 2 - badgeR);
+  const badgeImgSize = Math.round(badgeR * 2);
+  // 奖杯 + 进度条作为一个整体组合，宽度 = 城堡边长左右各减 25，整体横向居中
+  const comboW = badgeImgSize - 2 * LADDER_COMBO_INSET;
+  const comboLeft = (screenW - comboW) / 2;
+  const trophyCx = comboLeft + LADDER_TROPHY_SIZE / 2;
+  const barX = trophyCx;                              // 进度条左侧在奖杯中轴
+  const barW = comboW - LADDER_TROPHY_SIZE / 2;       // 右端对齐组合右边缘
   const barY = badgeY + badgeR + LADDER_GAP_CASTLE_BAR;
-  const seasonY = barY + LADDER_BAR_H + LADDER_SEASON_TEXT_OFFSET;
-  return { badgeR, badgeY, barY, barH: LADDER_BAR_H, seasonY };
+  const barH = LADDER_BAR_H;
+  const trophyCy = barY + barH / 2;                   // 奖杯与进度条横向中心对齐（同一水平中线）
+  const seasonY = barY + barH + LADDER_SEASON_TEXT_OFFSET;
+  return { badgeR, badgeY, badgeImgSize, comboW, comboLeft,
+    barX, barW, barY, barH,
+    trophySize: LADDER_TROPHY_SIZE, trophyCx, trophyCy, seasonY };
 }
 
 /**
- * 大厅段位进度条宽度自适应：屏宽 2/3（居中，左侧留白放当前段位小图标）
- * 仍钳制在 [LADDER_BAR_MIN_W, LADDER_BAR_MAX_W] 保证文字可读、宽屏不过长
+ * 大厅段位进度条宽度（与奖杯合并计算后的净宽，= 城堡边长 - 左右各 25 - 奖杯半宽）。
+ * 单一真相源在 ladderCombo()；此函数保留给命中/静态断言使用。
  * @param {number} screenW
- * @returns {number} 钳制在 [LADDER_BAR_MIN_W, LADDER_BAR_MAX_W]
+ * @returns {number}
  */
 export function ladderBarWidth(screenW) {
-  return Math.max(LADDER_BAR_MIN_W, Math.min(LADDER_BAR_MAX_W, Math.round(screenW * 482 / 1206)));
+  return ladderCombo(screenW, 0).barW;
 }
 
 // ==================== 大厅 v2 布局（渲染 / 命中 / 引导共用单一真相源）====================
