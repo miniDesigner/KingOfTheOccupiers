@@ -3008,10 +3008,15 @@ export class RenderSystem {
           ctx.textAlign = 'center';
           ctx.fillText('Lv.' + (slotData.level || 1), sx + uslot.w / 2, bandY + 9);
         } else {
-          ctx.fillStyle = qColor;
+          // 2026-12-09：品质名改为白字 + 品质色描边 2（轮廓表达品质，正文统一白色）
+          const qNameText = qNames[(slotData.quality || 1) - 1] || '普通';
           ctx.font = 'bold 8px "SourceHanSansSC"';
           ctx.textAlign = 'left';
-          ctx.fillText(qNames[(slotData.quality || 1) - 1] || '普通', sx + 5, bandY + 9);
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = qColor;
+          if (typeof ctx.strokeText === 'function') ctx.strokeText(qNameText, sx + 5, bandY + 9);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(qNameText, sx + 5, bandY + 9);
           ctx.fillStyle = UI_THEME.gold;
           ctx.font = 'bold 9px "SourceHanSansSC"';
           ctx.textAlign = 'right';
@@ -5030,8 +5035,8 @@ export class RenderSystem {
             ctx.save();
             this._roundRectPath(ax, y, slotW, slotH, 8);
             ctx.clip();
-            const artH = slotH - 22, artW = artH * 174 / 216;
-            drawn = this._artUnit(artIdx, ax + slotW / 2 - artW / 2, y + 1, artW, artH, false,
+            const artH = slotH * 0.9, artW = artH * 174 / 216;
+            drawn = this._artUnit(artIdx, ax + slotW / 2 - artW / 2, y , artW, artH, false,
               { alpha: 0.98, fit: 'cover' });
             ctx.restore();
           }
@@ -5054,9 +5059,14 @@ export class RenderSystem {
           ctx.font = 'bold 9px "SourceHanSansSC"';
           ctx.textBaseline = 'middle';
           const bandTextY = bandY + bandH / 2;
-          ctx.fillStyle = QUALITY_COLORS[q - 1] || '#ffffff';
+          // 2026-12-09：品质名改为白字 + 品质色描边 2（轮廓表达品质，正文统一白色）
+          const qNameText = qNames[q - 1] || '普通';
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = QUALITY_COLORS[q - 1] || '#ffffff';
+          if (typeof ctx.strokeText === 'function') ctx.strokeText(qNameText, ax + 5, bandTextY);
+          ctx.fillStyle = '#ffffff';
           ctx.textAlign = 'left';
-          ctx.fillText(qNames[q - 1] || '普通', ax + 5, bandTextY);
+          ctx.fillText(qNameText, ax + 5, bandTextY);
           ctx.fillStyle = '#FFD23F';
           ctx.textAlign = 'right';
           ctx.fillText('Lv.' + (collected?.level || 1), ax + slotW - 5, bandTextY);
@@ -5159,7 +5169,7 @@ export class RenderSystem {
         const selected = i === activeIndex;
         if (selected) {
           // 标注图 dk_xz：选中项铺蓝色斜纹底图（原图 333×316，按按钮宽拉伸填满底栏）
-          art('ui/lobby_nav_selected', x, h - 80, btnW, 80, 1);
+          art('ui/lobby_nav_selected', x - btnW * 0.15, h - 80, btnW * 1.3, 80, 1);
         }
         // 选中态 _xz 不单独注册：沿用常态图标放大绘制（设计稿 210×210，常态 132×132）
         const iconS = selected ? Math.min(px(210), Math.round(btnW * 1))

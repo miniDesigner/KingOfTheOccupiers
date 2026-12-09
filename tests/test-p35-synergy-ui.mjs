@@ -150,7 +150,8 @@ console.log('=== 测试3: 大厅上阵兵种品质名按品质着色（布阵同
   // （宽屏 slotW>=50 走品质名 + Lv 分支；品质色同时在整卡边框，但代理不记录 ctx.stroke，故断言文字色）
   const nameTexts = ctxProxy.__calls
     .filter((c) => c.op === 'fillText' && typeof c.args[0] === 'string')
-    .map((c) => ({ text: c.args[0], color: c.state.fillStyle }));
+    .map((c) => ({ text: c.args[0], color: c.state.fillStyle,
+      stroke: c.state.strokeStyle, lineWidth: c.state.lineWidth }));
 
   const Q_NAMES = ['普通', '精良', '稀有', '史诗', '传说', '神话'];
   let allMatch = true;
@@ -159,10 +160,12 @@ console.log('=== 测试3: 大厅上阵兵种品质名按品质着色（布阵同
     const q = unitCfg.quality || 1;
     const expect = QUALITY_COLORS[q - 1];
     const expectName = Q_NAMES[q - 1] || '普通';
-    const hit = nameTexts.some((t) => t.text === expectName && t.color === expect);
-    if (!hit) { allMatch = false; console.log(`      (缺少 ${picked[i]} Q${q} 品质名「${expectName}」色 ${expect})`); }
+    // 2026-12-09：品质名白字 + 品质色描边 2（fillStyle 白、strokeStyle 品质色、lineWidth 2）
+    const hit = nameTexts.some((t) => t.text === expectName && t.color === '#ffffff'
+      && t.stroke === expect && t.lineWidth === 2);
+    if (!hit) { allMatch = false; console.log(`      (缺少 ${picked[i]} Q${q} 品质名「${expectName}」白字+描边${expect})`); }
   }
-  assert(allMatch, '每个上阵兵种夜色卡信息条品质名文字色 = 其品质色（布阵同款）');
+  assert(allMatch, '每个上阵兵种夜色卡信息条品质名 = 白字 + 品质色描边2（布阵同款）');
 
   // 还原上阵数据（临时兵种可能未收集，会让 bundle 为空）
   profile.deployment.units = origUnits;
