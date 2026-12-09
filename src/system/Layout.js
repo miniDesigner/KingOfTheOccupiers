@@ -153,40 +153,33 @@ export const LADDER_BAR_MAX_W = 220;
  */
 export const LADDER_BAR_MIN_W = 150;
 
-// 段位组合单元垂直间距（城堡 → 进度条 → 赛季文字 → 上阵区）
-const LADDER_PAD_TOP = 6;          // 组合单元顶 → 城堡顶
+// 段位组合单元垂直间距（城堡 → 进度条 → 赛季文字）
+// 2026-12-09：城堡不再在 [顶部功能列底, 上阵区顶] 内居中，改为底边中心锚定屏幕纵向一半；
+//             原 LADDER_PAD_TOP / LADDER_PAD_BOTTOM 随旧定位逻辑一并移除。
 const LADDER_GAP_CASTLE_BAR = 36;  // 城堡底 → 进度条顶（标注图：城堡主体下沿留出呼吸位，避免进度条压城堡）
-const LADDER_PAD_BOTTOM = 28;      // 进度条底 → 组合单元底（赛季文字中心在 barY+barH+16，含胶囊内边距）
 
 /** 赛季剩余时间文字中心相对进度条底的偏移（拉开间距，避免文字贴条） */
 export const LADDER_SEASON_TEXT_OFFSET = 16;
 
 /**
- * 大厅段位组合单元布局：大城堡图标 + 段位进度条 + 赛季剩余时间，整体在 [rowBottom, battleTop] 内垂直居中
+ * 大厅段位组合单元布局：大城堡图标 + 段位进度条 + 赛季剩余时间
  *
- * v3：图标改为 3D 城堡图片（无圆形底盘），移除图标下方杯数文字栏；
- *     赛季剩余时间与进度条间距由 LADDER_SEASON_TEXT_OFFSET 统一控制。
+ * v4（2026-12-09 用户口径）：城堡正方形边长 = 屏幕宽度 2/3（半径 = screenW/3），
+ *   且**图标底边中心固定在屏幕纵向一半**（badgeY + badgeR = screenH/2）。
+ *   不再受顶部功能按钮列底部 / 上阵区顶部限制，也不再按可用高度缩小。
+ *   进度条和赛季文字继续挂在城堡底边下方。
  *
- * @param {number} rowBottom  顶部区块底 Y
- * @param {number} battleTop  开战按钮顶部 Y
- * @param {number} screenW    屏宽（用于让图标边长尽量接近屏宽一半）
+ * @param {number} screenW  屏宽（决定城堡边长）
+ * @param {number} screenH  屏高（决定城堡底边中心 Y）
  * @returns {{badgeR:number, badgeY:number, barY:number, barH:number, seasonY:number}}
  */
-export function ladderCombo(rowBottom, battleTop, screenW = 390) {
-  const avail = battleTop - rowBottom;
-  // 城堡图标边长之外的固定开销
-  const fixed = LADDER_PAD_TOP + LADDER_GAP_CASTLE_BAR + LADDER_BAR_H + LADDER_PAD_BOTTOM;
-  // 目标：城堡正方形边长 = 屏宽 2/3 → 半径 = screenW/3；矮屏按可用高度自动缩小，绝不压上阵区
-  const targetR = Math.round(screenW / 3);
+export function ladderCombo(screenW = 390, screenH = 800) {
   const badgeR = Math.max(
     LAYOUT_MIN.ladderBadgeR,
-    Math.min(targetR, LAYOUT_DESIGN_MAX.ladderBadgeR, Math.floor((avail - fixed) / 2))
+    Math.min(Math.round(screenW / 3), LAYOUT_DESIGN_MAX.ladderBadgeR)
   );
-  const unitH = LADDER_PAD_TOP + 2 * badgeR + LADDER_GAP_CASTLE_BAR + LADDER_BAR_H + LADDER_PAD_BOTTOM;
-  // 功能行增至 5 项后顶部区块更高；矮屏下不可用 (avail-unitH)/2 让 unitTop 反超到 rowBottom 之上，
-  // 否则徽章会压住顶部功能按钮列。钳制下界为 rowBottom。
-  const unitTop = Math.max(rowBottom, rowBottom + (avail - unitH) / 2);
-  const badgeY = unitTop + LADDER_PAD_TOP + badgeR;
+  // 底边中心 = 屏幕纵向一半 → 中心 Y = screenH/2 - badgeR
+  const badgeY = Math.round(screenH / 2 - badgeR);
   const barY = badgeY + badgeR + LADDER_GAP_CASTLE_BAR;
   const seasonY = barY + LADDER_BAR_H + LADDER_SEASON_TEXT_OFFSET;
   return { badgeR, badgeY, barY, barH: LADDER_BAR_H, seasonY };
@@ -280,11 +273,9 @@ export function lobbySeasonTop(screenW, funcCount = 3) {
   return Math.max(card.y + card.h, lobbyFuncBottom(funcCount, screenW)) + 8;
 }
 
-/** 赛季区 combo（中偏上）：复用 ladderCombo 的间距规则，区间 = [顶部区块底, 上阵区上方] */
+/** 赛季区 combo：城堡底边中心锚屏幕纵向一半、边长 2/3 屏宽（funcCount 保留兼容，不再参与定位） */
 export function lobbySeasonCombo(screenW, screenH, funcCount = 3) {
-  const top = lobbySeasonTop(screenW, funcCount);
-  const bottom = lobbyDeployLabelY(screenH) - 16;
-  return ladderCombo(top, bottom, screenW);
+  return ladderCombo(screenW, screenH);
 }
 
 export const LOBBY_V2 = { LOBBY_TOP_Y, FUNC_BTN_H, FUNC_BTN_GAP, PLAYER_CARD_H, DEPLOY_CARD_H: DEPLOY_UNIT_SLOT_H, DEPLOY_CARD_H_SMALL, DEPLOY_BATTLE_GAP };

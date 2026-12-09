@@ -267,7 +267,7 @@ export class RenderSystem {
     // 大厅右上角功能图标「正方形边长」线框基准（调试用，默认关闭，正式界面不显示）。
     // 预览控制台开启：window.__game.renderSystem.showFuncIconGuide = true
     // 线框与图标绘制共用 iconS/iconX/iconY，只做视觉基准，不参与命中。
-    this.showFuncIconGuide = true;
+    this.showFuncIconGuide = false;
     // 兼容字段：方案 B 恒为 1，渲染与输入都不再使用它做变换
     this.safeAreaScaleY = 1;
 
