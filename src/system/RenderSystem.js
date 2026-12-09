@@ -267,7 +267,7 @@ export class RenderSystem {
     // 大厅右上角功能图标「正方形边长」线框基准（调试用，默认关闭，正式界面不显示）。
     // 预览控制台开启：window.__game.renderSystem.showFuncIconGuide = true
     // 线框与图标绘制共用 iconS/iconX/iconY，只做视觉基准，不参与命中。
-    this.showFuncIconGuide = false;
+    this.showFuncIconGuide = true;
     // 兼容字段：方案 B 恒为 1，渲染与输入都不再使用它做变换
     this.safeAreaScaleY = 1;
 
@@ -4980,21 +4980,30 @@ export class RenderSystem {
         // 选中态 _xz 不单独注册：统一用常态图放大绘制（用户口径 3）
         // 2026-12-08 标注图：图标 84×84 设计稿像素（经 px 等比换算），文字字号 38 / 描边 4 / 投影 7
         // 2026-12-09 用户手调图标边长为 px(144)；线框基准与图标共用同一组坐标，不写死数字。
-        const iconS = px(144);
+        const iconS = px(100);
         const iconCx = Math.min(w - iconS / 2 - 2, cx);
         const iconX = iconCx - iconS / 2;
-        const iconY = rect.y - iconS * 0.30;
+        const iconY = rect.y + px(20);
         art(funcArt[i], iconX, iconY, iconS, iconS, 1);
+        outlineText(funcLbl[i], iconCx, rect.y + rect.h - px(20), 38,
+        { scale: S, fill: '#ffffff', stroke: 4, shadowBlur: 7 });
+        if (i === 0 && !shareClaimed) {
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath(); ctx.arc(rect.x + rect.w - 5, rect.y + 5, 4, 0, Math.PI * 2); ctx.fill();
+        }
         // 正方形边长线框基准：青色实线=图标边长框，黄色虚线=按钮正方形 rect（w=h，来自 Layout）
         if (this.showFuncIconGuide) {
           ctx.save();
           ctx.lineWidth = Math.max(1, S);
           ctx.strokeStyle = '#00e5ff';
           ctx.strokeRect(iconX, iconY, iconS, iconS);
-          ctx.setLineDash([Math.max(2, S * 2), Math.max(2, S * 2)]);
+          // 模拟画布/基础库可能没有 setLineDash：虚线降级为实线，不影响主流程
+          if (typeof ctx.setLineDash === 'function') {
+            ctx.setLineDash([Math.max(2, S * 2), Math.max(2, S * 2)]);
+          }
           ctx.strokeStyle = 'rgba(255, 210, 63, 0.9)';
           ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
-          ctx.setLineDash([]);
+          if (typeof ctx.setLineDash === 'function') ctx.setLineDash([]);
           ctx.fillStyle = '#00e5ff';
           ctx.textAlign = 'right';
           ctx.textBaseline = 'bottom';
@@ -5002,23 +5011,26 @@ export class RenderSystem {
           ctx.fillText(`图标边长 ${Math.round(iconS)}`, iconX + iconS, iconY - Math.max(2, S));
           ctx.restore();
         }
-        outlineText(funcLbl[i], iconCx, rect.y + rect.h - px(4), 38,
-          { scale: S, fill: '#ffffff', stroke: Math.max(2, px(4)), shadowBlur: Math.max(2, px(7)) });
-        if (i === 0 && !shareClaimed) {
-          ctx.fillStyle = '#ef4444';
-          ctx.beginPath(); ctx.arc(rect.x + rect.w - 5, rect.y + 5, 4, 0, Math.PI * 2); ctx.fill();
-        }
       });
     }
 
-    // === 主城：新素材 icon_jianzhu 替换 8 张段位城堡（段位信息仍由进度条/文字表达）===
+    // === 大段位城堡：按段位显示 rank_01~08（2026-12-09 移除单一 ui/lobby_castle，还原段位化逻辑）===
+    // 组合单元整体在 [顶部玩家卡/功能按钮底, 上阵区上方] 内，坐标由 Layout.lobbySeasonCombo 统一计算
     const ladderComboLayout = (ladderTier || ladderProgress)
       ? lobbySeasonCombo(w, h, _rowCount) : null;
-    if (ladderComboLayout) {
+    // index 0-7 对应 rank_01(青铜)~rank_08(王者)；底栏「大厅」按钮仍用 ui/lobby_castle，素材不删。
+    const rankKey = ladderTier
+      ? String((ladderTier.index || 0) + 1).padStart(2, '0')
+      : '01';
+    if (ladderComboLayout && ladderTier) {
       const { badgeR, badgeY } = ladderComboLayout;
-      // 标注图城堡主体宽约 600/1206 设计像素；图框按 2.6×badgeR 缩放，避免压住下方进度条
-      const cs = Math.min(badgeR * 2.6, w * 0.7);
-      art('ui/lobby_castle', w / 2 - cs / 2, badgeY - cs / 2, cs, cs, 1);
+      const cx = w / 2;
+      // 历史尺寸 badgeR*2（小于标注图时期的 2.6 系数），不挤压下方进度条
+      const badgeImgSize = Math.round(badgeR * 2);
+      // 段位城堡与夜景背景的物理整合：接地阴影在城堡之前，环境色/土台压暗/边缘雾在城堡之后。
+      this._drawRankCastleShadow(cx, badgeY, badgeR);
+      this._artIcon(ART_PREFIXES.rank, rankKey, cx, badgeY, badgeImgSize, 1);
+      this._drawRankCastleFusion(cx, badgeY, badgeR);
     }
 
     // === 段位进度条：prog_02 槽 + prog_01 填充 + 奖杯 + 杯数文字 ===

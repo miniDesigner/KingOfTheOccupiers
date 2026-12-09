@@ -1,0 +1,50 @@
+// 大厅段位城堡：按段位显示 rank_01~08（2026-12-09 移除固定 ui/lobby_castle 后守护）
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { TIERS, getTier } from '../src/meta/LadderSystem.js';
+
+const ROOT = new URL('..', import.meta.url);
+const rsSrc = readFileSync(new URL('src/system/RenderSystem.js', ROOT), 'utf-8');
+const manifestSrc = readFileSync(new URL('src/system/ArtManifest.js', ROOT), 'utf-8');
+const csv = readFileSync(new URL('assets/PLACEHOLDER-MANIFEST.csv', ROOT), 'utf-8');
+
+console.log('=== 大厅段位图标按段位显示 rank_01~08 ===');
+
+{
+  const start = rsSrc.indexOf('// === 大段位城堡');
+  const end = rsSrc.indexOf('// === 段位进度条');
+  assert(start > 0 && end > start, '定位到段位大图绘制块');
+  const block = rsSrc.slice(start, end);
+  assert(!block.includes("art('ui/lobby_castle'"), '段位区不再绘制固定城堡主题图');
+  assert(block.includes("String((ladderTier.index || 0) + 1).padStart(2, '0')"),
+    'rankKey 由段位 index+1 补零得到');
+  assert(block.includes('this._artIcon(ART_PREFIXES.rank, rankKey'),
+    '按段位 key 绘制大图');
+  assert(block.includes('this._drawRankCastleShadow(') &&
+    block.includes('this._drawRankCastleFusion('),
+  '保留接地阴影与环境融合');
+  assert(block.includes('Math.round(badgeR * 2)'),
+    '沿用历史 badgeR*2 尺寸，不挤压下方进度条');
+  console.log('  ✓ 段位大图按 rankKey 选择，无 ui/lobby_castle');
+}
+
+{
+  assert.equal(TIERS.length, 8, '8 个段位');
+  for (let i = 0; i < 8; i++) {
+    const key = String(i + 1).padStart(2, '0');
+    assert(manifestSrc.includes(`"icons/rank_${key}"`), `ArtManifest 含 icons/rank_${key}`);
+    assert(csv.includes(`icons/rank_${key}.png`), `清单含 rank_${key}.png`);
+    const t = getTier(TIERS[i].min);
+    assert.equal(t.index, i, `${TIERS[i].label} index=${i}`);
+  }
+  console.log('  ✓ index 0~7 → rank_01~08 素材齐全');
+}
+
+{
+  // ui/lobby_castle 仍被底栏「大厅」按钮使用，不能从清单删除
+  assert(csv.includes('ui/lobby_castle.png'), '清单保留 ui/lobby_castle（底栏大厅按钮在用）');
+  assert(rsSrc.includes("'ui/lobby_castle',"), '底栏 navArt 仍引用 ui/lobby_castle');
+  console.log('  ✓ 底栏大厅按钮素材未受影响');
+}
+
+console.log('结果: 全部通过\n');
