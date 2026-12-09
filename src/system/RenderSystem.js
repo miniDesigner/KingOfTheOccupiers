@@ -25,6 +25,7 @@ import { drawArtLayer, BATTLE_TONE_BY_LAYOUT, BG_BY_SCREEN, TERRITORY_EDGE,
   pick_tutorialDots, pick_btnHover,
   iconKey, ICON_NAMES } from './ArtLayer.js';
 import { rowItemWidth, rowStartX, adaptiveFontSize, techNodeWidth, techTabWidth, TECH_NODE_H, TECH_NODE_PAD, ladderBarWidth, resourceBarLayout, LAYOUT_DESIGN_MAX, LAYOUT_MIN, DEPLOY_UNIT_SLOT_H, lobbyDeployCardH, lobbyFuncBtnRect, lobbyPlayerCardRect, lobbySeasonCombo, lobbyDeployCardY, lobbyDeployLabelY, lobbyDeployCardW, lobbyDeploySlotGap, lobbyDeployPanelW, lobbyDeployPanelH, lobbyDeployPanelTop,
+  lobbyBattleBtnW, lobbyBattleBtnH,
   LOBBY_BATTLE_BOTTOM, LOBBY_BATTLE_H, settingsSplitRect, ANNOUNCE_UI, announcePanelLayout, announceCloseLayout, MAIL_UI, mailPanelLayout, mailClipLayout, mailRowLayout, mailClaimLayout, mailClaimAllLayout, mailDeleteReadLayout, mailScrollBarLayout, mailMaxScroll } from './Layout.js';
 // 安全区常量的单一真相源在 SafeArea.js，这里 re-export 保持既有引用兼容
 export { SAFE_AREA_MAX } from './SafeArea.js';
@@ -5058,7 +5059,7 @@ export class RenderSystem {
 
     // === 开战按钮：btn_kz 贴底 + 程序文本（选中态 xz 按放大处理）===
     // 联网入口已合并到「开战」按钮（异步 PvP 匹配 + 超时降级 AI），不再单独渲染联机/加入按钮
-    const BL = { w: rowItemWidth(1, 0, w, 8, LAYOUT_MIN.battle, LAYOUT_DESIGN_MAX.battle), h: LOBBY_BATTLE_H };
+    const BL = { w: lobbyBattleBtnW(w), h: lobbyBattleBtnH(w) };
     const blY = h - LOBBY_BATTLE_BOTTOM;
     const battleRect = { x: (w - BL.w) / 2, y: blY, w: BL.w, h: BL.h };
     this._drawPressed(battleRect, gameState.press, () => {

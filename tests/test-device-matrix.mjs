@@ -14,7 +14,7 @@
 
 import { Game } from '../src/game/Game.js';
 import { RenderSystem, SAFE_AREA_MAX } from '../src/system/RenderSystem.js';
-import { rowItemWidth, rowStartX, rowItemX, adaptiveFontSize, LAYOUT_DESIGN_MAX, LAYOUT_MIN } from '../src/system/Layout.js';
+import { rowItemWidth, rowStartX, rowItemX, adaptiveFontSize, lobbyBattleBtnW, LAYOUT_DESIGN_MAX, LAYOUT_MIN } from '../src/system/Layout.js';
 
 let passed = 0;
 let failed = 0;
@@ -407,7 +407,7 @@ console.log('\n=========== 横排元素溢出回归（P9 自适应宽度）=====
 assertEq(LAYOUT_DESIGN_MAX.unitSlot, 52, 'LAYOUT_DESIGN_MAX.unitSlot = 52（设计稿原值，防止 P9 错误再次出现）');
 assertEq(LAYOUT_DESIGN_MAX.lobbyRow, 88, 'LAYOUT_DESIGN_MAX.lobbyRow = 88');
 assertEq(LAYOUT_DESIGN_MAX.lobbyNav, 68, 'LAYOUT_DESIGN_MAX.lobbyNav = 68');
-assertEq(LAYOUT_DESIGN_MAX.battle, 220, 'LAYOUT_DESIGN_MAX.battle = 220');
+assertEq(LAYOUT_DESIGN_MAX.battle, 220, 'LAYOUT_DESIGN_MAX.battle = 220（旧设计稿参考值，实际按钮宽走 660/1206 函数）');
 
 const ROW_SCENARIOS = [
   { label: '上阵槽位（drawDeploySelect）', count: 6, gap: 5, padX: 8, minW: LAYOUT_MIN.unitSlot, maxW: LAYOUT_DESIGN_MAX.unitSlot },
@@ -459,7 +459,7 @@ console.log('\n--- Game 静态方法与 rowItemWidth 一致性 ---');
 for (const w of SCREEN_WIDTHS) {
   assertNear(Game.lobbyNavItemW(w), rowItemWidth(5, 6, w, 8, LAYOUT_MIN.lobbyNav, LAYOUT_DESIGN_MAX.lobbyNav), 1e-9, `[Game.lobbyNavItemW w=${w}]`);
   assertNear(Game.lobbyRowItemW(w), rowItemWidth(Game.lobbyRowCount(), 8, w, 8, LAYOUT_MIN.lobbyRow, LAYOUT_DESIGN_MAX.lobbyRow), 1e-9, `[Game.lobbyRowItemW w=${w}]`);
-  assertNear(Game.battleBtnW(w), rowItemWidth(1, 0, w, 16, LAYOUT_MIN.battle, LAYOUT_DESIGN_MAX.battle), 1e-9, `[Game.battleBtnW w=${w}]`);
+  assertNear(Game.battleBtnW(w), lobbyBattleBtnW(w), 1e-9, `[Game.battleBtnW w=${w}]`);
 }
 
 // 边界值：screenW 极小时 → 钳到 minW；极大时 → 钳到 maxW

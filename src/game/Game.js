@@ -46,7 +46,7 @@ import { syncRaces, RACES } from '../data/races.js';
 import ConfigLoader from '../data/ConfigLoader.js';
 import { pixelToHex, hexToPixel } from '../world/HexMath.js';
 import { setBattleRng, createRng } from '../utils/rng.js';
-import { rowItemWidth, rowStartX, techNodeWidth, techTabWidth, TECH_NODE_H, ladderBarWidth, LAYOUT_DESIGN_MAX, LAYOUT_MIN, lobbyFuncBtnRect as layoutFuncBtnRect, lobbyFuncBottom, lobbyPlayerCardRect as layoutPlayerCardRect, lobbySeasonTop, lobbySeasonCombo as layoutSeasonCombo, lobbyDeployCardY as layoutDeployCardY, lobbyDeployLabelY as layoutDeployLabelY, LOBBY_BATTLE_BOTTOM, LOBBY_BATTLE_H, settingsSplitRect, ANNOUNCE_UI, announcePanelLayout, announceCloseLayout, MAIL_UI, mailPanelLayout, mailCloseLayout, mailClipLayout, mailRowLayout, mailClaimLayout, mailClaimAllLayout, mailDeleteReadLayout, mailMaxScroll } from '../system/Layout.js';
+import { rowItemWidth, rowStartX, techNodeWidth, techTabWidth, TECH_NODE_H, ladderBarWidth, LAYOUT_DESIGN_MAX, LAYOUT_MIN, lobbyFuncBtnRect as layoutFuncBtnRect, lobbyFuncBottom, lobbyPlayerCardRect as layoutPlayerCardRect, lobbySeasonTop, lobbySeasonCombo as layoutSeasonCombo, lobbyDeployCardY as layoutDeployCardY, lobbyDeployLabelY as layoutDeployLabelY, lobbyBattleBtnW, lobbyBattleBtnH, LOBBY_BATTLE_BOTTOM, LOBBY_BATTLE_H, settingsSplitRect, ANNOUNCE_UI, announcePanelLayout, announceCloseLayout, MAIL_UI, mailPanelLayout, mailCloseLayout, mailClipLayout, mailRowLayout, mailClaimLayout, mailClaimAllLayout, mailDeleteReadLayout, mailMaxScroll } from '../system/Layout.js';
 
 // 局外养成系统
 import ProfileManager from '../meta/ProfileManager.js';
@@ -803,7 +803,8 @@ export class Game {
       // P25：battlePass=false 时 count=3，battlePass=true 时 count=4，默认 4 向后兼容
       row: { w: LAYOUT_DESIGN_MAX.lobbyRow, h: 40, gap: 8, y: 262, count: 4 },
       // 开战按钮（底部导航上方）：使用当前布阵直接开战
-      // 命中与渲染同源（Layout.LOBBY_BATTLE_H / LOBBY_BATTLE_BOTTOM）；历史硬编码 h58/yOffset150 已废弃
+      // 命中宽度/高度走 battleBtnW(w)/battleBtnH(w) 动态函数（与 RenderSystem 同源）；
+      // 此处 w/h 为 430 屏设计稿参考值，yOffset 仍为稳定锚点。历史硬编码 h58/yOffset150 已废弃
       battle: { w: LAYOUT_DESIGN_MAX.battle, h: LOBBY_BATTLE_H, yOffset: LOBBY_BATTLE_BOTTOM },
       // 底部导航：商店 / 招募 / 大厅 / 布阵 / 科技（常驻；排行榜已移至右上角功能按钮）
       nav: { w: LAYOUT_DESIGN_MAX.lobbyNav, h: 56, gap: 6, count: 5 },
@@ -825,9 +826,14 @@ export class Game {
   static lobbyNavItemW(screenW) {
     return rowItemWidth(5, 6, screenW, 8, LAYOUT_MIN.lobbyNav, LAYOUT_DESIGN_MAX.lobbyNav);
   }
-  /** 开战按钮自适应宽（padX=16 表示左右各 16，屏宽够大时维持设计稿 220） */
+  /** 开战按钮自适应宽：设计稿 660/1206（与 RenderSystem 同源） */
   static battleBtnW(screenW) {
-    return rowItemWidth(1, 0, screenW, 16, LAYOUT_MIN.battle, LAYOUT_DESIGN_MAX.battle);
+    return lobbyBattleBtnW(screenW);
+  }
+
+  /** 开战按钮自适应高：设计稿 178/1206（与 RenderSystem 同源） */
+  static battleBtnH(screenW) {
+    return lobbyBattleBtnH(screenW);
   }
 
   /** 功能按钮行当前实际 count（排行榜固定在 idx=3，通行证随 features.battlePass；5=含通行证/4=折叠） */
@@ -2001,11 +2007,11 @@ export class Game {
       }
       if (tStep === 2) {
         // 第3步：点击「⚔ 开战」
-        const bl = Game.LOBBY_LAYOUT.battle;
         const blY = Game.lobbyBattleY(h);
         const blW = Game.battleBtnW(w);
+        const blH = Game.battleBtnH(w);
         if (screenX >= (w - blW) / 2 && screenX <= (w + blW) / 2 &&
-            screenY >= blY && screenY <= blY + bl.h) {
+            screenY >= blY && screenY <= blY + blH) {
           this.audioManager.playButtonClick();
           profile.tutorialStep = 3;
           ProfileManager.save();
@@ -2089,11 +2095,11 @@ export class Game {
 
     // === 开战按钮（导航栏上方，居中唯一一级入口）：
     //   异步 PvP 匹配（2~4s 检索 → 快照对手）；10s 超时降级本地 AI 对局 ===
-    const bl = Game.LOBBY_LAYOUT.battle;
     const blY = Game.lobbyBattleY(h);
     const blW = Game.battleBtnW(w);
+    const blH = Game.battleBtnH(w);
     if (screenX >= (w - blW) / 2 && screenX <= (w + blW) / 2 &&
-        screenY >= blY && screenY <= blY + bl.h) {
+        screenY >= blY && screenY <= blY + blH) {
       this.audioManager.playButtonClick();
       this._startAsyncMatch();
       return;
@@ -3511,12 +3517,11 @@ export class Game {
     }
     if (step === 2) {
       // 第3步：大厅，引导点击「⚔ 开战」
-      const bl = Game.LOBBY_LAYOUT.battle;
       const blW = Game.battleBtnW(w);
       return {
         step,
         text: '准备好了！点击「⚔ 开战」开始第一场战斗',
-        target: { x: (w - blW) / 2, y: Game.lobbyBattleY(h), w: blW, h: bl.h },
+        target: { x: (w - blW) / 2, y: Game.lobbyBattleY(h), w: blW, h: Game.battleBtnH(w) },
       };
     }
     if (step === 3) {

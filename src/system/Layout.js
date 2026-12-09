@@ -232,13 +232,27 @@ const FUNC_BTN_GAP = 6;          // 功能按钮纵列：间距
 const PLAYER_CARD_H = 82;        // 左上玩家信息卡高
 /** 上阵兵种槽高（布阵与大厅共用同一真相源，2026-11-24 统一为 100px） */
 export const DEPLOY_UNIT_SLOT_H = 100;
-// 2026-12-09 以 panel 1114×385 为基准重校（1206×2622 设计稿）：
+// 2026-12-09 以 panel 1114×385 / 开战按钮 660×178 为基准重校（1206×2622 设计稿）：
 //   panel 实测 x56~1143(宽1088≈1114)、y1793~2077(填充高285，含边框约385)
-//   开战按钮 616×137 设计像素 → 430 屏 220×49
+//   开战按钮 660×178 设计像素 → 430 屏约 235×63；按钮顶距 panel 底 25 设计像素 → 430 屏约 9px
 //   卡片 152×238 设计像素、卡顶距 panel 顶 110、卡间隙 20、标题距 panel 顶 20（均 1206×2622 比例）
-const DEPLOY_BATTLE_GAP = 18;    // 上阵卡片底 → 开战按钮顶（430 屏 18px）
-export const LOBBY_BATTLE_BOTTOM = 176; // 开战按钮顶距屏底
-export const LOBBY_BATTLE_H = 50;       // 开战按钮高：设计稿 137/1206×430≈49，取整 50（渲染/命中同源）
+export const LOBBY_BATTLE_BOTTOM = 185; // 开战按钮顶距屏底（430 屏 y=747，贴合标注图；命中/渲染同源锚点）
+export const LOBBY_BATTLE_H = 63;       // 开战按钮高 430 屏基准参考值：178/1206×430≈63（实际渲染/命中走 lobbyBattleBtnH(w)）
+
+/** 开战按钮宽：设计稿 660/1206（430 屏约 235px） */
+export function lobbyBattleBtnW(screenW) {
+  return Math.round(screenW * 660 / 1206);
+}
+
+/** 开战按钮高：设计稿 178/1206（430 屏约 63px） */
+export function lobbyBattleBtnH(screenW) {
+  return Math.round(screenW * 178 / 1206);
+}
+
+/** 上阵 panel 底 → 开战按钮顶间距：设计稿 25/1206（430 屏约 9px） */
+export function lobbyBattlePanelGap(screenW) {
+  return Math.round(screenW * 25 / 1206);
+}
 
 /** 右上角功能按钮正方形边长（390 基准 48，窄屏线性缩到 38，避免 4 个按钮挤爆赛季区） */
 export function lobbyFuncBtnW(screenW) {
@@ -300,16 +314,17 @@ export function lobbyDeployPanelH(screenW) {
 }
 
 /**
- * 上阵兵种面板底 Y（开战按钮顶上方留 DEPLOY_BATTLE_GAP 呼吸位）。
+ * 上阵兵种面板底 Y = 开战按钮顶 − 设计稿间距（25/1206）。
+ * 按钮顶由 LOBBY_BATTLE_BOTTOM 锚定，面板底反推；430 屏 = (932−185) − 9 = 738。
  * 面板高按 panel 基准 385/1206 换算，宽 1114/1206；按钮位于面板下方，不再与面板重叠。
  */
-export function lobbyDeployPanelBottom(screenH) {
-  return screenH - LOBBY_BATTLE_BOTTOM - DEPLOY_BATTLE_GAP;
+export function lobbyDeployPanelBottom(screenW, screenH) {
+  return screenH - LOBBY_BATTLE_BOTTOM - lobbyBattlePanelGap(screenW);
 }
 
 /** 上阵兵种面板顶 Y：由底 Y 减去 panel 基准高（430 屏约 137px） */
 export function lobbyDeployPanelTop(screenW, screenH) {
-  return lobbyDeployPanelBottom(screenH) - lobbyDeployPanelH(screenW);
+  return lobbyDeployPanelBottom(screenW, screenH) - lobbyDeployPanelH(screenW);
 }
 
 /** 上阵兵种卡片顶 Y：面板顶 + 设计稿 110/1206（430 屏约 39px），卡片随面板走 */
@@ -333,7 +348,7 @@ export function lobbySeasonCombo(screenW, screenH, funcCount = 3) {
   return ladderCombo(screenW, screenH);
 }
 
-export const LOBBY_V2 = { LOBBY_TOP_Y, FUNC_BTN_H, FUNC_BTN_GAP, PLAYER_CARD_H, DEPLOY_CARD_H: DEPLOY_UNIT_SLOT_H, DEPLOY_CARD_H_SMALL, DEPLOY_BATTLE_GAP };
+export const LOBBY_V2 = { LOBBY_TOP_Y, FUNC_BTN_H, FUNC_BTN_GAP, PLAYER_CARD_H, DEPLOY_CARD_H: DEPLOY_UNIT_SLOT_H, DEPLOY_CARD_H_SMALL, battlePanelGap: lobbyBattlePanelGap };
 
 /**
  * 顶部资源栏布局：根据最长货币数字字符串自适应
