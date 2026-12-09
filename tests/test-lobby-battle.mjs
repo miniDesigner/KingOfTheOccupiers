@@ -77,7 +77,7 @@ const BL = Game.LOBBY_LAYOUT.battle;
 const funcBtn = (i) => Game.lobbyFuncBtnRect(i, w);
 const navX = (i) => Game.lobbyNavX(i, w);
 const navY = Game.lobbyNavY(h);
-const blY = Game.lobbyBattleY(h);
+const blY = Game.lobbyBattleY(h, w);
 
 console.log('=== 测试1: 布局常量与坐标计算 ===');
 {

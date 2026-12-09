@@ -62,8 +62,8 @@ function assert(cond, msg) {
 const { lobbyDeployCardH, lobbyDeployCardW, lobbyDeploySlotGap,
   lobbyDeployPanelW, lobbyDeployPanelH, lobbyDeployPanelTop, lobbyDeployPanelBottom,
   lobbyDeployCardY, lobbyDeployLabelY,
-  lobbyBattleBtnW, lobbyBattleBtnH, lobbyBattlePanelGap,
-  LOBBY_BATTLE_BOTTOM, LOBBY_BATTLE_H, DEPLOY_UNIT_SLOT_H } =
+  lobbyBattleBtnW, lobbyBattleBtnH, lobbyBattlePanelGap, lobbyLadderBarBottom, lobbyBattleY,
+  LOBBY_PANEL_BAR_GAP_DESIGN, LOBBY_BATTLE_BOTTOM, LOBBY_BATTLE_H, DEPLOY_UNIT_SLOT_H } =
   await import('../src/system/Layout.js');
 const ConfigLoader = (await import('../src/data/ConfigLoader.js')).default;
 const { Game } = await import('../src/game/Game.js');
@@ -142,9 +142,14 @@ console.log('=== 测试4: 大厅上阵卡按 1206×2622 设计稿比例（卡 15
     `卡顶距 panel 顶 = 110/1206 换算 (${cardY - panelTop})`);
   assert(labelY - panelTop === Math.round(w * 20 / 1206),
     `标题距 panel 顶 = 20/1206 换算 (${labelY - panelTop})`);
-  assert(panelBottom === 932 - LOBBY_BATTLE_BOTTOM - lobbyBattlePanelGap(w),
-    '面板底 = 按钮顶 − 设计稿间距 25/1206');
+  // 2026-12-09 锚点改为自上而下：进度条底 →(125/1206)→ panel顶 →(385/1206)→ panel底 →(25/1206)→ 按钮顶
+  const barBottom = lobbyLadderBarBottom(w, 932);
+  assert(LOBBY_PANEL_BAR_GAP_DESIGN === 125, 'panel 顶距进度条底设计稿基准 = 125px');
+  assert(panelTop - barBottom === Math.round(w * 125 / 1206),
+    `面板顶距进度条底 = 125/1206 换算 (${panelTop - barBottom})`);
   assert(panelTop + lobbyDeployPanelH(w) === panelBottom, '面板顶 + 基准高 = 面板底');
+  assert(lobbyBattleY(w, 932) - panelBottom === lobbyBattlePanelGap(w),
+    '按钮顶 = 面板底 + 设计稿间距 25/1206');
   assert(labelY < cardY && cardY - labelY > 10, `标题在卡片上方且不相压 (label=${labelY}, card=${cardY})`);
   assert(cardY + lobbyDeployCardH(w) < panelBottom, '卡片落在面板内部，不压面板下沿');
   // 开战按钮：设计稿 660×178（1206 基准），渲染/命中同源走同一 Layout 函数
@@ -160,7 +165,9 @@ console.log('=== 测试4: 大厅上阵卡按 1206×2622 设计稿比例（卡 15
   }
   assert(LOBBY_BATTLE_H === Math.round(430 * 178 / 1206),
     `开战按钮高 430 基准参考值 ${LOBBY_BATTLE_H}（178/1206×430）`);
-  assert(Game.LOBBY_LAYOUT.battle.yOffset === LOBBY_BATTLE_BOTTOM, '开战按钮命中距底与渲染同源');
+  // 按钮命中与渲染同源：Game.lobbyBattleY / RenderSystem 均走 Layout.lobbyBattleY(w,h)
+  assert(Game.lobbyBattleY(932, w) === lobbyBattleY(w, 932), '开战按钮命中 Y 与渲染同源');
+  assert(LOBBY_BATTLE_BOTTOM === 185, 'LOBBY_BATTLE_BOTTOM 保留为 430 屏旧参考值（不再参与定位）');
 }
 
 console.log(`\n结果: ${passed} 通过, ${failed} 失败`);

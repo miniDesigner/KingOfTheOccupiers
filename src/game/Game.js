@@ -46,7 +46,7 @@ import { syncRaces, RACES } from '../data/races.js';
 import ConfigLoader from '../data/ConfigLoader.js';
 import { pixelToHex, hexToPixel } from '../world/HexMath.js';
 import { setBattleRng, createRng } from '../utils/rng.js';
-import { rowItemWidth, rowStartX, techNodeWidth, techTabWidth, TECH_NODE_H, ladderBarWidth, LAYOUT_DESIGN_MAX, LAYOUT_MIN, lobbyFuncBtnRect as layoutFuncBtnRect, lobbyFuncBottom, lobbyPlayerCardRect as layoutPlayerCardRect, lobbySeasonTop, lobbySeasonCombo as layoutSeasonCombo, lobbyDeployCardY as layoutDeployCardY, lobbyDeployLabelY as layoutDeployLabelY, lobbyBattleBtnW, lobbyBattleBtnH, LOBBY_BATTLE_BOTTOM, LOBBY_BATTLE_H, settingsSplitRect, ANNOUNCE_UI, announcePanelLayout, announceCloseLayout, MAIL_UI, mailPanelLayout, mailCloseLayout, mailClipLayout, mailRowLayout, mailClaimLayout, mailClaimAllLayout, mailDeleteReadLayout, mailMaxScroll } from '../system/Layout.js';
+import { rowItemWidth, rowStartX, techNodeWidth, techTabWidth, TECH_NODE_H, ladderBarWidth, LAYOUT_DESIGN_MAX, LAYOUT_MIN, lobbyFuncBtnRect as layoutFuncBtnRect, lobbyFuncBottom, lobbyPlayerCardRect as layoutPlayerCardRect, lobbySeasonTop, lobbySeasonCombo as layoutSeasonCombo, lobbyDeployCardY as layoutDeployCardY, lobbyDeployLabelY as layoutDeployLabelY, lobbyBattleBtnW, lobbyBattleBtnH, lobbyBattleY as layoutBattleY, LOBBY_BATTLE_BOTTOM, LOBBY_BATTLE_H, settingsSplitRect, ANNOUNCE_UI, announcePanelLayout, announceCloseLayout, MAIL_UI, mailPanelLayout, mailCloseLayout, mailClipLayout, mailRowLayout, mailClaimLayout, mailClaimAllLayout, mailDeleteReadLayout, mailMaxScroll } from '../system/Layout.js';
 
 // 局外养成系统
 import ProfileManager from '../meta/ProfileManager.js';
@@ -908,9 +908,14 @@ export class Game {
     return (screenW - (n.count * w + (n.count - 1) * n.gap)) / 2 + i * (w + n.gap);
   }
 
-  /** 开战按钮 Y（导航栏上方） */
-  static lobbyBattleY(screenH) {
-    return screenH - Game.LOBBY_LAYOUT.battle.yOffset;
+  /**
+   * 开战按钮 Y（导航栏上方）：与 Layout 单一真相源同源
+   * 进度条底 →(125)→ panel 顶 →(385)→ panel 底 →(25)→ 按钮顶。
+   * 保留单参签名兼容历史调用；屏宽从实例取，静态兜底 430（设计稿基准屏）。
+   */
+  static lobbyBattleY(screenH, screenW) {
+    const w = screenW || this.screenWidth || 430;
+    return layoutBattleY(w, screenH);
   }
 
   /** 返回按钮（左下角）布局常量：距左 16、距底 16，宽 80 高 35（P16，与 RenderSystem._drawBackButton 同源） */
@@ -2007,7 +2012,7 @@ export class Game {
       }
       if (tStep === 2) {
         // 第3步：点击「⚔ 开战」
-        const blY = Game.lobbyBattleY(h);
+        const blY = Game.lobbyBattleY(h, w);
         const blW = Game.battleBtnW(w);
         const blH = Game.battleBtnH(w);
         if (screenX >= (w - blW) / 2 && screenX <= (w + blW) / 2 &&
@@ -2095,7 +2100,7 @@ export class Game {
 
     // === 开战按钮（导航栏上方，居中唯一一级入口）：
     //   异步 PvP 匹配（2~4s 检索 → 快照对手）；10s 超时降级本地 AI 对局 ===
-    const blY = Game.lobbyBattleY(h);
+    const blY = Game.lobbyBattleY(h, w);
     const blW = Game.battleBtnW(w);
     const blH = Game.battleBtnH(w);
     if (screenX >= (w - blW) / 2 && screenX <= (w + blW) / 2 &&
@@ -3521,7 +3526,7 @@ export class Game {
       return {
         step,
         text: '准备好了！点击「⚔ 开战」开始第一场战斗',
-        target: { x: (w - blW) / 2, y: Game.lobbyBattleY(h), w: blW, h: Game.battleBtnH(w) },
+        target: { x: (w - blW) / 2, y: Game.lobbyBattleY(h, w), w: blW, h: Game.battleBtnH(w) },
       };
     }
     if (step === 3) {

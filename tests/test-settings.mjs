@@ -192,7 +192,7 @@ console.log('=== 测试9: 关闭后底层界面恢复可点 ===');
   // 确保回到大厅（测试3曾把状态留在其他界面时重置）
   game.screenState = 'lobby';
   game.paused = false;
-  const blY = Game.lobbyBattleY(h);
+  const blY = Game.lobbyBattleY(h, w);
   game.handleScreenClick(w / 2, blY + 20);
   // 异步匹配：单击进入 searching → 立即触发检索成功 → 进入对战
   assert(game._asyncState === 'searching', '开战按钮命中 → 进入异步匹配');

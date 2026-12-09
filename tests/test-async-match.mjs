@@ -245,7 +245,7 @@ console.log('\n=== 6. 大厅按钮合并（开战按钮即异步匹配入口，�
   // 取开战按钮中心坐标
   const w = 800, h = 600;
   const bl = Game.LOBBY_LAYOUT.battle;
-  const blY = Game.lobbyBattleY(h);
+  const blY = Game.lobbyBattleY(h, w);
   const cx = (w - bl.w) / 2 + bl.w / 2;
   const cy = blY + bl.h / 2;
 

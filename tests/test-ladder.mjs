@@ -335,7 +335,7 @@ console.log('=== 测试12: 大厅段位徽章与进度条布局 ===');
   const { LADDER_BAR_H, LADDER_BAR_MIN_W, LADDER_BAR_MAX_W } = await import('../src/system/Layout.js');
   const w = 400, h = 700;
   // 坐标函数
-  const bY = Game.lobbyBattleY(h);
+  const bY = Game.lobbyBattleY(h, w);
   const badgeY = Game.lobbyBadgeY(h);
   const badgeR = Game.lobbyBadgeRadius(h);
   const barY = Game.lobbyLadderBarY(h);
@@ -356,7 +356,7 @@ console.log('=== 测试12: 大厅段位徽章与进度条布局 ===');
     const r = Game.lobbyBadgeRadius(H);
     const y = Game.lobbyBadgeY(H);
     const tb = Game.lobbyLadderBarY(H);
-    const bb = Game.lobbyBattleY(H);
+    const bb = Game.lobbyBattleY(H, w);
     assert(Math.abs(y + r - H / 2) < 1, `H=${H} 底边中心在屏幕一半 (bottom=${(y + r).toFixed(1)}, h/2=${H / 2})`);
     assert(Math.abs(r * 2 - Math.round(w * 2 / 3)) <= 2, `H=${H} 边长 = 2/3 屏宽 (size=${r * 2}, w=${w})`);
     assert(tb >= y + r, `H=${H} 进度条在徽章下方 (barY=${tb.toFixed(1)}, badgeBottom=${(y + r).toFixed(1)})`);

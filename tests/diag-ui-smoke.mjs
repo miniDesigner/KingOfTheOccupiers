@@ -154,7 +154,7 @@ await renderFrame(game, 'lobby(settings closed)');
 
 // ========== T5 开战（异步 PvP：点击 → searching → 触发对手检索成功 → playing） ==========
 console.log('\n[5] 开战进入战斗');
-const blY = Game.lobbyBattleY(H);
+const blY = Game.lobbyBattleY(H, W);
 click(game, W / 2, blY + 25);
 check('开战 → searching', game._asyncState === 'searching', `实际=${game._asyncState}`);
 // 加速触发检索成功，进入战斗（与 test-ladder 测试12 同路径）

@@ -72,7 +72,7 @@ const h = game.screenHeight;
 const NAV = Game.LOBBY_LAYOUT.nav;
 const navY = Game.lobbyNavY(h);
 const deployBtnX = Game.lobbyNavX(3, w); // 「⚔ 布阵」（大厅已插入 idx=2）
-const blY = Game.lobbyBattleY(h);
+const blY = Game.lobbyBattleY(h, w);
 const BL = Game.LOBBY_LAYOUT.battle;
 
 // 每个测试块前重置引导状态
