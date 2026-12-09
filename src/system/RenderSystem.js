@@ -263,6 +263,11 @@ export class RenderSystem {
     //          输入反推 inner_y = screen_y - top（见 Game 构造器）。
     this.safeAreaTop = 0;
     this.safeAreaBottom = 0;
+
+    // 大厅右上角功能图标「正方形边长」线框基准（调试用，默认关闭，正式界面不显示）。
+    // 预览控制台开启：window.__game.renderSystem.showFuncIconGuide = true
+    // 线框与图标绘制共用 iconS/iconX/iconY，只做视觉基准，不参与命中。
+    this.showFuncIconGuide = false;
     // 兼容字段：方案 B 恒为 1，渲染与输入都不再使用它做变换
     this.safeAreaScaleY = 1;
 
@@ -4974,9 +4979,29 @@ export class RenderSystem {
         const cx = rect.x + rect.w / 2;
         // 选中态 _xz 不单独注册：统一用常态图放大绘制（用户口径 3）
         // 2026-12-08 标注图：图标 84×84 设计稿像素（经 px 等比换算），文字字号 38 / 描边 4 / 投影 7
-        const iconS = px(84);
+        // 2026-12-09 用户手调图标边长为 px(144)；线框基准与图标共用同一组坐标，不写死数字。
+        const iconS = px(144);
         const iconCx = Math.min(w - iconS / 2 - 2, cx);
-        art(funcArt[i], iconCx - iconS / 2, rect.y - iconS * 0.30, iconS, iconS, 1);
+        const iconX = iconCx - iconS / 2;
+        const iconY = rect.y - iconS * 0.30;
+        art(funcArt[i], iconX, iconY, iconS, iconS, 1);
+        // 正方形边长线框基准：青色实线=图标边长框，黄色虚线=按钮正方形 rect（w=h，来自 Layout）
+        if (this.showFuncIconGuide) {
+          ctx.save();
+          ctx.lineWidth = Math.max(1, S);
+          ctx.strokeStyle = '#00e5ff';
+          ctx.strokeRect(iconX, iconY, iconS, iconS);
+          ctx.setLineDash([Math.max(2, S * 2), Math.max(2, S * 2)]);
+          ctx.strokeStyle = 'rgba(255, 210, 63, 0.9)';
+          ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#00e5ff';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'bottom';
+          ctx.font = `${Math.max(10, px(22))}px SourceHanSansSC`;
+          ctx.fillText(`图标边长 ${Math.round(iconS)}`, iconX + iconS, iconY - Math.max(2, S));
+          ctx.restore();
+        }
         outlineText(funcLbl[i], iconCx, rect.y + rect.h - px(4), 38,
           { scale: S, fill: '#ffffff', stroke: Math.max(2, px(4)), shadowBlur: Math.max(2, px(7)) });
         if (i === 0 && !shareClaimed) {
