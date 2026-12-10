@@ -8,9 +8,9 @@ import { Game } from '../src/game/Game.js';
 import {
   lobbyFit, ladderCombo, lobbyBattleY, lobbyNavBgTop, lobbyNavMetrics,
   lobbyPlayerCardRect, lobbyFuncBtnRect, lobbyBattlePanelGap, lobbyFuncBtnW,
-  lobbyCastleHit, lobbyDeployPanelTop,
+  lobbyCastleHit, lobbyDeployPanelTop, lobbyDeployPanelH, lobbyResourceBarBottom,
   lobbyDeployPanelBottom, lobbyDeployCardY, lobbyDeployCardH,
-  LOBBY_FUNC_RIGHT_MARGIN, LOBBY_PANEL_BATTLE_GAP
+  LOBBY_FUNC_RIGHT_MARGIN, LOBBY_PANEL_BATTLE_GAP, LOBBY_CARD_RESOURCE_GAP
 } from '../src/system/Layout.js';
 
 const DEVICES = [
@@ -73,6 +73,27 @@ test('三处贴边元素为固定像素：玩家卡贴屏左 / 功能列右边�
     assert.equal(lobbyBattlePanelGap(d.w, d.h), 12, `[${d.name}] 上阵框底→开战顶恒 12px`);
     assert.equal(lobbyBattleY(d.w, d.h) - lobbyDeployPanelBottom(d.w, d.h), 12,
       `[${d.name}] 布局实际间距与常量一致`);
+  }
+});
+
+test('玩家卡顶→资源栏底为固定 19px（430 表现），不随 k 漂移', () => {
+  assert.equal(LOBBY_CARD_RESOURCE_GAP, 19, '固定间隔常量取自 430 表现');
+  assert.equal(lobbyResourceBarBottom(430), 35, '430 资源栏底 = px(32)+px(68) = 35');
+  for (const d of DEVICES) {
+    const top = lobbyPlayerCardRect(d.w, d.h).y;
+    assert.equal(top - lobbyResourceBarBottom(d.w), 19,
+      `[${d.name}] 玩家卡顶距资源栏底恒 19px`);
+  }
+});
+
+test('上阵面板高度与顶部定位用同一 k，贴图底边不压开战按钮', () => {
+  for (const d of DEVICES) {
+    const panelTop = lobbyDeployPanelTop(d.w, d.h);
+    const panelBottom = panelTop + lobbyDeployPanelH(d.w, d.h);
+    assert.equal(panelBottom, lobbyDeployPanelBottom(d.w, d.h),
+      `[${d.name}] panel 高与 panelTop 同源（修复只传 w 的高度错配）`);
+    assert.equal(lobbyBattleY(d.w, d.h) - panelBottom, 12,
+      `[${d.name}] panel 底→开战顶恒 12px`);
   }
 });
 

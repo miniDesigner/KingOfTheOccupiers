@@ -4960,7 +4960,9 @@ export class RenderSystem {
     const deployCardH = lobbyDeployCardH(w, h);
     const panelW = lobbyDeployPanelW(w, h);
     const panelTop = lobbyDeployPanelTop(w, h);
-    const box = { x: (w - panelW) / 2, y: panelTop, w: panelW, h: lobbyDeployPanelH(w), r: 12 };
+    // 2026-12-10 修复：必须传 h，与 panelTop 使用同一 k；只传 w 会按 w/430 推导，
+    // 导致 panel 高度与顶部定位错配（375 上 119 vs 102），贴图底边被拉低压向开战按钮。
+    const box = { x: (w - panelW) / 2, y: panelTop, w: panelW, h: lobbyDeployPanelH(w, h), r: 12 };
     art('ui/lobby_panel', box.x - 2, box.y - 2, box.w + 4, box.h + 6, 0.92);
     outlineText('上阵兵种', w / 2, deployY, 48, {vAlign: 'top', scale: S, fill: '#ffffff', stroke: 2,
       strokeColor: '#01305c', shadow: false });

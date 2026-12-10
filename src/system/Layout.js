@@ -245,9 +245,23 @@ export const LOBBY_BATTLE_NAV_GAP_DESIGN = 38; // 设计稿参考（基准屏 14
 export const LOBBY_BATTLE_BOTTOM = 185;        // 已弃用：430 屏旧参考
 export const LOBBY_BATTLE_H = 63;              // 430 基准开战按钮高
 
-/** 大厅顶部内容起始 Y（54 × k） */
+/**
+ * 顶部资源栏底边 Y（与 RenderSystem._drawResourceBar 同源：rbY=px(32)、rbH=px(68)，S=w/1206）。
+ * 资源栏按屏宽 w/1206 绘制，不随 h / k 缩放，故此处直接用 w 计算。
+ */
+export function lobbyResourceBarBottom(screenW) {
+  return Math.round(32 * screenW / 1206) + Math.round(68 * screenW / 1206);
+}
+
+/**
+ * 大厅顶部内容起始 Y = 资源栏底边 + 固定 19px。
+ * 固定间隔取自 430×932 表现（资源栏底 35、玩家卡顶 54 → 19），不随 k 缩放，
+ * 避免玩家卡/功能列跟随 k 时与按 w/1206 绘制的资源栏之间间隔漂移。
+ * 430 基准：lobbyResourceBarBottom(430)=35 + 19 = 54，与既有手调一致。
+ */
+export const LOBBY_CARD_RESOURCE_GAP = 19;
 export function lobbyTopY(screenW, screenH) {
-  return lb(LOBBY_TOP_Y_BASE, lobbyFit(screenW, screenH).k);
+  return lobbyResourceBarBottom(screenW) + LOBBY_CARD_RESOURCE_GAP;
 }
 
 /** 开战按钮宽 / 高：430 基准 235×63 × k */
