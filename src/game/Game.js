@@ -840,12 +840,27 @@ export class Game {
       // 此处 w/h 为 430 屏设计稿参考值，yOffset 仍为稳定锚点。历史硬编码 h58/yOffset150 已废弃
       battle: { w: LAYOUT_DESIGN_MAX.battle, h: LOBBY_BATTLE_H, yOffset: LOBBY_BATTLE_BOTTOM },
       // 底部导航：商店 / 招募 / 大厅 / 布阵 / 科技（常驻；排行榜已移至右上角功能按钮）
-      nav: { w: LAYOUT_DESIGN_MAX.lobbyNav, h: 56, gap: 6, count: 5 },
+      // count 随 features.shop 动态：关商店时 4 项，与 _drawLobbyNav / 引导高亮同源。
+      nav: { w: LAYOUT_DESIGN_MAX.lobbyNav, h: 56, gap: 6, count: Game.lobbyNavCount() },
       // 天梯区：大段位徽章 + 奖杯文字 + 段位进度条（v2 已移到屏幕中偏上）
       // badgeR/barH 仅作设计稿参考值；运行时坐标由 Layout.lobbySeasonCombo 统一计算
       ladder: { barH: 20, barGap: 34, badgeR: 54 },
     };
   }
+
+  /**
+   * 底栏项 key 列表（渲染 / 命中 / 引导共用单一真相源，2026-12-10）。
+   * shop 关闭时无「商店」项 → 4 项；与 RenderSystem._drawLobbyNav 的 navCount 一致。
+   */
+  static lobbyNavItems() {
+    const _features = ConfigLoader.getSafe('game')?.features || {};
+    const items = [];
+    if (_features.shop !== false) items.push('shop');
+    items.push('gacha', 'lobby', 'deploy_select', 'tech_panel');
+    return items;
+  }
+  /** 底栏当前项数（随 features.shop 动态） */
+  static lobbyNavCount() { return Game.lobbyNavItems().length; }
 
   /** 功能按钮行单按钮自适应宽（按 count 动态） */
   static lobbyRowItemWByCount(count, screenW) {
@@ -855,9 +870,9 @@ export class Game {
   static lobbyRowItemW(screenW) {
     return Game.lobbyRowItemWByCount(Game.lobbyRowCount(), screenW);
   }
-  /** 底部 nav 单按钮自适应宽 */
+  /** 底部 nav 单按钮自适应宽（项数随 features.shop 动态） */
   static lobbyNavItemW(screenW) {
-    return rowItemWidth(5, 6, screenW, 8, LAYOUT_MIN.lobbyNav, LAYOUT_DESIGN_MAX.lobbyNav);
+    return rowItemWidth(Game.lobbyNavCount(), 6, screenW, 8, LAYOUT_MIN.lobbyNav, LAYOUT_DESIGN_MAX.lobbyNav);
   }
   /** 开战按钮自适应宽：设计稿 660/1206（与 RenderSystem 同源） */
   static battleBtnW(screenW) {
@@ -934,11 +949,18 @@ export class Game {
   /** 底部导航 Y */
   static lobbyNavY(screenH) { return screenH - 72; }
 
-  /** 底部导航第 i 个按钮的 X（按当前屏宽动态计算） */
+  /** 底部导航第 i 个按钮的 X（按当前项数/屏宽动态计算，与 _drawLobbyNav 同源） */
   static lobbyNavX(i, screenW) {
     const n = Game.LOBBY_LAYOUT.nav;
+    const count = Game.lobbyNavCount();
     const w = Game.lobbyNavItemW(screenW);
-    return (screenW - (n.count * w + (n.count - 1) * n.gap)) / 2 + i * (w + n.gap);
+    return (screenW - (count * w + (count - 1) * n.gap)) / 2 + i * (w + n.gap);
+  }
+
+  /** 底栏某项 key 的索引（引导用 key 定位，避免写死 index 在 shop 关闭时错位） */
+  static lobbyNavIndex(key) {
+    const i = Game.lobbyNavItems().indexOf(key);
+    return i < 0 ? 0 : i; // 缺省兜底首项，避免 -1 参与计算
   }
 
   /**
@@ -1371,14 +1393,20 @@ export class Game {
     // 点击意味着没有进行中的拖拽，复位拖拽状态（避免虚影残留）
     this._deployDrag.active = false;
 
+    // 新手引导第2步：布阵界面点「大厅」回大厅。命中判定用引导高亮圈（与遮罩放行区同源），
+    // 消除外扩边缘「已放行却点不中」卡死。须在通用底栏命中之前处理，避免被原始按钮框吞掉。
+    const guideProf = ProfileManager.get();
+    if (guideProf && guideProf.tutorialStep === 1 && this._isInTutorialHole(x, y)) {
+      this.audioManager.playButtonClick();
+      this.metaScrollY = 0;
+      this.screenState = 'lobby';
+      guideProf.tutorialStep = 2;
+      ProfileManager.save();
+      return;
+    }
+
     // 底部导航命中（底栏常驻）：切界面；替代原返回按钮
     if (this._handleLobbyNavClick(x, y)) {
-      // 新手引导第2步：从布阵界面点「大厅」→ 进入大厅第3步（高亮开战）
-      const tProf = ProfileManager.get();
-      if (tProf && tProf.tutorialStep === 1) {
-        tProf.tutorialStep = 2;
-        ProfileManager.save();
-      }
       return;
     }
 
@@ -2005,13 +2033,7 @@ export class Game {
     const h = this.screenHeight;
     const nav = Game.LOBBY_LAYOUT.nav;
     const navY = Game.lobbyNavY(h);
-    const _features = ConfigLoader.getSafe('game')?.features || {};
-    const items = [];
-    if (_features.shop !== false) items.push('shop');
-    items.push('gacha');
-    items.push('lobby');
-    items.push('deploy_select');
-    items.push('tech_panel');
+    const items = Game.lobbyNavItems(); // 与渲染/引导共用单一真相源（随 features.shop 动态）
     const nw = Game.lobbyNavItemW(w);
     for (let i = 0; i < items.length; i++) {
       const nx = Game.lobbyNavX(i, w);
@@ -2038,12 +2060,9 @@ export class Game {
     const tStep = profile ? (profile.tutorialStep || 0) : 4;
     if (profile && tStep >= 0 && tStep < 4) {
       if (tStep === 0) {
-        // 第1步：点击「⚔ 布阵」（底部导航 index 2）
-        const nav = Game.LOBBY_LAYOUT.nav;
-        const navY = Game.lobbyNavY(h);
-        const btnX = Game.lobbyNavX(3, w);
-        const navItemW = Game.lobbyNavItemW(w);
-        if (screenX >= btnX && screenX <= btnX + navItemW && screenY >= navY && screenY <= navY + nav.h) {
+        // 第1步：点击「⚔ 布阵」。命中判定用引导高亮圈（与遮罩放行区同源），避免
+        // 高亮圈外扩 8px 的边缘「已放行却点不中」卡死（2026-12-10 修复）。
+        if (this._isInTutorialHole(screenX, screenY)) {
           this.audioManager.playButtonClick();
           profile.tutorialStep = 1;
           ProfileManager.save();
@@ -2055,12 +2074,8 @@ export class Game {
         return;
       }
       if (tStep === 2) {
-        // 第3步：点击「⚔ 开战」
-        const blY = Game.lobbyBattleY(h, w);
-        const blW = Game.battleBtnW(w);
-        const blH = Game.battleBtnH(w);
-        if (screenX >= (w - blW) / 2 && screenX <= (w + blW) / 2 &&
-            screenY >= blY && screenY <= blY + blH) {
+        // 第3步：点击「⚔ 开战」。命中判定用引导高亮圈（与遮罩放行区同源），消除外扩边缘灰色地带。
+        if (this._isInTutorialHole(screenX, screenY)) {
           this.audioManager.playButtonClick();
           profile.tutorialStep = 3;
           ProfileManager.save();
@@ -3612,20 +3627,22 @@ export class Game {
     const h = this.screenHeight;
 
     if (step === 0) {
-      // 第1步：引导点击「⚔ 布阵」（底部导航 index 3；index 2 已改为大厅）
+      // 第1步：引导点击「⚔ 布阵」——按 key 定位，shop 关闭时索引自动前移
       const nav = Game.LOBBY_LAYOUT.nav;
+      const deployIdx = Game.lobbyNavIndex('deploy_select');
       return {
         step,
         text: '欢迎来到占地之王！点击「⚔ 布阵」配置出战兵种',
-        target: { x: Game.lobbyNavX(3, w), y: Game.lobbyNavY(h), w: Game.lobbyNavItemW(w), h: nav.h },
+        target: { x: Game.lobbyNavX(deployIdx, w), y: Game.lobbyNavY(h), w: Game.lobbyNavItemW(w), h: nav.h },
       };
     }
     if (step === 1) {
-      // 第2步：布阵界面，引导点击返回按钮（左下角）
+      // 第2步：布阵界面，引导点击底部「大厅」——按 key 定位
+      const lobbyIdx = Game.lobbyNavIndex('lobby');
       return {
         step,
         text: '这是布阵界面：可以查看兵种与羁绊搭配。确认后点底部「大厅」回到大厅',
-        target: { x: Game.lobbyNavX(2, w), y: Game.lobbyNavY(h), w: Game.lobbyNavItemW(w), h: Game.LOBBY_LAYOUT.nav.h },
+        target: { x: Game.lobbyNavX(lobbyIdx, w), y: Game.lobbyNavY(h), w: Game.lobbyNavItemW(w), h: Game.LOBBY_LAYOUT.nav.h },
       };
     }
     if (step === 2) {

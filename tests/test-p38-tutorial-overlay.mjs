@@ -315,5 +315,76 @@ console.log('=== 测试10: 渲染冒烟（3 步各 10 帧）===');
   assert(!err, '引导 4 步各渲染 10 帧无异常' + (err ? ' — ' + err.message : ''));
 }
 
+console.log('=== 测试11: 高亮圈外扩边缘可推进（放行区=命中区，2026-12-10 修复）===');
+{
+  const ConfigLoader = (await import('../src/data/ConfigLoader.js')).default;
+  const features = ConfigLoader.getSafe('game')?.features;
+  // step0：点高亮圈最左边缘（在 hole 内，但在原始按钮框外）→ 必须推进到 step1
+  resetTutorial(0, 'lobby');
+  const L0 = game._tutorialLayout();
+  const edgeX = L0.holeX + 2; // 外扩区，非原始按钮框（原始 btnX=holeX+8）
+  const edgeY = L0.holeY + L0.holeH / 2;
+  assert(game._isInTutorialHole(edgeX, edgeY) === true, 'step0 外扩边缘判定在高亮圈内');
+  game.handleScreenClick(edgeX, edgeY);
+  assert(game.screenState === 'deploy_select' && P().tutorialStep === 1,
+    `step0 点高亮圈边缘推进到布阵（${game.screenState}/${P().tutorialStep}）`);
+
+  // step2：点开战按钮高亮圈上边缘（原始按钮框外）→ 必须推进到 step3
+  resetTutorial(2, 'lobby');
+  const L2 = game._tutorialLayout();
+  const topEdge = L2.holeY + 2;
+  assert(game._isInTutorialHole(L2.cx, topEdge) === true, 'step2 外扩上边缘判定在高亮圈内');
+  game.handleScreenClick(L2.cx, topEdge);
+  assert(P().tutorialStep === 3, 'step2 点高亮圈上边缘推进到战斗');
+
+  // step1：布阵界面点「大厅」高亮圈边缘 → 必须回大厅并推进
+  resetTutorial(1, 'deploy_select');
+  const L1 = game._tutorialLayout();
+  const lEdgeX = L1.holeX + 2;
+  const lEdgeY = L1.holeY + L1.holeH / 2;
+  assert(game._isInTutorialHole(lEdgeX, lEdgeY) === true, 'step1 外扩边缘判定在高亮圈内');
+  game._handleDeployDragEnd(lEdgeX, lEdgeY, false);
+  assert(game.screenState === 'lobby' && P().tutorialStep === 2,
+    `step1 点高亮圈边缘回大厅（${game.screenState}/${P().tutorialStep}）`);
+}
+
+console.log('=== 测试12: shop 关闭时底栏索引动态前移（2026-12-10 修复）===');
+{
+  const ConfigLoader = (await import('../src/data/ConfigLoader.js')).default;
+  const features = ConfigLoader.getSafe('game')?.features;
+  if (!features) {
+    assert(true, '无 features 配置，跳过 shop 开关验证');
+  } else {
+    const orig = features.shop;
+    try {
+      // shop=true：5 项，布阵 index 3
+      features.shop = true;
+      assert(Game.lobbyNavCount() === 5, 'shop 开启 → 底栏 5 项');
+      assert(Game.lobbyNavIndex('deploy_select') === 3, 'shop 开启 → 布阵 index 3');
+      assert(Game.lobbyNavIndex('lobby') === 2, 'shop 开启 → 大厅 index 2');
+
+      // shop=false：4 项，布阵 index 2、大厅 index 1（按 key 自动前移）
+      features.shop = false;
+      assert(Game.lobbyNavCount() === 4, 'shop 关闭 → 底栏 4 项');
+      const deployIdx = Game.lobbyNavIndex('deploy_select');
+      const lobbyIdx = Game.lobbyNavIndex('lobby');
+      assert(deployIdx === 2, `shop 关闭 → 布阵 index 前移到 2（实际 ${deployIdx}）`);
+      assert(lobbyIdx === 1, `shop 关闭 → 大厅 index 前移到 1（实际 ${lobbyIdx}）`);
+
+      // 引导目标 target 的 x 必须跟随前移后的索引
+      resetTutorial(0, 'lobby');
+      const t0 = game._buildTutorialState();
+      assert(Math.abs(t0.target.x - Game.lobbyNavX(deployIdx, w)) < 0.01,
+        'shop 关闭时 step0 高亮目标 X = 前移后布阵按钮 X');
+      resetTutorial(1, 'deploy_select');
+      const t1 = game._buildTutorialState();
+      assert(Math.abs(t1.target.x - Game.lobbyNavX(lobbyIdx, w)) < 0.01,
+        'shop 关闭时 step1 高亮目标 X = 前移后大厅按钮 X');
+    } finally {
+      features.shop = orig; // 还原，避免污染后续用例
+    }
+  }
+}
+
 console.log(`\n结果: ${passed} 通过, ${failed} 失败`);
 if (failed > 0) process.exit(1);
