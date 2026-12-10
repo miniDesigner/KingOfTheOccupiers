@@ -673,6 +673,14 @@ export class Game {
         if (this._synergyDetailId) { this._synergyDetailId = null; return 'consumed'; }
         if (this._showRecruitPanel) { this._showRecruitPanel = false; return 'consumed'; }
         this.audioManager.playButtonClick();
+        // 新手引导第2步（布阵界面点「大厅」）= 返回键等价路径：
+        // 直接回大厅但不推进 step 会让 step 卡在 1、界面却在大厅（截图复现的死局）。
+        // 这里把返回键当作「点大厅」处理，同步推进到 step2（高亮开战）。
+        const _navProf = ProfileManager.get();
+        if (_navProf && _navProf.tutorialStep === 1) {
+          _navProf.tutorialStep = 2;
+          ProfileManager.save();
+        }
         this.screenState = 'lobby';
         return 'consumed';
       case 'gacha':
@@ -2073,6 +2081,21 @@ export class Game {
         }
         return;
       }
+      if (tStep === 1) {
+        // 第2步本应在布阵界面点「大厅」推进（见 _handleDeployDragEnd）。
+        // 但若玩家用系统返回键/手势从布阵界面退回大厅，step 仍是 1 而界面已是大厅，
+        // 此时会卡在这里（点大厅按钮只切回大厅、step 不推进）。这里做状态自愈：
+        // 大厅 + step1 + 点击高亮区「大厅」→ 直接推进到 step2（高亮开战），与布阵路径等价。
+        if (this._isInTutorialHole(screenX, screenY)) {
+          this.audioManager.playButtonClick();
+          profile.tutorialStep = 2;
+          ProfileManager.save();
+          this.metaScrollY = 0;
+        } else {
+          this.showToast('请点击高亮的「大厅」按钮', 1.2);
+        }
+        return;
+      }
       if (tStep === 2) {
         // 第3步：点击「⚔ 开战」。命中判定用引导高亮圈（与遮罩放行区同源），消除外扩边缘灰色地带。
         if (this._isInTutorialHole(screenX, screenY)) {
@@ -2085,7 +2108,7 @@ export class Game {
         }
         return;
       }
-      // tStep 为 1/3 但不在对应界面 → 防御性放行（不屏蔽，避免卡死）
+      // tStep 为 3 但不在战斗界面 → 防御性放行（不屏蔽，避免卡死）
     }
 
     // 设置按钮（右上角小图标）→ 打开设置窗口

@@ -386,5 +386,34 @@ console.log('=== 测试12: shop 关闭时底栏索引动态前移（2026-12-10 �
   }
 }
 
+console.log('=== 测试13: step1 处于大厅的错位状态点高亮「大厅」可推进（2026-12-10 卡死修复）===');
+{
+  // 复现截图场景：step=1 但界面已是大厅（返回键/手势造成），点高亮大厅按钮必须推进到 step2。
+  resetTutorial(1, 'lobby');
+  const L = game._tutorialLayout();
+  const cx = L.holeX + L.holeW / 2;
+  const cy = L.holeY + L.holeH / 2;
+  assert(game._isInTutorialHole(cx, cy) === true, 'step1+lobby 点击点在高亮圈内（放行）');
+  game.handleLobbyClick(cx, cy);
+  assert(game.screenState === 'lobby' && P().tutorialStep === 2,
+    `step1+lobby 点高亮大厅推进到 step2（当前 ${game.screenState}/${P().tutorialStep}）`);
+  // 推进后 step2 高亮目标应变「开战」按钮（y 在大厅开战按钮，非底栏）
+  const L2 = game._tutorialLayout();
+  assert(L2 && L2.step === 2 && P().tutorialStep === 2, 'step2 高亮恢复为开战按钮');
+}
+
+console.log('=== 测试14: 布阵界面 step1 按系统返回键同步推进到 step2（不错位）===');
+{
+  resetTutorial(1, 'deploy_select');
+  const r = game.tryBack();
+  assert(r === 'consumed', 'step1 返回键被消费（回大厅）');
+  assert(game.screenState === 'lobby', 'step1 返回键回到大厅');
+  assert(P().tutorialStep === 2, `step1 返回键同步推进到 step2（实际 ${P().tutorialStep}）`);
+  // 回到大厅后点高亮开战可继续推进到 step3（战斗），验证闭环未断
+  const L = game._tutorialLayout();
+  game.handleLobbyClick(L.holeX + L.holeW / 2, L.holeY + L.holeH / 2);
+  assert(P().tutorialStep === 3, `返回键恢复后 step2 可继续推进到 step3（实际 ${P().tutorialStep}）`);
+}
+
 console.log(`\n结果: ${passed} 通过, ${failed} 失败`);
 if (failed > 0) process.exit(1);
