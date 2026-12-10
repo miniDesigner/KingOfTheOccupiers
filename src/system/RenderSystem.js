@@ -4862,9 +4862,8 @@ export class RenderSystem {
       const pi = gameState.powerInfo;
       outlineText('战力' + pi.total, card.x + px(45), card.y + px(150), 36,
         { align: 'left', vAlign: 'top', scale: S, fill: '#ffffff', stroke: 1.5 });
-      outlineText(pi.ratio >= 1
-          ? `已达本段位参考战力 ${pi.reference}`
-          : `本段位参考战力 ${pi.reference}`,
+      outlineText(
+        `段位参考 ${pi.reference}`,
         card.x + px(45), card.y + px(205), 30,
         { align: 'left', vAlign: 'top', scale: S, fill: '#7E560A', stroke: 0, shadow: false });
     }
@@ -5114,7 +5113,7 @@ export class RenderSystem {
     const navStartX = (w - totalW) / 2;
     // 顺序与 Game._handleLobbyNavClick 完全一致：商店/招募/大厅/布阵/科技
     const navLabels = ['商店', '招募', '大厅', '布阵', '科技'];
-    const navArt = ['icons/nav_shop', 'icons/nav_gacha', 'icons/nav_gacha',
+    const navArt = ['icons/nav_shop', 'icons/nav_gacha', 'icons/nav_lobby',
       'icons/nav_deploy', 'icons/nav_tech'];
     // nav_bg 顶与 Layout.lobbyNavBgTop 同源（= navY-4 = screenH-76），作为屏幕底端适配基准
     const navBgTop = lobbyNavBgTop(h);

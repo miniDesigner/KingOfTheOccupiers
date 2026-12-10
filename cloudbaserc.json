@@ -24,6 +24,11 @@
       "runtime": "Nodejs20.19"
     },
     {
+      "name": "settleSeason",
+      "timeout": 5,
+      "runtime": "Nodejs20.19"
+    },
+    {
       "name": "gmDispatcher",
       "timeout": 60,
       "runtime": "Nodejs20.19"

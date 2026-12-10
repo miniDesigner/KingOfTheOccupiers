@@ -287,6 +287,18 @@ async function settle(result, mode, opts = {}) {
 }
 
 /**
+ * P2：服务端权威赛季结算。客户端不传任何数值，赛季状态与奖励全由服务端存档判定重算。
+ * 非云环境无对应 HTTP 通道，直接返回 ended:false（由调用方走本地逻辑）。
+ */
+async function settleSeason() {
+  if (!isCloud()) return { ok: true, ended: false, reason: 'no cloud channel' };
+  const r = await _callCloud('settleSeason', {});
+  // ended=true 时云端已权威写回，刷新基线避免随后 save() 用旧 version 触发 409。
+  if (r && r.ended && r.profile) _rememberServer(r, r.profile);
+  return r;
+}
+
+/**
  * 拉取平台运营/GM 对档案字段的变更（云函数已写回微信云 profiles）。
  * 云函数返回 data 时刷新本地基线，避免紧接着的 save() 用旧 version 触发 409
  * 或用旧快照覆盖刚下发的平台值。非云环境直接 noop。
@@ -334,7 +346,17 @@ async function flushPush() {
         console.warn('[Cloud] push retry failed:', e2 && e2.message || e2);
       }
     } else {
-      console.warn('[Cloud] push failed:', e && e.message || e);
+      // P2：guard 拒绝（422）= 存档内容校验未通过。静默丢弃本次推送（不合并、不重试），
+      // 并记一条可观测埋点，供发现异常客户端/误伤阈值；本地仍保留玩家当前显示，不从云端回滚。
+      if (e && e.status === 422) {
+        try {
+          globalThis.__TK_GUARD_REJECTS = globalThis.__TK_GUARD_REJECTS || [];
+          globalThis.__TK_GUARD_REJECTS.push({ at: Date.now(), reason: e.message || 'guard reject' });
+        } catch (_) { /* 埋点失败绝不影响游戏 */ }
+        console.warn('[Cloud] push rejected by guard (422, dropped):', e && e.message || e);
+      } else {
+        console.warn('[Cloud] push failed:', e && e.message || e);
+      }
     }
   }
 }
@@ -342,7 +364,7 @@ async function flushPush() {
 const CloudClient = {
   configure, enable, disable, isEnabled, getBaseUrl,
   setToken, getToken, resetSession,
-  login, getProfile, putProfile, settle, syncPlatformProfile,
+  login, getProfile, putProfile, settle, settleSeason, syncPlatformProfile,
   schedulePush, flushPush, mergeProfileData,
 };
 

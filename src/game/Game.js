@@ -3180,17 +3180,10 @@ export class Game {
       this.audioManager.hapticEnabled = savedSettings.haptic !== false;
     }
 
-    // 4.2 天梯赛季检查：到期则结算上赛季（发奖励+软重置），并开始新赛季
-    {
-      const _p = ProfileManager.get();
-      LadderSystem.ensureSeason(_p);
-      const _ended = LadderSystem.checkSeasonEnd(_p);
-      if (_ended) {
-        ProfileManager.save();
-        const _rt = LadderSystem.rewardText(_ended.rewards);
-        this.showToast(`🏁 第${_ended.season}赛季结束！最高${_ended.tierIcon}${_ended.tierLabel}(${_ended.highestTrophies}杯) 奖励${_rt}，奖杯回落至${_ended.resetTo}`, 5);
-      }
-    }
+    // 4.2 天梯赛季检查：到期则结算上赛季（发奖励+软重置），并开始新赛季。
+    // P2 通道收敛：云环境走服务端权威结算（奖励/软重置由服务端重算，绕过 putProfile 阈值）；
+    // 非云/异常降级为本地原逻辑，保证测试与离线可用。
+    await this._checkSeasonSettlement();
 
     // 4.5 初始化每日任务
     QuestSystem.checkDailyRefresh();
@@ -3227,6 +3220,38 @@ export class Game {
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
+  }
+
+  /**
+   * P2：天梯赛季结算（通道收敛）。
+   * 云环境：调服务端 settleSeason 权威结算，奖励/软重置由服务端重算后覆盖本地，
+   *         不经 putProfile，避免被 P0 净增阈值误伤；失败降级本地。
+   * 非云环境：保留原本地结算逻辑（测试/离线可用）。
+   */
+  async _checkSeasonSettlement() {
+    if (typeof globalThis !== 'undefined' && globalThis.TK_CLOUD_ENABLED) {
+      try {
+        const settled = await ProfileManager.settleSeasonAuthoritative();
+        if (settled) {
+          const _rt = settled.rewardText || LadderSystem.rewardText(settled.rewards);
+          this.showToast(`🏁 第${settled.season}赛季结束！最高${settled.tierIcon}${settled.tierLabel}(${settled.highestTrophies}杯) 奖励${_rt}，奖杯回落至${settled.resetTo}`, 5);
+          return;
+        }
+        // ended:false（未到期）→ 无需处理
+        return;
+      } catch (e) {
+        console.warn('[Cloud] 权威赛季结算失败，降级本地:', e && e.message || e);
+      }
+    }
+    // 本地降级：原逻辑
+    const _p = ProfileManager.get();
+    LadderSystem.ensureSeason(_p);
+    const _ended = LadderSystem.checkSeasonEnd(_p);
+    if (_ended) {
+      ProfileManager.save();
+      const _rt = LadderSystem.rewardText(_ended.rewards);
+      this.showToast(`🏁 第${_ended.season}赛季结束！最高${_ended.tierIcon}${_ended.tierLabel}(${_ended.highestTrophies}杯) 奖励${_rt}，奖杯回落至${_ended.resetTo}`, 5);
+    }
   }
 
   /**

@@ -443,13 +443,39 @@ async function settleAuthoritative(isWin, mode, difficulty = 'normal', oppTrophi
   throw new Error('settle returned no profile');
 }
 
+/**
+ * P2：服务端权威赛季结算。
+ * 服务端判定赛季是否到期并重算奖励/软重置，返回权威 profile 覆盖本地。
+ * - 未到期（ended:false）→ 返回 null，调用方无需处理。
+ * - 已到期 → 覆盖本地存档、save（云推幂等），返回结算摘要供 UI 提示。
+ * - 失败抛错，调用方降级为本地结算（兼容非云/异常）。
+ */
+async function settleSeasonAuthoritative() {
+  if (!_cloudEnabled) throw new Error('cloud disabled');
+  const res = await CloudClient.settleSeason();
+  if (res && res.ok && res.ended && res.profile) {
+    _currentProfile = PlayerProfile.fromJSON(res.profile);
+    save();
+    return {
+      season: res.season,
+      highestTrophies: res.highestTrophies,
+      tierLabel: res.tierLabel,
+      tierIcon: res.tierIcon,
+      rewards: res.rewards,
+      rewardText: res.rewardText,
+      resetTo: res.resetTo,
+    };
+  }
+  return null;
+}
+
 export {
   load, save, get, reset, setWxUserInfo, addChangeListener,
   grantBattleRewards, grantPvpRewards, applyRecruits, checkRaceUnlock, isWxEnv,
-  enableCloud, disableCloud, isCloudEnabled, syncFromCloud, syncPlatformProfile, settleAuthoritative,
+  enableCloud, disableCloud, isCloudEnabled, syncFromCloud, syncPlatformProfile, settleAuthoritative, settleSeasonAuthoritative,
 };
 export default {
   load, save, get, reset, setWxUserInfo, addChangeListener,
   grantBattleRewards, grantPvpRewards, applyRecruits, checkRaceUnlock, isWxEnv,
-  enableCloud, disableCloud, isCloudEnabled, syncFromCloud, syncPlatformProfile, settleAuthoritative,
+  enableCloud, disableCloud, isCloudEnabled, syncFromCloud, syncPlatformProfile, settleAuthoritative, settleSeasonAuthoritative,
 };

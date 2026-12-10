@@ -3,7 +3,7 @@
 #
 # ⚠️ 两套环境，两套凭证，禁止混用：
 #   1) 游戏云环境 cloud1-d2gaze6uy943b06ab（微信云开发，自带文档数据库）
-#      - 云函数：login / getProfile / putProfile / settle / initCollections / syncPlatformProfile
+#      - 云函数：login / getProfile / putProfile / settle / settleSeason / initCollections / syncPlatformProfile
 #      - 由微信开发者工具 CLI 部署，登录态属于小程序账号；本脚本的 tcb 账号看不到它。
 #      - syncPlatformProfile 需本地 config.json（service_role key，已 gitignore）。
 #      - 部署清单见 docs/project/游戏云环境部署清单-2026-12-02.md
@@ -23,9 +23,15 @@ set -euo pipefail
 CF_DIR="$(cd "$(dirname "$0")" && pwd)"
 MODE="${1:-game}"
 
-GAME_FUNCS=(login getProfile putProfile settle)
+GAME_FUNCS=(login getProfile putProfile settle settleSeason)
 GAME_SHARED=(LadderSystem.js db.js settle-core.js)
-GAME_ALL=(login getProfile putProfile settle initCollections syncPlatformProfile)
+GAME_ALL=(login getProfile putProfile settle settleSeason initCollections syncPlatformProfile)
+
+# 存档安全校验（P0/P1）：putProfile 需 guard+limits+power 全套；settle/settleSeason 只需 power。
+GUARD_FUNCS=(putProfile)
+GUARD_SHARED=(profile-limits.js profile-guard.js power-core.js power-config.json)
+POWER_FUNCS=(settle settleSeason)
+POWER_SHARED=(power-core.js power-config.json)
 
 # 平台档案下发函数：同样在游戏云，但依赖 pg-db.js 而非 settle-core.js。
 # 注意：它的 shared/pg-db.js 是专用版本（configure() 强制使用 config.json 凭证），
@@ -44,6 +50,15 @@ done
 for fn in "${SYNC_FUNCS[@]}"; do
   mkdir -p "$CF_DIR/$fn/shared"
   for f in "${SYNC_SHARED[@]}"; do cp "$CF_DIR/shared/$f" "$CF_DIR/$fn/shared/"; done
+done
+# 存档安全校验文件按用途分发（避免给无关函数塞 guard）
+for fn in "${GUARD_FUNCS[@]}"; do
+  mkdir -p "$CF_DIR/$fn/shared"
+  for f in "${GUARD_SHARED[@]}"; do cp "$CF_DIR/shared/$f" "$CF_DIR/$fn/shared/"; done
+done
+for fn in "${POWER_FUNCS[@]}"; do
+  mkdir -p "$CF_DIR/$fn/shared"
+  for f in "${POWER_SHARED[@]}"; do cp "$CF_DIR/shared/$f" "$CF_DIR/$fn/shared/"; done
 done
 echo "✓ 游戏函数 shared 同步完成（single source of truth = cloudfunctions/shared/）"
 
