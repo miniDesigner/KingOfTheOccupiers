@@ -8,7 +8,7 @@
  * 真机接入开放能力时的扩展点：
  *  - 被动分享：在 game.js 入口调用 wx.onShareAppMessage(() => ShareSystem.getShareConfig())
  *  - 朋友圈：wx.showShareMenu({ menus: ['shareAppMessage', 'shareTimeline'] })
- *  - 战绩分享带图片：wx.shareAppMessage({ imageUrl: canvas.toTempFilePathSync() })
+ *  - 分享卡片图：按入口取主包 share/ 下的 5:4 静态图（见 SHARE_IMAGE_BY_SCENE）
  */
 
 import { get as getProfile, save as saveProfile } from './ProfileManager.js';
@@ -16,6 +16,22 @@ import tracker from '../net/PlatformTracker.js';
 
 /** 每日分享奖励（每天首次分享可领取） */
 const DAILY_SHARE_REWARD = { gold: 200, stardust: 5 };
+
+/**
+ * 分享卡片图（2026-12-10 修复破图）。
+ * 【铁律】图片必须放主包根目录 share/，不能放 assets/ 分包——
+ *   微信小游戏主包代码（game.js 入口 / ShareSystem）取分包资源会失败，
+ *   与字体同一原因（wx.loadFont('assets/...') 实测 404，见 FontSystem.js）。
+ * 图片规格：5:4（800×640），微信分享卡片强制 5:4，竖图会显示异常。
+ * 扩展新分享入口：在下面加一条 scene → 主包图片路径即可，逻辑无需改。
+ * 生成方式：python3 tools/gen-share-cards.py（正式美术同名覆盖即可，无需改代码）。
+ */
+const SHARE_IMAGE_BY_SCENE = {
+  lobby: 'share/card_lobby.png',
+  victory: 'share/card_victory.png',
+  defeat: 'share/card_defeat.png',
+};
+const SHARE_IMAGE_DEFAULT = SHARE_IMAGE_BY_SCENE.lobby;
 
 /** 今日日期字符串（本地时区） */
 function _todayKey() {
@@ -33,9 +49,8 @@ function getShareConfig(opts = {}) {
 
   const shareData = {
     title: '占地之王：策略占地的对战小游戏，来和我一决高下！',
-    // 应用级分享卡片图（assets/assets/share_card.png，当前为占位图，正式素材同名覆盖）。
-    // 微信小游戏 shareAppMessage 支持本地包内图片路径；浏览器预览由 wx-shim stub 忽略。
-    imageUrl: 'assets/assets/share_card.png',
+    // 按入口取主包分享卡（5:4）；未知场景回退大厅卡。浏览器预览由 wx-shim stub 忽略。
+    imageUrl: SHARE_IMAGE_BY_SCENE[scene] || SHARE_IMAGE_DEFAULT,
     // 小游戏无页面路由：path 可省略（默认进入游戏主入口）；
     // 需要带参数时用 query 形式，如 'index?from=share'
   };
@@ -129,6 +144,7 @@ export {
   claimDailyShareReward,
   shareAndReward,
   isDailyRewardClaimed,
+  SHARE_IMAGE_BY_SCENE,
   DAILY_SHARE_REWARD,
 };
 export default {
@@ -137,5 +153,6 @@ export default {
   claimDailyShareReward,
   shareAndReward,
   isDailyRewardClaimed,
+  SHARE_IMAGE_BY_SCENE,
   DAILY_SHARE_REWARD,
 };

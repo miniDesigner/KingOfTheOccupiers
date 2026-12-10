@@ -2,7 +2,7 @@
  * Phase 5 集成测试 — 分享 / 排行榜 / 新手引导 / 成就追踪
  * 运行：node tests/test-phase5.mjs
  */
-import { readFileSync } from 'fs';
+import { readFileSync, existsSync } from 'fs';
 
 // === 浏览器环境桩 ===
 global.localStorage = {
@@ -46,6 +46,22 @@ const cfgWin = ShareSystem.getShareConfig({ scene: 'victory', enemyName: '测试
 assert(cfgWin.title.includes('测试对手'), '胜利分享文案含对手名');
 const cfgLose = ShareSystem.getShareConfig({ scene: 'defeat' });
 assert(cfgLose.title.length > 5, '失败分享文案生成');
+
+// 分享卡片图：按入口分图 + 主包路径（不能在 assets/ 分包）+ 文件真实存在且 5:4
+console.log('=== 测试1b: 分享卡片图路径与规格 ===');
+const imgMap = ShareSystem.SHARE_IMAGE_BY_SCENE;
+assert(cfgLobby.imageUrl === imgMap.lobby, '大厅分享取 lobby 卡');
+assert(cfgWin.imageUrl === imgMap.victory, '胜利分享取 victory 卡');
+assert(cfgLose.imageUrl === imgMap.defeat, '失败分享取 defeat 卡');
+assert(ShareSystem.getShareConfig({ scene: 'unknown' }).imageUrl === imgMap.lobby, '未知场景回退大厅卡');
+for (const [scene, path] of Object.entries(imgMap)) {
+  assert(!path.startsWith('assets/'), `${scene} 卡在主包（不在 assets/ 分包）`);
+  assert(existsSync(path), `${scene} 卡文件存在: ${path}`);
+  // PNG 宽高读 IHDR：字节 16-24 为 width/height（大端）
+  const buf = readFileSync(path);
+  const w = buf.readUInt32BE(16); const h = buf.readUInt32BE(20);
+  assert(w * 4 === h * 5, `${scene} 卡为 5:4（${w}x${h}）`);
+}
 
 console.log('=== 测试2: 分享 + 每日奖励 ===');
 profile.gold = 1000; profile.stardust = 0; profile.lastShareDate = '';

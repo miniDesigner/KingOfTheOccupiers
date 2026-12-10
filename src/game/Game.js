@@ -3136,7 +3136,7 @@ export class Game {
 
         if (this.renderSystem._artLayerEnabled) {
           // 装饰层 / 背景层全量预热：避免首次进入某界面时才发起请求导致首帧空白。
-          ArtSystem.preload(Object.values(APP_ASSETS));      // icon_432 / splash / share_card
+          ArtSystem.preload(Object.values(APP_ASSETS));      // icon_432 / splash / share_card（分享卡已改主包 share/，见 ShareSystem）
           // 字体说明卡已清理（2026-11-24）：真实 .ttf 在主包由 wx.loadFont 加载
           ArtSystem.preload(UNIT_SMALL_KEYS_ALL);            // 40 张兵种小图（种族图标已清理 2026-11-30）
           ArtSystem.preload([TERRITORY_EDGE]);               // 领土边界纹理
@@ -3155,8 +3155,9 @@ export class Game {
       FontSystem.load({}, { enabled: true });
     }
 
-    // 2.07 应用级资源（打包 / 分享链路）：把 icon_432 / splash / share_card 登记到
-    //      运行时常量，供加载页启动图与 ShareSystem 分享卡片使用；不走 Canvas 命中几何。
+    // 2.07 应用级资源：把 icon_432 / splash / share_card 登记到运行时常量（不走 Canvas 命中几何）。
+    //      注意：分享卡片图已从分包 assets/assets/share_card.png 迁到主包 share/（2026-12-10 修复破图），
+    //      由 ShareSystem 按 scene 直接引用主包静态图，此处的 share_card 仅保留兼容、不再是分享用图。
     this.appAssets = APP_ASSETS;
     syncRaces();
     syncLevels();
