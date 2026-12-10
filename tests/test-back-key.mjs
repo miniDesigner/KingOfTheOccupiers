@@ -127,7 +127,9 @@ check('lobby 返回 → none', game.tryBack() === 'none');
 
 // ========== 面板返回 ==========
 section('面板返回（consumed → 回大厅）');
-const navY = Game.lobbyNavY(H);
+const navY = Game.lobbyNavY(W, H);
+const navW = Game.lobbyNavItemW(W, H);
+const navH = Game.lobbyNavRect(0, W, H).h;
 const nav = Game.LOBBY_LAYOUT.nav;
 const navStates = [
   { idx: 0, name: '商店 shop', expect: 'shop' },
@@ -136,8 +138,8 @@ const navStates = [
   { idx: 4, name: '科技 tech', expect: 'tech_panel' },
 ];
 for (const t of navStates) {
-  const x = Game.lobbyNavX(t.idx, W);
-  game.handleLobbyClick(x + nav.w / 2, navY + nav.h / 2);
+  const x = Game.lobbyNavRect(t.idx, W, H).x;
+  game.handleLobbyClick(x + navW / 2, navY + navH / 2);
   game.render(0.016);
   check(`打开 ${t.name} + 占位层`, game.screenState === t.expect && hasBackLayer(), `state=${game.screenState} layer=${hasBackLayer()}`);
   browserBack(); // 模拟浏览器后退消费一层
@@ -198,8 +200,8 @@ section('features 展开态：battlePass=true → idx=4 恢复通行');
 // ========== 布阵界面子面板 ==========
 section('布阵界面返回（子面板优先）');
 {
-  const x = Game.lobbyNavX(3, W);
-  game.handleLobbyClick(x + nav.w / 2, navY + nav.h / 2);
+  const x = Game.lobbyNavRect(3, W, H).x;
+  game.handleLobbyClick(x + navW / 2, navY + navH / 2);
   game.render(0.016);
   check('打开布阵', game.screenState === 'deploy_select');
   // 模拟长按打开兵种详情
@@ -222,8 +224,8 @@ section('布阵界面返回（子面板优先）');
 // ========== 抽卡翻卡结果 ==========
 section('抽卡界面返回（先关翻卡结果）');
 {
-  const x = Game.lobbyNavX(1, W);
-  game.handleLobbyClick(x + nav.w / 2, navY + nav.h / 2);
+  const x = Game.lobbyNavRect(1, W, H).x;
+  game.handleLobbyClick(x + navW / 2, navY + navH / 2);
   game.render(0.016);
   game._gachaResults = [{ id: 'a' }, { id: 'b' }];
   game._gachaRevealIdx = 0;
@@ -303,12 +305,12 @@ section('手动关闭界面（点返回按钮）占位层同步');
   game.render(0.016);
   check('回到大厅后无残留占位层', !hasBackLayer());
   // 打开商店 → 点底栏「大厅」关闭 → 占位层应清除
-  const x = Game.lobbyNavX(0, W);
-  game.handleLobbyClick(x + nav.w / 2, navY + nav.h / 2);
+  const x = Game.lobbyNavRect(0, W, H).x;
+  game.handleLobbyClick(x + navW / 2, navY + navH / 2);
   game.render(0.016);
   check('打开商店有占位层', hasBackLayer());
-  const hallX = Game.lobbyNavX(2, W);
-  game.handleScreenClick(hallX + nav.w / 2, navY + nav.h / 2); // 底栏大厅按钮（替代原返回按钮）
+  const hallX = Game.lobbyNavRect(2, W, H).x;
+  game.handleScreenClick(hallX + navW / 2, navY + navH / 2); // 底栏大厅按钮（替代原返回按钮）
   game.render(0.016);
   check('手动关闭商店 → 大厅', game.screenState === 'lobby');
   check('手动关闭后占位层已清（replaceState）', !hasBackLayer());

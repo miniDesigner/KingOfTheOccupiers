@@ -36,13 +36,13 @@ test('顶栏无条件在遮罩之后重绘，标题不被遮罩压暗', () => {
     '右上角标题按缓存几何原样重绘（无阴影版）');
 });
 
-test('大厅设置按钮仅保留素材版，程序化小按钮已移除，命中不变', () => {
+test('大厅设置按钮已移除，入口迁入账号窗口', () => {
   assert(!rsSrc.includes('_drawLobbySettingButton'), '程序化设置按钮方法已删除');
-  assert(rsSrc.includes("art('ui/lobby_setting_base', setRect.x, setRect.y, setRect.w, setRect.h, 1);"),
-    '大厅保留 lobby_setting_base 素材底板');
-  assert(rsSrc.includes("art('icons/hud_setting', setRect.x + setRect.w / 2 - px(60)"),
-    '大厅保留 hud_setting 素材齿轮（居中偏移 px(60)）');
-  assert(gameSrc.includes('screenX >= w - 45 && screenX <= w - 10'), '点击命中区未改动');
+  assert(!rsSrc.includes("art('ui/lobby_setting_base'"), '大厅不再绘制设置底板');
+  assert(!rsSrc.includes("art('icons/hud_setting'"), '大厅不再绘制设置齿轮');
+  assert(!gameSrc.includes('screenX >= w - 45 && screenX <= w - 10'), '大厅设置命中区已删除');
+  assert(gameSrc.includes('Game.accountSettingsRect'), '账号窗口提供设置入口命中');
+  assert(rsSrc.includes("ctx.fillText('设置', w / 2 + 8"), '账号窗口绘制设置入口');
 });
 
 test('全部全屏模态遮罩都标记顶栏重绘', () => {

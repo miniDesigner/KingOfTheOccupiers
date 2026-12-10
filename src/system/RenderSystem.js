@@ -24,7 +24,7 @@ import { drawArtLayer, BATTLE_TONE_BY_LAYOUT, BG_BY_SCREEN, TERRITORY_EDGE,
   pick_tutorialDots, pick_btnHover,
   iconKey, ICON_NAMES } from './ArtLayer.js';
 import { rowItemWidth, rowStartX, adaptiveFontSize, techNodeWidth, techTabWidth, TECH_NODE_H, TECH_NODE_PAD, ladderBarWidth, resourceBarLayout, LAYOUT_DESIGN_MAX, LAYOUT_MIN, DEPLOY_UNIT_SLOT_H, lobbyDeployCardH, lobbyFuncBtnRect, lobbyPlayerCardRect, lobbySeasonCombo, lobbyDeployCardY, lobbyDeployLabelY, lobbyDeployCardW, lobbyDeploySlotGap, lobbyDeployPanelW, lobbyDeployPanelH, lobbyDeployPanelTop,
-  lobbyBattleBtnW, lobbyBattleBtnH, lobbyNavBgTop,
+  lobbyBattleBtnW, lobbyBattleBtnH, lobbyNavBgTop, lobbyFit, lobbyNavMetrics,
   lobbyBattleY, LOBBY_BATTLE_H, settingsSplitRect, ANNOUNCE_UI, announcePanelLayout, announceCloseLayout, MAIL_UI, mailPanelLayout, mailClipLayout, mailRowLayout, mailClaimLayout, mailClaimAllLayout, mailDeleteReadLayout, mailScrollBarLayout, mailMaxScroll } from './Layout.js';
 // 安全区常量的单一真相源在 SafeArea.js，这里 re-export 保持既有引用兼容
 export { SAFE_AREA_MAX } from './SafeArea.js';
@@ -4783,10 +4783,11 @@ export class RenderSystem {
     const h = this.screenHeight;
     const profile = gameState.profile;
 
-    // === 大厅 v3：美术资产/大厅 正式素材，按效果图 1206×2622 布局 ===
-    // 设计稿 → 逻辑屏等比换算 430/1206 ≈ 0.3565；所有元素锚点复用既有 Layout 命中几何，
-    // 只换「看起来」，不改任何点击命中框与 Game.LOBBY_LAYOUT。
-    const S = w / 1206;               // 设计稿横比（430→0.3565）
+    // === 大厅 v4：430×873 基准画布等比适配（2026-12-10）===
+    // k = min(w/430, h/873)；设计稿 1206 像素按 k*430/1206 换算。
+    // 430×932 时 k=1，与既有手调表现逐像素一致；其它机型整套布局等比缩放，平板横向留边。
+    const { k, designS } = lobbyFit(w, h);
+    const S = designS;
     const px = (v) => Math.round(v * S);
     const art = (key, x, y, bw, bh, alpha = 1) => this._art(key, x, y, bw, bh, { alpha });
 
@@ -4840,14 +4841,11 @@ export class RenderSystem {
     // 2026-12-08：统一由 renderScreen 尾部的 _drawResourceBar 绘制（同款素材布局），
     // 此处原有重复绘制已移除，避免大厅叠画两份。
 
-    // === 设置按钮（右上，唯一素材版：lobby_setting_base 底板 + hud_setting 齿轮）===
-    // 2026-12-08：已移除重叠的程序化小按钮；Game 命中区 [w-45,w-10]×[10,40] 仍落在底板内，交互不变。
-    const setRect = { x: w - px(192), y: px(26), w: px(192), h: px(139) };
-    art('ui/lobby_setting_base', setRect.x, setRect.y, setRect.w, setRect.h, 1);
-    art('icons/hud_setting', setRect.x + setRect.w / 2 - px(60), setRect.y + setRect.h / 2 - px(60), px(100), px(99), 1);
+    // 设置入口已于 2026-12-10 迁入账号窗口：大厅不再绘制 lobby_setting_base / hud_setting，
+    // 也不再保留 [w-45,w-10]×[10,40] 命中（见 Game.handleLobbyClick）。
 
     // === 左上玩家信息卡：zuo_mc 名称条 + zuo_zl 战力条 ===
-    const card = lobbyPlayerCardRect(w);
+    const card = lobbyPlayerCardRect(w, h);
     art('ui/lobby_name_bar', card.x, card.y, px(383), px(115), 1);
     art('ui/lobby_arrow', card.x + px(325), card.y + px(10) + Math.max(8, Math.round(36 * S))/2, px(21), px(11), 1);
     outlineText((gameState.accountInfo?.nickname || '领主'), card.x + px(45), card.y + px(15), 36,
@@ -4877,14 +4875,13 @@ export class RenderSystem {
     const funcLbl = ['分享', '任务', '成就', '排行榜', '通行证'];
     const shareClaimed = gameState.shareRewardClaimed;
     for (let i = 0; i < _rowCount; i++) {
-      const rect = lobbyFuncBtnRect(i, w, _rowCount);
+      const rect = lobbyFuncBtnRect(i, w, h, _rowCount);
       this._drawPressed(rect, gameState.press, () => {
         const cx = rect.x + rect.w / 2;
-        // 选中态 _xz 不单独注册：统一用常态图放大绘制（用户口径 3）
-        // 2026-12-08 标注图：图标 84×84 设计稿像素（经 px 等比换算），文字字号 38 / 描边 4 / 投影 7
-        // 2026-12-09 用户手调图标边长为 px(144)；线框基准与图标共用同一组坐标，不写死数字。
-        const iconS = px(110);
-        const iconCx = Math.min(w - iconS / 2 - 2, cx);
+        // 图标尺寸从按钮 rect 派生（上留 px(20)、下留文字带 px(14)），
+        // 不再用固定 px(110) 与 48px 上限打架；430 屏图标 36px、文字 y=98，零重叠。
+        const iconS = rect.h - px(20) - px(14);
+        const iconCx = cx;
         const iconX = iconCx - iconS / 2;
         const iconY = rect.y + px(20);
         art(funcArt[i], iconX, iconY, iconS, iconS, 1);
@@ -4937,7 +4934,7 @@ export class RenderSystem {
     // === 段位进度条：prog_02 槽 + prog_01 填充 + 奖杯 + 杯数文字 ===
     if (ladderTier && ladderProgress) {
       const { barX, barY, barH, trophyCx, trophyCy, trophySize } = ladderComboLayout;
-      const barW = ladderBarWidth(w);
+      const barW = ladderBarWidth(w, h);
       // 新素材贴图层（prog_02 槽 + prog_01 填充 + 奖杯），失败时上面的程序化绘制接管
       art('ui/lobby_progress_track', barX, barY - px(8), barW + px(48), barH + px(16), 1);
       const ratio = Math.max(0, Math.min(1, ladderProgress.ratio || 0));
@@ -4960,8 +4957,8 @@ export class RenderSystem {
     // === 上阵兵种卡：db_bc 底板 + 品质色卡底 + 40 兵种立绘 + 程序文字 ===
     const deployY = lobbyDeployLabelY(w, h);
     const deployCardY = lobbyDeployCardY(w, h);
-    const deployCardH = lobbyDeployCardH(w);
-    const panelW = lobbyDeployPanelW(w);
+    const deployCardH = lobbyDeployCardH(w, h);
+    const panelW = lobbyDeployPanelW(w, h);
     const panelTop = lobbyDeployPanelTop(w, h);
     const box = { x: (w - panelW) / 2, y: panelTop, w: panelW, h: lobbyDeployPanelH(w), r: 12 };
     art('ui/lobby_panel', box.x - 2, box.y - 2, box.w + 4, box.h + 6, 0.92);
@@ -4974,8 +4971,8 @@ export class RenderSystem {
       // 2026-12-09：卡牌固定为设计稿 152×238、间隙 20（1206×2622 比例），队列在 panel 内水平居中。
       // 仅当极端窄屏总宽超出 panel 时按比例压缩卡宽兜底，标准屏严格保持设计稿比例。
       const n = units.length;
-      const slotGap = lobbyDeploySlotGap(w);
-      const wantedW = lobbyDeployCardW(w);
+      const slotGap = lobbyDeploySlotGap(w, h);
+      const wantedW = lobbyDeployCardW(w, h);
       const maxSlotW = n > 0 ? Math.floor((panelW - (n - 1) * slotGap) / n) : wantedW;
       const slotW = Math.max(1, Math.min(wantedW, maxSlotW));
       const totalW = n * slotW + Math.max(0, n - 1) * slotGap;
@@ -5047,7 +5044,7 @@ export class RenderSystem {
 
     // === 开战按钮：btn_kz 贴底 + 程序文本（选中态 xz 按放大处理）===
     // 联网入口已合并到「开战」按钮（异步 PvP 匹配 + 超时降级 AI），不再单独渲染联机/加入按钮
-    const BL = { w: lobbyBattleBtnW(w), h: lobbyBattleBtnH(w) };
+    const BL = { w: lobbyBattleBtnW(w, h), h: lobbyBattleBtnH(w, h) };
     const blY = lobbyBattleY(w, h);
     const battleRect = { x: (w - BL.w) / 2, y: blY, w: BL.w, h: BL.h };
     this._drawPressed(battleRect, gameState.press, () => {
@@ -5079,7 +5076,8 @@ export class RenderSystem {
     const ctx = this.ctx;
     const w = this.screenWidth;
     const h = this.screenHeight;
-    const S = w / 1206;
+    const { k, designS } = lobbyFit(w, h);
+    const S = designS;
     const px = (v) => Math.round(v * S);
     const art = (key, x, y, bw, bh, alpha = 1) => this._art(key, x, y, bw, bh, { alpha });
     const outlineText = (text, cx, cy, size, opts = {}) => {
@@ -5105,19 +5103,15 @@ export class RenderSystem {
 
     const _features = ConfigLoader.getSafe('game')?.features || {};
     const navCount = _features.shop !== false ? 5 : 4;
-    const navGap = 6;
-    const btnW = rowItemWidth(navCount, navGap, w, 8, LAYOUT_MIN.lobbyNav, LAYOUT_DESIGN_MAX.lobbyNav);
-    const btnH = 56;
-    const totalW = navCount * btnW + (navCount - 1) * navGap;
-    const navY = h - 72;
-    const navStartX = (w - totalW) / 2;
+    // 底栏几何与 Game._handleLobbyNavClick 共用 Layout.lobbyNavMetrics（430 基准 × k）
+    const m = lobbyNavMetrics(w, h, navCount);
+    const navGap = m.gap, btnW = m.btnW, btnH = m.btnH;
+    const navY = m.y, navStartX = m.startX;
     // 顺序与 Game._handleLobbyNavClick 完全一致：商店/招募/大厅/布阵/科技
     const navLabels = ['商店', '招募', '大厅', '布阵', '科技'];
     const navArt = ['icons/nav_shop', 'icons/nav_gacha', 'icons/nav_lobby',
       'icons/nav_deploy', 'icons/nav_tech'];
-    // nav_bg 顶与 Layout.lobbyNavBgTop 同源（= navY-4 = screenH-76），作为屏幕底端适配基准
-    const navBgTop = lobbyNavBgTop(h);
-    art('ui/lobby_nav_bg', 0, navBgTop, w, h - navBgTop, 0.92);
+    art('ui/lobby_nav_bg', 0, m.bgTop, w, h - m.bgTop, 0.92);
     // 2026-12-09 按钮之间的间隙中间补分隔线（原图 6×171 设计像素，1206 基准）
     // 条数 = navCount-1，随商店开关自适应；画在按钮之前作为底图层，不侵入选中态底图
     const divW = px(6);
@@ -5135,12 +5129,13 @@ export class RenderSystem {
         const selected = i === activeIndex;
         if (selected) {
           // 标注图 dk_xz：选中项铺蓝色斜纹底图（原图 333×316，按按钮宽拉伸填满底栏）
-          art('ui/lobby_nav_selected', x - btnW * 0.15, h - 80, btnW * 1.3, 80, 1);
+          const selH = Math.round(80 * k);
+          art('ui/lobby_nav_selected', x - btnW * 0.15, h - selH, btnW * 1.3, selH, 1);
         }
         // 选中态 _xz 不单独注册：沿用常态图标放大绘制（设计稿 210×210，常态 132×132）
         const iconS = selected ? Math.min(px(210), Math.round(btnW * 1))
           : Math.round(btnW * 0.8);
-        const iconY = selected ? navY - px(18) : navY + 2;
+        const iconY = selected ? navY - px(18) : navY + Math.round(2 * k);
         art(navArt[i], cx - iconS / 2, iconY, iconS, iconS, 1);
         // 标注图底栏文字：字色 ffffff / 描边 000000 / 描边 4 / 投影 7 / 字号 48
         outlineText(navLabels[i], cx, navY + btnH - px(8), 48,
@@ -5149,11 +5144,12 @@ export class RenderSystem {
         const badgeCount = i === 3 ? (gameState.lobbyBadges?.deploy || 0)
           : i === 4 ? (gameState.lobbyBadges?.tech || 0) : 0;
         if (badgeCount > 0) {
-          const bx = x + btnW - 5, by = navY + 5, br = badgeCount >= 10 ? 9 : 7;
+          const bx = x + btnW - Math.round(5 * k), by = navY + Math.round(5 * k);
+          const br = Math.round((badgeCount >= 10 ? 9 : 7) * k);
           ctx.fillStyle = '#ef4444';
           ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#ffffff';
-          ctx.font = 'bold 8px "SourceHanSansSC"';
+          ctx.font = `bold ${Math.max(8, Math.round(8 * k))}px "SourceHanSansSC"`;
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillText(badgeCount >= 100 ? '99+' : String(badgeCount), bx, by + 0.5);
         }
@@ -7481,8 +7477,8 @@ export class RenderSystem {
     const { ctx } = this;
     const w = this.screenWidth;
     const h = this.screenHeight;
-    // = Game.ACCOUNT_LAYOUT（与 Game.js 同源约定）
-    const L = { panelW: 300, panelH: 258, rowH: 70, rowStartOffset: 58, btnH: 46, closeSize: 30 };
+    // = Game.ACCOUNT_LAYOUT（与 Game.js 同源约定；2026-12-10 增设设置入口）
+    const L = { panelW: 300, panelH: 306, rowH: 70, rowStartOffset: 58, btnH: 46, settingsBtnH: 42, closeSize: 30 };
 
     // 半透明遮罩（顶栏由 renderScreen 在遮罩后原样重绘）
     this._modalDimActive = true;
@@ -7525,7 +7521,7 @@ export class RenderSystem {
     ctx.fillText('无需也不能在本游戏内注销或切换账号', w / 2, p.y + L.rowStartOffset + L.rowH + 36);
 
     // 「授权/更新微信资料」按钮：微信真机上会被同几何的原生 UserInfoButton 覆盖
-    const profileRect = { x: p.x + 16, y: p.y + L.panelH - L.btnH - 24, w: p.w - 32, h: L.btnH };
+    const profileRect = { x: p.x + 16, y: p.y + L.panelH - L.btnH - 72, w: p.w - 32, h: L.btnH };
     this._cardBg(profileRect, {
       r: 12,
       tintGradient: ['rgba(78,66,36,0.96)', 'rgba(42,36,22,0.98)'],
@@ -7536,6 +7532,21 @@ export class RenderSystem {
     ctx.fillStyle = UI_THEME.gold;
     ctx.font = 'bold 15px "SourceHanSansSC"';
     ctx.fillText('授权/更新微信资料', w / 2, profileRect.y + profileRect.h / 2);
+
+    // 设置入口（2026-12-10 从大厅迁入）：点击由 Game._handleAccountTap 接管，
+    // 关闭账号窗口后打开设置面板；几何与 Game.accountSettingsRect 同源。
+    const setRect = { x: p.x + 16, y: p.y + L.panelH - L.settingsBtnH - 20, w: p.w - 32, h: L.settingsBtnH };
+    this._cardBg(setRect, {
+      r: 12,
+      tintGradient: NIGHT.cardSoft,
+      tint: NIGHT.solid,
+      border: NIGHT.border,
+      flat: true,
+    });
+    this._artIcon(ART_PREFIXES.hud, 'setting', setRect.x + 26, setRect.y + setRect.h / 2, 18, 0.95);
+    ctx.fillStyle = NIGHT.body;
+    ctx.font = 'bold 14px "SourceHanSansSC"';
+    ctx.fillText('设置', w / 2 + 8, setRect.y + setRect.h / 2);
   }
 
   /**

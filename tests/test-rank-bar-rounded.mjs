@@ -10,7 +10,7 @@ const ROOT = new URL('../', import.meta.url).pathname.replace(/^\/(\w:)/, '$1');
 const src = readFileSync(ROOT + 'src/system/RenderSystem.js', 'utf-8');
 
 test('段位条圆角由素材提供，无程序化直角残留', () => {
-  const fnStart = src.indexOf('ladderBarWidth(w)');
+  const fnStart = src.indexOf('ladderBarWidth(w, h)');
   assert(fnStart >= 0, '找不到段位进度条绘制段落');
   const end = src.indexOf('const seasonText', fnStart);
   assert(end > fnStart, '找不到段位条绘制段结束锚点');

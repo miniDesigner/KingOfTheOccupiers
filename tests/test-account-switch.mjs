@@ -303,7 +303,7 @@ console.log('\n=== Game 集成 ===');
   ok(typeof Game.accountLogoutRect !== 'function', '无注销按钮矩形');
   ok(typeof Game.accountRowRect !== 'function', '无可切换的账号行矩形');
   ok(typeof Game.accountRowDeleteRect !== 'function', '无账号行删除矩形');
-  eq(Game.ACCOUNT_LAYOUT.panelH, 258, '微信账号面板为单账号紧凑布局');
+  eq(Game.ACCOUNT_LAYOUT.panelH, 306, '微信账号面板为单账号紧凑布局 + 设置入口');
 
   // 点击资料授权区与面板外，均不应产生账号变更
   const uidBefore = AccountManager.getUID();

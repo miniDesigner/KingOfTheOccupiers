@@ -75,6 +75,12 @@ const S = Game.SETTINGS_LAYOUT;
 const panel = () => Game.settingsPanel(w, h);
 const rowRect = (i) => Game.settingsRowRect(i, w, h);
 const closeRect = () => Game.settingsCloseRect(w, h);
+// 2026-12-10：设置入口迁入账号窗口；大厅右上角已无设置按钮
+function openSettingsFromAccount() {
+  game._accountOpen = true;
+  const r = Game.accountSettingsRect(w, h);
+  game.handleScreenClick(r.x + r.w / 2, r.y + r.h / 2);
+}
 
 console.log('=== 测试1: 布局常量 ===');
 {
@@ -92,7 +98,7 @@ console.log('=== 测试1: 布局常量 ===');
 console.log('=== 测试2: 大厅 ⚙ 按钮 → 打开设置窗口 ===');
 {
   assert(game.screenState === 'lobby' && !game._settingsOpen, '初始大厅且设置关闭');
-  game.handleLobbyClick(w - 27, 25); // 原声音按钮位置
+  openSettingsFromAccount(); // 原声音按钮位置
   assert(game._settingsOpen === true, '点击后设置窗口打开');
   assert(game.audioManager.muted === false, '不再直接触发静音（muted 不变）');
 }
@@ -106,7 +112,7 @@ console.log('=== 测试3: 打开期间屏蔽底层界面点击 ===');
   assert(game._settingsOpen === false, '点击面板外关闭窗口');
   assert(game.screenState === 'lobby', '关闭点击不透传到底层（未触发其他界面）');
   // 重新打开，验证面板内点击屏蔽底层
-  game.handleLobbyClick(w - 27, 25);
+  openSettingsFromAccount();
   assert(game._settingsOpen === true, '重新打开');
   const r0 = rowRect(0);
   game.handleScreenClick(r0.x + 20, r0.y - 8); // 行间空隙（面板内、非按钮）
@@ -181,7 +187,7 @@ console.log('=== 测试8: 设置窗口关闭（✕ 与面板外） ===');
   game.handleScreenClick(cb.x + 5, cb.y + 5);
   assert(game._settingsOpen === false, '✕ 关闭设置窗口');
   // 重新打开后点面板外关闭
-  game.handleLobbyClick(w - 27, 25);
+  openSettingsFromAccount();
   assert(game._settingsOpen === true, '重新打开');
   game.handleScreenClick(5, 5);
   assert(game._settingsOpen === false, '点击面板外关闭');

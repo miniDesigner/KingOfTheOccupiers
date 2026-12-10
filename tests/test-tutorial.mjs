@@ -69,11 +69,11 @@ const game = new Game(canvasStub, ctxProxy, 400, 700);
 await game.start();
 const w = game.screenWidth;
 const h = game.screenHeight;
-const NAV = Game.LOBBY_LAYOUT.nav;
-const navY = Game.lobbyNavY(h);
-const deployBtnX = Game.lobbyNavX(3, w); // 「⚔ 布阵」（大厅已插入 idx=2）
+const NAV = { h: Game.lobbyNavRect(0, w, h).h };
+const navY = Game.lobbyNavY(w, h);
+const deployBtnX = Game.lobbyNavRect(3, w, h).x; // 「⚔ 布阵」（大厅已插入 idx=2）
 const blY = Game.lobbyBattleY(h, w);
-const BL = Game.LOBBY_LAYOUT.battle;
+const BL = { h: Game.battleBtnH(w, h) };
 
 // 每个测试块前重置引导状态
 function resetTutorial(step) {
@@ -89,11 +89,11 @@ console.log('=== 测试1: step0 大厅 → 点击「布阵」进入布阵界面 
   assert(game.screenState === 'lobby', '初始在大厅');
   const tut = game._buildTutorialState();
   assert(tut && tut.step === 0, '引导状态 step0 生成');
-  assert(tut.target && tut.target.w === NAV.w, 'step0 目标为布阵按钮矩形');
+  assert(tut.target && tut.target.w === Game.lobbyNavItemW(w, h), 'step0 目标为布阵按钮矩形');
   assert(tut.text.includes('布阵'), 'step0 文案提及布阵');
 
   // 点击布阵按钮 → 进布阵界面 + step1
-  game.handleLobbyClick(deployBtnX + NAV.w / 2, navY + NAV.h / 2);
+  game.handleLobbyClick(deployBtnX + Game.lobbyNavItemW(w, h) / 2, navY + NAV.h / 2);
   assert(game.screenState === 'deploy_select', '点击布阵 → 布阵界面');
   assert(ProfileManager.get().tutorialStep === 1, 'tutorialStep 0 → 1');
 
@@ -109,7 +109,8 @@ console.log('=== 测试2: step1 布阵界面 → 点底栏「大厅」回大厅 
   resetTutorial(1);
   game.screenState = 'deploy_select';
   // 底栏常驻：点击「大厅」（idx=2）替代原返回按钮
-  const hallX = Game.lobbyNavX(2, w) + NAV.w / 2;
+  const hallRect = Game.lobbyNavRect(2, w, h);
+  const hallX = hallRect.x + hallRect.w / 2;
   const hallY = navY + NAV.h / 2;
   game._handleDeployDragEnd(hallX, hallY, false);
   assert(game.screenState === 'lobby', '点返回 → 大厅');
@@ -124,7 +125,7 @@ console.log('=== 测试3: step2 大厅 → 点击「开战」进战斗 ===');
   assert(tut.text.includes('开战'), 'step2 文案提及开战');
 
   // 点击非开战区域不推进
-  game.handleLobbyClick(deployBtnX + NAV.w / 2, navY + NAV.h / 2);
+  game.handleLobbyClick(deployBtnX + Game.lobbyNavItemW(w, h) / 2, navY + NAV.h / 2);
   assert(ProfileManager.get().tutorialStep === 2, 'step2 点击非开战不推进');
 
   // 点击开战 → 战斗 + step3
@@ -203,7 +204,7 @@ console.log('=== 测试5: 老玩家 tutorialStep=-1 跳过引导 ===');
   const tut = game._buildTutorialState();
   assert(tut === null, '老玩家不生成引导状态');
   // 点击布阵正常进界面，不拦截
-  game.handleLobbyClick(deployBtnX + NAV.w / 2, navY + NAV.h / 2);
+  game.handleLobbyClick(deployBtnX + Game.lobbyNavItemW(w, h) / 2, navY + NAV.h / 2);
   assert(game.screenState === 'deploy_select', '老玩家点击布阵正常进入');
   assert(ProfileManager.get().tutorialStep === -1, '老玩家引导状态不变');
 }

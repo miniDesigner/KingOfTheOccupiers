@@ -172,225 +172,218 @@ export const LADDER_COMBO_INSET = 9;
 export const LADDER_SEASON_TEXT_OFFSET = 16;
 
 /**
- * 大厅段位组合单元布局：大城堡图标 + 段位进度条 + 赛季剩余时间
- *
- * v4（2026-12-09 用户口径）：城堡正方形边长 = 屏幕宽度 2/3（半径 = screenW/3），
- *   且**图标底边中心固定在屏幕纵向一半**（badgeY + badgeR = screenH/2）。
- *   不再受顶部功能按钮列底部 / 上阵区顶部限制，也不再按可用高度缩小。
- *   进度条和赛季文字继续挂在城堡底边下方。
- *
- * @param {number} screenW  屏宽（决定城堡边长）
- * @param {number} screenH  屏高（决定城堡底边中心 Y）
- *   奖杯 + 进度条合并计算：整体宽度 = 城堡边长 - 左右各 25px，整体横向居中；
- *   奖杯 30×30，进度条左端落在奖杯中轴，奖杯与进度条共用同一水平中线。
- *
- * @returns {{badgeR:number, badgeY:number, badgeImgSize:number, comboW:number,
- *            barX:number, barW:number, barY:number, barH:number,
- *            trophySize:number, trophyCx:number, trophyCy:number, seasonY:number}}
+ * 大厅 430×873 基准画布（873 = 430×932 的 15 Pro Max 内容区高度：932 − 安全区 top 59）。
+ * 所有大厅元素先按基准坐标定义，再按 k 等比映射到任意机型：
+ *   k      = min(w/430, hInner/873)   —— 取宽高较小者，保证永不溢出
+ *   extra  = hInner − 873*k           —— 极端长屏的富余高度，只加到段位区与底部区的间距
+ *   originX= (w − 430*k)/2            —— 平板横向留边，背景仍铺满物理屏
+ * 430×932 时 k=1、extra=0、originX=0，与既有手调表现逐像素一致。
  */
-export function ladderCombo(screenW = 390, screenH = 800) {
-  const badgeR = Math.max(
-    LAYOUT_MIN.ladderBadgeR,
-    Math.min(Math.round(screenW / 3), LAYOUT_DESIGN_MAX.ladderBadgeR)
-  );
-  // 底边中心 = 屏幕纵向一半 → 中心 Y = screenH/2 - badgeR
-  const badgeY = Math.round(screenH / 2 - badgeR);
-  const badgeImgSize = Math.round(badgeR * 2);
-  // 奖杯 + 进度条作为一个整体组合，宽度 = 城堡边长左右各减 25，整体横向居中
-  const comboW = badgeImgSize - 2 * LADDER_COMBO_INSET;
-  const comboLeft = (screenW - comboW) / 2;
-  const trophyCx = comboLeft + LADDER_TROPHY_SIZE / 2;
-  const barX = trophyCx;                              // 进度条左侧在奖杯中轴
-  const barW = comboW - LADDER_TROPHY_SIZE / 2;       // 右端对齐组合右边缘
-  const barY = badgeY + badgeR + LADDER_GAP_CASTLE_BAR;
-  const barH = LADDER_BAR_H;
-  const trophyCy = barY + barH / 2;                   // 奖杯与进度条横向中心对齐（同一水平中线）
-  const seasonY = barY + barH + LADDER_SEASON_TEXT_OFFSET;
-  return { badgeR, badgeY, badgeImgSize, comboW, comboLeft,
-    barX, barW, barY, barH,
-    trophySize: LADDER_TROPHY_SIZE, trophyCx, trophyCy, seasonY };
-}
+export const LOBBY_BASE = Object.freeze({ w: 430, h: 873 });
 
 /**
- * 大厅段位进度条宽度（与奖杯合并计算后的净宽，= 城堡边长 - 左右各 25 - 奖杯半宽）。
- * 单一真相源在 ladderCombo()；此函数保留给命中/静态断言使用。
+ * 大厅等比适配系数。仅传屏宽时按基准宽高比推导屏高（k=w/430），兼容旧调用。
  * @param {number} screenW
- * @returns {number}
+ * @param {number} [screenH] 内容区逻辑高（= 物理高 − safeArea.top）
  */
-export function ladderBarWidth(screenW) {
-  return ladderCombo(screenW, 0).barW;
+export function lobbyFit(screenW, screenH) {
+  const w = screenW || LOBBY_BASE.w;
+  const h = screenH || (w * LOBBY_BASE.h / LOBBY_BASE.w);
+  const k = Math.max(0.1, Math.min(w / LOBBY_BASE.w, h / LOBBY_BASE.h));
+  const extra = Math.max(0, h - LOBBY_BASE.h * k);
+  const originX = (w - LOBBY_BASE.w * k) / 2;
+  // 1206 设计稿像素 → 逻辑像素：430 屏保持原 430/1206 系数，其余屏乘 k
+  const designS = k * LOBBY_BASE.w / 1206;
+  return { k, extra, originX, designS };
 }
 
-// ==================== 大厅 v2 布局（渲染 / 命中 / 引导共用单一真相源）====================
-// 布局：左上玩家信息卡（账号+战力） / 右上功能按钮纵列 / 中偏上赛季区 / 开战按钮上方上阵兵种 / 底部导航
-// 顶部资源栏 0~50：货币簇（左）+ 设置按钮（右），由 _drawResourceBar 独立绘制，不在此列。
-
-const LOBBY_TOP_Y = 54;          // 资源栏（0~50）下方起始
-const FUNC_BTN_H = 48;           // 功能按钮纵列：正方形边长基准（390 宽屏满值）
-const FUNC_BTN_MIN_H = 38;       // 窄屏下限：320 屏缩小以免挤压赛季区
-const FUNC_BTN_GAP = 6;          // 功能按钮纵列：间距
-const PLAYER_CARD_H = 82;        // 左上玩家信息卡高
-/** 上阵兵种槽高（布阵与大厅共用同一真相源，2026-11-24 统一为 100px） */
-export const DEPLOY_UNIT_SLOT_H = 100;
-// 2026-12-09 以 panel 1114×385 / 开战按钮 660×178 为基准重校（1206×2622 设计稿）：
-//   panel 实测 x56~1143(宽1088≈1114)、y1793~2077(填充高285，含边框约385)
-//   开战按钮 660×178 设计像素 → 430 屏约 235×63
-//   卡片 152×238 设计像素、卡顶距 panel 顶 110、卡间隙 20、标题距 panel 顶 20（均 1206×2622 比例）
-//   2026-12-09 锚点改为**以屏幕底端为基准、自下而上**：
-//     lobby_nav_bg 顶(= screenH-76) →(BATTLE_NAV_GAP 38)→ 按钮底 →(按钮高 178)→ 按钮顶
-//     →(BATTLE_PANEL_GAP 35)→ panel底 →(385)→ panel顶
-//   段位进度条仍锚屏幕中线独立表现，不再作为 panel 的定位基准。
-export const LOBBY_PANEL_BAR_GAP_DESIGN = 125; // 【已弃用】旧锚点：panel 顶距进度条底 125px（现 panel 以屏幕底端为基准）
-export const LOBBY_BATTLE_NAV_GAP_DESIGN = 38; // 开战按钮底 → lobby_nav_bg 顶：设计稿 38 像素（1206×2622 比例）
-export const LOBBY_BATTLE_BOTTOM = 185; // 430 屏参考值（旧锚点残留在 LAYOUT 常量中；实际按钮 Y 走 lobbyBattleY(w,h)）
-export const LOBBY_BATTLE_H = 63;       // 开战按钮高 430 屏基准参考值：178/1206×430≈63（实际渲染/命中走 lobbyBattleBtnH(w)）
-
-/** 开战按钮宽：设计稿 660/1206（430 屏约 235px） */
-export function lobbyBattleBtnW(screenW) {
-  return Math.round(screenW * 660 / 1206);
-}
-
-/** 开战按钮高：设计稿 178/1206（430 屏约 63px） */
-export function lobbyBattleBtnH(screenW) {
-  return Math.round(screenW * 178 / 1206);
-}
+const lb = (v, k) => Math.round(v * k);              // 基准逻辑像素
+const dp = (v, k) => Math.round(v * k * LOBBY_BASE.w / 1206); // 1206 设计稿像素
 
 /**
- * 底部导航背景（lobby_nav_bg）顶 Y —— 屏幕底端适配基准。
- * 与 Game.lobbyNavY(screenH)=screenH-72 及 RenderSystem 绘制 art('ui/lobby_nav_bg',0,navY-4,...) 同源：
- *   navY-4 = screenH-72-4 = screenH-76。
- * 注意：这里不直接 import Game（避免循环依赖），-76 与 Game.lobbyNavY 的 -72 需保持同步。
+ * 大厅段位组合单元布局：大城堡图标 + 段位进度条 + 赛季剩余时间。
+ * 基准值（430×873）：R=143 / badgeY=294 / bar=473~489 / season=505 / 贴图圆心=323。
+ * 贴图圆心比命中圆心低 dp(80)=29px（素材留白，用户 2026-12-10 拍板保留视觉、命中去贴合），
+ * 因此新增 artCy 字段，Game 命中与 RenderSystem 绘制共用。
  */
-export function lobbyNavBgTop(screenH) {
-  return screenH - 76;
+export function ladderCombo(screenW = 430, screenH = 873) {
+  const { k, extra } = lobbyFit(screenW, screenH);
+  const badgeR = Math.max(lb(20, k), Math.min(lb(143, k), lb(200, k)));
+  // 顶部块基准 y=294；extra 的 35% 分配给段位区，其余留给面板区（间距只增不减）
+  const badgeY = lb(873 / 2 - 143, k) + Math.round(extra * 0.35);
+  const badgeImgSize = badgeR * 2;
+  const comboW = badgeImgSize - 2 * lb(9, k);
+  const comboLeft = (screenW - comboW) / 2;
+  const trophySize = lb(32, k);
+  const trophyCx = comboLeft + trophySize / 2;
+  const barX = trophyCx;
+  const barW = comboW - Math.round(trophySize / 2);
+  const barY = badgeY + badgeR + lb(36, k);
+  const barH = lb(16, k);
+  const trophyCy = barY + barH / 2;
+  const seasonY = barY + barH + lb(16, k);
+  const artCy = badgeY + dp(80, k);
+  return { badgeR, badgeY, badgeImgSize, comboW, comboLeft,
+    barX, barW, barY, barH, trophySize, trophyCx, trophyCy, seasonY, artCy, k };
 }
 
-/** 开战按钮底 → lobby_nav_bg 顶间距：设计稿 38/1206（430 屏约 14px） */
-export function lobbyBattleNavGap(screenW) {
-  return Math.round(screenW * LOBBY_BATTLE_NAV_GAP_DESIGN / 1206);
+/** 段位进度条净宽（给命中 / 断言用） */
+export function ladderBarWidth(screenW, screenH) {
+  return ladderCombo(screenW, screenH).barW;
 }
 
-/** 上阵 panel 底 → 开战按钮顶间距：设计稿 35/1206（430 屏约 12px，用户 2026-12-09 手调） */
-export function lobbyBattlePanelGap(screenW) {
-  return Math.round(screenW * 35 / 1206);
+// ==================== 大厅布局（430×873 基准画布等比适配）====================
+// 顶部资源栏由 _drawResourceBar 独立绘制；大厅设置按钮已于 2026-12-10 移除，入口迁入账号窗口。
+export const LOBBY_TOP_Y_BASE = 54;
+const FUNC_BTN_H_BASE = 48;
+const FUNC_BTN_GAP_BASE = 6;
+const PLAYER_CARD_H_BASE = 82;
+/** 上阵兵种槽高（布阵页，非大厅卡） */
+export const DEPLOY_UNIT_SLOT_H = 100;
+export const LOBBY_PANEL_BAR_GAP_DESIGN = 125; // 已弃用：旧锚点参考
+export const LOBBY_BATTLE_NAV_GAP_DESIGN = 38; // 设计稿参考（基准屏 14px）
+export const LOBBY_BATTLE_BOTTOM = 185;        // 已弃用：430 屏旧参考
+export const LOBBY_BATTLE_H = 63;              // 430 基准开战按钮高
+
+/** 大厅顶部内容起始 Y（54 × k） */
+export function lobbyTopY(screenW, screenH) {
+  return lb(LOBBY_TOP_Y_BASE, lobbyFit(screenW, screenH).k);
 }
 
-/** 右上角功能按钮正方形边长（390 基准 48，窄屏线性缩到 38，避免 4 个按钮挤爆赛季区） */
-export function lobbyFuncBtnW(screenW) {
-  return Math.max(FUNC_BTN_MIN_H, Math.min(FUNC_BTN_H, Math.round(screenW * FUNC_BTN_H / 390)));
+/** 开战按钮宽 / 高：430 基准 235×63 × k */
+export function lobbyBattleBtnW(screenW, screenH) { return lb(235, lobbyFit(screenW, screenH).k); }
+export function lobbyBattleBtnH(screenW, screenH) { return lb(63, lobbyFit(screenW, screenH).k); }
+
+/** 底栏背景顶 Y（430 基准 screenH−76 × k），保持贴物理屏底 */
+export function lobbyNavBgTop(screenH, screenW) {
+  return Math.round(screenH - lb(76, lobbyFit(screenW, screenH).k));
 }
 
-/** 右上角功能按钮纵列：第 i 个按钮 rect（分享/任务/成就/通行证），正方形 w=h */
-export function lobbyFuncBtnRect(i, screenW, funcCount = 3) {
-  const s = lobbyFuncBtnW(screenW);
+/** 开战按钮底 → 底栏背景顶间距（基准 14 × k） */
+export function lobbyBattleNavGap(screenW, screenH) { return lb(14, lobbyFit(screenW, screenH).k); }
+/** 面板底 → 开战按钮顶间距（基准 12 × k） */
+export function lobbyBattlePanelGap(screenW, screenH) { return lb(12, lobbyFit(screenW, screenH).k); }
+
+/** 右上角功能按钮边长（基准 48 × k），随按钮一并缩小，杜绝图标溢出文字 */
+export function lobbyFuncBtnW(screenW, screenH) { return lb(FUNC_BTN_H_BASE, lobbyFit(screenW, screenH).k); }
+
+/** 右上角功能按钮第 i 个 rect：右缘贴内容区右侧（平板留边时也跟随内容区） */
+export function lobbyFuncBtnRect(i, screenW, screenH, funcCount = 4) {
+  const { k, originX } = lobbyFit(screenW, screenH);
+  const s = lb(FUNC_BTN_H_BASE, k);
   return {
-    x: screenW - 8 - s,
-    y: LOBBY_TOP_Y + i * (s + FUNC_BTN_GAP),
-    w: s,
-    h: s,
+    x: Math.round(originX + LOBBY_BASE.w * k - lb(8, k) - s),
+    y: lobbyTopY(screenW, screenH) + i * (s + lb(FUNC_BTN_GAP_BASE, k)),
+    w: s, h: s,
   };
 }
 
 /** 右上角功能按钮纵列底部 Y */
-export function lobbyFuncBottom(funcCount = 3, screenW = 390) {
-  const s = lobbyFuncBtnW(screenW);
-  return LOBBY_TOP_Y + funcCount * s + (funcCount - 1) * FUNC_BTN_GAP;
-}
-
-/** 左上角玩家信息卡 rect：设计稿 1206 基准换算（与 drawLobby 的 px(383) 绘制同源） */
-export function lobbyPlayerCardRect(screenW) {
-  // 2026-12-08：命中宽必须与绘制宽 px(383) 同源；写裸 383 会在 390/400 屏盖住右上角功能按钮列
-  return { x: 0, y: LOBBY_TOP_Y, w: Math.round(383 * screenW / 1206), h: PLAYER_CARD_H };
-}
-
-const DEPLOY_CARD_H_SMALL = 55;  // 极窄屏兜底：保住段位徽章区
-
-/**
- * 大厅上阵预览卡高度：设计稿 238/1206 等比换算（430 屏约 85px），极窄屏退回 55。
- * 与 panel 高（385/1206）同用 screenW 基准，110+238=348 < 385，任意屏比例都落在 panel 内。
- * 不再与布阵页 100px 槽高共用——标注图大厅卡独立定尺。
- */
-export function lobbyDeployCardH(screenW) {
-  return Math.max(DEPLOY_CARD_H_SMALL, Math.round(screenW * 238 / 1206));
-}
-
-/** 上阵兵种卡宽：设计稿 152/1206（430 屏约 54px），受最小可读宽钳制 */
-export function lobbyDeployCardW(screenW) {
-  return Math.max(LAYOUT_MIN.lobbySlot, Math.round(screenW * 152 / 1206));
-}
-
-/** 上阵兵种卡水平间隙：设计稿 20/1206（430 屏约 7px） */
-export function lobbyDeploySlotGap(screenW) {
-  return Math.max(2, Math.round(screenW * 20 / 1206));
-}
-
-/** 上阵兵种面板宽：设计稿 1114/1206（430 屏约 397px），即 panel 基准宽 */
-export function lobbyDeployPanelW(screenW) {
-  return Math.min(screenW - 16, Math.round(screenW * 1114 / 1206));
-}
-
-/** 上阵兵种面板高：设计稿 385/1206（430 屏约 137px），即 panel 基准高 */
-export function lobbyDeployPanelH(screenW) {
-  return Math.round(screenW * 385 / 1206);
+export function lobbyFuncBottom(funcCount = 4, screenW = 430, screenH = 873) {
+  const k = lobbyFit(screenW, screenH).k;
+  const s = lb(FUNC_BTN_H_BASE, k);
+  return lobbyTopY(screenW, screenH) + funcCount * s + (funcCount - 1) * lb(FUNC_BTN_GAP_BASE, k);
 }
 
 /**
- * 段位进度条底 Y = barY + barH（与 ladderCombo 单一真相源同源）。
- * 段位城堡底边中心锚屏幕纵向一半，进度条挂其下；panel 以进度条底为锚点向下排布。
+ * 左上玩家信息卡命中矩形：覆盖名条 + 战力条贴图并集（430 基准 150×90，旧命中 137×82 漏掉底部/右侧）。
  */
+export function lobbyPlayerCardRect(screenW, screenH) {
+  const { k, originX } = lobbyFit(screenW, screenH);
+  return { x: Math.round(originX), y: lobbyTopY(screenW, screenH), w: dp(420, k), h: lb(90, k) };
+}
+
+const DEPLOY_CARD_H_SMALL = 48; // 基准逻辑像素下限（旧 55 为 430 屏值）
+
+/** 大厅上阵卡高（430 基准 85 × k） */
+export function lobbyDeployCardH(screenW, screenH) {
+  const k = lobbyFit(screenW, screenH).k;
+  return Math.max(lb(DEPLOY_CARD_H_SMALL, k), lb(85, k));
+}
+/** 大厅上阵卡宽（430 基准 54 × k） */
+export function lobbyDeployCardW(screenW, screenH) {
+  const k = lobbyFit(screenW, screenH).k;
+  return Math.max(lb(LAYOUT_MIN.lobbySlot, k), lb(54, k));
+}
+/** 大厅上阵卡间隙（430 基准 7 × k） */
+export function lobbyDeploySlotGap(screenW, screenH) {
+  const k = lobbyFit(screenW, screenH).k;
+  return Math.max(lb(2, k), lb(7, k));
+}
+/** 上阵面板宽（430 基准 397 × k），平板留边时限制在内容区内 */
+export function lobbyDeployPanelW(screenW, screenH) {
+  const { k } = lobbyFit(screenW, screenH);
+  return Math.min(screenW - lb(16, k), lb(397, k));
+}
+/** 上阵面板高（430 基准 137 × k） */
+export function lobbyDeployPanelH(screenW, screenH) { return lb(137, lobbyFit(screenW, screenH).k); }
+
+/** 段位进度条底 Y */
 export function lobbyLadderBarBottom(screenW, screenH) {
   const c = ladderCombo(screenW, screenH);
   return c.barY + c.barH;
 }
 
-/**
- * 开战按钮顶 Y —— 以屏幕底端为基准、自下而上的单一真相源。
- * 按钮底 = lobby_nav_bg 顶 − 38/1206；按钮顶 = 按钮底 − 按钮高。
- * 渲染 / 命中 / 引导高亮 / panel 定位全部由此派生，保证「看到的=点到的」。
- * 430×932：nav_bg 顶 856 − 14 − 63 = 779。
- */
+/** 开战按钮顶 Y：底栏背景顶 − 14k − 63k = h − 153k */
 export function lobbyBattleY(screenW, screenH) {
-  return lobbyNavBgTop(screenH) - lobbyBattleNavGap(screenW) - lobbyBattleBtnH(screenW);
+  return lobbyNavBgTop(screenH, screenW) - lobbyBattleNavGap(screenW, screenH) - lobbyBattleBtnH(screenW, screenH);
 }
 
-/**
- * 上阵兵种面板底 Y = 按钮顶 − 设计稿间距（35/1206，430 屏约 12px）。
- * 由按钮反推，保证 panel 与按钮相对间距恒定。
- */
+/** 面板底 Y = 按钮顶 − 12k */
 export function lobbyDeployPanelBottom(screenW, screenH) {
-  return lobbyBattleY(screenW, screenH) - lobbyBattlePanelGap(screenW);
+  return lobbyBattleY(screenW, screenH) - lobbyBattlePanelGap(screenW, screenH);
+}
+/** 面板顶 Y = 面板底 − 137k */
+export function lobbyDeployPanelTop(screenW, screenH) {
+  return lobbyDeployPanelBottom(screenW, screenH) - lobbyDeployPanelH(screenW, screenH);
+}
+/** 卡片顶 Y = 面板顶 + 39k */
+export function lobbyDeployCardY(screenW, screenH) {
+  return lobbyDeployPanelTop(screenW, screenH) + lb(39, lobbyFit(screenW, screenH).k);
+}
+/** 标签中心 Y = 面板顶 + 7k */
+export function lobbyDeployLabelY(screenW, screenH) {
+  return lobbyDeployPanelTop(screenW, screenH) + lb(7, lobbyFit(screenW, screenH).k);
+}
+
+/** 赛季区顶部 Y（兼容旧调用） */
+export function lobbySeasonTop(screenW, screenH = 873, funcCount = 4) {
+  const card = lobbyPlayerCardRect(screenW, screenH);
+  return Math.max(card.y + card.h, lobbyFuncBottom(funcCount, screenW, screenH)) + lb(8, lobbyFit(screenW, screenH).k);
+}
+
+/** 赛季区 combo（funcCount 保留兼容，不再参与定位） */
+export function lobbySeasonCombo(screenW, screenH, funcCount = 4) { return ladderCombo(screenW, screenH); }
+
+/** 城堡贴图命中圆：圆心对齐素材视觉中心（artCy），半径等于贴图半边长 */
+export function lobbyCastleHit(screenW, screenH) {
+  const c = ladderCombo(screenW, screenH);
+  return { cx: screenW / 2, cy: c.artCy, r: Math.round(c.badgeR * 1.1) };
 }
 
 /**
- * 上阵兵种面板顶 Y = 面板底 − panel 基准高（385/1206，430 屏约 137px）。
- * 以屏幕底端为基准，不再锚段位进度条；段位区锚屏幕中线独立表现。
+ * 底栏几何（大厅与 4 个常驻子界面共用）：宽 68×高 56×offset 72 全部随 k 缩放，贴物理屏底。
  */
-export function lobbyDeployPanelTop(screenW, screenH) {
-  return lobbyDeployPanelBottom(screenW, screenH) - lobbyDeployPanelH(screenW);
+export function lobbyNavMetrics(screenW, screenH, count = 5) {
+  const { k } = lobbyFit(screenW, screenH);
+  const gap = lb(6, k), pad = lb(8, k);
+  const btnW = Math.max(lb(50, k), Math.min(lb(68, k),
+    Math.floor((screenW - 2 * pad - (count - 1) * gap) / count)));
+  const btnH = lb(56, k);
+  const y = Math.round(screenH - lb(72, k));
+  return { gap, btnW, btnH, y, bgTop: Math.round(screenH - lb(76, k)),
+    startX: (screenW - (count * btnW + (count - 1) * gap)) / 2, k };
 }
 
-/** 上阵兵种卡片顶 Y：面板顶 + 设计稿 110/1206（430 屏约 39px），卡片随面板走 */
-export function lobbyDeployCardY(screenW, screenH) {
-  return Math.round(lobbyDeployPanelTop(screenW, screenH) + screenW * 110 / 1206);
+/** 底栏第 i 项 rect */
+export function lobbyNavItemRect(i, screenW, screenH, count = 5) {
+  const m = lobbyNavMetrics(screenW, screenH, count);
+  return { x: m.startX + i * (m.btnW + m.gap), y: m.y, w: m.btnW, h: m.btnH };
 }
 
-/** 上阵兵种标签中心 Y：面板顶 + 设计稿 20/1206（430 屏约 7px），在卡片上方，不再被卡片遮挡 */
-export function lobbyDeployLabelY(screenW, screenH) {
-  return Math.round(lobbyDeployPanelTop(screenW, screenH) + screenW * 20 / 1206);
-}
-
-/** 赛季区顶部 Y（顶部玩家卡/功能按钮列下方的可用区起点） */
-export function lobbySeasonTop(screenW, funcCount = 3) {
-  const card = lobbyPlayerCardRect(screenW);
-  return Math.max(card.y + card.h, lobbyFuncBottom(funcCount, screenW)) + 8;
-}
-
-/** 赛季区 combo：城堡底边中心锚屏幕纵向一半、边长 2/3 屏宽（funcCount 保留兼容，不再参与定位） */
-export function lobbySeasonCombo(screenW, screenH, funcCount = 3) {
-  return ladderCombo(screenW, screenH);
-}
-
-export const LOBBY_V2 = { LOBBY_TOP_Y, FUNC_BTN_H, FUNC_BTN_GAP, PLAYER_CARD_H, DEPLOY_CARD_H: DEPLOY_UNIT_SLOT_H, DEPLOY_CARD_H_SMALL, battlePanelGap: lobbyBattlePanelGap };
+export const LOBBY_V2 = { LOBBY_TOP_Y: LOBBY_TOP_Y_BASE, FUNC_BTN_H: FUNC_BTN_H_BASE,
+  FUNC_BTN_GAP: FUNC_BTN_GAP_BASE, PLAYER_CARD_H: PLAYER_CARD_H_BASE,
+  DEPLOY_CARD_H: DEPLOY_UNIT_SLOT_H, DEPLOY_CARD_H_SMALL, battlePanelGap: lobbyBattlePanelGap };
 
 /**
  * 顶部资源栏布局：根据最长货币数字字符串自适应

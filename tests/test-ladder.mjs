@@ -332,36 +332,39 @@ console.log('=== 测试11: Game 集成与渲染冒烟 ===');
 console.log('=== 测试12: 大厅段位徽章与进度条布局 ===');
 {
   const { Game } = await import('../src/game/Game.js');
-  const { LADDER_BAR_H, LADDER_BAR_MIN_W, LADDER_BAR_MAX_W } = await import('../src/system/Layout.js');
+  const { LADDER_BAR_MIN_W, LADDER_BAR_MAX_W, lobbyFit } = await import('../src/system/Layout.js');
   const w = 400, h = 700;
+  const k = lobbyFit(w, h).k;
+  const barH = Math.round(16 * k);
   // 坐标函数
   const bY = Game.lobbyBattleY(h, w);
   const badgeY = Game.lobbyBadgeY(h);
   const badgeR = Game.lobbyBadgeRadius(h);
   const barY = Game.lobbyLadderBarY(h);
-  const barW = Game.lobbyLadderBarWidth(w);
+  const barW = Game.lobbyLadderBarWidth(w, h);
   // 进度条在徽章下方（跟随徽章），不压开战按钮
   assert(barY >= badgeY + badgeR, `进度条在徽章下方 (barY=${barY}, badgeBottom=${(badgeY + badgeR).toFixed(1)})`);
-  assert(barY + LADDER_BAR_H <= bY, `进度条不与开战按钮重叠 (barBottom=${barY + LADDER_BAR_H}, battleY=${bY})`);
-  // 进度条长度自适应：钳制在 [min, max]
-  assert(barW >= LADDER_BAR_MIN_W && barW <= LADDER_BAR_MAX_W, `进度条宽度在 [${LADDER_BAR_MIN_W},${LADDER_BAR_MAX_W}] (barW=${barW})`);
-  // v4（2026-12-09）：城堡底边中心锚定屏幕纵向一半，边长 = 2/3 屏宽；不再受顶部功能按钮列底限制
-  assert(Math.abs(badgeY + badgeR - h / 2) < 1,
-    `城堡底边中心在屏幕纵向一半 (bottom=${(badgeY + badgeR).toFixed(1)}, h/2=${h / 2})`);
-  assert(Math.abs(badgeR * 2 - Math.round(w * 2 / 3)) <= 2,
-    `城堡边长 = 2/3 屏宽 (size=${badgeR * 2}, w=${w})`);
+  assert(barY + barH <= bY, `进度条不与开战按钮重叠 (barBottom=${barY + barH}, battleY=${bY})`);
+  assert(barW >= Math.round(LADDER_BAR_MIN_W * k) && barW <= Math.round(LADDER_BAR_MAX_W * k),
+    `进度条宽度在等比区间内 (barW=${barW})`);
+  // v5（2026-12-10）：430×873 基准等比适配；城堡命中圆心 = 贴图视觉中心
+  assert(Math.abs(badgeR * 2 - Math.round(286 * k)) <= 1,
+    `城堡边长 = 286×k (size=${badgeR * 2}, k=${k.toFixed(3)})`);
+  const hit = Game.lobbyCastleHit(w, h);
+  assert(Math.abs(hit.cy - (badgeY + Math.round(80 * k * 430 / 1206))) <= 1,
+    `命中圆心对齐贴图视觉中心 (hit=${hit.cy}, art=${badgeY + Math.round(80 * k * 430 / 1206)})`);
 
-  // 多屏高验证——底边中心锚点 + 边长 2/3；进度条不压开战按钮
+  // 多屏高验证：等比缩放后进度条仍不压开战按钮
   for (const H of [568, 667, 700, 844, 932]) {
+    const kk = lobbyFit(w, H).k;
     const r = Game.lobbyBadgeRadius(H);
     const y = Game.lobbyBadgeY(H);
     const tb = Game.lobbyLadderBarY(H);
     const bb = Game.lobbyBattleY(H, w);
-    assert(Math.abs(y + r - H / 2) < 1, `H=${H} 底边中心在屏幕一半 (bottom=${(y + r).toFixed(1)}, h/2=${H / 2})`);
-    assert(Math.abs(r * 2 - Math.round(w * 2 / 3)) <= 2, `H=${H} 边长 = 2/3 屏宽 (size=${r * 2}, w=${w})`);
+    assert(Math.abs(r * 2 - Math.round(286 * kk)) <= 1, `H=${H} 边长 = 286×k (size=${r * 2})`);
     assert(tb >= y + r, `H=${H} 进度条在徽章下方 (barY=${tb.toFixed(1)}, badgeBottom=${(y + r).toFixed(1)})`);
-    assert(tb + LADDER_BAR_H <= bb + 0.5, `H=${H} 进度条不压开战按钮 (barBottom=${tb + LADDER_BAR_H}, battle=${bb})`);
-    assert(r >= 20 && r <= 200, `H=${H} 半径在 [20,200] (R=${r})`);
+    assert(tb + Math.round(16 * kk) <= bb + 0.5, `H=${H} 进度条不压开战按钮 (barBottom=${tb + Math.round(16 * kk)}, battle=${bb})`);
+    assert(r >= Math.round(20 * kk) && r <= Math.round(200 * kk), `H=${H} 半径在等比区间内 (R=${r})`);
   }
 
   const game = new Game(canvasStub, ctxProxy, w, h);
@@ -379,7 +382,7 @@ console.log('=== 测试12: 大厅段位徽章与进度条布局 ===');
 
   // 徽章点击不影响开战按钮（进度条区域点击不误触开战）
   game.screenState = 'lobby';
-  game.handleLobbyClick(w / 2, barY + LADDER_BAR_H / 2);
+  game.handleLobbyClick(w / 2, barY + barH / 2);
   assert(game.screenState === 'lobby', '进度条区域点击不误触开战');
 
   // 开战按钮仍正常（异步匹配：单击 → searching → 检索成功 → playing）

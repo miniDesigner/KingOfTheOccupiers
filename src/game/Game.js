@@ -46,7 +46,7 @@ import { syncRaces, RACES } from '../data/races.js';
 import ConfigLoader from '../data/ConfigLoader.js';
 import { pixelToHex, hexToPixel } from '../world/HexMath.js';
 import { setBattleRng, createRng } from '../utils/rng.js';
-import { rowItemWidth, rowStartX, techNodeWidth, techTabWidth, TECH_NODE_H, ladderBarWidth, LAYOUT_DESIGN_MAX, LAYOUT_MIN, lobbyFuncBtnRect as layoutFuncBtnRect, lobbyFuncBottom, lobbyPlayerCardRect as layoutPlayerCardRect, lobbySeasonTop, lobbySeasonCombo as layoutSeasonCombo, lobbyDeployCardY as layoutDeployCardY, lobbyDeployLabelY as layoutDeployLabelY, lobbyBattleBtnW, lobbyBattleBtnH, lobbyBattleY as layoutBattleY, LOBBY_BATTLE_BOTTOM, LOBBY_BATTLE_H, settingsSplitRect, ANNOUNCE_UI, announcePanelLayout, announceCloseLayout, MAIL_UI, mailPanelLayout, mailCloseLayout, mailClipLayout, mailRowLayout, mailClaimLayout, mailClaimAllLayout, mailDeleteReadLayout, mailMaxScroll } from '../system/Layout.js';
+import { rowItemWidth, rowStartX, techNodeWidth, techTabWidth, TECH_NODE_H, ladderBarWidth, LAYOUT_DESIGN_MAX, LAYOUT_MIN, lobbyFuncBtnRect as layoutFuncBtnRect, lobbyFuncBottom, lobbyPlayerCardRect as layoutPlayerCardRect, lobbySeasonTop, lobbySeasonCombo as layoutSeasonCombo, lobbyDeployCardY as layoutDeployCardY, lobbyDeployLabelY as layoutDeployLabelY, lobbyBattleBtnW, lobbyBattleBtnH, lobbyBattleY as layoutBattleY, lobbyCastleHit, lobbyNavMetrics, lobbyNavItemRect, LOBBY_BATTLE_BOTTOM, LOBBY_BATTLE_H, settingsSplitRect, ANNOUNCE_UI, announcePanelLayout, announceCloseLayout, MAIL_UI, mailPanelLayout, mailCloseLayout, mailClipLayout, mailRowLayout, mailClaimLayout, mailClaimAllLayout, mailDeleteReadLayout, mailMaxScroll } from '../system/Layout.js';
 
 // 局外养成系统
 import ProfileManager from '../meta/ProfileManager.js';
@@ -878,19 +878,14 @@ export class Game {
   static lobbyRowItemW(screenW) {
     return Game.lobbyRowItemWByCount(Game.lobbyRowCount(), screenW);
   }
-  /** 底部 nav 单按钮自适应宽（项数随 features.shop 动态） */
-  static lobbyNavItemW(screenW) {
-    return rowItemWidth(Game.lobbyNavCount(), 6, screenW, 8, LAYOUT_MIN.lobbyNav, LAYOUT_DESIGN_MAX.lobbyNav);
+  /** 底部 nav 单按钮宽（430 基准 68×k，与 RenderSystem 同源） */
+  static lobbyNavItemW(screenW, screenH) {
+    return lobbyNavMetrics(screenW, screenH, Game.lobbyNavCount()).btnW;
   }
-  /** 开战按钮自适应宽：设计稿 660/1206（与 RenderSystem 同源） */
-  static battleBtnW(screenW) {
-    return lobbyBattleBtnW(screenW);
-  }
-
-  /** 开战按钮自适应高：设计稿 178/1206（与 RenderSystem 同源） */
-  static battleBtnH(screenW) {
-    return lobbyBattleBtnH(screenW);
-  }
+  /** 开战按钮宽（430 基准 235×k） */
+  static battleBtnW(screenW, screenH) { return lobbyBattleBtnW(screenW, screenH); }
+  /** 开战按钮高（430 基准 63×k） */
+  static battleBtnH(screenW, screenH) { return lobbyBattleBtnH(screenW, screenH); }
 
   /** 功能按钮行当前实际 count（排行榜固定在 idx=3，通行证随 features.battlePass；5=含通行证/4=折叠） */
   static lobbyRowCount() {
@@ -934,36 +929,45 @@ export class Game {
   }
 
   /** 段位进度条宽度（居中，长度随屏宽自适应） */
-  static lobbyLadderBarWidth(screenW) {
-    return ladderBarWidth(screenW);
-  }
+  static lobbyLadderBarWidth(screenW, screenH) { return ladderBarWidth(screenW, screenH); }
 
-  // === 大厅 v2 布局（与 RenderSystem.drawLobby 共用 Layout.js 单一真相源）===
+  // === 大厅布局（与 RenderSystem.drawLobby 共用 Layout.js 单一真相源）===
   /** 功能按钮纵列：第 i 个按钮 rect（分享/任务/成就/通行证，右上角纵向） */
-  static lobbyFuncBtnRect(i, screenW) {
-    return layoutFuncBtnRect(i, screenW, Game.lobbyRowCount());
+  static lobbyFuncBtnRect(i, screenW, screenH) {
+    return layoutFuncBtnRect(i, screenW, screenH, Game.lobbyRowCount());
   }
   /** 功能按钮纵列底部 Y */
-  static lobbyFuncBottom(screenW = 390) { return lobbyFuncBottom(Game.lobbyRowCount(), screenW); }
-  /** 左上玩家信息卡 rect（账号 + 战力合并） */
-  static lobbyPlayerCardRect(screenW) { return layoutPlayerCardRect(screenW); }
-  /** 赛季区顶部 Y（徽章上界锚点，替代旧 rowBottom=302） */
-  static lobbySeasonTop(screenW) { return lobbySeasonTop(screenW, Game.lobbyRowCount()); }
-  /** 上阵卡片顶 Y（面板基准布局，需屏宽换算 panel 高） */
+  static lobbyFuncBottom(screenW = 430, screenH = 873) { return lobbyFuncBottom(Game.lobbyRowCount(), screenW, screenH); }
+  /** 左上玩家信息卡 rect（命中覆盖名条+战力条贴图并集） */
+  static lobbyPlayerCardRect(screenW, screenH) { return layoutPlayerCardRect(screenW, screenH); }
+  /** 赛季区顶部 Y */
+  static lobbySeasonTop(screenW, screenH) { return lobbySeasonTop(screenW, screenH, Game.lobbyRowCount()); }
+  /** 上阵卡片顶 Y */
   static lobbyDeployCardY(screenW, screenH) { return layoutDeployCardY(screenW, screenH); }
-  /** 上阵兵种标签 Y（面板内标题条中线） */
+  /** 上阵兵种标签 Y */
   static lobbyDeployLabelY(screenW, screenH) { return layoutDeployLabelY(screenW, screenH); }
 
-  /** 底部导航 Y */
-  static lobbyNavY(screenH) { return screenH - 72; }
-
-  /** 底部导航第 i 个按钮的 X（按当前项数/屏宽动态计算，与 _drawLobbyNav 同源） */
-  static lobbyNavX(i, screenW) {
-    const n = Game.LOBBY_LAYOUT.nav;
-    const count = Game.lobbyNavCount();
-    const w = Game.lobbyNavItemW(screenW);
-    return (screenW - (count * w + (count - 1) * n.gap)) / 2 + i * (w + n.gap);
+  /** 底部导航 Y（兼容单参：仅传屏高时取实例/基准屏宽） */
+  static lobbyNavY(a, b) {
+    const w = b === undefined ? (this.screenWidth || 430) : a;
+    const h = b === undefined ? a : b;
+    return lobbyNavMetrics(w, h, Game.lobbyNavCount()).y;
   }
+
+  /** 底部导航第 i 个按钮的 X（兼容单参：仅传屏高时取实例/基准屏宽） */
+  static lobbyNavX(i, a, b) {
+    const w = b === undefined ? (this.screenWidth || 430) : a;
+    const h = b === undefined ? a : b;
+    return lobbyNavItemRect(i, w, h, Game.lobbyNavCount()).x;
+  }
+
+  /** 底栏第 i 项完整 rect（渲染 / 命中 / 测试共用） */
+  static lobbyNavRect(i, screenW, screenH) {
+    return lobbyNavItemRect(i, screenW, screenH, Game.lobbyNavCount());
+  }
+
+  /** 城堡贴图命中圆（圆心=贴图视觉中心） */
+  static lobbyCastleHit(screenW, screenH) { return lobbyCastleHit(screenW, screenH); }
 
   /** 底栏某项 key 的索引（引导用 key 定位，避免写死 index 在 shop 关闭时错位） */
   static lobbyNavIndex(key) {
@@ -1076,10 +1080,11 @@ export class Game {
   static get ACCOUNT_LAYOUT() {
     return {
       panelW: 300,
-      panelH: 258,
+      panelH: 306, // 2026-12-10：底部增设「设置」入口（设置面板从大厅移入）
       rowH: 70,
       rowStartOffset: 58,
-      btnH: 46,
+      btnH: 46,        // 微信资料授权按钮高
+      settingsBtnH: 42, // 设置入口按钮高
       closeSize: 30,
     };
   }
@@ -1101,7 +1106,14 @@ export class Game {
   static accountWxProfileRect(screenW, screenH) {
     const L = Game.ACCOUNT_LAYOUT;
     const p = Game.accountPanel(screenW, screenH);
-    return { x: p.x + 16, y: p.y + L.panelH - L.btnH - 24, w: p.w - 32, h: L.btnH };
+    return { x: p.x + 16, y: p.y + L.panelH - L.btnH - 72, w: p.w - 32, h: L.btnH };
+  }
+
+  /** 「设置」入口矩形（账号窗口底部，点击后关闭账号窗口并打开设置面板） */
+  static accountSettingsRect(screenW, screenH) {
+    const L = Game.ACCOUNT_LAYOUT;
+    const p = Game.accountPanel(screenW, screenH);
+    return { x: p.x + 16, y: p.y + L.panelH - L.settingsBtnH - 20, w: p.w - 32, h: L.settingsBtnH };
   }
 
   /** 账号面板关闭按钮矩形（右上角） */
@@ -2039,13 +2051,10 @@ export class Game {
   _handleLobbyNavClick(x, y) {
     const w = this.screenWidth;
     const h = this.screenHeight;
-    const nav = Game.LOBBY_LAYOUT.nav;
-    const navY = Game.lobbyNavY(h);
     const items = Game.lobbyNavItems(); // 与渲染/引导共用单一真相源（随 features.shop 动态）
-    const nw = Game.lobbyNavItemW(w);
     for (let i = 0; i < items.length; i++) {
-      const nx = Game.lobbyNavX(i, w);
-      if (x >= nx && x <= nx + nw && y >= navY && y <= navY + nav.h) {
+      const r = lobbyNavItemRect(i, w, h, items.length);
+      if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) {
         this.audioManager.playButtonClick();
         this.metaScrollY = 0;
         if (items[i] === 'shop') this.shopTab = 0;
@@ -2111,16 +2120,10 @@ export class Game {
       // tStep 为 3 但不在战斗界面 → 防御性放行（不屏蔽，避免卡死）
     }
 
-    // 设置按钮（右上角小图标）→ 打开设置窗口
-    if (screenX >= w - 45 && screenX <= w - 10 &&
-        screenY >= 10 && screenY <= 40) {
-      this.audioManager.playButtonClick();
-      this._settingsOpen = true;
-      return;
-    }
+    // 2026-12-10：大厅设置按钮已移除，设置入口迁入账号窗口（见 _handleAccountTap）。
 
     // 左上玩家信息卡（账号 + 战力合并框）→ 打开微信账号面板
-    const card = Game.lobbyPlayerCardRect(w);
+    const card = Game.lobbyPlayerCardRect(w, h);
     if (screenX >= card.x && screenX <= card.x + card.w &&
         screenY >= card.y && screenY <= card.y + card.h) {
       this.audioManager.playButtonClick();
@@ -2133,7 +2136,7 @@ export class Game {
     const _battlePassEnabled2 = ConfigLoader.getSafe('game')?.features?.battlePass !== false;
     const _rowCount = _battlePassEnabled2 ? 5 : 4;
     for (let i = 0; i < _rowCount; i++) {
-      const btn = Game.lobbyFuncBtnRect(i, w);
+      const btn = Game.lobbyFuncBtnRect(i, w, h);
       if (screenX >= btn.x && screenX <= btn.x + btn.w &&
           screenY >= btn.y && screenY <= btn.y + btn.h) {
         this.audioManager.playButtonClick();
@@ -2166,14 +2169,12 @@ export class Game {
       }
     }
 
-    // === 大段位徽章（功能行与进度条之间）：点击打开排行榜天梯榜 ===
-    // 命中半径放大到 badgeR*1.1：段位城堡图片边长=2R（≈屏宽一半），badgeR 已是视觉半径，
-    // 略放大覆盖城堡边角，避免点击边缘无响应（不过度放大以免误触相邻区域）
-    const badgeY = Game.lobbyBadgeY(h);
-    const badgeR = Game.lobbyBadgeRadius(h) * 1.1;
-    const bdx = screenX - w / 2;
-    const bdy = screenY - badgeY;
-    if (bdx * bdx + bdy * bdy <= badgeR * badgeR) {
+    // === 大段位徽章：命中圆心对齐贴图视觉中心（2026-12-10 用户拍板保留 430 视觉） ===
+    // 城堡素材自带底部留白，贴图中心比 badgeY 低 dp(80)；命中跟随 artCy，不再偏上 29px。
+    const hit = Game.lobbyCastleHit(w, h);
+    const bdx = screenX - hit.cx;
+    const bdy = screenY - hit.cy;
+    if (bdx * bdx + bdy * bdy <= hit.r * hit.r) {
       this.audioManager.playButtonClick();
       this.leaderboardTab = 0; // 天梯榜
       this.screenState = 'leaderboard';
@@ -2183,8 +2184,8 @@ export class Game {
     // === 开战按钮（导航栏上方，居中唯一一级入口）：
     //   异步 PvP 匹配（2~4s 检索 → 快照对手）；10s 超时降级本地 AI 对局 ===
     const blY = Game.lobbyBattleY(h, w);
-    const blW = Game.battleBtnW(w);
-    const blH = Game.battleBtnH(w);
+    const blW = Game.battleBtnW(w, h);
+    const blH = Game.battleBtnH(w, h);
     if (screenX >= (w - blW) / 2 && screenX <= (w + blW) / 2 &&
         screenY >= blY && screenY <= blY + blH) {
       this.audioManager.playButtonClick();
@@ -2216,6 +2217,16 @@ export class Game {
     if (x < p.x || x > p.x + p.w || y < p.y || y > p.y + p.h) {
       this._accountOpen = false;
       this._destroyWxProfileButton();
+      return;
+    }
+
+    // 设置入口：关闭账号窗口（含原生资料按钮）后打开设置面板，命中与绘制共用 accountSettingsRect。
+    const sr = Game.accountSettingsRect(w, h);
+    if (x >= sr.x && x <= sr.x + sr.w && y >= sr.y && y <= sr.y + sr.h) {
+      this._accountOpen = false;
+      this._destroyWxProfileButton();
+      this.audioManager.playButtonClick();
+      this._settingsOpen = true;
       return;
     }
 
@@ -3652,30 +3663,31 @@ export class Game {
 
     if (step === 0) {
       // 第1步：引导点击「⚔ 布阵」——按 key 定位，shop 关闭时索引自动前移
-      const nav = Game.LOBBY_LAYOUT.nav;
       const deployIdx = Game.lobbyNavIndex('deploy_select');
+      const r = lobbyNavItemRect(deployIdx, w, h, Game.lobbyNavCount());
       return {
         step,
         text: '欢迎来到占地之王！点击「⚔ 布阵」配置出战兵种',
-        target: { x: Game.lobbyNavX(deployIdx, w), y: Game.lobbyNavY(h), w: Game.lobbyNavItemW(w), h: nav.h },
+        target: r,
       };
     }
     if (step === 1) {
       // 第2步：布阵界面，引导点击底部「大厅」——按 key 定位
       const lobbyIdx = Game.lobbyNavIndex('lobby');
+      const r = lobbyNavItemRect(lobbyIdx, w, h, Game.lobbyNavCount());
       return {
         step,
         text: '这是布阵界面：可以查看兵种与羁绊搭配。确认后点底部「大厅」回到大厅',
-        target: { x: Game.lobbyNavX(lobbyIdx, w), y: Game.lobbyNavY(h), w: Game.lobbyNavItemW(w), h: Game.LOBBY_LAYOUT.nav.h },
+        target: r,
       };
     }
     if (step === 2) {
       // 第3步：大厅，引导点击「⚔ 开战」
-      const blW = Game.battleBtnW(w);
+      const blW = Game.battleBtnW(w, h);
       return {
         step,
         text: '准备好了！点击「⚔ 开战」开始第一场战斗',
-        target: { x: (w - blW) / 2, y: Game.lobbyBattleY(h, w), w: blW, h: Game.battleBtnH(w) },
+        target: { x: (w - blW) / 2, y: Game.lobbyBattleY(h, w), w: blW, h: Game.battleBtnH(w, h) },
       };
     }
     if (step === 3) {

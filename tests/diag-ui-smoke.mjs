@@ -147,8 +147,12 @@ for (let i = 1; i <= 3; i++) {
 
 // ========== T4 设置窗口 ==========
 console.log('\n[4] 设置窗口');
-click(game, W - 25, 25);
-check('设置窗口打开', game._settingsOpen === true);
+game._accountOpen = true;
+{
+  const sr = Game.accountSettingsRect(W, H);
+  click(game, sr.x + sr.w / 2, sr.y + sr.h / 2);
+}
+check('设置窗口打开（账号窗口入口）', game._settingsOpen === true);
 game._settingsOpen = false;
 await renderFrame(game, 'lobby(settings closed)');
 

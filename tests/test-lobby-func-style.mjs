@@ -15,8 +15,8 @@ console.log('=== 大厅右上角功能按钮视觉参数 ===');
   assert(start > 0 && end > start, '定位到功能按钮绘制块');
   const block = rsSrc.slice(start, end);
 
-  assert(block.includes('const iconS = px(110)'),
-    '图标边长 110（2026-12-09 用户手调，标注图原值 84），经 px 等比换算');
+  assert(block.includes('const iconS = rect.h - px(20) - px(14)'),
+    '图标边长由按钮 rect 派生，不再与 48px 上限打架');
   // 正方形边长线框基准：调试开关 + 与图标同源的框（开关当前值由用户手调，不强求 true/false）
   assert(block.includes('if (this.showFuncIconGuide)'),
     '线框受 showFuncIconGuide 调试开关控制');
@@ -30,7 +30,7 @@ console.log('=== 大厅右上角功能按钮视觉参数 ===');
     '文字字号 38 / 描边 4（用户手调裸值）');
   assert(block.includes('shadowBlur: 7'),
     '文字投影 7（用户手调裸值）');
-  console.log('  ✓ 图标 px(110) / 线框基准同源 / 字号 38 / 描边 4 / 投影 7');
+  console.log('  ✓ 图标随按钮 rect / 线框基准同源 / 字号 38 / 描边 4 / 投影 7');
 }
 
 {

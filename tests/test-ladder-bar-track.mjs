@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 const ROOT = new URL('../', import.meta.url).pathname.replace(/^\/(\w:)/, '$1');
 const src = readFileSync(ROOT + 'src/system/RenderSystem.js', 'utf-8');
 
-const start = src.indexOf('ladderBarWidth(w)');
+const start = src.indexOf('ladderBarWidth(w, h)');
 assert(start >= 0, '找不到段位进度条绘制段落');
 const end = src.indexOf('const seasonText', start);
 assert(end > start, '找不到段位条绘制段结束锚点');

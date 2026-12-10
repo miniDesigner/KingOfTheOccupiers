@@ -14,7 +14,7 @@
 
 import { Game } from '../src/game/Game.js';
 import { RenderSystem, SAFE_AREA_MAX } from '../src/system/RenderSystem.js';
-import { rowItemWidth, rowStartX, rowItemX, adaptiveFontSize, lobbyBattleBtnW, LAYOUT_DESIGN_MAX, LAYOUT_MIN } from '../src/system/Layout.js';
+import { rowItemWidth, rowStartX, rowItemX, adaptiveFontSize, lobbyBattleBtnW, lobbyNavMetrics, LAYOUT_DESIGN_MAX, LAYOUT_MIN } from '../src/system/Layout.js';
 
 let passed = 0;
 let failed = 0;
@@ -457,7 +457,7 @@ for (const w of SCREEN_WIDTHS) {
 // 验证 Game.lobbyNavItemW / lobbyRowItemW / battleBtnW 与 rowItemWidth 完全一致
 console.log('\n--- Game 静态方法与 rowItemWidth 一致性 ---');
 for (const w of SCREEN_WIDTHS) {
-  assertNear(Game.lobbyNavItemW(w), rowItemWidth(5, 6, w, 8, LAYOUT_MIN.lobbyNav, LAYOUT_DESIGN_MAX.lobbyNav), 1e-9, `[Game.lobbyNavItemW w=${w}]`);
+  assertNear(Game.lobbyNavItemW(w), lobbyNavMetrics(w, w * 873 / 430, 5).btnW, 1e-9, `[Game.lobbyNavItemW w=${w}]`);
   assertNear(Game.lobbyRowItemW(w), rowItemWidth(Game.lobbyRowCount(), 8, w, 8, LAYOUT_MIN.lobbyRow, LAYOUT_DESIGN_MAX.lobbyRow), 1e-9, `[Game.lobbyRowItemW w=${w}]`);
   assertNear(Game.battleBtnW(w), lobbyBattleBtnW(w), 1e-9, `[Game.battleBtnW w=${w}]`);
 }

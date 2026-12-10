@@ -20,8 +20,8 @@ console.log('=== 大厅底部导航选中态 ===');
   const block = rsSrc.slice(start, end);
 
   assert(block.includes('const selected = i === activeIndex;'), '选中态由 activeIndex 驱动');
-  assert(/art\('ui\/lobby_nav_selected', x - btnW \* 0\.15, h - 80, btnW \* 1\.3, 80, 1\)/.test(block),
-    '选中项绘制 dk_xz 底图，加宽外扩贴底（2026-12-09 用户手调：左移 0.15btnW、宽 1.3btnW、高 80）');
+  assert(/art\('ui\/lobby_nav_selected', x - btnW \* 0\.15, h - selH, btnW \* 1\.3, selH, 1\)/.test(block),
+    '选中项绘制 dk_xz 底图，加宽外扩贴底（高度 80×k 随基准等比缩放）');
   assert(/if \(selected\) \{[\s\S]*?art\('ui\/lobby_nav_selected'/.test(block),
     '底图只在选中分支绘制');
   assert(block.includes('Math.min(px(210), Math.round(btnW * 1))'),

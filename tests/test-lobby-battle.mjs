@@ -70,13 +70,14 @@ ProfileManager.get().tutorialStep = 4;
 ProfileManager.save();
 const w = game.screenWidth;
 const h = game.screenHeight;
-const ROW = Game.LOBBY_LAYOUT.row;
-const NAV = Game.LOBBY_LAYOUT.nav;
-const BL = Game.LOBBY_LAYOUT.battle;
-// v2：功能按钮改为右上角纵向排列，点击坐标走 lobbyFuncBtnRect 中心
-const funcBtn = (i) => Game.lobbyFuncBtnRect(i, w);
-const navX = (i) => Game.lobbyNavX(i, w);
-const navY = Game.lobbyNavY(h);
+const BL = Game.battleBtnH(w, h) ? { h: Game.battleBtnH(w, h) } : Game.LOBBY_LAYOUT.battle;
+// 430 基准等比适配后，所有命中坐标都必须带内容区高度 h
+const funcBtn = (i) => Game.lobbyFuncBtnRect(i, w, h);
+const navRect = (i) => Game.lobbyNavRect(i, w, h);
+const navX = (i) => navRect(i).x;
+const navY = navRect(0).y;
+const navW = navRect(0).w;
+const navH = navRect(0).h;
 const blY = Game.lobbyBattleY(h, w);
 
 console.log('=== 测试1: 布局常量与坐标计算 ===');
@@ -87,9 +88,9 @@ console.log('=== 测试1: 布局常量与坐标计算 ===');
   const _fLast = funcBtn(_rowCount - 1);
   assert(_f0.x >= 0 && _f0.x + _f0.w <= w, `功能按钮列在屏内（x=${_f0.x}, w=${_f0.w}）`);
   assert(_fLast.y + _fLast.h < blY, `功能按钮列底部(${_fLast.y + _fLast.h})不压开战按钮(${blY})`);
-  const card = Game.lobbyPlayerCardRect(w);
+  const card = Game.lobbyPlayerCardRect(w, h);
   assert(card.x + card.w < _f0.x, `玩家卡右缘(${card.x + card.w})不与功能按钮列(${_f0.x})重叠`);
-  const navTotal = NAV.count * NAV.w + (NAV.count - 1) * NAV.gap;
+  const navTotal = Game.lobbyNavCount() * navW + (Game.lobbyNavCount() - 1) * 6;
   assert(navTotal <= w, `导航总宽 ${navTotal} 不超屏宽 ${w}`);
   assert(blY + BL.h <= navY, `开战按钮(${blY}-${blY + BL.h})不与导航栏(${navY})重叠`);
 }
@@ -126,7 +127,7 @@ console.log('=== 测试2: 大厅「开战」按钮 → 异步 PvP 匹配（取�
 console.log('=== 测试3: 底部导航「布阵」→ 布阵界面 ===');
 {
   game.screenState = 'lobby';
-  game.handleLobbyClick(navX(3) + NAV.w / 2, navY + NAV.h / 2);
+  game.handleLobbyClick(navX(3) + navW / 2, navY + navH / 2);
   assert(game.screenState === 'deploy_select', '布阵按钮进入布阵界面');
 }
 
@@ -175,7 +176,7 @@ console.log('=== 测试6: 功能按钮行：分享（单独验证：留在大厅
 console.log('=== 测试7: 底部导航（商店/招募/布阵/科技/排行榜） ===');
 {
   // P25 features 开关：shop=true（默认上线场景）→ 商店入口可见且可点击
-  game.handleLobbyClick(navX(0) + NAV.w / 2, navY + NAV.h / 2);
+  game.handleLobbyClick(navX(0) + navW / 2, navY + navH / 2);
   assert(game.screenState === 'shop', '商店按钮 → 商店面板');
   // P25 features 开关：shopDiamondTab=false（默认上线场景）→ 商店内不显示钻石充值分页
   const ShopSystem = (await import('../src/meta/ShopSystem.js')).default;
@@ -187,16 +188,16 @@ console.log('=== 测试7: 底部导航（商店/招募/布阵/科技/排行榜�
   assert(_shopCats.some(c => c.id === 'packs'), '训练物资分类保留');
   assert(_shopCats.some(c => c.id === 'special'), '特惠分类保留');
   game.screenState = 'lobby';
-  game.handleLobbyClick(navX(1) + NAV.w / 2, navY + NAV.h / 2);
+  game.handleLobbyClick(navX(1) + navW / 2, navY + navH / 2);
   assert(game.screenState === 'gacha', '招募按钮(第2键) → 招募');
   game.screenState = 'lobby';
-  game.handleLobbyClick(navX(2) + NAV.w / 2, navY + NAV.h / 2);
+  game.handleLobbyClick(navX(2) + navW / 2, navY + navH / 2);
   assert(game.screenState === 'lobby', '大厅按钮(第3键) → 大厅');
   game.screenState = 'lobby';
-  game.handleLobbyClick(navX(3) + NAV.w / 2, navY + NAV.h / 2);
+  game.handleLobbyClick(navX(3) + navW / 2, navY + navH / 2);
   assert(game.screenState === 'deploy_select', '布阵按钮(第4键) → 布阵');
   game.screenState = 'lobby';
-  game.handleLobbyClick(navX(4) + NAV.w / 2, navY + NAV.h / 2);
+  game.handleLobbyClick(navX(4) + navW / 2, navY + navH / 2);
   assert(game.screenState === 'tech_panel', '科技按钮(第5键) → 科技');
 }
 

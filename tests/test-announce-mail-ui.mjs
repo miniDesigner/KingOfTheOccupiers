@@ -102,7 +102,10 @@ console.log('=== 测试2: 设置窗口 5 行布局 + 公告/邮箱并排几何 =
 
 console.log('=== 测试3: 邮箱入口（第3行右半）→ 打开邮箱子窗口 ===');
 {
-  game.handleLobbyClick(w - 27, 25); // 打开设置
+  // 2026-12-10：从账号窗口的设置入口进入（大厅右上角已无设置按钮）
+  game._accountOpen = true;
+  const sr = Game.accountSettingsRect(w, h);
+  game.handleScreenClick(sr.x + sr.w / 2, sr.y + sr.h / 2);
   assert(game._settingsOpen === true, '设置窗口打开');
   const r4 = Game.settingsSplitRowRect('right', w, h);
   game.handleScreenClick(r4.x + 20, r4.y + r4.h / 2);

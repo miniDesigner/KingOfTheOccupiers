@@ -80,6 +80,7 @@ const game = new Game(canvasStub, ctx, 400, 700);
 await game.start();
 const w = game.screenWidth;
 const h = game.screenHeight;
+const navH = Game.lobbyNavRect(0, w, h).h;
 const P = () => ProfileManager.get();
 
 function resetTutorial(step, state) {
@@ -95,17 +96,17 @@ function layoutFor(step) {
 console.log('=== 测试1: 高亮圈贴合目标（外扩 8，不再是 max(w,h)/2 的大圆）===');
 {
   const L0 = layoutFor(0);
-  const navW = Game.lobbyNavItemW(w);
-  const navH = Game.LOBBY_LAYOUT.nav.h;
+  const navW = Game.lobbyNavItemW(w, h);
+  const navH = Game.lobbyNavRect(0, w, h).h;
   assert(L0.kind === 'rect', 'step0 高亮类型为 rect');
   assert(Math.abs(L0.holeW - (navW + 16)) < 0.01 && Math.abs(L0.holeH - (navH + 16)) < 0.01,
     `step0 高亮尺寸 = 按钮 + 8×2（${L0.holeW.toFixed(0)}×${L0.holeH.toFixed(0)}，按钮 ${navW.toFixed(0)}×${navH}）`);
-  assert(Math.abs(L0.cx - (Game.lobbyNavX(3, w) + navW / 2)) < 0.01,
+  assert(Math.abs(L0.cx - (Game.lobbyNavRect(3, w, h).x + navW / 2)) < 0.01,
     'step0 高亮中心 X = 布阵按钮中心 X');
 
   // 旧实现 radius = max(w,h)/2：开战按钮 220×58 → 半径 110，圈直径 220 遠大于按钮高
   const L2 = layoutFor(2);
-  const blW = Game.battleBtnW(w);
+  const blW = Game.battleBtnW(w, h);
   const blH = Game.LOBBY_LAYOUT.battle.h;
   assert(L2.holeH < blH + 20 && L2.holeW < blW + 20,
     `step2 高亮贴合开战按钮（${L2.holeW.toFixed(0)}×${L2.holeH.toFixed(0)}，旧实现会是 ${blW.toFixed(0)}×${blW.toFixed(0)} 的正圆）`);
@@ -201,8 +202,8 @@ console.log('=== 测试5: 大厅引导点击不可穿透（handleScreenClick）=
 
   // 点其它按钮（商店 nav index 0）→ 被吞，不切屏
   resetTutorial(0, 'lobby');
-  const shopX = Game.lobbyNavX(0, w) + Game.lobbyNavItemW(w) / 2;
-  game.handleScreenClick(shopX, Game.lobbyNavY(h) + 28);
+  const shopX = Game.lobbyNavRect(0, w, h).x + Game.lobbyNavItemW(w, h) / 2;
+  game.handleScreenClick(shopX, Game.lobbyNavY(w, h) + navH / 2);
   assert(game.screenState === 'lobby' && P().tutorialStep === 0,
     `引导中点击商店按钮被拦截（仍 ${game.screenState}）`);
 
@@ -275,8 +276,8 @@ console.log('=== 测试8: 引导未激活时不拦截 ===');
   resetTutorial(-1, 'lobby');
   assert(game._interceptTutorialClick(10, 10) === false, '老玩家(-1) 点击不被拦截');
   // 老玩家点布阵正常进入
-  const navW = Game.lobbyNavItemW(w);
-  game.handleScreenClick(Game.lobbyNavX(3, w) + navW / 2, Game.lobbyNavY(h) + 28);
+  const navW = Game.lobbyNavItemW(w, h);
+  game.handleScreenClick(Game.lobbyNavRect(3, w, h).x + navW / 2, Game.lobbyNavY(w, h) + navH / 2);
   assert(game.screenState === 'deploy_select', '老玩家点击布阵正常进入');
 }
 
@@ -374,11 +375,11 @@ console.log('=== 测试12: shop 关闭时底栏索引动态前移（2026-12-10 �
       // 引导目标 target 的 x 必须跟随前移后的索引
       resetTutorial(0, 'lobby');
       const t0 = game._buildTutorialState();
-      assert(Math.abs(t0.target.x - Game.lobbyNavX(deployIdx, w)) < 0.01,
+      assert(Math.abs(t0.target.x - Game.lobbyNavRect(deployIdx, w, h).x) < 0.01,
         'shop 关闭时 step0 高亮目标 X = 前移后布阵按钮 X');
       resetTutorial(1, 'deploy_select');
       const t1 = game._buildTutorialState();
-      assert(Math.abs(t1.target.x - Game.lobbyNavX(lobbyIdx, w)) < 0.01,
+      assert(Math.abs(t1.target.x - Game.lobbyNavRect(lobbyIdx, w, h).x) < 0.01,
         'shop 关闭时 step1 高亮目标 X = 前移后大厅按钮 X');
     } finally {
       features.shop = orig; // 还原，避免污染后续用例

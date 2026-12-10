@@ -28,16 +28,14 @@ console.log('=== 大厅段位图标按段位显示 rank_01~08 ===');
 }
 
 {
-  // 2026-12-09：边长 = 2/3 屏宽，底边中心锚屏幕纵向一半；不再受功能列底/可用高度钳制
-  assert(layoutSrc.includes('Math.min(Math.round(screenW / 3), LAYOUT_DESIGN_MAX.ladderBadgeR)'),
-    '半径 = screenW/3 → 边长 = 2/3 屏宽');
-  assert(layoutSrc.includes('const badgeY = Math.round(screenH / 2 - badgeR)'),
-    '底边中心：badgeY + badgeR = screenH/2');
-  assert(!layoutSrc.includes('Math.floor((avail - fixed) / 2)'),
-    '不再按可用高度缩小城堡');
-  assert(layoutSrc.includes('ladderBadgeR: 200'),
-    '半径上限 200，不把 2/3 目标钳回屏宽一半');
-  console.log('  ✓ 边长 2/3 屏宽 + 底边中心锚屏幕一半，无顶部/高度钳制');
+  // 2026-12-10：430×873 基准等比适配，命中圆心对齐贴图视觉中心
+  assert(layoutSrc.includes('Math.min(lb(143, k), lb(200, k))'),
+    '半径 = 143×k（430 基准 2/3 屏宽）');
+  assert(layoutSrc.includes('lb(873 / 2 - 143, k) + Math.round(extra * 0.35)'),
+    '段位区按基准等比定位并吸收长屏富余高度');
+  assert(layoutSrc.includes('const artCy = badgeY + dp(80, k)'),
+    '贴图视觉中心由 badgeY + dp(80) 派生，命中同源');
+  console.log('  ✓ 基准 143×k + 命中贴合贴图圆心');
 }
 
 {
