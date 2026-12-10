@@ -151,7 +151,7 @@ console.log('=== 测试4: 430×873 基准画布等比适配（卡 85×54 / 顶�
     const kk = lobbyFit(bw, bw * 873 / 430).k;
     assert(lobbyBattleBtnW(bw) === Math.round(235 * kk), `屏宽 ${bw}: 按钮宽 = 235k`);
     assert(lobbyBattleBtnH(bw) === Math.round(63 * kk), `屏宽 ${bw}: 按钮高 = 63k`);
-    assert(lobbyBattlePanelGap(bw) === Math.round(12 * kk), `屏宽 ${bw}: 面板间距 = 12k`);
+    assert(lobbyBattlePanelGap(bw) === 12, `屏宽 ${bw}: 面板间距 = 固定 12px（430 表现，不随 k 缩放）`);
     assert(lobbyBattleNavGap(bw) === Math.round(14 * kk), `屏宽 ${bw}: 底栏间距 = 14k`);
     assert(Game.battleBtnW(bw) === lobbyBattleBtnW(bw), `屏宽 ${bw}: 命中宽与渲染同源`);
     assert(Game.battleBtnH(bw) === lobbyBattleBtnH(bw), `屏宽 ${bw}: 命中高与渲染同源`);

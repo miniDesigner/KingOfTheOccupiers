@@ -7,8 +7,10 @@ import assert from 'node:assert/strict';
 import { Game } from '../src/game/Game.js';
 import {
   lobbyFit, ladderCombo, lobbyBattleY, lobbyNavBgTop, lobbyNavMetrics,
-  lobbyPlayerCardRect, lobbyCastleHit, lobbyDeployPanelTop,
-  lobbyDeployPanelBottom, lobbyDeployCardY, lobbyDeployCardH
+  lobbyPlayerCardRect, lobbyFuncBtnRect, lobbyBattlePanelGap, lobbyFuncBtnW,
+  lobbyCastleHit, lobbyDeployPanelTop,
+  lobbyDeployPanelBottom, lobbyDeployCardY, lobbyDeployCardH,
+  LOBBY_FUNC_RIGHT_MARGIN, LOBBY_PANEL_BATTLE_GAP
 } from '../src/system/Layout.js';
 
 const DEVICES = [
@@ -54,6 +56,23 @@ test('9 机型：段位区与上阵面板零重叠，卡片落在面板内', () 
     assert.ok(lobbyBattleY(d.w, d.h) >= panelBottom, `[${d.name}] 开战按钮不压面板`);
     const nav = lobbyNavMetrics(d.w, d.h, 5);
     assert.ok(nav.y + nav.btnH <= d.h, `[${d.name}] 底栏贴底不出屏`);
+  }
+});
+
+test('三处贴边元素为固定像素：玩家卡贴屏左 / 功能列右边距 8 / 上阵框底→开战顶 12', () => {
+  assert.equal(LOBBY_FUNC_RIGHT_MARGIN, 8, '功能列右边距常量取自 430 表现');
+  assert.equal(LOBBY_PANEL_BATTLE_GAP, 12, '上阵框→开战间距常量取自 430 表现');
+  for (const d of DEVICES) {
+    const card = lobbyPlayerCardRect(d.w, d.h);
+    assert.equal(card.x, 0, `[${d.name}] 玩家卡贴物理屏左边，不随 originX 留白`);
+
+    const s = lobbyFuncBtnW(d.w, d.h);
+    const func = lobbyFuncBtnRect(0, d.w, d.h, 4);
+    assert.equal(d.w - (func.x + s), 8, `[${d.name}] 功能列右缘距屏幕右边恒 8px`);
+
+    assert.equal(lobbyBattlePanelGap(d.w, d.h), 12, `[${d.name}] 上阵框底→开战顶恒 12px`);
+    assert.equal(lobbyBattleY(d.w, d.h) - lobbyDeployPanelBottom(d.w, d.h), 12,
+      `[${d.name}] 布局实际间距与常量一致`);
   }
 });
 

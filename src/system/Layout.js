@@ -261,18 +261,26 @@ export function lobbyNavBgTop(screenH, screenW) {
 
 /** 开战按钮底 → 底栏背景顶间距（基准 14 × k） */
 export function lobbyBattleNavGap(screenW, screenH) { return lb(14, lobbyFit(screenW, screenH).k); }
-/** 面板底 → 开战按钮顶间距（基准 12 × k） */
-export function lobbyBattlePanelGap(screenW, screenH) { return lb(12, lobbyFit(screenW, screenH).k); }
+/**
+ * 上阵面板底 → 开战按钮顶间距：固定 12px（取自 430×932 表现），不随 k 缩放。
+ * 用户 2026-12-10 口径：此间距为固定像素，与屏幕尺寸无关。
+ */
+export const LOBBY_PANEL_BATTLE_GAP = 12;
+export function lobbyBattlePanelGap(screenW, screenH) { return LOBBY_PANEL_BATTLE_GAP; }
 
 /** 右上角功能按钮边长（基准 48 × k），随按钮一并缩小，杜绝图标溢出文字 */
 export function lobbyFuncBtnW(screenW, screenH) { return lb(FUNC_BTN_H_BASE, lobbyFit(screenW, screenH).k); }
 
-/** 右上角功能按钮第 i 个 rect：右缘贴内容区右侧（平板留边时也跟随内容区） */
+/**
+ * 右上角功能按钮第 i 个 rect：右缘贴物理屏右侧固定 8px（取自 430×932 表现），
+ * 不随内容画布 originX 留白。按钮边长仍随 k 等比缩放。
+ */
+export const LOBBY_FUNC_RIGHT_MARGIN = 8;
 export function lobbyFuncBtnRect(i, screenW, screenH, funcCount = 4) {
-  const { k, originX } = lobbyFit(screenW, screenH);
+  const { k } = lobbyFit(screenW, screenH);
   const s = lb(FUNC_BTN_H_BASE, k);
   return {
-    x: Math.round(originX + LOBBY_BASE.w * k - lb(8, k) - s),
+    x: screenW - LOBBY_FUNC_RIGHT_MARGIN - s,
     y: lobbyTopY(screenW, screenH) + i * (s + lb(FUNC_BTN_GAP_BASE, k)),
     w: s, h: s,
   };
@@ -287,10 +295,11 @@ export function lobbyFuncBottom(funcCount = 4, screenW = 430, screenH = 873) {
 
 /**
  * 左上玩家信息卡命中矩形：覆盖名条 + 战力条贴图并集（430 基准 150×90，旧命中 137×82 漏掉底部/右侧）。
+ * 左缘恒贴物理屏左边 x=0（不随平板 originX 留白）；宽高仍随 k 等比缩放。
  */
 export function lobbyPlayerCardRect(screenW, screenH) {
-  const { k, originX } = lobbyFit(screenW, screenH);
-  return { x: Math.round(originX), y: lobbyTopY(screenW, screenH), w: dp(420, k), h: lb(90, k) };
+  const { k } = lobbyFit(screenW, screenH);
+  return { x: 0, y: lobbyTopY(screenW, screenH), w: dp(420, k), h: lb(90, k) };
 }
 
 const DEPLOY_CARD_H_SMALL = 48; // 基准逻辑像素下限（旧 55 为 430 屏值）
