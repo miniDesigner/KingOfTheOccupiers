@@ -253,14 +253,16 @@ console.log('\n=== 5. 工程配置 ===');
   check('旧色调 PNG 已移除', !tonePng);
 
   // 字体必须在主包：微信分包资源隔离，主包 wx.loadFont 无法读分包内字体（实测 404）
+  // 2026-12-10 主包瘦身：title/number 原为同一文件，已去重为单一 fonts/title.ttf
   const fontMain = await fs.stat(path.join(ROOT, 'fonts/title.ttf')).catch(() => null);
-  const fontNumMain = await fs.stat(path.join(ROOT, 'fonts/number.ttf')).catch(() => null);
+  const fontNumDuplicate = await fs.stat(path.join(ROOT, 'fonts/number.ttf')).catch(() => null);
   check('字体 title.ttf 在主包 fonts/', !!fontMain && fontMain.size > 0);
-  check('字体 number.ttf 在主包 fonts/', !!fontNumMain && fontNumMain.size > 0);
+  check('重复字体 number.ttf 已移除（主包瘦身 546KB）', !fontNumDuplicate);
   const fontInSub = await fs.stat(path.join(ROOT, 'assets/fonts/title.ttf')).catch(() => null);
   check('分包 assets/fonts/ 内无 ttf（避免误加载 404）', !fontInSub);
   const fontSrc = await fs.readFile(path.join(ROOT, 'src/system/FontSystem.js'), 'utf-8');
-  check('FontSystem 默认路径指向主包 fonts/', fontSrc.includes("'fonts/title.ttf'") && fontSrc.includes("'fonts/number.ttf'"));
+  check('FontSystem title/number 默认路径均指向主包 fonts/title.ttf',
+    (fontSrc.match(/'fonts\/title\.ttf'/g) || []).length >= 2 && !fontSrc.includes("'fonts/number.ttf'"));
   check('FontSystem 默认路径不再指向 assets/fonts/', !fontSrc.includes("'assets/fonts/title.ttf'"));
 }
 

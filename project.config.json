@@ -77,6 +77,14 @@
         "type": "folder"
       },
       {
+        "value": "tmp-devtools",
+        "type": "folder"
+      },
+      {
+        "value": "cloudbase",
+        "type": "folder"
+      },
+      {
         "value": "美术资产",
         "type": "folder"
       },

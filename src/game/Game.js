@@ -3048,7 +3048,7 @@ export class Game {
       ctx.restore();
     }
 
-    // 百分比：数字字体（主包 fonts/number.ttf）
+    // 百分比：数字字体（主包 fonts/title.ttf，2026-12-10 与 number 合并去重）
     const pct = Math.round(p * 100);
     ctx.fillStyle = '#2B4A6F';
     ctx.font = FontSystem.font(13, 'bold', 'number');

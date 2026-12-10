@@ -59,9 +59,12 @@ class FontSystemClass {
    */
   load(paths = {}, opts = {}) {
     if (opts.enabled === false || !this.available) return this.families;
+    // 2026-12-10 主包瘦身：title.ttf 与 number.ttf 原为同一文件（MD5 相同）、同一族名，
+    // 数字并非独立字形字体。删除重复的 number.ttf，两个 key 共用 fonts/title.ttf，省 546KB。
+    // 将来若引入真正的等宽/表格数字字体，把独立 ttf 放回主包并改回 number 路径即可。
     const specs = [
       ['title', paths.title || 'fonts/title.ttf', FONT_FAMILY],
-      ['number', paths.number || 'fonts/number.ttf', FONT_FAMILY],
+      ['number', paths.number || 'fonts/title.ttf', FONT_FAMILY],
     ];
     for (const [key, path, fallbackFamily] of specs) {
       if (this._attempted[key]) continue;

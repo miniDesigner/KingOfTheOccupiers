@@ -214,7 +214,7 @@ export const APP_ASSETS = {
   shareCard: 'assets/share_card',
 };
 
-/** 字体说明卡已清理（2026-11-24）：真实字体在主包 fonts/title.ttf 与 number.ttf，说明卡 PNG 零引用。保留空数组兼容旧 import。 */
+/** 字体说明卡已清理（2026-11-24）：真实字体在主包 fonts/title.ttf（2026-12-10 number 去重合并），说明卡 PNG 零引用。保留空数组兼容旧 import。 */
 export const FONT_CARDS = [];
 
 // ===================== 状态变体选择器（供各绘制方法按状态精确取图） =====================
