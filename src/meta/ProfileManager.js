@@ -469,13 +469,30 @@ async function settleSeasonAuthoritative() {
   return null;
 }
 
+/**
+ * P2 遗留项：服务端权威奖励发放（通行证/商店大额）。
+ * - 云环境：调 grantReward，服务端按配置重算金额、权威写回，用返回 profile 覆盖本地。
+ * - 非云/失败：抛错由调用方降级为本地逻辑（兼容浏览器预览与测试）。
+ * @returns {object|null} 奖励摘要 { reward, ... }；changed:false 时返回 null
+ */
+async function grantRewardAuthoritative(action, payload = {}) {
+  if (!_cloudEnabled) throw new Error('cloud disabled');
+  const res = await CloudClient.grantReward(action, payload);
+  if (res && res.ok && res.changed && res.profile) {
+    _currentProfile = PlayerProfile.fromJSON(res.profile);
+    save(); // 云推幂等：_rememberServer 已刷新基线，不会产生 409
+    return { reward: res.reward, free: res.free, premium: res.premium, dailyClaimed: res.dailyClaimed, dailyRemaining: res.dailyRemaining };
+  }
+  return null;
+}
+
 export {
   load, save, get, reset, setWxUserInfo, addChangeListener,
   grantBattleRewards, grantPvpRewards, applyRecruits, checkRaceUnlock, isWxEnv,
-  enableCloud, disableCloud, isCloudEnabled, syncFromCloud, syncPlatformProfile, settleAuthoritative, settleSeasonAuthoritative,
+  enableCloud, disableCloud, isCloudEnabled, syncFromCloud, syncPlatformProfile, settleAuthoritative, settleSeasonAuthoritative, grantRewardAuthoritative,
 };
 export default {
   load, save, get, reset, setWxUserInfo, addChangeListener,
   grantBattleRewards, grantPvpRewards, applyRecruits, checkRaceUnlock, isWxEnv,
-  enableCloud, disableCloud, isCloudEnabled, syncFromCloud, syncPlatformProfile, settleAuthoritative, settleSeasonAuthoritative,
+  enableCloud, disableCloud, isCloudEnabled, syncFromCloud, syncPlatformProfile, settleAuthoritative, settleSeasonAuthoritative, grantRewardAuthoritative,
 };

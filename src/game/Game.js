@@ -522,6 +522,35 @@ export class Game {
   }
 
   /**
+   * P2 遗留项：服务端权威奖励发放的统一异步分流。
+   * 云环境调 grantReward（服务端按配置重算金额、权威写回），成功则覆盖本地并给反馈；
+   * 失败/无变更则降级为传入的本地同步逻辑（兼容预览与异常兜底）。
+   * @param {string} action grantReward action（如 battlePass.claimAll）
+   * @param {object} payload 仅含标识，不含金额
+   * @param {Function} localFn 本地降级函数（返回与本地语义一致的结果）
+   * @param {Function} isSuccess 判断权威结果是否"发放成功"（用于反馈）
+   * @param {Function} [onSuccessExtra] 权威成功后的额外反馈（如闪屏）
+   */
+  _grantRewardAsync(action, payload, localFn, isSuccess, onSuccessExtra) {
+    ProfileManager.grantRewardAuthoritative(action, payload)
+      .then((res) => {
+        if (res) {
+          this.audioManager.playSynergy();
+          if (onSuccessExtra) onSuccessExtra(res);
+          else if (isSuccess && isSuccess(res)) this.animManager.flashScreen('#ffd700', 0.2);
+        } else {
+          // 权威返回 changed:false（无可领/未变）→ 视为无操作，给按钮音
+          this.audioManager.playButtonClick();
+        }
+      })
+      .catch((e) => {
+        console.warn('[Cloud] 权威奖励发放失败，降级本地:', e && e.message || e);
+        const localRes = localFn();
+        if (isSuccess && isSuccess(localRes)) this.audioManager.playSynergy();
+      });
+  }
+
+  /**
    * 天梯变动反馈：晋段金光 + toast
    */
   _notifyLadderChange(rewards) {
@@ -2357,12 +2386,19 @@ export class Game {
           return;
         }
         if (item.canAfford && item.remaining !== 0) {
-          const result = ShopSystem.purchase(item.id);
-          if (result.success) {
-            this.audioManager.playSynergy();
-            this.animManager.flashScreen('#ffd700', 0.2);
+          // P2 遗留项：云环境走服务端权威发放（大额商品 gold 20000 超 putProfile 阈值）
+          if (ProfileManager.isCloudEnabled()) {
+            this._grantRewardAsync('shop.purchase', { itemId: item.id },
+              () => ShopSystem.purchase(item.id), (res) => !!(res && res.success),
+              (res) => { if (res && res.success) this.animManager.flashScreen('#ffd700', 0.2); });
           } else {
-            this.audioManager.playButtonClick();
+            const result = ShopSystem.purchase(item.id);
+            if (result.success) {
+              this.audioManager.playSynergy();
+              this.animManager.flashScreen('#ffd700', 0.2);
+            } else {
+              this.audioManager.playButtonClick();
+            }
           }
         }
         return;
@@ -2560,6 +2596,11 @@ export class Game {
     // 一键领取：与任务/成就共用右下角布局；保持原有「始终响应点击」行为
     const ca = RenderSystem.claimAllButtonLayout(this.screenWidth, this.screenHeight);
     if (screenX >= ca.x && screenX <= ca.x + ca.w && screenY >= ca.y && screenY <= ca.y + ca.h) {
+      // P2 遗留项：云环境走服务端权威发放（批量领取累计 gold 超 putProfile 阈值会被丢弃）
+      if (ProfileManager.isCloudEnabled()) {
+        this._grantRewardAsync('battlePass.claimAll', {}, () => BattlePassSystem.claimAll(), (res) => (res.free > 0 || res.premium > 0));
+        return;
+      }
       const result = BattlePassSystem.claimAll();
       if (result.free > 0 || result.premium > 0) {
         this.audioManager.playSynergy();
@@ -2581,7 +2622,10 @@ export class Game {
       if (r.free && r.free.claimable) {
         const fx = 40;
         if (screenX >= fx && screenX <= fx + 120 && screenY >= ry && screenY <= ry + rowH) {
-          if (BattlePassSystem.claimReward(r.level, 'free')) {
+          if (ProfileManager.isCloudEnabled()) {
+            this._grantRewardAsync('battlePass.claim', { level: r.level, track: 'free' },
+              () => BattlePassSystem.claimReward(r.level, 'free'), (res) => res === true);
+          } else if (BattlePassSystem.claimReward(r.level, 'free')) {
             this.audioManager.playSynergy();
           }
           return;
@@ -2591,7 +2635,10 @@ export class Game {
       if (r.premium && r.premium.claimable) {
         const px = 180;
         if (screenX >= px && screenX <= px + 120 && screenY >= ry && screenY <= ry + rowH) {
-          if (BattlePassSystem.claimReward(r.level, 'premium')) {
+          if (ProfileManager.isCloudEnabled()) {
+            this._grantRewardAsync('battlePass.claim', { level: r.level, track: 'premium' },
+              () => BattlePassSystem.claimReward(r.level, 'premium'), (res) => res === true);
+          } else if (BattlePassSystem.claimReward(r.level, 'premium')) {
             this.audioManager.playSynergy();
           }
           return;

@@ -1,0 +1,513 @@
+{
+ "battlePass": {
+  "maxLevel": 50,
+  "rewards": {
+   "free": {
+    "1": {
+     "gold": 200
+    },
+    "2": {
+     "stardust": 5
+    },
+    "3": {
+     "gold": 300
+    },
+    "4": {
+     "diamond": 10
+    },
+    "5": {
+     "gold": 400,
+     "stardust": 10
+    },
+    "6": {
+     "stardust": 10
+    },
+    "7": {
+     "gold": 500
+    },
+    "8": {
+     "diamond": 15
+    },
+    "9": {
+     "stardust": 15
+    },
+    "10": {
+     "heroTickets": 1,
+     "gold": 500
+    },
+    "11": {
+     "gold": 600
+    },
+    "12": {
+     "stardust": 15
+    },
+    "13": {
+     "diamond": 15
+    },
+    "14": {
+     "gold": 700
+    },
+    "15": {
+     "stardust": 20,
+     "gold": 700
+    },
+    "16": {
+     "diamond": 20
+    },
+    "17": {
+     "gold": 800
+    },
+    "18": {
+     "stardust": 20
+    },
+    "19": {
+     "gold": 900
+    },
+    "20": {
+     "heroTickets": 1,
+     "diamond": 30
+    },
+    "21": {
+     "gold": 1000
+    },
+    "22": {
+     "stardust": 25
+    },
+    "23": {
+     "diamond": 20
+    },
+    "24": {
+     "gold": 1200
+    },
+    "25": {
+     "stardust": 30,
+     "gold": 1500
+    },
+    "26": {
+     "diamond": 25
+    },
+    "27": {
+     "gold": 1500
+    },
+    "28": {
+     "stardust": 30
+    },
+    "29": {
+     "gold": 1800
+    },
+    "30": {
+     "heroTickets": 2,
+     "diamond": 50
+    },
+    "31": {
+     "gold": 2000
+    },
+    "32": {
+     "stardust": 35
+    },
+    "33": {
+     "diamond": 30
+    },
+    "34": {
+     "gold": 2200
+    },
+    "35": {
+     "stardust": 40,
+     "gold": 2500
+    },
+    "36": {
+     "diamond": 30
+    },
+    "37": {
+     "gold": 2800
+    },
+    "38": {
+     "stardust": 40
+    },
+    "39": {
+     "gold": 3000
+    },
+    "40": {
+     "heroTickets": 2,
+     "diamond": 60
+    },
+    "41": {
+     "gold": 3500
+    },
+    "42": {
+     "stardust": 50
+    },
+    "43": {
+     "diamond": 40
+    },
+    "44": {
+     "gold": 4000
+    },
+    "45": {
+     "stardust": 60,
+     "gold": 4500
+    },
+    "46": {
+     "diamond": 50
+    },
+    "47": {
+     "gold": 5000
+    },
+    "48": {
+     "stardust": 60
+    },
+    "49": {
+     "gold": 6000
+    },
+    "50": {
+     "heroTickets": 3,
+     "diamond": 100,
+     "stardust": 100
+    }
+   },
+   "premium": {
+    "1": {
+     "diamond": 10
+    },
+    "2": {
+     "stardust": 10
+    },
+    "3": {
+     "diamond": 15
+    },
+    "4": {
+     "gold": 500
+    },
+    "5": {
+     "diamond": 20,
+     "heroTickets": 1
+    },
+    "6": {
+     "stardust": 15
+    },
+    "7": {
+     "diamond": 20
+    },
+    "8": {
+     "gold": 800
+    },
+    "9": {
+     "stardust": 20
+    },
+    "10": {
+     "diamond": 30,
+     "heroTickets": 1
+    },
+    "11": {
+     "gold": 1000
+    },
+    "12": {
+     "diamond": 25
+    },
+    "13": {
+     "stardust": 25
+    },
+    "14": {
+     "diamond": 30
+    },
+    "15": {
+     "gold": 1500,
+     "heroTickets": 1
+    },
+    "16": {
+     "stardust": 30
+    },
+    "17": {
+     "diamond": 35
+    },
+    "18": {
+     "gold": 2000
+    },
+    "19": {
+     "stardust": 35
+    },
+    "20": {
+     "diamond": 50,
+     "heroTickets": 2
+    },
+    "21": {
+     "gold": 2500
+    },
+    "22": {
+     "diamond": 40
+    },
+    "23": {
+     "stardust": 40
+    },
+    "24": {
+     "diamond": 50
+    },
+    "25": {
+     "gold": 3000,
+     "heroTickets": 2
+    },
+    "26": {
+     "stardust": 50
+    },
+    "27": {
+     "diamond": 60
+    },
+    "28": {
+     "gold": 3500
+    },
+    "29": {
+     "stardust": 50
+    },
+    "30": {
+     "diamond": 80,
+     "heroTickets": 3
+    },
+    "31": {
+     "gold": 4000
+    },
+    "32": {
+     "diamond": 70
+    },
+    "33": {
+     "stardust": 60
+    },
+    "34": {
+     "diamond": 80
+    },
+    "35": {
+     "gold": 5000,
+     "heroTickets": 3
+    },
+    "36": {
+     "stardust": 70
+    },
+    "37": {
+     "diamond": 90
+    },
+    "38": {
+     "gold": 6000
+    },
+    "39": {
+     "stardust": 70
+    },
+    "40": {
+     "diamond": 120,
+     "heroTickets": 3
+    },
+    "41": {
+     "gold": 7000
+    },
+    "42": {
+     "diamond": 100
+    },
+    "43": {
+     "stardust": 80
+    },
+    "44": {
+     "diamond": 120
+    },
+    "45": {
+     "gold": 8000,
+     "heroTickets": 3
+    },
+    "46": {
+     "stardust": 100
+    },
+    "47": {
+     "diamond": 150
+    },
+    "48": {
+     "gold": 10000
+    },
+    "49": {
+     "stardust": 120
+    },
+    "50": {
+     "diamond": 300,
+     "heroTickets": 5,
+     "stardust": 200
+    }
+   }
+  }
+ },
+ "shop": {
+  "items": {
+   "free_diamond": {
+    "cost": {},
+    "reward": {
+     "diamond": 10
+    },
+    "limit": 0,
+    "dailyLimit": 5,
+    "dailyPurchaseLimit": 0
+   },
+   "free_gold": {
+    "cost": {},
+    "reward": {
+     "gold": 500
+    },
+    "limit": 0,
+    "dailyLimit": 5,
+    "dailyPurchaseLimit": 0
+   },
+   "buy_stardust_s": {
+    "cost": {
+     "diamond": 50
+    },
+    "reward": {
+     "stardust": 25
+    },
+    "limit": 0,
+    "dailyLimit": 0,
+    "dailyPurchaseLimit": 3
+   },
+   "buy_stardust_m": {
+    "cost": {
+     "diamond": 200
+    },
+    "reward": {
+     "stardust": 100
+    },
+    "limit": 0,
+    "dailyLimit": 0,
+    "dailyPurchaseLimit": 2
+   },
+   "buy_gold_s": {
+    "cost": {
+     "diamond": 30
+    },
+    "reward": {
+     "gold": 1000
+    },
+    "limit": 20,
+    "dailyLimit": 0,
+    "dailyPurchaseLimit": 0
+   },
+   "buy_gold_m": {
+    "cost": {
+     "diamond": 120
+    },
+    "reward": {
+     "gold": 5000
+    },
+    "limit": 10,
+    "dailyLimit": 0,
+    "dailyPurchaseLimit": 0
+   },
+   "exchange_stardust": {
+    "cost": {
+     "gold": 3000
+    },
+    "reward": {
+     "stardust": 50
+    },
+    "limit": 0,
+    "dailyLimit": 0,
+    "dailyPurchaseLimit": 5
+   },
+   "train_pack_s": {
+    "cost": {
+     "diamond": 100
+    },
+    "reward": {
+     "gold": 2500,
+     "stardust": 30
+    },
+    "limit": 10,
+    "dailyLimit": 0,
+    "dailyPurchaseLimit": 0
+   },
+   "train_pack_m": {
+    "cost": {
+     "diamond": 280
+    },
+    "reward": {
+     "gold": 8000,
+     "stardust": 100
+    },
+    "limit": 5,
+    "dailyLimit": 0,
+    "dailyPurchaseLimit": 0
+   },
+   "train_pack_l": {
+    "cost": {
+     "diamond": 600
+    },
+    "reward": {
+     "gold": 20000,
+     "stardust": 280
+    },
+    "limit": 3,
+    "dailyLimit": 0,
+    "dailyPurchaseLimit": 0
+   },
+   "diamond_60": {
+    "cost": {
+     "realMoney": 6
+    },
+    "reward": {
+     "diamond": 60
+    },
+    "limit": 0,
+    "dailyLimit": 0,
+    "dailyPurchaseLimit": 0
+   },
+   "diamond_300": {
+    "cost": {
+     "realMoney": 30
+    },
+    "reward": {
+     "diamond": 300
+    },
+    "limit": 0,
+    "dailyLimit": 0,
+    "dailyPurchaseLimit": 0
+   },
+   "diamond_980": {
+    "cost": {
+     "realMoney": 98
+    },
+    "reward": {
+     "diamond": 980
+    },
+    "limit": 0,
+    "dailyLimit": 0,
+    "dailyPurchaseLimit": 0
+   },
+   "diamond_1980": {
+    "cost": {
+     "realMoney": 198
+    },
+    "reward": {
+     "diamond": 1980
+    },
+    "limit": 0,
+    "dailyLimit": 0,
+    "dailyPurchaseLimit": 0
+   },
+   "weekly_pack": {
+    "cost": {
+     "diamond": 200
+    },
+    "reward": {
+     "stardust": 100,
+     "gold": 3000
+    },
+    "limit": 1,
+    "dailyLimit": 0,
+    "dailyPurchaseLimit": 0
+   },
+   "battle_pass_premium": {
+    "cost": {
+     "diamond": 500
+    },
+    "reward": {
+     "type": "battlePassPremium"
+    },
+    "limit": 1,
+    "dailyLimit": 0,
+    "dailyPurchaseLimit": 0
+   }
+  }
+ }
+}

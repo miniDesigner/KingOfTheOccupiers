@@ -295,10 +295,19 @@ test('P2：settleSeason shared 依赖齐全', () => {
 test('P2：客户端 CloudClient 与 ProfileManager 暴露权威赛季结算', () => {
   const cc = readFileSync(path.join(root, 'src/net/CloudClient.js'), 'utf8');
   assert.match(cc, /async function settleSeason\(\)/, 'CloudClient.settleSeason 定义');
-  assert.match(cc, /settleSeason,_?\s*syncPlatformProfile/, 'CloudClient 导出 settleSeason');
+  assert.match(cc, /settleSeason,[\s\S]{0,80}syncPlatformProfile/, 'CloudClient 导出 settleSeason');
   const pm = readFileSync(path.join(root, 'src/meta/ProfileManager.js'), 'utf8');
   assert.match(pm, /async function settleSeasonAuthoritative\(\)/, 'ProfileManager 权威赛季结算定义');
   assert.match(pm, /settleSeasonAuthoritative/, 'ProfileManager 导出权威结算');
+});
+
+test('P2遗留项：CloudClient/ProfileManager 暴露 grantReward 权威通道', () => {
+  const cc = readFileSync(path.join(root, 'src/net/CloudClient.js'), 'utf8');
+  assert.match(cc, /async function grantReward\(action, payload/, 'CloudClient.grantReward 定义');
+  assert.match(cc, /settleSeason, grantReward, syncPlatformProfile/, 'CloudClient 导出 grantReward');
+  const pm = readFileSync(path.join(root, 'src/meta/ProfileManager.js'), 'utf8');
+  assert.match(pm, /async function grantRewardAuthoritative\(action, payload/, 'ProfileManager 权威发放定义');
+  assert.match(pm, /grantRewardAuthoritative/, 'ProfileManager 导出');
 });
 
 test('P2：Game.js 赛季检查改走权威通道并保留本地降级', () => {
@@ -321,4 +330,13 @@ test('P2：部署配置登记 settleSeason', () => {
   const sh = readFileSync(path.join(root, 'cloudfunctions/deploy.sh'), 'utf8');
   assert.match(sh, /GAME_ALL=\([^)]*settleSeason/, 'deploy.sh GAME_ALL 含 settleSeason');
   assert.match(sh, /GUARD_SHARED=\([^)]*profile-guard\.js/, 'deploy.sh 分发 guard 文件');
+});
+
+test('P2遗留项：部署配置登记 grantReward', () => {
+  const cfg = JSON.parse(readFileSync(path.join(root, 'cloudbaserc.json'), 'utf8'));
+  assert.ok(cfg.functions.some((f) => f.name === 'grantReward'), 'cloudbaserc 登记 grantReward');
+  const sh = readFileSync(path.join(root, 'cloudfunctions/deploy.sh'), 'utf8');
+  assert.match(sh, /GAME_ALL=\([^)]*grantReward/, 'deploy.sh GAME_ALL 含 grantReward');
+  assert.match(sh, /REWARD_SHARED=\([^)]*reward-core\.js/, 'deploy.sh 分发 reward 文件');
+  assert.match(sh, /REWARD_FUNCS=\([^)]*grantReward/, 'deploy.sh 定义 REWARD_FUNCS');
 });

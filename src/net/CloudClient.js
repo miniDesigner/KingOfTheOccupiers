@@ -299,6 +299,19 @@ async function settleSeason() {
 }
 
 /**
+ * P2 遗留项：服务端权威奖励发放（通行证/商店大额）。
+ * 客户端只传意图（action + 标识），金额由服务端按配置重算，避开 putProfile 净增阈值。
+ * 非云环境返回 changed:false，由调用方走本地逻辑。
+ */
+async function grantReward(action, payload = {}) {
+  if (!isCloud()) return { ok: true, changed: false, reason: 'no cloud channel' };
+  const r = await _callCloud('grantReward', { action, payload });
+  // changed=true 时云端已权威写回，刷新基线避免随后 save() 用旧 version 触发 409。
+  if (r && r.changed && r.profile) _rememberServer(r, r.profile);
+  return r;
+}
+
+/**
  * 拉取平台运营/GM 对档案字段的变更（云函数已写回微信云 profiles）。
  * 云函数返回 data 时刷新本地基线，避免紧接着的 save() 用旧 version 触发 409
  * 或用旧快照覆盖刚下发的平台值。非云环境直接 noop。
@@ -364,7 +377,7 @@ async function flushPush() {
 const CloudClient = {
   configure, enable, disable, isEnabled, getBaseUrl,
   setToken, getToken, resetSession,
-  login, getProfile, putProfile, settle, settleSeason, syncPlatformProfile,
+  login, getProfile, putProfile, settle, settleSeason, grantReward, syncPlatformProfile,
   schedulePush, flushPush, mergeProfileData,
 };
 
