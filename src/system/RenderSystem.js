@@ -10,7 +10,6 @@ import { hexToPixel, pixelToHex, HEX_FLATTEN } from '../world/HexMath.js';
 import ConfigLoader from '../data/ConfigLoader.js';
 import DeploymentSystem, { UPGRADE_COST_GROWTH, MAX_UNIT_LEVEL, getUnitArtIndex } from '../meta/DeploymentSystem.js';
 import { clampSafeArea } from './SafeArea.js';
-import { AGE_RATING_ART_KEY } from './ComplianceSystem.js';
 import { ArtSystem } from './ArtSystem.js';
 import { FontSystem } from './FontSystem.js';
 import { SCREEN_BG, RESULT_BG, ART_HOOKS, ART_PREFIXES, ART_INDEX } from './ArtManifest.js';
@@ -83,7 +82,7 @@ export function complianceCardLayout(screenW, screenH) {
   const h = 320;
   return { x: (screenW - w) / 2, y: (screenH - h) / 2, w, h };
 }
-/** 合规卡唯一主按钮（已知悉 / 我知道了）：居中于卡片底部 */
+/** 未成年人拦截卡唯一主按钮（我知道了）：居中于卡片底部 */
 export function complianceButtonLayout(screenW, screenH) {
   const p = complianceCardLayout(screenW, screenH);
   const bw = 244;
@@ -1840,8 +1839,9 @@ export class RenderSystem {
     if (gameState.mailOpen) {
       this._drawMailOverlay(gameState);
     }
-    // 合规提示层：适龄提示 / 未成年人拦截，画在设置窗口之上、安全区包裹之内
-    if (gameState.compliance && (gameState.compliance.needsNotice || gameState.compliance.blocked)) {
+    // 合规拦截层：仅未成年人时段/时长拦截，画在设置窗口之上、安全区包裹之内
+    // 适龄提示确认弹窗已于 2026-12-10 移除，适龄信息只在 Loading 页展示
+    if (gameState.compliance && gameState.compliance.blocked) {
       this._drawComplianceOverlay(gameState);
     }
     // 顶栏在「资源栏暗条 / 模态遮罩」之后统一重绘一次，保证标题永远位于所有顶部遮罩之前。
@@ -7542,55 +7542,44 @@ export class RenderSystem {
    * 绘制屏幕浮动 Toast 提示（所有屏幕状态通用，最上层）
    */
   /**
-   * 合规提示层（最顶层，处于安全区包裹内）：
-   *  - needsNotice：首次进入显示适龄提示 8+
-   *  - blocked：未成年人时段/时长拦截
+   * 未成年人拦截层（最顶层，处于安全区包裹内）：
+   *  - 仅 blocked：未成年人时段/时长超限时的强制拦截卡
+   * 适龄提示确认弹窗已于 2026-12-10 完全移除（适龄信息只在 Loading 页展示），
+   * 本函数不再绘制 8+ 标识与「已知悉」按钮，也不再引用 AGE_RATING_ART_KEY。
    * 只画提示，不改玩法、不改底层命中；按钮几何由 complianceButtonLayout 提供。
    */
   _drawComplianceOverlay(gameState) {
     const c = gameState && gameState.compliance;
-    if (!c || (!c.needsNotice && !c.blocked)) return;
+    if (!c || !c.blocked) return;
 
     const { ctx } = this;
     const w = this.screenWidth;
     const h = this.screenHeight;
     const p = complianceCardLayout(w, h);
-    const blocked = !!c.blocked;
 
     // 遮罩（顶栏随后由 renderScreen 原样重绘，不被压暗）
     this._modalDimActive = true;
     ctx.save();
     this._drawModalScrim('rgba(8,15,30,0.78)');
 
-    this._modalShell(p, null, blocked ? '未成年人保护' : '适龄提示', { showClose: false });
+    this._modalShell(p, null, '未成年人保护', { showClose: false });
 
-    // 徽章：适龄提示使用项目资产中的 CADPA 官方 8+ 标识；贴图未就绪时回退原橙色圆徽章。
-    // 未成年人拦截不是适龄标识，继续用红色感叹号，避免语义混淆。
+    // 徽章：未成年人拦截不是适龄标识，用红色感叹号，避免与 Loading 页 8+ 标识语义混淆。
     const badgeX = w / 2;
     const badgeY = p.y + 74;
-    const iconH = 62;
-    const iconW = iconH * (864 / 1070);
-    const iconDrawn = !blocked && ArtSystem.draw(
-      ctx, AGE_RATING_ART_KEY, badgeX - iconW / 2, badgeY - iconH / 2,
-      iconW, iconH, { alpha: 1, fit: 'contain' },
-    );
-    if (!iconDrawn) {
-      ctx.beginPath();
-      ctx.arc(badgeX, badgeY, 25, 0, Math.PI * 2);
-      ctx.fillStyle = blocked ? '#ef4444' : '#FF8C42';
-      ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 18px "SourceHanSansSC"';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(blocked ? '!' : (c.ageRating || '8+'), badgeX, badgeY + 1);
-    }
+    ctx.beginPath();
+    ctx.arc(badgeX, badgeY, 25, 0, Math.PI * 2);
+    ctx.fillStyle = '#ef4444';
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 18px "SourceHanSansSC"';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('!', badgeX, badgeY + 1);
 
-    const lines = blocked
-      ? (c.blockReason === 'limit'
-          ? ['今日游戏时长已达上限，请明天再来。', '未成年人每日游戏时间不超过 1 小时。']
-          : ['当前时段不在未成年人可玩时间内。', '仅周五、周六、周日 20:00–21:00 可游玩。'])
-      : ['本游戏适合 8 周岁及以上玩家。', '未成年人账号将按防沉迷规则限制。', '请在监护人陪同下合理安排游戏时间。'];
+    const lines = c.blockReason === 'limit'
+      ? ['今日游戏时长已达上限，请明天再来。', '未成年人每日游戏时间不超过 1 小时。']
+      : ['当前时段不在未成年人可玩时间内。', '仅周五、周六、周日 20:00–21:00 可游玩。'];
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -7602,21 +7591,19 @@ export class RenderSystem {
       ty += 24;
     }
 
-    if (blocked) {
-      const remain = Math.max(0, Math.ceil((c.remainingSeconds || 0) / 60));
-      ctx.fillStyle = NIGHT.hint;
-      ctx.font = '11px "SourceHanSansSC"';
-      ctx.fillText(`今日剩余可玩时长 ${remain} 分钟`, w / 2, ty + 2);
-    }
+    const remain = Math.max(0, Math.ceil((c.remainingSeconds || 0) / 60));
+    ctx.fillStyle = NIGHT.hint;
+    ctx.font = '11px "SourceHanSansSC"';
+    ctx.fillText(`今日剩余可玩时长 ${remain} 分钟`, w / 2, ty + 2);
 
-    // 唯一主按钮：已知悉 / 我知道了（明黄 CTA）
+    // 唯一主按钮：我知道了（明黄 CTA）
     const main = complianceButtonLayout(w, h);
     this._cardBg(main, { r: 12, tint: '#FFD23F', border: 'rgba(43,74,111,0.35)' });
     ctx.fillStyle = '#2B4A6F';
     ctx.font = 'bold 15px "SourceHanSansSC"';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(blocked ? '我知道了' : '已知悉，进入游戏', w / 2, main.y + main.h / 2);
+    ctx.fillText('我知道了', w / 2, main.y + main.h / 2);
 
     ctx.restore();
   }

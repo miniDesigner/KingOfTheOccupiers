@@ -1,12 +1,18 @@
 /**
- * 合规系统 · 适龄提示 / 未成年人防沉迷（前端层）
+ * 合规系统 · 未成年人防沉迷（前端层）
  *
  * 定位：
- *  - 本模块只做「适龄提示 + 本地时长/时段管控 + 青少年模式」这类前端保护呈现。
+ *  - 本模块只做「本地时长/时段管控 + 青少年模式」这类前端保护呈现。
  *    身份核验与防沉迷拦截由微信平台侧统一执行，游戏侧不参与。
  *  - 本模块不上传任何个人信息；identity 字段是**本地声明**，不具备核验效力。
  *  - 默认 identity='unknown' 且 minorMode=false，不拦截任何玩家——
  *    拦截只在用户主动开启青少年模式或声明为未成年人后生效。
+ *
+ * 2026-12-10 调整：适龄提示**确认弹窗**已完全移除，适龄信息只在
+ *  Loading 页以 CADPA 官方 8+ 图标呈现（见 Game.renderLoadingScreen）。
+ *  本模块保留 AGE_RATING 常量与 AGE_RATING_ART_KEY 供加载页/申报使用，
+ *  但不再有 needsNotice / acceptNotice 等弹窗状态。
+ *  未成年人拦截卡（blocked，时段/时长超限）仍保留，属于防沉迷强制拦截，非适龄提示。
  *
  * 三环境行为：
  *  - 微信小游戏：wx.getStorageSync / wx.setStorageSync 持久化
@@ -32,7 +38,6 @@ const ALLOWED_DAYS = [5, 6, 0];
 const ALLOWED_HOUR = 20;
 
 const DEFAULT_STATE = {
-  noticeAccepted: false,   // 是否已知悉适龄提示
   identity: 'unknown',     // unknown | adult | minor（本地声明，非核验结果）
   minorMode: false,        // 青少年模式开关
   playSecondsToday: 0,     // 当日累计游玩秒数
@@ -73,7 +78,7 @@ function isHeadless() {
 
 function read() {
   try {
-    if (isHeadless()) return { ...DEFAULT_STATE, noticeAccepted: true };
+    if (isHeadless()) return { ...DEFAULT_STATE };
     let raw = null;
     if (hasWxStorage()) raw = wx.getStorageSync(STORAGE_KEY);
     else if (hasLocalStorage()) raw = localStorage.getItem(STORAGE_KEY);
@@ -178,7 +183,6 @@ export function getStatus(d = new Date()) {
   const remaining = Math.max(0, limit - state.playSecondsToday);
   return {
     ageRating: AGE_RATING,
-    noticeAccepted: !!state.noticeAccepted,
     identity: state.identity,
     minorMode: !!state.minorMode,
     controlled,
@@ -190,15 +194,8 @@ export function getStatus(d = new Date()) {
     // 只有受管控且（时段不合规 或 时长耗尽）才显示拦截卡
     blocked: controlled && (timeBlocked || limitReached),
     blockReason: limitReached ? 'limit' : (timeBlocked ? 'time' : ''),
-    needsNotice: !state.noticeAccepted,
     warningShown: !!state.warningShown,
   };
-}
-
-export function acceptNotice() {
-  if (!state) init();
-  state.noticeAccepted = true;
-  write();
 }
 
 export function markWarningShown() {
@@ -222,7 +219,7 @@ export function toggleMinorMode() {
 }
 
 export default {
-  init, reset, recordPlayTime, getStatus, acceptNotice, markWarningShown,
+  init, reset, recordPlayTime, getStatus, markWarningShown,
   setIdentity, toggleMinorMode, dailyLimit, isTimeBlocked, isTimeLimitReached,
   AGE_RATING, MINOR_DAILY_LIMIT, TEEN_MODE_DAILY_LIMIT,
 };

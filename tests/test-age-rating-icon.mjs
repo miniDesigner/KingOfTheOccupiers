@@ -1,8 +1,9 @@
 /**
  * 官方适龄提示图标接入回归（2026-12-04）
  * 1) 项目资产中的 CADPA 8+ 原件已无损落到 assets/ui；
- * 2) ArtManifest 登记 UI-30，且加载页与首次确认弹窗都走官方贴图；
- * 3) 贴图失败时合规弹窗仍保留程序化兜底，加载页静默降级不自绘仿制。
+ * 2) ArtManifest 登记 UI-30，加载页走官方贴图；
+ * 3) 2026-12-10 起适龄提示确认弹窗已移除，适龄信息只在 Loading 页展示，
+ *    合规拦截卡（未成年人保护）不再绘制 8+ 标识。
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -47,13 +48,15 @@ test('ArtManifest 与合规常量登记 UI-30 官方标识', async () => {
   assert.equal(ART_INDEX[AGE_RATING_ART_KEY]?.path, 'ui/age_rating_8plus.png');
 });
 
-test('加载页与首次确认弹窗均使用官方贴图，弹窗保留兜底', () => {
+test('适龄标识只在加载页展示，合规拦截卡不再绘制', () => {
   const loading = bodyOf(GAME_SRC, 'renderLoadingScreen(progress) {');
   const overlay = bodyOf(RS_SRC, '_drawComplianceOverlay(gameState) {');
   assert.match(loading, /ArtSystem\.draw\(\s*ctx,\s*AGE_RATING_ART_KEY/, '加载页绘制官方 8+ 标识');
   assert.match(loading, /fit: 'contain'/, '加载页标识等比显示，不改形');
   assert.match(GAME_SRC, /ArtSystem\.preload\(\[LOADING_BG, BOOT_LOADING_BG, AGE_RATING_ART_KEY\]\)/, '加载页首帧前预载官方标识');
-  assert.match(overlay, /ArtSystem\.draw\(\s*ctx,\s*AGE_RATING_ART_KEY/, '合规弹窗绘制官方 8+ 标识');
-  assert.match(overlay, /if \(!iconDrawn\)/, '贴图未就绪时回退程序化徽章');
-  assert.match(overlay, /blocked \? '#ef4444'/, '未成年人拦截仍用红色感叹号');
+  assert.doesNotMatch(overlay, /AGE_RATING_ART_KEY/, '合规拦截卡不再引用 8+ 贴图');
+  assert.doesNotMatch(overlay, /适龄提示/, '合规拦截卡不再有适龄提示文案');
+  assert.match(overlay, /if \(!c \|\| !c\.blocked\) return/, '合规层仅未成年人拦截时绘制');
+  assert.match(overlay, /'#ef4444'/, '未成年人拦截仍用红色感叹号');
+  assert.doesNotMatch(RS_SRC, /import \{ AGE_RATING_ART_KEY \}/, 'RenderSystem 不再导入适龄贴图');
 });

@@ -196,6 +196,9 @@ export class Game {
     // 设置窗口 / 公告 / 邮箱子窗口（覆盖层，互斥：打开时屏蔽底层界面点击）
     this._settingsOpen = false;
     this._announceOpen = false;
+    // 新玩家引导进行中时，每日公告延后到「引导完成并返回大厅」后再弹，
+    // 避免公告覆盖层盖住高亮引导区（2026-12-10 新玩家流程优化）。
+    this._announcePendingAfterTutorial = false;
     this._mailOpen = false;
     this._mailScroll = 0;       // 邮箱列表滚动偏移（像素，连续滚动）
     this._announcements = Game.ANNOUNCEMENTS.slice(); // 游戏内公告界面：内置静态内容
@@ -722,9 +725,10 @@ export class Game {
    * 统一屏幕点击处理(根据屏幕状态分发)
    */
   handleScreenClick(screenX, screenY) {
-    // 合规提示层（适龄提示 / 未成年人拦截）：最顶层模态，优先处理并屏蔽底层界面
+    // 合规拦截层（未成年人时段/时长拦截）：最顶层模态，优先处理并屏蔽底层界面
+    // 适龄提示确认弹窗已于 2026-12-10 移除，适龄信息只在 Loading 页展示
     const complianceStatus = ComplianceSystem.getStatus();
-    if (complianceStatus.needsNotice || complianceStatus.blocked) {
+    if (complianceStatus.blocked) {
       this._handleComplianceTap(screenX, screenY, complianceStatus);
       return;
     }
@@ -1123,6 +1127,12 @@ export class Game {
   /**
    * 每日首次登录自动弹出公告界面（自然日 YYYY-M-D 判定，跨天自动重置）。
    * 存档记录 lastAnnouncePopupDate，重启/当日再次进入不重复弹。
+   *
+   * 2026-12-10 新玩家流程优化：新手引导期间（tutorialStep 0~3）不弹公告，
+   * 置 _announcePendingAfterTutorial 标记，等引导完成回到大厅后再补弹，
+   * 避免公告盖住高亮引导区。注意：此处不写 lastAnnouncePopupDate，
+   * 保证补弹时仍判定为「今日首次」，当天只弹一次。
+   *
    * Node 测试环境跳过自动弹窗，避免吞掉测试底层点击（28 个测试文件依赖 start()）。
    */
   _checkDailyAnnouncePopup() {
@@ -1130,6 +1140,14 @@ export class Game {
       if (typeof navigator !== 'undefined' && /node-test/i.test(navigator.userAgent || '')) return;
     } catch (e) { /* 无 navigator 时按非测试环境处理 */ }
     const profile = ProfileManager.get();
+    const step = profile ? (profile.tutorialStep || 0) : 4;
+    // 新手引导进行中（0~3）：延后到引导完成回大厅再弹，今天不写弹窗日期
+    if (step >= 0 && step < 4) {
+      this._announcePendingAfterTutorial = true;
+      return;
+    }
+    // 引导已完成/老玩家（step>=4 或 -1）：正常弹
+    this._announcePendingAfterTutorial = false;
     const today = MailSystem.todayKey();
     if (profile.lastAnnouncePopupDate === today) return;
     profile.lastAnnouncePopupDate = today;
@@ -1680,7 +1698,8 @@ export class Game {
   }
 
   /**
-   * 合规提示层点击（适龄提示卡 / 未成年人拦截卡）
+   * 合规拦截层点击（未成年人拦截卡）
+   * 2026-12-10：适龄提示确认弹窗已移除，这里只剩未成年人时段/时长拦截的「我知道了」。
    * 布局与 RenderSystem._drawComplianceOverlay 同源（complianceButtonLayout）；
    * safeArea 下屏幕坐标需反推回 inner 坐标，与场景输入处理一致。
    */
@@ -1689,21 +1708,17 @@ export class Game {
     const h = this.screenHeight;
     // 注意：InputSystem.onTileClick 已在入口把屏幕坐标反推为 inner 坐标
     // （y - safeAreaTop，见本文件 ~99 行）。这里不能再扣一次，否则有安全区的
-    // 机型上按钮命中区整体上移 safeAreaTop，「已知悉，进入游戏」点不中，
-    // 表现为清数据后适龄提示弹窗永远无法关闭。
+    // 机型上按钮命中区整体上移 safeAreaTop，拦截卡的「我知道了」点不中。
     const innerY = screenY;
     const hit = (r) => screenX >= r.x && screenX <= r.x + r.w && innerY >= r.y && innerY <= r.y + r.h;
     const main = complianceButtonLayout(w, h);
 
     if (hit(main)) {
       this.audioManager.playButtonClick();
-      ComplianceSystem.acceptNotice();
-      // 适龄提示确认后才允许弹资料授权引导，避免遮挡合规按钮
-      this._maybeAutoRequestWxProfile();
+      // 拦截卡的「我知道了」只做确认反馈，不解除时段/时长拦截（由 ComplianceSystem 决定）
       return;
     }
-    // 合规卡只有唯一主按钮（已知悉/我知道了）。
-    // 遮罩其他区域不关闭：强制用户确认适龄提示 / 拦截说明
+    // 拦截卡只有唯一主按钮（我知道了）；遮罩其他区域不关闭，强制确认拦截说明
   }
 
   /** 设置窗口点击（同时接管公告/邮箱子窗口；打开期间屏蔽所有底层界面点击）
@@ -2317,7 +2332,7 @@ export class Game {
     if (this._wxAutoAuthChecked) return;
     if (!WxUserProfile.isSupported()) return;
     const cs = ComplianceSystem.getStatus();
-    if (cs.needsNotice || cs.blocked) return; // 等适龄提示确认后再试
+    if (cs.blocked) return; // 未成年人拦截期间不弹资料授权，避免遮挡拦截卡
     const prof = ProfileManager.get();
     if (prof && prof.userInfo && prof.userInfo.nickName) return; // 已授权过
 
@@ -3199,7 +3214,7 @@ export class Game {
     }
     this._checkDailyAnnouncePopup();
 
-    // 4.3.2 登录后资料授权引导（微信环境；适龄提示未确认时延后到确认后触发）
+    // 4.3.2 登录后资料授权引导（微信环境；未成年人拦截期间延后）
     this._maybeAutoRequestWxProfile();
 
     // 4.3.1 运营埋点：用最终稳定 uid（云端账号为 accountId，本地为游客 uid）绑定 player_id，
@@ -3270,6 +3285,22 @@ export class Game {
   }
 
   /**
+   * 新手引导完成后补弹延后的每日公告（2026-12-10 新玩家流程优化）。
+   * 由 update() 每帧收口检测：引导已完成 + 玩家回到大厅 + 今日尚未弹过。
+   * 复用 _checkDailyAnnouncePopup 的日期守卫，保证当天只弹一次；
+   * 定义放在 start() 之后，避免破坏「云同步后才判定公告」的测试锚点顺序。
+   */
+  _flushPendingAnnounceOnLobby() {
+    if (!this._announcePendingAfterTutorial) return;
+    if (this.screenState !== 'lobby') return;
+    const profile = ProfileManager.get();
+    const step = profile ? (profile.tutorialStep || 0) : 4;
+    if (step < 4) return; // 引导尚未真正完成
+    this._announcePendingAfterTutorial = false;
+    this._checkDailyAnnouncePopup();
+  }
+
+  /**
    * P2：天梯赛季结算（通道收敛）。
    * 云环境：调服务端 settleSeason 权威结算，奖励/软重置由服务端重算后覆盖本地，
    *         不经 putProfile，避免被 P0 净增阈值误伤；失败降级本地。
@@ -3305,6 +3336,8 @@ export class Game {
    * 更新逻辑
    */
   update(dt) {
+    // 新玩家引导完成后回到大厅：补弹此前延后的每日公告（2026-12-10）
+    this._flushPendingAnnounceOnLobby();
     // 合规：累计当日游玩时长（含大厅停留；异常 dt 由 ComplianceSystem 自行忽略）
     ComplianceSystem.recordPlayTime(dt);
     // Toast 计时器递减（所有屏幕状态通用）

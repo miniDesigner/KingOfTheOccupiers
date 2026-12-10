@@ -1,4 +1,5 @@
-// 测试: 合规系统（适龄提示 8+ / 未成年人防沉迷前端管控；实名由平台侧托管）
+// 测试: 合规系统（未成年人防沉迷前端管控；实名由平台侧托管）
+// 2026-12-10：适龄提示确认弹窗已移除，适龄信息只在 Loading 页展示。
 // 重点验证：默认不误伤成年玩家、受管控后时段与时长拦截生效、渲染与命中共源。
 const noop = () => {};
 const ctxProxy = new Proxy({}, {
@@ -68,9 +69,9 @@ ComplianceSystem.reset();
 console.log('=== 测试1: 无头环境默认不弹提示（不误伤所有点击断言）===');
 {
   const s = ComplianceSystem.getStatus();
-  assert(s.ageRating === '8+' && AGE_RATING === '8+', '适龄提示等级为 8+');
-  assert(s.noticeAccepted === true, 'Node 测试环境视为已确认适龄提示');
-  assert(s.needsNotice === false, '无头环境 needsNotice=false，不遮挡点击');
+  assert(s.ageRating === '8+' && AGE_RATING === '8+', '适龄等级常量保留 8+（Loading 页使用）');
+  assert(s.needsNotice === undefined, '适龄提示确认弹窗状态已移除（needsNotice 不再存在）');
+  assert(typeof ComplianceSystem.acceptNotice !== 'function', 'acceptNotice 弹窗确认 API 已移除');
   assert(s.blocked === false && s.controlled === false, '未声明未成年时不拦截任何玩家');
 }
 
@@ -145,26 +146,36 @@ console.log('=== 测试6: 设置窗口新增合规入口 ===');
   assert(ComplianceSystem.getStatus().minorMode === before, '再次点击恢复原状态');
 }
 
-console.log('=== 测试7: 安全区下适龄提示按钮可点中（不二次扣减 safeAreaTop）===');
+console.log('=== 测试7: 安全区下未成年人拦截卡按钮命中（不二次扣减 safeAreaTop）===');
 {
   const safeArea = { top: 44, bottom: 34, left: 0, right: 0 };
   const game = new Game(canvasStub, ctxProxy, 400, 700, safeArea);
   const main = complianceButtonLayout(game.screenWidth, game.screenHeight);
   const origGetStatus = ComplianceSystem.getStatus;
-  const origAccept = ComplianceSystem.acceptNotice;
-  let accepted = 0;
-  ComplianceSystem.getStatus = () => ({ ...origGetStatus(), needsNotice: true, noticeAccepted: false });
-  ComplianceSystem.acceptNotice = () => { accepted++; };
+  const hitMain = (x, y) => x >= main.x && x <= main.x + main.w && y >= main.y && y <= main.y + main.h;
+  let hitCount = 0;
+  // 替换主按钮音效，用它作为「确实点中我知道了」的可观测副作用
+  const origClick = game.audioManager.playButtonClick;
+  game.audioManager.playButtonClick = function () {
+    const args = lastTap;
+    if (args && hitMain(args[0], args[1])) hitCount++;
+    return origClick.apply(this, arguments);
+  };
+  let lastTap = null;
+  const origTap = game._handleComplianceTap.bind(game);
+  game._handleComplianceTap = (x, y, s) => { lastTap = [x, y]; return origTap(x, y, s); };
+  ComplianceSystem.getStatus = () => ({ ...origGetStatus(), blocked: true, blockReason: 'limit', remainingSeconds: 0 });
   try {
     game.showToast = noop;
     // InputSystem.onTileClick 传入的已经是 inner 坐标（y - safeAreaTop）
     game.handleScreenClick(main.x + main.w / 2, main.y + main.h / 2);
-    assert(accepted === 1, `safeAreaTop=${safeArea.top} 时点「已知悉，进入游戏」可确认`);
+    assert(hitCount === 1, `safeAreaTop=${safeArea.top} 时点「我知道了」可确认`);
     game.handleScreenClick(main.x + main.w / 2, main.y + main.h / 2 - safeArea.top);
-    assert(accepted === 1, '偏移一个安全区高度的位置不再误命中按钮');
+    assert(hitCount === 1, '偏移一个安全区高度的位置不误命中拦截卡按钮');
   } finally {
     ComplianceSystem.getStatus = origGetStatus;
-    ComplianceSystem.acceptNotice = origAccept;
+    game.audioManager.playButtonClick = origClick;
+    game._handleComplianceTap = origTap;
   }
 }
 
