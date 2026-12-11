@@ -1,0 +1,33 @@
+{
+  "name": "kotc-config-editor",
+  "displayName": "占地之王 · 数值配置编辑器",
+  "description": "在 IDE 内弹出窗口编辑 config/*.json，保存后自动重建 config/*.js",
+  "version": "1.0.0",
+  "publisher": "moruo-games",
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.46.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onCommand:kotcConfigEditor.open"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "kotcConfigEditor.open",
+        "title": "KOTC: 打开数值配置编辑器"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "kotcConfigEditor.open",
+        "key": "ctrl+alt+k",
+        "mac": "cmd+alt+k"
+      }
+    ]
+  }
+}
