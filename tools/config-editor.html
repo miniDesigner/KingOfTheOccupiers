@@ -55,8 +55,6 @@
   .badge{font-size:11px;color:var(--accent2);min-width:64px;text-align:right;cursor:help}
   .toggle{display:inline-flex;align-items:center;gap:8px}
   .toggle input{width:16px;height:16px;accent-color:var(--accent)}
-  .doc{background:var(--doc);border-left:3px solid #3f7db8;color:#b8d0ea;font-size:12px;padding:6px 10px;margin:5px 0;border-radius:0 4px 4px 0}
-  .doc b{color:var(--accent);font-family:Consolas,monospace;font-weight:600}
   .muted{color:var(--muted)}
   .arrbar{display:flex;gap:6px;margin:4px 0}
   .arrbar button{padding:3px 8px;font-size:11px}
@@ -69,7 +67,7 @@
 <body>
 <header>
   <h1>占地之王 · 数值配置可视化编辑器</h1>
-  <span class="sub">编辑对象是 config/*.json（微信开发者工具读取的源配置）；_doc 说明只读保留</span>
+  <span class="sub">编辑对象是 config/*.json（微信开发者工具读取的源配置）</span>
   <span class="spacer"></span>
   <button class="primary" id="btnFolder">导入 config 目录</button>
   <button id="btnFiles">导入 JSON 文件</button>
@@ -111,7 +109,7 @@ let searchTimer = null;
 function isDoc(k){ return k === '_doc' || k.startsWith('_doc_'); }
 function leafCount(o){
   if (Array.isArray(o)) return o.reduce((n,v)=>n+leafCount(v),0);
-  if (o && typeof o === 'object') return Object.values(o).reduce((n,v)=>n+leafCount(v),0);
+  if (o && typeof o === 'object') return Object.keys(o).reduce((n,k)=>isDoc(k)?n:n+leafCount(o[k]),0);
   return 1;
 }
 function setMsg(t){ $('#stMsg').textContent = t; }
@@ -155,15 +153,10 @@ function updateStats(){
   $('#stChanged').textContent=c;
 }
 
-function docNote(k,v){
-  const d=document.createElement('div'); d.className='doc';
-  const b=document.createElement('b'); b.textContent=k+'：';
-  d.appendChild(b); d.appendChild(document.createTextNode(String(v)));
-  return d;
-}
 function renderChildren(container, obj, path, depth){
   for (const [k,v] of Object.entries(obj)){
-    if (isDoc(k)){ if(typeof v==='string'||typeof v==='number') container.appendChild(docNote(k,v)); continue; }
+    // 2026-12-11：_doc 说明块不再展示，只读字段不进入编辑树
+    if (isDoc(k)) continue;
     const p=path.concat(k);
     if (v && typeof v === 'object'){
       const det=document.createElement('details');
@@ -265,7 +258,7 @@ function renderTree(){
   const file=state.files.get(state.current);
   if(!file){ tree.innerHTML='<div id="empty">请先导入 config 目录。</div>'; return; }
   const tip=document.createElement('p'); tip.className='tip';
-  tip.textContent='绿色标题为可折叠分组；蓝色说明块来自 _doc 字段，只读保留。数字支持直接输入，布尔用勾选框。';
+  tip.textContent='绿色标题为可折叠分组；数字支持直接输入，布尔用勾选框。';
   tree.appendChild(tip);
   renderChildren(tree,file.data,[],0);
 }

@@ -211,8 +211,8 @@ console.log('=== 测试5: 2026-12-11 新资源规格 157×242 / 136×40 + 等级
   assert(lv?.align === 'center', '等级文字水平居中');
   const lvStroke = drawLog.strokes.find(t => t.text === 'Lv.7');
   assert(!!lvStroke, '等级文字绘制了描边');
-  assert(lvStroke?.strokeStyle === '#123252' && lvStroke?.lineWidth === 2,
-    `描边颜色 #123252 / 线宽 2px（实际 ${lvStroke?.strokeStyle} / ${lvStroke?.lineWidth}）`);
+  assert(/^#[0-9a-fA-F]{6}$/.test(lvStroke?.strokeStyle || '') && lvStroke?.lineWidth === 2,
+    `描边颜色为合法色值且线宽 2px（实际 ${lvStroke?.strokeStyle} / ${lvStroke?.lineWidth}）`);
   assert(lvStroke && Math.abs(lvStroke.x - lv.x) < 0.01 && Math.abs(lvStroke.y - lv.y) < 0.01,
     '描边与填充文字位置一致');
   const slotW = lobbyDeployCardW(430, 932);

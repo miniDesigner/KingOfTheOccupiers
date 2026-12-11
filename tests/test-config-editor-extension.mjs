@@ -113,6 +113,17 @@ console.log('=== 测试6: Webview 已接入中文标签与鼠标悬浮说明 ===
   assert(/id="paramTip"/.test(html) && /mousemove/.test(html) && /clientX/.test(html), '存在跟随鼠标位置的参数说明气泡');
   assert(/postMessage\(\{ type: 'labels'/.test(ext), 'extension 启动时注入字典给 webview');
 }
+console.log('=== 测试6b: _doc 说明块不再展示（悬浮说明数据来源保留）===');
+{
+  const html = readFileSync(join(ROOT, 'tools/config-editor-extension/media/index.html'), 'utf8');
+  const legacy = readFileSync(join(ROOT, 'tools/config-editor.html'), 'utf8');
+  assert(!/docNote\s*\(/.test(html) && !/\.doc\s*\{/.test(html), 'IDE 扩展移除说明块函数与样式');
+  assert(/if \(!isArray && isDoc\(k\)\) return;/.test(html), '_doc/_doc_* 在字段树中直接跳过不渲染');
+  assert(/fieldDoc\(obj, k\)/.test(html) && /_doc_/.test(html), '悬浮说明仍从 _doc 读取（仅不展示字段本身）');
+  assert(!/_doc/.test(html.match(/tip\.textContent\s*=\s*'[^']*'/)?.[0] || ''), '界面提示文案不再提及 _doc');
+  assert(!/docNote\s*\(/.test(legacy) && /if \(isDoc\(k\)\) continue;/.test(legacy),
+    '旧版独立编辑器同样不再展示 _doc 说明块');
+}
 
 console.log(`\n结果: ${passed} 通过, ${failed} 失败`);
 process.exit(failed === 0 ? 0 : 1);

@@ -58,8 +58,6 @@
   .badge{font-size:11px;color:var(--accent2);min-width:52px;text-align:right;cursor:help}
   .toggle{display:inline-flex;align-items:center;gap:8px}
   .toggle input{width:16px;height:16px;accent-color:var(--accent)}
-  .doc{background:var(--doc);border-left:3px solid #3f7db8;color:#b8d0ea;font-size:12px;padding:5px 10px;margin:5px 0;border-radius:0 4px 4px 0}
-  .doc b{color:var(--accent);font-family:Consolas,monospace}
   .muted{color:var(--muted)}
   .arrbar{display:flex;gap:6px;margin:4px 0}
   .hl{animation:flash 1.3s ease}
@@ -132,7 +130,9 @@ function pathKey(p){ return JSON.stringify(p); }
 function isDoc(k){ return k === '_doc' || k.indexOf('_doc_') === 0; }
 function leafCount(o){
   if (Array.isArray(o)) return o.reduce(function(n,v){ return n + leafCount(v); }, 0);
-  if (o && typeof o === 'object') return Object.values(o).reduce(function(n,v){ return n + leafCount(v); }, 0);
+  if (o && typeof o === 'object') return Object.keys(o).reduce(function(n,k){
+    return isDoc(k) ? n : n + leafCount(o[k]);
+  }, 0);
   return 1;
 }
 function resolve(obj, path){ var o = obj; for (var i=0;i<path.length;i++) o = o[path[i]]; return o; }
@@ -198,13 +198,6 @@ function selectFile(name){
   }
 }
 
-function docNote(k, v){
-  var d = document.createElement('div'); d.className = 'doc';
-  var b = document.createElement('b'); b.textContent = k + '：';
-  d.appendChild(b); d.appendChild(document.createTextNode(String(v)));
-  return d;
-}
-
 function deleteButton(path){
   var b = document.createElement('button');
   b.className = 'del'; b.type = 'button'; b.textContent = '×';
@@ -233,10 +226,8 @@ function isArrayIndex(k){ return /^\d+$/.test(String(k)); }
 
 function renderEntries(obj, path, box, isArray, depth){
   Object.keys(obj).forEach(function(k){
-    if (!isArray && isDoc(k)){
-      if (typeof obj[k] === 'string' || typeof obj[k] === 'number') box.appendChild(docNote(k, obj[k]));
-      return;
-    }
+    // 2026-12-11：_doc/_doc_* 不再在界面展示，仅作为悬浮说明的数据来源保留
+    if (!isArray && isDoc(k)) return;
     var seg = isArray ? Number(k) : k;
     var p = path.concat(seg);
     var v = obj[k];
@@ -361,7 +352,7 @@ function renderTree(){
   var file = state.files.get(state.current);
   if (!file){ tree.innerHTML = '<div id="empty">请先从左侧选择配置文件。</div>'; return; }
   var tip = document.createElement('p'); tip.className = 'tip';
-  tip.textContent = '参数以「中文（英文名）」显示，鼠标移到任意项可看详细说明；蓝色说明来自 _doc（只读）。修改后点右上角「保存当前 + 重建 .js」。';
+  tip.textContent = '参数以「中文（英文名）」显示，鼠标移到任意项可看参数说明。修改后点右上角「保存当前 + 重建 .js」。';
   tree.appendChild(tip);
   renderEntries(file.data, [], tree, Array.isArray(file.data), 0);
 }
