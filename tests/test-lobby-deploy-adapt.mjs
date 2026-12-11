@@ -5,12 +5,16 @@
 // 4) 2026-11-24：常规屏大厅上阵卡与布阵上阵槽同尺寸，极矮屏退回 65 兜底
 const noop = () => {};
 // 2026-12-11：记录 textAlign 与 fillText，验证上阵卡底部等级文字居中
-const drawLog = { texts: [], align: 'left' };
+const drawLog = { texts: [], strokes: [], align: 'left' };
 const ctxProxy = new Proxy({}, {
   get: (t, p) => {
     if (p === 'canvas') return canvasStub;
     if (p === 'fillText') return (text, x, y) => {
       drawLog.texts.push({ text: String(text), x, y, align: drawLog.align });
+    };
+    if (p === 'strokeText') return (text, x, y) => {
+      drawLog.strokes.push({ text: String(text), x, y,
+        strokeStyle: drawLog.strokeStyle, lineWidth: drawLog.lineWidth });
     };
     return (...args) => {
       if (p === 'measureText') return { width: 50 };
@@ -20,6 +24,8 @@ const ctxProxy = new Proxy({}, {
   },
   set: (t, p, v) => {
     if (p === 'textAlign') drawLog.align = v;
+    if (p === 'strokeStyle') drawLog.strokeStyle = v;
+    if (p === 'lineWidth') drawLog.lineWidth = v;
     return true;
   },
 });
@@ -190,6 +196,7 @@ console.log('=== 测试5: 2026-12-11 新资源规格 157×242 / 136×40 + 等级
   }
 
   drawLog.texts.length = 0;
+  drawLog.strokes.length = 0;
   const game = new Game(canvasStub, ctxProxy, 430, 932);
   await game.start();
   const profile = ProfileManager.get();
@@ -202,6 +209,12 @@ console.log('=== 测试5: 2026-12-11 新资源规格 157×242 / 136×40 + 等级
   const lv = drawLog.texts.find(t => t.text === 'Lv.7');
   assert(!!lv, '底部文字渲染出 Lv.7');
   assert(lv?.align === 'center', '等级文字水平居中');
+  const lvStroke = drawLog.strokes.find(t => t.text === 'Lv.7');
+  assert(!!lvStroke, '等级文字绘制了描边');
+  assert(lvStroke?.strokeStyle === '#123252' && lvStroke?.lineWidth === 2,
+    `描边颜色 #123252 / 线宽 2px（实际 ${lvStroke?.strokeStyle} / ${lvStroke?.lineWidth}）`);
+  assert(lvStroke && Math.abs(lvStroke.x - lv.x) < 0.01 && Math.abs(lvStroke.y - lv.y) < 0.01,
+    '描边与填充文字位置一致');
   const slotW = lobbyDeployCardW(430, 932);
   const bandW = Math.round(slotW * LOBBY_DEPLOY_CARD_ART.textW / LOBBY_DEPLOY_CARD_ART.cardW);
   const panelW = lobbyDeployPanelW(430, 932);

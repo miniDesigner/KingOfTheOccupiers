@@ -5027,19 +5027,27 @@ export class RenderSystem {
           const bandW = Math.max(1, Math.round(slotW * artSpec.textW / artSpec.cardW));
           const bandH = Math.max(1, Math.round(slotW * artSpec.textH / artSpec.cardW));
           const bandX = ax + Math.round((slotW - bandW) / 2);
-          const bandY = y + slotH - bandH - 2;
+          const bandY = y + slotH - bandH - 6;
           const bandKey = qTextBg[Math.min(q - 1, qTextBg.length - 1)];
           const bandDrawn = art(bandKey, bandX, bandY, bandW, bandH, 1);
           if (!bandDrawn) {
             ctx.fillStyle = 'rgba(6,14,30,0.80)';
             ctx.fillRect(bandX, bandY, bandW, bandH);
           }
-          ctx.font = `${Math.max(7, Math.round(bandH * 0.62))}px "SourceHanSansSC"`;
+          // 2026-12-11：品质文字已移除，等级居中显示；深蓝描边提升浅色品质底上的可读性
+          ctx.save();
+          ctx.font = `${Math.max(7, Math.round(bandH * 0.8))}px "SourceHanSansSC"`;
           ctx.textBaseline = 'middle';
-          // 2026-12-11：品质文字已移除，等级居中显示（文字底与文字共用同一水平中线）
-          ctx.fillStyle = '#FFF071';
           ctx.textAlign = 'center';
-          ctx.fillText('Lv.' + (collected?.level || 1), bandX + bandW / 2, bandY + bandH / 2);
+          ctx.lineJoin = 'round';
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#123252';
+          const lvText = 'Lv.' + (collected?.level || 1);
+          const lvX = bandX + bandW / 2, lvY = bandY + bandH / 2;
+          ctx.strokeText(lvText, lvX, lvY);
+          ctx.fillStyle = '#FFF071';
+          ctx.fillText(lvText, lvX, lvY);
+          ctx.restore();
         } else {
           ctx.fillStyle = 'rgba(234,248,255,0.7)';
           ctx.font = '7px "SourceHanSansSC"';
