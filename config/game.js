@@ -60,8 +60,8 @@ module.exports = {
     "tileBackBorder": "#4a5568"
   },
   "economy": {
-    "initialGold": 0,
-    "_doc_initialGold": "默认初始金币（死配置：生效值在 src/data/levels.js 的 baseGold=0，此处仅同步口径防漂移）。2026-12-04 节奏放慢收尾：200→0，开局不预置资金，靠大本营+基础被动产出(约0.8/s)积累。玩家与AI同步。",
+    "initialGold": 20,
+    "_doc_initialGold": "对局初始金币（玩家与AI共用同一值，保证对称）。2026-12-11 起为真实生效配置：src/data/levels.js 的 baseGold 直接读本字段，改此处即对局生效。历史：2026-12-04 曾 200→0（靠大本营0.4/s+基础被动0.4/s积累），2026-12-11 调为20。",
     "baseGoldRate": 0.4,
     "killGoldPerWarrior": 0.8,
     "_doc_killGoldPerWarrior": "击杀敌人兵种赏金：每击杀1名敌方战士获得的金币(基础值，随敌方兵种等级提升)",

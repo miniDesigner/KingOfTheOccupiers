@@ -64,6 +64,7 @@ function assert(cond, msg) {
 
 const { Game } = await import('../src/game/Game.js');
 const ProfileManager = (await import('../src/meta/ProfileManager.js')).default;
+const { getInitialGold } = await import('../src/config.js');
 
 const game = new Game(canvasStub, ctxProxy, 400, 700);
 await game.start();
@@ -143,10 +144,14 @@ console.log('=== 测试4a: step3 金币不足 → 有明确提示，不静默无
   game.gameStatus = 'playing';
 
   const localPlayer = game.players.find(pl => pl.id === game.localPlayerId);
-  assert(!!localPlayer && localPlayer.gold === 0, '局内玩家初始金币为 0');
+  // 2026-12-11：初始金币改为跟随 economy.initialGold，不再写死 0
+  assert(!!localPlayer && localPlayer.gold === getInitialGold(),
+    `局内玩家初始金币跟随配置(${localPlayer.gold}/${getInitialGold()})`);
 
+  // 显式构造金币不足场景验证不足提示，不依赖初始金币恰好为 0
+  localPlayer.gold = 0;
   const tut = game._buildTutorialState();
-  assert(tut.text.includes('攒够') || tut.text.includes('产出'), 'step3 文案提示正在攒钱（非坏掉）');
+  assert(tut.text.includes('攒够') || tut.text.includes('产出'), 'step3 金币不足时文案提示正在攒钱（非坏掉）');
   const tile = game.map.getTile(tut.target.q, tut.target.r);
 
   // 捕获 toast：gold=0 点击必须给出「金币不足」反馈，而不是静默 return false

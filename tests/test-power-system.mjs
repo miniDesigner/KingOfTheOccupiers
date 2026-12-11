@@ -146,14 +146,16 @@ console.log('=== 测试5: buildBattleConfig AI 一致化输出 ===');
   assert(enemy.warriorRateMult === undefined, '无产兵乘数（已移除作弊）');
   assert(enemy.skillTier === undefined, '无技能档位（已移除作弊）');
   assert(enemy.powerRatio === undefined, '无战力比（已移除作弊）');
-  assert(enemy.initialGold === 0, `AI 初始金币归零、与玩家一致(${enemy.initialGold})`);
-  assert(cfg.player.initialGold === 0, `玩家初始金币归零(${cfg.player.initialGold})`);
+  // 2026-12-11 起真相源为 economy.initialGold（动态断言，避免再写死数值）
+  const expectedGold = ConfigLoader.getSafe('game').economy.initialGold;
+  assert(enemy.initialGold === expectedGold, `AI 初始金币跟随配置(${enemy.initialGold}/${expectedGold})`);
+  assert(cfg.player.initialGold === expectedGold, `玩家初始金币跟随配置(${cfg.player.initialGold}/${expectedGold})`);
   assert(['easy', 'normal', 'hard', 'nightmare'].includes(enemy.ai), `难度合法(${enemy.ai})`);
 
   // 纯随机模式（无奖杯）仍可用
   const cfg3 = buildBattleConfig(layout);
   assert(cfg3.enemies.length === 1 && cfg3.enemies[0].race, '纯随机模式正常');
-  assert(cfg3.enemies[0].initialGold === 0, '纯随机 AI 初始金币也归零');
+  assert(cfg3.enemies[0].initialGold === expectedGold, '纯随机 AI 初始金币也与配置一致');
 }
 
 console.log('=== 测试6: 大厅战力渲染 ===');
