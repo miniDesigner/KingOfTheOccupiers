@@ -127,13 +127,13 @@ console.log('=== 测试2: 上移后其余栏位仍保持间隙 ===');
   assert(ok, `13 栏全部无重叠${bad ? ' — ' + bad : ''}`);
 }
 
-// ==================== 2. 大厅品质色（布阵同款夜色卡信息条表达） ====================
-console.log('=== 测试3: 大厅上阵兵种品质名按品质着色（布阵同款夜色卡） ===');
+// ==================== 2. 大厅品质色（卡框 + 文字底表达，等级居中） ====================
+console.log('=== 测试3: 大厅上阵卡底部只显示等级并居中（布阵卡品质名保留） ===');
 {
   const rs = new RenderSystem(ctxProxy, 400, 700);
   const profile = ProfileManager.get();
   const origUnits = [...(profile.deployment.units || [])];
-  // 取 3 个不同品质的兵种塞进上阵槽位，确保覆盖多种颜色
+  // 取 3 个不同品质的兵种塞进上阵槽位，覆盖多种颜色
   const allUnits = Object.entries(cfg.units);
   const byQ = {};
   for (const [id, u] of allUnits) {
@@ -146,28 +146,20 @@ console.log('=== 测试3: 大厅上阵兵种品质名按品质着色（布阵同
   ctxProxy.__calls.length = 0;
   rs.drawLobby({ profile, accountInfo: null, powerInfo: null, lobbyBadges: {} });
 
-  // 2026-11-24：大厅上阵槽改布阵同款夜色卡——品质色改由信息条左侧品质名 fillText 表达
-  // （宽屏 slotW>=50 走品质名 + Lv 分支；品质色同时在整卡边框，但代理不记录 ctx.stroke，故断言文字色）
-  const nameTexts = ctxProxy.__calls
+  const texts = ctxProxy.__calls
     .filter((c) => c.op === 'fillText' && typeof c.args[0] === 'string')
-    .map((c) => ({ text: c.args[0], color: c.state.fillStyle,
-      stroke: c.state.strokeStyle, lineWidth: c.state.lineWidth }));
-
+    .map((c) => ({ text: c.args[0], align: c.state.textAlign, color: c.state.fillStyle }));
   const Q_NAMES = ['普通', '精良', '稀有', '史诗', '传说', '神话'];
-  let allMatch = true;
-  for (let i = 0; i < 3; i++) {
-    const unitCfg = cfg.units[picked[i]];
-    const q = unitCfg.quality || 1;
-    const expectName = Q_NAMES[q - 1] || '普通';
-    // 2026-12-09：品质名统一白字、无描边（品质色由整卡边框 + 底图表达）
-    const hit = nameTexts.some((t) => t.text === expectName && t.color === '#ffffff');
-    if (!hit) { allMatch = false; console.log(`      (缺少 ${picked[i]} Q${q} 品质名「${expectName}」白字)`); }
-  }
-  assert(allMatch, '每个上阵兵种夜色卡信息条品质名 = 白字、无描边（布阵同款）');
+  assert(!texts.some((t) => Q_NAMES.includes(t.text)), '大厅上阵卡底部不再绘制品质名');
+  const lvTexts = texts.filter((t) => /^Lv\.\d+$/.test(t.text));
+  assert(lvTexts.length >= 3, `每个上阵兵种都绘制等级（实际 ${lvTexts.length}）`);
+  assert(lvTexts.every((t) => t.align === 'center'), '大厅等级文字全部水平居中');
   const renderSrc = rf(ROOT + 'src/system/RenderSystem.js', 'utf8');
   const qNameBlocks = [...renderSrc.matchAll(/const qNameText[\s\S]*?ctx\.fillText\(qNameText[^\n]*/g)].map((m) => m[0]);
-  assert(qNameBlocks.length >= 2, '大厅卡 + 布阵卡两处品质名代码均存在');
-  assert(qNameBlocks.every((b) => !b.includes('strokeText')), '两处品质名文本均无描边');
+  assert(qNameBlocks.length === 1, '品质名代码只保留在布阵卡（大厅卡已移除）');
+  assert(qNameBlocks.every((b) => !b.includes('strokeText')), '布阵卡品质名文本无描边');
+  assert(renderSrc.includes('LOBBY_DEPLOY_CARD_ART') && renderSrc.includes('artSpec.textW'),
+    '文字底按新资源规格绘制');
 
   // 还原上阵数据（临时兵种可能未收集，会让 bundle 为空）
   profile.deployment.units = origUnits;

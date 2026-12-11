@@ -4,16 +4,24 @@
 // 3) lobby 渲染冒烟（6 满编，iPhone 5 320 极窄屏）无异常
 // 4) 2026-11-24：常规屏大厅上阵卡与布阵上阵槽同尺寸，极矮屏退回 65 兜底
 const noop = () => {};
+// 2026-12-11：记录 textAlign 与 fillText，验证上阵卡底部等级文字居中
+const drawLog = { texts: [], align: 'left' };
 const ctxProxy = new Proxy({}, {
   get: (t, p) => {
     if (p === 'canvas') return canvasStub;
+    if (p === 'fillText') return (text, x, y) => {
+      drawLog.texts.push({ text: String(text), x, y, align: drawLog.align });
+    };
     return (...args) => {
       if (p === 'measureText') return { width: 50 };
       if (p === 'createLinearGradient' || p === 'createRadialGradient') return { addColorStop: noop };
       return undefined;
     };
   },
-  set: () => true,
+  set: (t, p, v) => {
+    if (p === 'textAlign') drawLog.align = v;
+    return true;
+  },
 });
 const canvasStub = {
   width: 400, height: 700, style: {},
@@ -88,12 +96,13 @@ console.log('=== 测试1: 6 满编上阵预览按设计稿尺寸落在 panel 内
   }
 }
 
-console.log('=== 测试2: 卡牌固定设计稿尺寸（不随上阵数量拉伸）===');
+console.log('=== 测试2: 卡牌固定资源比例尺寸（不随上阵数量拉伸）===');
 {
   const w = 375;
   const gap = lobbyDeploySlotGap(w);
   const slotW = lobbyDeployCardW(w);
-  assert(slotW === Math.round(w * 152 / 1206), `375 屏卡宽 ${slotW} = 152/1206 设计稿换算（不拉伸）`);
+  const { lobbyFit } = await import('../src/system/Layout.js');
+  assert(slotW === Math.round(54 * lobbyFit(w).k), `375 屏卡宽 ${slotW} = 54×k（新资源 157×242 等比显示，不拉伸）`);
   assert(gap === Math.round(w * 20 / 1206), `375 屏间隙 ${gap} = 20/1206 设计稿换算`);
   const total3 = 3 * slotW + 2 * gap;
   assert(total3 <= lobbyDeployPanelW(w), `3 上阵 375 屏: 总宽 ${total3} ≤ panel ${lobbyDeployPanelW(w)}`);
@@ -159,6 +168,49 @@ console.log('=== 测试4: 430×873 基准画布等比适配（卡 85×54 / 顶�
   assert(LOBBY_BATTLE_H === 63, '开战按钮高 430 基准参考值 63');
   assert(Game.lobbyBattleY(H, w) === lobbyBattleY(w, H), '开战按钮命中 Y 与渲染同源');
   assert(LOBBY_BATTLE_BOTTOM === 185, 'LOBBY_BATTLE_BOTTOM 保留为 430 屏旧参考值（不再参与定位）');
+}
+
+console.log('=== 测试5: 2026-12-11 新资源规格 157×242 / 136×40 + 等级文字居中 ===');
+{
+  const { LOBBY_DEPLOY_CARD_ART } = await import('../src/system/Layout.js');
+  assert(LOBBY_DEPLOY_CARD_ART.cardW === 157 && LOBBY_DEPLOY_CARD_ART.cardH === 242,
+    '卡框资源规格常量 = 157×242');
+  assert(LOBBY_DEPLOY_CARD_ART.textW === 136 && LOBBY_DEPLOY_CARD_ART.textH === 40,
+    '文字底资源规格常量 = 136×40');
+  const { readFileSync } = await import('node:fs');
+  const pngSize = (p) => {
+    const b = readFileSync(new URL(p, import.meta.url));
+    return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+  };
+  for (const q of ['gray', 'green', 'blue', 'purple', 'orange', 'red']) {
+    const s = pngSize(`../assets/ui/lobby_slot_${q}.png`);
+    const t = pngSize(`../assets/ui/lobby_text_${q}.png`);
+    assert(s.h === 242 && s.w >= 156 && s.w <= 157, `${q} 卡框贴图 ${s.w}×${s.h} ≈ 157×242`);
+    assert(t.w === 136 && t.h === 40, `${q} 文字底贴图 ${t.w}×${t.h} = 136×40`);
+  }
+
+  drawLog.texts.length = 0;
+  const game = new Game(canvasStub, ctxProxy, 430, 932);
+  await game.start();
+  const profile = ProfileManager.get();
+  profile.deployment = { units: ['swordsman'] };
+  profile.collectedUnits = { swordsman: { level: 7, quality: 2 } };
+  game.screenState = 'lobby';
+  let err = null;
+  try { game.render(0.016); } catch (e) { err = e; }
+  assert(!err, `430×932 大厅渲染无异常${err ? '(' + err.message + ')' : ''}`);
+  const lv = drawLog.texts.find(t => t.text === 'Lv.7');
+  assert(!!lv, '底部文字渲染出 Lv.7');
+  assert(lv?.align === 'center', '等级文字水平居中');
+  const slotW = lobbyDeployCardW(430, 932);
+  const bandW = Math.round(slotW * LOBBY_DEPLOY_CARD_ART.textW / LOBBY_DEPLOY_CARD_ART.cardW);
+  const panelW = lobbyDeployPanelW(430, 932);
+  const slotStartX = Math.round((430 - panelW) / 2 + (panelW - slotW) / 2);
+  const bandX = slotStartX + Math.round((slotW - bandW) / 2);
+  assert(Math.abs(lv.x - (bandX + bandW / 2)) <= 0.6,
+    `等级文字 x=${lv.x} 对齐文字底中心 ${bandX + bandW / 2}`);
+  assert(!drawLog.texts.some(t => ['普通', '精良', '稀有', '史诗', '传说', '神话'].includes(t.text)),
+    '底部不再显示品质文字');
 }
 
 console.log(`\n结果: ${passed} 通过, ${failed} 失败`);

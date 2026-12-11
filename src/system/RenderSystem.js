@@ -23,7 +23,7 @@ import { drawArtLayer, BATTLE_TONE_BY_LAYOUT, BG_BY_SCREEN, TERRITORY_EDGE,
   pick_unitDetail, pick_buildingDetail,
   pick_tutorialDots, pick_btnHover,
   iconKey, ICON_NAMES } from './ArtLayer.js';
-import { rowItemWidth, rowStartX, adaptiveFontSize, techNodeWidth, techTabWidth, TECH_NODE_H, TECH_NODE_PAD, ladderBarWidth, resourceBarLayout, LAYOUT_DESIGN_MAX, LAYOUT_MIN, DEPLOY_UNIT_SLOT_H, lobbyDeployCardH, lobbyFuncBtnRect, lobbyPlayerCardRect, lobbySeasonCombo, lobbyDeployCardY, lobbyDeployLabelY, lobbyDeployCardW, lobbyDeploySlotGap, lobbyDeployPanelW, lobbyDeployPanelH, lobbyDeployPanelTop,
+import { rowItemWidth, rowStartX, adaptiveFontSize, techNodeWidth, techTabWidth, TECH_NODE_H, TECH_NODE_PAD, ladderBarWidth, resourceBarLayout, LAYOUT_DESIGN_MAX, LAYOUT_MIN, DEPLOY_UNIT_SLOT_H, lobbyDeployCardH, lobbyFuncBtnRect, lobbyPlayerCardRect, lobbySeasonCombo, lobbyDeployCardY, lobbyDeployLabelY, lobbyDeployCardW, lobbyDeploySlotGap, lobbyDeployPanelW, lobbyDeployPanelH, lobbyDeployPanelTop, LOBBY_DEPLOY_CARD_ART,
   lobbyBattleBtnW, lobbyBattleBtnH, lobbyNavBgTop, lobbyFit, lobbyNavMetrics,
   lobbyBattleY, LOBBY_BATTLE_H, settingsSplitRect, ANNOUNCE_UI, announcePanelLayout, announceCloseLayout, MAIL_UI, mailPanelLayout, mailClipLayout, mailRowLayout, mailClaimLayout, mailClaimAllLayout, mailDeleteReadLayout, mailScrollBarLayout, mailMaxScroll } from './Layout.js';
 // 安全区常量的单一真相源在 SafeArea.js，这里 re-export 保持既有引用兼容
@@ -4981,8 +4981,8 @@ export class RenderSystem {
     if (profile && profile.deployment) {
       const deployables = ConfigLoader.getSafe('deployables');
       const units = profile.deployment.units || [];
-      // 2026-12-09：卡牌固定为设计稿 152×238、间隙 20（1206×2622 比例），队列在 panel 内水平居中。
-      // 仅当极端窄屏总宽超出 panel 时按比例压缩卡宽兜底，标准屏严格保持设计稿比例。
+      // 2026-12-11：卡牌资源更新为 157×242（LOBBY_DEPLOY_CARD_ART），显示仍按 430 基准 54×85。
+      // 仅当极端窄屏总宽超出 panel 时按比例压缩卡宽兜底，标准屏严格保持资源比例。
       const n = units.length;
       const slotGap = lobbyDeploySlotGap(w, h);
       const wantedW = lobbyDeployCardW(w, h);
@@ -4992,14 +4992,11 @@ export class RenderSystem {
       const slotStartX = Math.round(box.x + (box.w - totalW) / 2);
       const y = deployCardY;
       const slotH = deployCardH;
-      // 2026-12-09：卡背景与底部文字条统一按 6 档品质对应色（灰/绿/蓝/紫/橙/红）。
-      // 橙/红两档暂无正式美术，用紫色素材同名占位（lobby_slot_orange/red、lobby_text_orange/red），
-      // 后续拿到正式图直接同名覆盖 assets/ui/ 即可，无需改代码。
+      // 卡背景与底部文字底按 6 档品质取对应色素材（灰/绿/蓝/紫/橙/红），换图同名覆盖即可，无需改代码。
       const qSlots = ['ui/lobby_slot_gray', 'ui/lobby_slot_green', 'ui/lobby_slot_blue',
         'ui/lobby_slot_purple', 'ui/lobby_slot_orange', 'ui/lobby_slot_red'];
       const qTextBg = ['ui/lobby_text_gray', 'ui/lobby_text_green', 'ui/lobby_text_blue',
         'ui/lobby_text_purple', 'ui/lobby_text_orange', 'ui/lobby_text_red'];
-      const qNames = ['普通', '精良', '稀有', '史诗', '传说', '神话'];
       for (let i = 0; i < units.length; i++) {
         const ax = slotStartX + i * (slotW + slotGap);
         const unitId = units[i];
@@ -5025,27 +5022,24 @@ export class RenderSystem {
             ctx.textAlign = 'center';
             ctx.fillText(u.icon || '?', ax + slotW / 2, y + slotH * 0.46);
           }
-          // 底部信息条：品质色底图（137×31）+ 品质名 + Lv 程序文本叠加
-          const bandW = slotW - 4;
-          const bandH = Math.round(bandW * 31 / 137);
+          // 底部文字底：按新资源 136×40 / 卡框 157×242 等比、居中贴在卡底；只显示等级。
+          const artSpec = LOBBY_DEPLOY_CARD_ART;
+          const bandW = Math.max(1, Math.round(slotW * artSpec.textW / artSpec.cardW));
+          const bandH = Math.max(1, Math.round(slotW * artSpec.textH / artSpec.cardW));
+          const bandX = ax + Math.round((slotW - bandW) / 2);
           const bandY = y + slotH - bandH - 2;
           const bandKey = qTextBg[Math.min(q - 1, qTextBg.length - 1)];
-          const bandDrawn = art(bandKey, ax + 2, bandY, bandW, bandH, 1);
+          const bandDrawn = art(bandKey, bandX, bandY, bandW, bandH, 1);
           if (!bandDrawn) {
             ctx.fillStyle = 'rgba(6,14,30,0.80)';
-            ctx.fillRect(ax + 2, bandY, bandW, bandH);
+            ctx.fillRect(bandX, bandY, bandW, bandH);
           }
-          ctx.font = '7px "SourceHanSansSC"';
+          ctx.font = `${Math.max(7, Math.round(bandH * 0.62))}px "SourceHanSansSC"`;
           ctx.textBaseline = 'middle';
-          const bandTextY = bandY + bandH / 2;
-          // 2026-12-09：品质名统一白字、无描边（品质色由整卡边框 + 底图表达）
-          // const qNameText = qNames[q - 1] || '普通';
-          // ctx.fillStyle = '#ffffff';
-          // ctx.textAlign = 'left';
-          // ctx.fillText(qNameText, ax + 5, bandTextY);
-          ctx.fillStyle = '#FFD23F';
-          ctx.textAlign = 'middle';
-          ctx.fillText('Lv.' + (collected?.level || 1), ax + slotW - 5, bandTextY);
+          // 2026-12-11：品质文字已移除，等级居中显示（文字底与文字共用同一水平中线）
+          ctx.fillStyle = '#FFF071';
+          ctx.textAlign = 'center';
+          ctx.fillText('Lv.' + (collected?.level || 1), bandX + bandW / 2, bandY + bandH / 2);
         } else {
           ctx.fillStyle = 'rgba(234,248,255,0.7)';
           ctx.font = '7px "SourceHanSansSC"';

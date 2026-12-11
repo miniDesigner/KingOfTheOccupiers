@@ -1,6 +1,6 @@
 /**
  * 自动生成，请勿手改。由 tools/gen-art-manifest.mjs 从
- * assets/PLACEHOLDER-MANIFEST.csv 生成，共 325 条。
+ * assets/PLACEHOLDER-MANIFEST.csv 生成，共 328 条。
  *
  * 全量贴图映射：ART_ENTRIES / ART_INDEX / ART_BY_CODE / ART_BINDINGS
  * 界面背景：SCREEN_BG / RESULT_BG / LOADING_BG
@@ -8,7 +8,7 @@
  *
  * 占位图被正式素材「同名覆盖」时本文件无需改动。
  */
-export const ART_COUNT = 325;
+export const ART_COUNT = 328;
 
 export const ART_ENTRIES = [
   {
@@ -45,7 +45,7 @@ export const ART_ENTRIES = [
     "key": "assets/share_card",
     "code": "AP-02",
     "path": "assets/share_card.png",
-    "label": "战绩分享图",
+    "label": "战绩分享图（已弃用）",
     "cat": "assets",
     "w": 1500,
     "h": 2115,
@@ -54,7 +54,52 @@ export const ART_ENTRIES = [
     "slice": 0,
     "quality": "",
     "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
+    "note": "2026-12-10 破图修复：分包资源主包取不到且非5:4；分享卡已迁主包 share/ 三张按入口分图"
+  },
+  {
+    "key": "../share/card_lobby",
+    "code": "AP-03",
+    "path": "../share/card_lobby.png",
+    "label": "大厅分享卡（主包）",
+    "cat": "..",
+    "w": 800,
+    "h": 640,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "tools/gen-share-cards.py",
+    "note": "5:4 微信分享规格；主包路径避免分包隔离；深蓝渐变+金色标题"
+  },
+  {
+    "key": "../share/card_victory",
+    "code": "AP-04",
+    "path": "../share/card_victory.png",
+    "label": "胜利分享卡（主包）",
+    "cat": "..",
+    "w": 800,
+    "h": 640,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "tools/gen-share-cards.py",
+    "note": "同上；胜利入口专属文案"
+  },
+  {
+    "key": "../share/card_defeat",
+    "code": "AP-05",
+    "path": "../share/card_defeat.png",
+    "label": "失败分享卡（主包）",
+    "cat": "..",
+    "w": 800,
+    "h": 640,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "tools/gen-share-cards.py",
+    "note": "同上；失败入口专属文案"
   },
   {
     "key": "bg/lobby_bg",
@@ -4532,8 +4577,8 @@ export const ART_ENTRIES = [
     "path": "ui/lobby_slot_gray.png",
     "label": "大厅-灰卡底",
     "cat": "ui",
-    "w": 152,
-    "h": 238,
+    "w": 157,
+    "h": 242,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -4547,8 +4592,8 @@ export const ART_ENTRIES = [
     "path": "ui/lobby_slot_blue.png",
     "label": "大厅-蓝卡底",
     "cat": "ui",
-    "w": 153,
-    "h": 238,
+    "w": 157,
+    "h": 242,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -4562,8 +4607,8 @@ export const ART_ENTRIES = [
     "path": "ui/lobby_slot_green.png",
     "label": "大厅-绿卡底",
     "cat": "ui",
-    "w": 153,
-    "h": 238,
+    "w": 157,
+    "h": 242,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -4577,8 +4622,8 @@ export const ART_ENTRIES = [
     "path": "ui/lobby_slot_purple.png",
     "label": "大厅-紫卡底",
     "cat": "ui",
-    "w": 152,
-    "h": 238,
+    "w": 157,
+    "h": 242,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -4772,8 +4817,8 @@ export const ART_ENTRIES = [
     "path": "ui/lobby_text_gray.png",
     "label": "大厅-文字条底-普通(灰)",
     "cat": "ui",
-    "w": 137,
-    "h": 31,
+    "w": 136,
+    "h": 40,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -4787,8 +4832,8 @@ export const ART_ENTRIES = [
     "path": "ui/lobby_text_green.png",
     "label": "大厅-文字条底-精良(绿)",
     "cat": "ui",
-    "w": 137,
-    "h": 31,
+    "w": 136,
+    "h": 40,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -4802,8 +4847,8 @@ export const ART_ENTRIES = [
     "path": "ui/lobby_text_blue.png",
     "label": "大厅-文字条底-稀有(蓝)",
     "cat": "ui",
-    "w": 137,
-    "h": 31,
+    "w": 136,
+    "h": 40,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -4817,8 +4862,8 @@ export const ART_ENTRIES = [
     "path": "ui/lobby_text_purple.png",
     "label": "大厅-文字条底-史诗(紫)",
     "cat": "ui",
-    "w": 137,
-    "h": 31,
+    "w": 136,
+    "h": 40,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -4832,8 +4877,8 @@ export const ART_ENTRIES = [
     "path": "ui/lobby_text_orange.png",
     "label": "大厅-文字条底-传说(橙)",
     "cat": "ui",
-    "w": 137,
-    "h": 31,
+    "w": 136,
+    "h": 40,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -4847,8 +4892,8 @@ export const ART_ENTRIES = [
     "path": "ui/lobby_text_red.png",
     "label": "大厅-文字条底-神话(红)",
     "cat": "ui",
-    "w": 137,
-    "h": 31,
+    "w": 136,
+    "h": 40,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -4862,8 +4907,8 @@ export const ART_ENTRIES = [
     "path": "ui/lobby_slot_orange.png",
     "label": "大厅-橙卡底-传说",
     "cat": "ui",
-    "w": 152,
-    "h": 238,
+    "w": 157,
+    "h": 242,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -4877,8 +4922,8 @@ export const ART_ENTRIES = [
     "path": "ui/lobby_slot_red.png",
     "label": "大厅-红卡底-神话",
     "cat": "ui",
-    "w": 152,
-    "h": 238,
+    "w": 157,
+    "h": 242,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -4897,6 +4942,15 @@ export const ART_BY_CODE = {
   "AP-02": [
     "assets/splash",
     "assets/share_card"
+  ],
+  "AP-03": [
+    "../share/card_lobby"
+  ],
+  "AP-04": [
+    "../share/card_victory"
+  ],
+  "AP-05": [
+    "../share/card_defeat"
   ],
   "BG-01": [
     "bg/lobby_bg",
@@ -5488,6 +5542,24 @@ export const ART_BINDINGS = {
     "keys": [
       "assets/splash",
       "assets/share_card"
+    ]
+  },
+  "AP-03": {
+    "hook": "ui",
+    "keys": [
+      "../share/card_lobby"
+    ]
+  },
+  "AP-04": {
+    "hook": "ui",
+    "keys": [
+      "../share/card_victory"
+    ]
+  },
+  "AP-05": {
+    "hook": "ui",
+    "keys": [
+      "../share/card_defeat"
     ]
   },
   "BG-01": {

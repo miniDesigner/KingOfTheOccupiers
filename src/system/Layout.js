@@ -316,9 +316,17 @@ export function lobbyPlayerCardRect(screenW, screenH) {
   return { x: 0, y: lobbyTopY(screenW, screenH), w: dp(420, k), h: lb(90, k) };
 }
 
+/**
+ * 大厅上阵卡牌资源规格（assets/ui/lobby_slot_*.png / lobby_text_*.png 原始像素）。
+ * 2026-12-11 资源更新：卡框 157×242、底部文字底 136×40（旧 152~153×238 / 137×31）。
+ * 显示尺寸仍按 430 基准 54×85 等比缩放：6 满编需容于 panel，不按资源像素直接铺屏。
+ * 绘制比例（文字底宽高）统一读此常量，避免资源换图后比例失真。
+ */
+export const LOBBY_DEPLOY_CARD_ART = Object.freeze({ cardW: 157, cardH: 242, textW: 136, textH: 40 });
+
 const DEPLOY_CARD_H_SMALL = 48; // 基准逻辑像素下限（旧 55 为 430 屏值）
 
-/** 大厅上阵卡高（430 基准 85 × k） */
+/** 大厅上阵卡高（430 基准 85 × k；资源 157×242 等比约 0.648） */
 export function lobbyDeployCardH(screenW, screenH) {
   const k = lobbyFit(screenW, screenH).k;
   return Math.max(lb(DEPLOY_CARD_H_SMALL, k), lb(85, k));
