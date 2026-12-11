@@ -79,5 +79,40 @@ console.log('=== 测试4: 跳过构建 ===');
   assert(result.ok && result.buildOk && /跳过构建/.test(result.buildOutput), 'build:false 时跳过构建并给出说明');
 }
 
+console.log('=== 测试5: 中文字段标签字典覆盖全部配置字段 ===');
+{
+  const labels = require(join(ROOT, 'tools/config-editor-extension/lib/field-labels.js'));
+  const all = new Set();
+  function walk(o, set){
+    if (Array.isArray(o)){ o.forEach(v => walk(v, set)); return; }
+    if (o && typeof o === 'object'){
+      for (const k of Object.keys(o)){
+        if (k === '_doc' || k.startsWith('_doc_') || k.startsWith('_comment') || k.startsWith('_limits')
+          || ['_fields','_usage','_validation','_style','_types','_special_types','_thresholds','_result','_units','_duration','_random','_heroTickets','_upgradeCost','_rules'].includes(k)) continue;
+        if (!/^\d+$/.test(k)) set.add(k);
+        walk(o[k], set);
+      }
+    }
+  }
+  for (const name of readdirSync(join(ROOT, 'config')).filter(n => n.endsWith('.json')))
+    walk(JSON.parse(readFileSync(join(ROOT, 'config', name), 'utf8')), all);
+  const missing = [...all].filter(k => !labels.LABELS[k]);
+  assert(missing.length === 0, `字典覆盖全部 ${all.size} 个唯一字段（缺失 ${missing.length}${missing.length ? ': ' + missing.slice(0,8).join(',') : ''}）`);
+  assert(labels.displayLabel('initialGold') === '金币（initialGold）' || labels.displayLabel('initialGold') === '初始金币（initialGold）',
+    `displayLabel 输出「中文（key）」格式：${labels.displayLabel('initialGold')}`);
+  assert(labels.displayLabel('0') === '0', '纯数字键保持原样');
+  assert(labels.displayLabel('someUnknownKey') === 'someUnknownKey', '未知字段回退显示原 key');
+}
+
+console.log('=== 测试6: Webview 已接入中文标签与鼠标悬浮说明 ===');
+{
+  const html = readFileSync(join(ROOT, 'tools/config-editor-extension/media/index.html'), 'utf8');
+  const ext = readFileSync(join(ROOT, 'tools/config-editor-extension/extension.js'), 'utf8');
+  assert(/case\s+'labels'/.test(html) && /state\.labels\s*=\s*msg\.labels/.test(html), 'webview 接收并保存 labels 字典消息');
+  assert(/labelNode\(/.test(html) && /dataset\.tipDoc/.test(html), '渲染层用中文标签节点并写入悬浮说明数据');
+  assert(/id="paramTip"/.test(html) && /mousemove/.test(html) && /clientX/.test(html), '存在跟随鼠标位置的参数说明气泡');
+  assert(/postMessage\(\{ type: 'labels'/.test(ext), 'extension 启动时注入字典给 webview');
+}
+
 console.log(`\n结果: ${passed} 通过, ${failed} 失败`);
 process.exit(failed === 0 ? 0 : 1);

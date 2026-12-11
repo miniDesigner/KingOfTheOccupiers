@@ -47,7 +47,9 @@
   details.node>.children{padding:4px 10px 10px 18px;border-top:1px solid #203652}
   .row{display:flex;align-items:center;gap:10px;padding:4px 4px;border-bottom:1px solid #1c304e;min-height:32px}
   .row:hover{background:#182947}
-  .row .key{width:210px;min-width:110px;font-family:Consolas,monospace;font-size:12px;color:#cfe0f5;word-break:break-all}
+  .row .key{width:300px;min-width:160px;font-family:Consolas,monospace;font-size:12px;color:#cfe0f5;word-break:break-all}
+  .row .key .cn{color:var(--accent2)}
+  .row .key .en{color:#9fb6d4}
   .row .ctl{flex:1;min-width:0}
   .row input[type=number],.row input[type=text]{width:100%;max-width:420px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:4px 8px;font-family:Consolas,monospace}
   .row input.changed{border-color:var(--accent2);background:#2a2a1d}
@@ -69,6 +71,15 @@
   .del{padding:0 6px;font-size:11px;line-height:18px;background:transparent;border-color:transparent;color:var(--muted)}
   .del:hover{color:var(--err);border-color:var(--err)}
   #empty{color:var(--muted);font-size:14px;padding:40px;text-align:center}
+  /* 鼠标跟随的参数说明气泡 */
+  #paramTip{position:fixed;z-index:9999;max-width:380px;min-width:220px;display:none;pointer-events:none;
+    background:#0b1424;border:1px solid var(--accent);border-radius:6px;padding:9px 12px;
+    box-shadow:0 8px 26px rgba(0,0,0,.55);font-size:12px;line-height:1.6;color:#dbe8f8}
+  #paramTip .pt-title{color:var(--accent2);font-family:Consolas,monospace;font-weight:bold;margin-bottom:5px;word-break:break-all}
+  #paramTip .pt-key{color:var(--accent);font-family:Consolas,monospace;font-size:11px}
+  #paramTip .pt-doc{color:#cfe0f5;white-space:pre-wrap}
+  #paramTip .pt-empty{color:var(--muted)}
+  .has-tip{cursor:help}
 </style>
 </head>
 <body>
@@ -98,6 +109,7 @@
   </main>
 </div>
 <div id="buildLog"></div>
+<div id="paramTip"></div>
 <footer>
   <span>文件 <b id="stFiles">0</b></span>
   <span>未保存 <b id="stDirty" style="color:var(--accent2)">0</b></span>
@@ -108,7 +120,7 @@
 const vscode = typeof acquireVsCodeApi === 'function' ? acquireVsCodeApi() : { postMessage: function(){} };
 const $ = function(s){ return document.querySelector(s); };
 const clone = function(o){ return JSON.parse(JSON.stringify(o)); };
-const state = { files: new Map(), current: null, pendingLocate: null };
+const state = { files: new Map(), current: null, pendingLocate: null, labels: {} };
 let searchTimer = null;
 
 function post(type, payload){
@@ -125,6 +137,33 @@ function leafCount(o){
 }
 function resolve(obj, path){ var o = obj; for (var i=0;i<path.length;i++) o = o[path[i]]; return o; }
 function resolveSafe(obj, path){ try { return resolve(obj, path); } catch(e){ return undefined; } }
+
+// —— 中文标签与悬浮说明 ——
+// 字典未加载（浏览器直开 html 预览）时回退显示原 key，不影响编辑
+function cnLabel(k){
+  if (/^\d+$/.test(String(k))) return null; // 纯数字键（等级/下标/玩家序号）保持原样
+  return state.labels[k] || null;
+}
+// 参数显示节点：<中文>（<英文key>）；无中文时只显示英文
+function labelNode(k){
+  var frag = document.createDocumentFragment();
+  var cn = cnLabel(k);
+  if (cn){
+    var c = document.createElement('span'); c.className = 'cn'; c.textContent = cn; frag.appendChild(c);
+    var e = document.createElement('span'); e.className = 'en'; e.textContent = '（' + k + '）'; frag.appendChild(e);
+  } else {
+    frag.appendChild(document.createTextNode(String(k)));
+  }
+  return frag;
+}
+// 取字段说明：优先同级 _doc_<key>，其次 _doc；兜底给出中文标签释义
+function fieldDoc(parentObj, k){
+  var dk = '_doc_' + k;
+  if (parentObj && typeof parentObj[dk] === 'string' && parentObj[dk]) return parentObj[dk];
+  if (parentObj && typeof parentObj['_doc'] === 'string' && parentObj['_doc']) return parentObj['_doc'];
+  var cn = cnLabel(k);
+  return cn ? ('参数「' + k + '」：' + cn) : ('参数「' + k + '」（暂无说明）');
+}
 
 function renderSidebar(){
   var box = $('#sidebar'); box.innerHTML = '';
@@ -183,6 +222,15 @@ function deleteButton(path){
   return b;
 }
 
+// 给可悬浮元素写入说明数据（标题/参数名/说明），委托给统一鼠标跟随气泡
+function attachTip(el, k, doc){
+  el.classList.add('has-tip');
+  el.dataset.tipKey = isArrayIndex(k) ? '' : String(k);
+  el.dataset.tipCn = cnLabel(k) || '';
+  el.dataset.tipDoc = doc || '';
+}
+function isArrayIndex(k){ return /^\d+$/.test(String(k)); }
+
 function renderEntries(obj, path, box, isArray, depth){
   Object.keys(obj).forEach(function(k){
     if (!isArray && isDoc(k)){
@@ -191,17 +239,21 @@ function renderEntries(obj, path, box, isArray, depth){
     }
     var seg = isArray ? Number(k) : k;
     var p = path.concat(seg);
-    var label = isArray ? '[' + k + ']' : k;
     var v = obj[k];
+    var doc = isArray ? '' : fieldDoc(obj, k);
     if (v && typeof v === 'object'){
       var det = document.createElement('details');
       det.className = 'node'; det.open = depth < 1; det.dataset.path = pathKey(p);
       var sum = document.createElement('summary');
-      var kind = Array.isArray(v) ? '[ 数组 ]' : '{ 对象 }';
-      var txt = document.createElement('span');
-      txt.textContent = label + '  ' + kind + '  (' + leafCount(v) + ')';
-      sum.appendChild(txt);
+      // 分组标题用中文标签，数组下标仍显示 [n]
+      if (!isArray) sum.appendChild(labelNode(k));
+      else sum.appendChild(document.createTextNode('[' + k + ']'));
+      var kind = document.createElement('span');
+      kind.className = 'en';
+      kind.textContent = '  ' + (Array.isArray(v) ? '[ 数组 ]' : '{ 对象 }') + '  (' + leafCount(v) + ')';
+      sum.appendChild(kind);
       if (isArray) sum.appendChild(deleteButton(p));
+      attachTip(sum, k, doc);
       det.appendChild(sum);
       var childBox = document.createElement('div'); childBox.className = 'children';
       var built = false;
@@ -212,7 +264,7 @@ function renderEntries(obj, path, box, isArray, depth){
       det.appendChild(childBox); box.appendChild(det);
       if (Array.isArray(v)) box.appendChild(arrayBar(v, p));
     } else {
-      box.appendChild(renderLeaf(label, v, p, isArray ? deleteButton(p) : null));
+      box.appendChild(renderLeaf(k, v, p, isArray ? deleteButton(p) : null, doc));
     }
   });
 }
@@ -232,12 +284,18 @@ function arrayBar(arr, path){
   return bar;
 }
 
-function renderLeaf(label, value, path, delBtn){
+function renderLeaf(label, value, path, delBtn, doc){
   var file = state.files.get(state.current);
   var row = document.createElement('div'); row.className = 'row'; row.dataset.path = pathKey(path);
   var key = document.createElement('div'); key.className = 'key';
-  key.textContent = label;
+  // 数组项显示 [n]，普通字段显示「中文（key）」
+  if (isArrayIndex(label) && path.length && typeof path[path.length - 1] === 'number'){
+    key.appendChild(document.createTextNode('[' + label + ']'));
+  } else {
+    key.appendChild(labelNode(label));
+  }
   if (delBtn) key.appendChild(delBtn);
+  attachTip(row, label, doc || '');
   var ctl = document.createElement('div'); ctl.className = 'ctl';
   var badge = document.createElement('span'); badge.className = 'badge';
   var input;
@@ -303,7 +361,7 @@ function renderTree(){
   var file = state.files.get(state.current);
   if (!file){ tree.innerHTML = '<div id="empty">请先从左侧选择配置文件。</div>'; return; }
   var tip = document.createElement('p'); tip.className = 'tip';
-  tip.textContent = '折叠分组可展开；蓝色说明来自 _doc 字段（只读）。修改后点右上角「保存当前 + 重建 .js」。';
+  tip.textContent = '参数以「中文（英文名）」显示，鼠标移到任意项可看详细说明；蓝色说明来自 _doc（只读）。修改后点右上角「保存当前 + 重建 .js」。';
   tree.appendChild(tip);
   renderEntries(file.data, [], tree, Array.isArray(file.data), 0);
 }
@@ -326,8 +384,10 @@ function renderResults(){
     var leaves = []; collectLeaves(file.data, [], leaves);
     leaves.forEach(function(it){
       var p = it.path.join('.');
-      if (p.toLowerCase().indexOf(q) >= 0 || String(it.value).toLowerCase().indexOf(q) >= 0){
-        hits.push({ file: file.name, path: it.path, value: it.value });
+      var lastKey = it.path[it.path.length - 1];
+      var cn = cnLabel(lastKey) || '';
+      if (p.toLowerCase().indexOf(q) >= 0 || cn.indexOf(q) >= 0 || String(it.value).toLowerCase().indexOf(q) >= 0){
+        hits.push({ file: file.name, path: it.path, value: it.value, cn: cn });
       }
     });
   });
@@ -335,7 +395,8 @@ function renderResults(){
   if (!hits.length){ box.innerHTML = '<div class="r muted">没有匹配项</div>'; return; }
   hits.slice(0, 120).forEach(function(h){
     var div = document.createElement('div'); div.className = 'r';
-    var code = document.createElement('code'); code.textContent = h.file + ' › ' + h.path.join('.');
+    var code = document.createElement('code');
+    code.textContent = h.file + ' › ' + (h.cn ? h.cn + '（' + h.path.join('.') + '）' : h.path.join('.'));
     var val = document.createElement('span'); val.textContent = ' = ' + JSON.stringify(h.value);
     div.appendChild(code); div.appendChild(val);
     div.onclick = function(){ locate(h.file, h.path); };
@@ -391,9 +452,55 @@ function showBuild(result){
   log.textContent = (result.buildOk ? '✓ 已保存 ' : '⚠ JSON 已保存，但 .js 构建失败：\n') + (result.buildOutput || '');
 }
 
+// —— 鼠标跟随的参数说明气泡（委托，绑定在 tree 上）——
+function initParamTip(){
+  var tip = $('#paramTip');
+  var tree = $('#tree');
+  var lastEl = null;
+  function hide(){ tip.style.display = 'none'; lastEl = null; }
+  function fill(el){
+    if (el === lastEl) return;
+    lastEl = el;
+    var title = el.dataset.tipCn || el.dataset.tipKey || '参数';
+    var key = el.dataset.tipKey ? ('  <span class="pt-key">' + escapeHtml(el.dataset.tipKey) + '</span>') : '';
+    var doc = el.dataset.tipDoc;
+    tip.innerHTML = '<div class="pt-title">' + escapeHtml(title) + key + '</div>' +
+      (doc ? '<div class="pt-doc">' + escapeHtml(doc) + '</div>'
+           : '<div class="pt-empty">（无说明）</div>');
+  }
+  function move(ev){
+    var el = ev.target.closest ? ev.target.closest('.has-tip') : null;
+    if (!el || !tree.contains(el)){ hide(); return; }
+    fill(el);
+    tip.style.display = 'block';
+    // 定位在鼠标附近，靠右/靠下时翻转避免溢出视口
+    var pad = 16, tw = tip.offsetWidth, th = tip.offsetHeight;
+    var x = ev.clientX + pad, y = ev.clientY + pad;
+    if (x + tw > window.innerWidth - 8) x = ev.clientX - tw - pad;
+    if (y + th > window.innerHeight - 8) y = ev.clientY - th - pad;
+    if (x < 4) x = 4;
+    if (y < 4) y = 4;
+    tip.style.left = x + 'px';
+    tip.style.top = y + 'px';
+  }
+  tree.addEventListener('mousemove', move);
+  tree.addEventListener('mouseleave', hide);
+  window.addEventListener('scroll', hide, true);
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+  });
+}
+
 window.addEventListener('message', function(event){
   var msg = event.data || {};
   switch (msg.type){
+    case 'labels': {
+      state.labels = msg.labels || {};
+      if (state.current && state.files.get(state.current) && state.files.get(state.current).loaded) renderTree();
+      break;
+    }
     case 'files': {
       $('#rootLabel').textContent = '项目：' + msg.root;
       var old = state.files;
@@ -455,6 +562,7 @@ $('#btnSaveOne').onclick = saveOne;
 $('#btnSaveAll').onclick = saveAll;
 $('#btnOpenSource').onclick = function(){ if (state.current) post('openSource', { name: state.current }); };
 $('#search').oninput = function(){ clearTimeout(searchTimer); searchTimer = setTimeout(renderResults, 200); };
+initParamTip();
 post('list');
 </script>
 </body>

@@ -9,6 +9,7 @@ const vscode = require('vscode');
 const fs = require('fs');
 const path = require('path');
 const io = require('./lib/config-io');
+const labels = require('./lib/field-labels');
 
 let currentPanel = null;
 let queue = Promise.resolve();
@@ -61,6 +62,8 @@ function activate(context) {
     );
     currentPanel = panel;
     panel.webview.html = getHtml(context);
+    // 中文字段标签字典：注入给渲染层，参数显示为「中文（key）」并提供悬浮说明兜底
+    panel.webview.postMessage({ type: 'labels', labels: labels.LABELS });
 
     panel.webview.onDidReceiveMessage((msg) => {
       enqueue(async () => {
