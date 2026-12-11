@@ -106,35 +106,65 @@ console.log('=== 测试2: 点击兵种卡 → 打开详情（不再自动上阵�
   game._handleDeployDragEnd(cx + 10, cy + 10, false); // 模拟点击
   assert(game._unitDetailId === target.id, `点击卡片打开详情(${target.id})`);
   assert(JSON.stringify(ProfileManager.get().deployment.units) === before, '点击卡片不再自动上阵');
-  assert(game._deployDrag.active === false, '点击后拖拽状态已复位(无虚影残留)');
+  assert(game._replacePickerUnitId === null, '点击卡片不误开替换窗口（无拖拽路径）');
 }
 
-console.log('=== 测试3: 详情面板「上阵」按钮 → 上阵到第一个空槽 ===');
+console.log('=== 测试3: 详情「上阵」→ 替换窗口选槽位；已上阵按钮禁用 ===');
 {
-  // 新档默认6槽全满，直接腾出槽位5模拟可上阵场景（测试专用）
   const profile = ProfileManager.get();
-  profile.deployment.units[5] = null;
-  ProfileManager.save();
   const collected = DeploymentSystem.getCollectedUnitList();
   const notDeployed = collected.find(u => !ProfileManager.get().deployment.units.includes(u.id));
   if (notDeployed) {
-    game._unitDetailId = notDeployed.id;
     const w = game.screenWidth, h = game.screenHeight;
-    const { panelW, panelH, panelX, panelY } = RenderSystem.unitDetailPanelLayout(w, h);
-    const btnH = 38, btnY = panelY + panelH - 50, btnGap = 10;
-    const btnW = (panelW - 40 - btnGap) / 2;
-    const deployBtnX = panelX + 20;
+    const acts = RenderSystem.unitDetailActionLayout(w, h);
 
-    const emptySlot = 5;
-    game._handleUnitDetailTap(deployBtnX + btnW / 2, btnY + btnH / 2);
-    const after = ProfileManager.get().deployment.units;
-    assert(after[emptySlot] === notDeployed.id, `上阵成功到 #${emptySlot + 1} 槽位`);
-    // 再点一次 → 提示已在阵上，不重复上阵
-    const countBefore = after.filter(Boolean).length;
-    game._handleUnitDetailTap(deployBtnX + btnW / 2, btnY + btnH / 2);
-    assert(ProfileManager.get().deployment.units.filter(Boolean).length === countBefore, '已上阵时重复点击不重复上阵');
+    // 3a. 未上阵：点「上阵」→ 关详情、开替换窗口
+    game._unitDetailId = notDeployed.id;
+    game._replacePickerUnitId = null;
+    game.screenState = 'deploy_select';
+    const deployX = acts.deploy.x + acts.deploy.w / 2;
+    const deployY = acts.deploy.y + acts.deploy.h / 2;
+    game._handleUnitDetailTap(deployX, deployY);
+    assert(game._unitDetailId === null, '点「上阵」后关闭详情');
+    assert(game._replacePickerUnitId === notDeployed.id, '点「上阵」后打开替换窗口并锁定待上阵兵种');
+
+    // 3b. 选槽位 #2 → 完成替换
+    const targetSlot = 1;
+    const P = RenderSystem.replacePickerLayout(w, h);
+    const cell = P.cells[targetSlot];
+    game._handleReplacePickerTap(cell.x + cell.w / 2, cell.y + cell.h / 2);
+    assert(ProfileManager.get().deployment.units[targetSlot] === notDeployed.id,
+      `替换窗口选 #${targetSlot + 1} 槽位上阵成功`);
+    assert(game._replacePickerUnitId === null, '替换成功后关闭窗口');
+
+    // 3c. 已上阵：详情底部「上阵」显示禁用，点击不再开替换窗口
+    game._openUnitDetail(notDeployed.id);
+    game._replacePickerUnitId = null;
+    game._handleUnitDetailTap(deployX, deployY);
+    assert(game._replacePickerUnitId === null, '已上阵兵种点底左按钮不再弹替换窗口');
+    assert(ProfileManager.get().deployment.units[targetSlot] === notDeployed.id, '已上阵时重复点击不改变上阵');
   } else {
-    console.log('  ⚠️ 收集的兵种不足7个，跳过上阵按钮测试');
+    console.log('  ⚠️ 收集的兵种已全部上阵，跳过替换窗口测试');
+  }
+}
+
+console.log('=== 测试3b: 替换窗口点空白处/关闭按钮 → 取消不上阵 ===');
+{
+  const profile = ProfileManager.get();
+  const collected = DeploymentSystem.getCollectedUnitList();
+  const pending = collected.find(u => !ProfileManager.get().deployment.units.includes(u.id));
+  if (pending) {
+    const before = JSON.stringify(ProfileManager.get().deployment.units);
+    game._replacePickerUnitId = pending.id;
+    game._handleReplacePickerTap(-10, -10); // 遮罩
+    assert(game._replacePickerUnitId === null, '点遮罩关闭替换窗口');
+    assert(JSON.stringify(ProfileManager.get().deployment.units) === before, '取消不改变上阵阵容');
+
+    game._replacePickerUnitId = pending.id;
+    const L = RenderSystem.replacePickerLayout(game.screenWidth, game.screenHeight);
+    game._handleReplacePickerTap(L.close.x + L.close.w / 2, L.close.y + L.close.h / 2);
+    assert(game._replacePickerUnitId === null, '关闭按钮关闭替换窗口');
+    assert(JSON.stringify(ProfileManager.get().deployment.units) === before, '点关闭不改变上阵阵容');
   }
 }
 

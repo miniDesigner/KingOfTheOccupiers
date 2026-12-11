@@ -137,7 +137,7 @@ console.log('=== 测试4: 布阵界面原「开始对战」位置点击 → 不�
   const oldX = w - 85, oldY = h - 78;
   game._unitDetailId = null;
   game._synergyDetailId = null;
-  game._deployDrag.active = false;
+  game._replacePickerUnitId = null;
   game._handleDeployDragEnd(oldX, oldY, false);
   assert(game.screenState === 'deploy_select', '原开战按钮位置不再进入对战（screenState 仍为布阵界面）');
   game._unitDetailId = null; // 该位置可能命中兵种卡开详情，清理

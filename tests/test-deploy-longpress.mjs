@@ -1,6 +1,5 @@
-// 测试: 兵种长按拖拽 + 羁绊无拖拽（上阵/卸下全部走详情面板）
-// (交互规则: 轻点=查看详情；原地按住 DEPLOY_LONG_PRESS_MS(500ms)=拿起拖拽；
-//  按下即滑动=滚动列表且取消长按候选，绝不与上下滑动冲突；拿起后松手=放回，不弹详情)
+// 测试: 上阵交互改造（2026-12-11）
+// 长按拖拽上阵/替换已移除：轻点开详情 → 「上阵」→ 替换窗口选槽位；图鉴仍可上下滚动。
 const noop = () => {};
 const ctxProxy = new Proxy({}, {
   get: (t, p) => {
@@ -49,8 +48,6 @@ global.fetch = async (path) => {
   return { ok: true, status: 200, json: async () => JSON.parse(rf(file, 'utf-8')) };
 };
 
-const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-
 let passed = 0, failed = 0;
 function assert(cond, msg) {
   if (cond) { passed++; console.log(`  ✅ ${msg}`); }
@@ -64,17 +61,13 @@ const ProfileManager = (await import('../src/meta/ProfileManager.js')).default;
 
 const game = new Game(canvasStub, ctxProxy, 400, 700);
 await game.start();
-// P38：引导激活时遮罩会拦截界面点击（本次要修的行为）。
-// 本测试验证布阵功能本身，必须在「引导已完成」前提下运行。
+// 本测试验证布阵功能本身，必须在「引导已完成」前提下运行
 ProfileManager.get().tutorialStep = 4;
 ProfileManager.save();
 
 const L = RenderSystem.deployLayout(game.screenWidth, game.screenHeight);
 const w = game.screenWidth;
-
-// 2026-09-09 改造：getCollectedSynergyList 已移除，unitListY 不再依赖羁绊
-// 2026-11-24 图鉴改为「拥有 > 品质 > 序号」排序：坐标取样必须走渲染层实际消费的
-// getAllUnitCardList()，不能再按 getCollectedUnitList() 的收集顺序取第一张。
+// 图鉴按「拥有 > 品质 > 序号」排序：坐标取样必须走渲染实际消费的 getAllUnitCardList()
 const collected = DeploymentSystem.getAllUnitCardList();
 const unitListY = L.unit.listY;
 const card = L.unit;
@@ -83,107 +76,59 @@ const c0x = cardStartX + 0;
 const c0y = unitListY + 0;
 const unit0 = collected[0];
 
-// 测试前置：确保 unit0 未上阵（若已上阵则腾空其槽位），并记录该空槽
+// 前置：确保 unit0 未上阵
 {
   const p = ProfileManager.get();
   const idx = p.deployment.units.indexOf(unit0.id);
   if (idx >= 0) p.deployment.units[idx] = null;
 }
-const emptySlotIdx = ProfileManager.get().deployment.units.findIndex(u => !u);
 const deployedUnitId = ProfileManager.get().deployment.units.find(Boolean);
 
-console.log('=== 测试1: 轻点兵种卡（立即松开）→ 打开详情，不激活拖拽 ===');
+console.log('=== 测试1: 轻点兵种卡 → 打开详情（无长按候选、无拖拽状态）===');
 {
+  game.screenState = 'deploy_select';
+  game._unitDetailId = null;
+  game.metaScrollY = 0;
   game._handleDeployDragStart(c0x + 10, c0y + 10);
-  assert(game._deployDrag.active === false, '按下瞬间不激活拖拽');
-  assert(game._deployPress !== null && game._deployPress.id === unit0.id, '记录长按候选');
+  assert(game._lastDeployY === c0y + 10, '按下仅记录滚动起点，不产生长按候选');
+  assert(!('_deployDrag' in game) && !('_deployPress' in game), 'Game 已无拖拽状态字段');
   game._handleDeployDragEnd(c0x + 10, c0y + 10, false);
   assert(game._unitDetailId === unit0.id, '轻点打开兵种详情');
-  assert(game._deployPressTimer === null && game._deployPress === null, '松手清理长按候选');
+  assert(game._lastDeployY === null, '松手清理滚动起点');
   game._unitDetailId = null;
 }
 
-console.log('=== 测试2: 按住未上阵兵种卡超过阈值 → 激活拖拽并可放置 ===');
+console.log('=== 测试2: 从卡片上起手滑动 → 滚动列表、不打开详情 ===');
 {
-  const LP = Game.DEPLOY_LONG_PRESS_MS;
-  game._handleDeployDragStart(c0x + 10, c0y + 10);
-  await sleep(Math.max(80, LP - 60)); // 不足阈值
-  assert(game._deployDrag.active === false, `不足${LP}ms不激活拖拽`);
-  await sleep(LP); // 累计超过阈值
-  assert(game._deployDrag.active === true, `长按${LP}ms后拖拽激活`);
-  assert(game._deployDrag.type === 'unit' && game._deployDrag.id === unit0.id, '拖拽对象正确');
-  assert(game._deployDrag.fromSlot === -1, '来源为卡片列表');
-  // 拖到空槽位松开 → 上阵
-  const uStartX = (w - (L.slot.count * L.slot.w + (L.slot.count - 1) * L.slot.gap)) / 2;
-  const slotX = uStartX + emptySlotIdx * (L.slot.w + L.slot.gap) + L.slot.w / 2;
-  const scrollBefore = game.metaScrollY || 0;
-  game._handleDeployDragMove(slotX, L.slot.y + L.slot.h / 2);
-  assert((game.metaScrollY || 0) === scrollBefore, '拿起后拖动不滚动图鉴列表');
-  game._handleDeployDragEnd(slotX, L.slot.y + L.slot.h / 2, true);
-  assert(ProfileManager.get().deployment.units[emptySlotIdx] === unit0.id, `拖拽放置成功上阵到 #${emptySlotIdx + 1}`);
-  assert(game._deployDrag.active === false, '松开后拖拽复位');
-}
-
-console.log('=== 测试3: 按住未满1秒即滑动 → 取消长按候选、滚动列表、绝不拿起 ===');
-{
-  // 测试2把 unit0 留在了槽位上，先腾空（已上阵的卡不产生拖拽候选）
-  const pre = ProfileManager.get();
-  const preSlot = pre.deployment.units.indexOf(unit0.id);
-  if (preSlot >= 0) pre.deployment.units[preSlot] = null;
-  game._unitDetailId = null;
-  game._deployDrag.active = false;
   game.metaScrollY = 0;
   game._handleDeployDragStart(c0x + 10, c0y + 10);
-  assert(game._deployPress !== null && game._deployPressTimer !== null, '按下产生长按候选与计时器');
-  game._handleDeployDragMove(c0x + 10, c0y - 5); // 向上滑15px（超过 8px slop）
-  assert(game._deployPress === null && game._deployPressTimer === null, '滑动后候选与计时器被取消');
-  assert(game._deployDrag.active === false, '滑动不激活拖拽');
-  assert((game.metaScrollY || 0) > 0, `从卡片上起手滑动即滚列表(scrollY=${game.metaScrollY})`);
-  // 关键回归：即使继续按住超过 1 秒，也不能在滑动之后突然拿起卡片
-  await sleep(Game.DEPLOY_LONG_PRESS_MS + 60);
-  assert(game._deployDrag.active === false, '滑动取消后继续按住超过1秒也不会突然拿起');
-  game._handleDeployDragEnd(c0x + 10, c0y - 5, true);
-  assert(game._deployDrag.active === false, '松手后拖拽保持复位');
+  game._handleDeployDragMove(c0x + 10, c0y - 30);
+  assert((game.metaScrollY || 0) > 0, `上滑滚列表(scrollY=${game.metaScrollY})`);
+  game._handleDeployDragEnd(c0x + 10, c0y - 30, true);
   assert(game._unitDetailId === null, '滚动手势不误开兵种详情');
   game.metaScrollY = 0;
-  // 腾空恢复现场，供后续测试使用
-  const p = ProfileManager.get();
-  const slot = p.deployment.units.indexOf(unit0.id);
-  if (slot >= 0) p.deployment.units[slot] = null;
 }
 
-console.log('=== 测试3b: 从卡片间隙起手拖动 → 正常滚动列表，不误拿起 ===');
+console.log('=== 测试3: 卡片间隙起手滑动 → 正常滚动、不误开详情 ===');
 {
   game.metaScrollY = 0;
-  // 卡片列间隙（gap=5）的中心点，不在任何卡内
   const gapX = cardStartX + card.w + card.gap / 2;
   game._handleDeployDragStart(gapX, c0y + card.h / 2);
-  assert(game._deployPress === null, '间隙处不产生拖拽候选');
-  game._handleDeployDragMove(gapX, c0y + card.h / 2 - 40); // 向上滑 40px → 内容上移(scrollY 增)
-  assert(game._deployDrag.active === false, '间隙拖动不激活拖拽');
-  assert((game.metaScrollY || 0) > 0, `列表滚动生效(scrollY=${game.metaScrollY})`);
+  game._handleDeployDragMove(gapX, c0y + card.h / 2 - 40);
+  assert((game.metaScrollY || 0) > 0, `间隙滑动列表滚动生效(scrollY=${game.metaScrollY})`);
   game._handleDeployDragEnd(gapX, c0y + card.h / 2 - 40, true);
   game.metaScrollY = 0;
 }
 
-console.log('=== 测试4: 兵种槽位长按 → 不可拖拽，轻点开详情 ===');
+console.log('=== 测试4: 兵种槽位区域按下 → 不产生滚动起点 ===');
 {
   const uStartX = (w - (L.slot.count * L.slot.w + (L.slot.count - 1) * L.slot.gap)) / 2;
-  const slot0Unit = ProfileManager.get().deployment.units[0];
-  if (slot0Unit) {
-    game._handleDeployDragStart(uStartX + L.slot.w / 2, L.slot.y + L.slot.h / 2);
-    await sleep(Game.DEPLOY_LONG_PRESS_MS + 60);
-    assert(game._deployDrag.active === false, '槽位长按不激活拖拽');
-    assert(game._deployPress === null, '槽位不产生长按候选');
-    game._handleDeployDragEnd(uStartX + L.slot.w / 2, L.slot.y + L.slot.h / 2, false);
-    assert(game._unitDetailId === slot0Unit, '槽位轻点打开该兵种详情');
-    game._unitDetailId = null;
-  } else {
-    console.log('  ⚠️ 槽位0为空，跳过槽位测试');
-  }
+  game._lastDeployY = null;
+  game._handleDeployDragStart(uStartX + L.slot.w / 2, L.slot.y + L.slot.h / 2);
+  assert(game._lastDeployY === null, '固定区不参与滚动');
 }
 
-console.log('=== 测试5: 已上阵兵种卡长按 → 不可拖拽，轻点仍开详情 ===');
+console.log('=== 测试5: 已上阵兵种卡轻点 → 仍可查看详情 ===');
 {
   assert(deployedUnitId, '存在已上阵兵种');
   const idx = collected.findIndex(u => u.id === deployedUnitId);
@@ -192,58 +137,52 @@ console.log('=== 测试5: 已上阵兵种卡长按 → 不可拖拽，轻点仍�
   const cx = cardStartX + col * (card.w + card.gap);
   const cy = unitListY + row * (card.h + card.gap);
   game._handleDeployDragStart(cx + 10, cy + 10);
-  assert(game._deployPress === null, '已上阵兵种不产生长按候选');
-  await sleep(Game.DEPLOY_LONG_PRESS_MS + 60);
-  assert(game._deployDrag.active === false, '已上阵兵种长按不激活拖拽');
   game._handleDeployDragEnd(cx + 10, cy + 10, false);
   assert(game._unitDetailId === deployedUnitId, '已上阵兵种轻点仍可打开详情');
+  // 已上阵按钮禁用：点底左按钮不弹替换窗口
+  const acts = RenderSystem.unitDetailActionLayout(game.screenWidth, game.screenHeight);
+  game._replacePickerUnitId = null;
+  game._handleUnitDetailTap(acts.deploy.x + acts.deploy.w / 2, acts.deploy.y + acts.deploy.h / 2);
+  assert(game._replacePickerUnitId === null, '已上阵兵种「上阵」按钮禁用，不弹替换窗口');
   game._unitDetailId = null;
 }
 
-console.log('=== 测试9: 长按拿起后原位放回 → 不弹出详情 ===');
+console.log('=== 测试6: 未上阵兵种经替换窗口选槽位完成上阵 ===');
 {
-  game._unitDetailId = null;
-  game._synergyDetailId = null;
-  game.metaScrollY = 0;
-  // unit0 已在测试2上阵，先腾空再测
   const p = ProfileManager.get();
-  const slot = p.deployment.units.indexOf(unit0.id);
-  if (slot >= 0) p.deployment.units[slot] = null;
-  game._handleDeployDragStart(c0x + 10, c0y + 10);
-  await sleep(Game.DEPLOY_LONG_PRESS_MS + 60);
-  assert(game._deployDrag.active === true, '长按拿起成功');
-  game._handleDeployDragEnd(c0x + 10, c0y + 10, false);
-  assert(game._deployDrag.active === false, '松开后拖拽复位');
-  assert(game._unitDetailId === null, '原位放回不弹出兵种详情');
-  // 2026-09-09 改造：羁绊详情面板已移除，此处不再断言 _synergyDetailId
+  const idx = p.deployment.units.indexOf(unit0.id);
+  if (idx >= 0) p.deployment.units[idx] = null;
+  game.screenState = 'deploy_select';
+  game._unitDetailId = unit0.id;
+  const acts = RenderSystem.unitDetailActionLayout(game.screenWidth, game.screenHeight);
+  game._handleUnitDetailTap(acts.deploy.x + acts.deploy.w / 2, acts.deploy.y + acts.deploy.h / 2);
+  assert(game._replacePickerUnitId === unit0.id, '点「上阵」打开替换窗口');
+  const P = RenderSystem.replacePickerLayout(game.screenWidth, game.screenHeight);
+  assert(P.cells.length === 6, '替换窗口列出 6 个上阵槽位');
+  const slot = 3;
+  const cell = P.cells[slot];
+  game._handleReplacePickerTap(cell.x + cell.w / 2, cell.y + cell.h / 2);
+  assert(p.deployment.units[slot] === unit0.id, `选 #${slot + 1} 槽完成替换上阵`);
+  assert(game._replacePickerUnitId === null, '替换后窗口关闭');
 }
 
-console.log('=== 测试10: 长按拿起后拖到空白处松开 → 也不弹详情 ===');
-{
-  game._handleDeployDragStart(c0x + 10, c0y + 10);
-  await sleep(Game.DEPLOY_LONG_PRESS_MS + 60);
-  assert(game._deployDrag.active === true, '长按拿起成功');
-  game._handleDeployDragMove(200, 690);
-  game._handleDeployDragEnd(200, 690, true);
-  assert(game._deployDrag.active === false, '松开后拖拽复位');
-  assert(game._unitDetailId === null, '空白处放回不弹出兵种详情');
-}
-
-console.log('=== 测试11: 渲染冒烟（deploy_select 十帧无异常）===');
+console.log('=== 测试7: 渲染冒烟（布阵界面 / 详情 / 替换窗口十帧无异常）===');
 {
   let err = null;
   try {
     game.screenState = 'deploy_select';
-    game._deployDrag.active = false;
-    game.metaScrollY = 40; // 带滚动偏移渲染
+    game.metaScrollY = 40;
     for (let i = 0; i < 10; i++) game.update(16);
     game.render();
+    game._replacePickerUnitId = unit0.id;
+    game.render();
+    game._replacePickerUnitId = null;
     game.metaScrollY = 0;
   } catch (e) { err = e; }
   assert(!err, `渲染无异常${err ? ': ' + err.message : ''}`);
 }
 
-console.log('=== 测试11b: 图鉴立绘使用主立绘并按原图比例等比铺满 ===');
+console.log('=== 测试8: 图鉴立绘使用主立绘并按原图比例等比铺满 ===');
 {
   const origArtUnit = RenderSystem.prototype._artUnit;
   const calls = [];
@@ -254,7 +193,6 @@ console.log('=== 测试11b: 图鉴立绘使用主立绘并按原图比例等比�
   let err = null;
   try {
     game.screenState = 'deploy_select';
-    game._deployDrag.active = false;
     game.metaScrollY = 0;
     game.render();
   } catch (e) { err = e; }
@@ -268,24 +206,15 @@ console.log('=== 测试11b: 图鉴立绘使用主立绘并按原图比例等比�
   assert(galleryCalls.every(c => c.opts && c.opts.fit === 'cover'), '图鉴卡使用 cover 等比裁切，保持 174×216 原图比例');
 }
 
-console.log('\n=== 测试: 拖动跟随卡立绘序号可从两种导出通道取得 ===');
+console.log('\n=== 测试: 立绘序号两种导出通道一致 ===');
 {
   const mod = await import('../src/meta/DeploymentSystem.js');
   const unitId = collected[0].id;
-  assert(typeof mod.getUnitArtIndex === 'function', '命名导出 getUnitArtIndex 可用（拖动跟随卡依赖）');
+  assert(typeof mod.getUnitArtIndex === 'function', '命名导出 getUnitArtIndex 可用');
   assert(typeof DeploymentSystem.getUnitArtIndex === 'function', '默认导出 getUnitArtIndex 可用');
   const idx = mod.getUnitArtIndex(unitId);
   assert(idx >= 1 && idx <= 40, `${unitId} 立绘序号 ${idx} 落在 1~40`);
   assert(DeploymentSystem.getUnitArtIndex(unitId) === idx, '两种导出通道结果一致');
-  // 真实拖动状态下渲染一帧，防止拖动渲染路径回归（此前 default 缺方法导致整屏渲染抛错）
-  let err = null;
-  try {
-    game.screenState = 'deploy_select';
-    game._deployDrag = { active: true, type: 'unit', id: unitId, fromSlot: 0, x: 80, y: 120 };
-    game.render();
-    game._deployDrag.active = false;
-  } catch (e) { err = e; }
-  assert(!err, `拖动状态下渲染无异常${err ? ': ' + err.message : ''}`);
 }
 
 console.log('\n=== 测试: 图鉴排序 = 拥有优先 > 品质降序 > 序号升序 ===');
@@ -293,22 +222,20 @@ console.log('\n=== 测试: 图鉴排序 = 拥有优先 > 品质降序 > 序号�
   const p = ProfileManager.get();
   const savedCollected = JSON.parse(JSON.stringify(p.collectedUnits));
   try {
-    // 故意以「低品质先收集、高品质后收集」的乱序注入，验证排序不依赖收集顺序
     p.collectedUnits = {
-      archer: { level: 1 },          // q1 / 02
-      swordsman: { level: 1 },       // q1 / 01
-      dragonling: { level: 1 },      // q6 / 38
-      paladin: { level: 1 },         // q4 / 26
+      archer: { level: 1 },
+      swordsman: { level: 1 },
+      dragonling: { level: 1 },
+      paladin: { level: 1 },
     };
     const list = DeploymentSystem.getAllUnitCardList();
     assert(list.length === 40, `图鉴仍是全量 40 张卡（实际 ${list.length}）`);
     assert(list.slice(0, 4).map(u => u.id).join(',') === 'dragonling,paladin,swordsman,archer',
-      '已拥有区按品质降序、同品质按序号升序（与前40序号对应）');
+      '已拥有区按品质降序、同品质按序号升序');
     assert(list.slice(0, 4).every(u => u.owned) && list.slice(4).every(u => !u.owned),
       '全部已拥有卡排在全部未拥有卡之前');
     assert(list.slice(4, 6).map(u => u.id).join(',') === 'war_titan,archdragon',
       '未拥有区同样按品质降序、同品质按序号升序');
-    // 全量不变量检查：任意相邻两张都满足三级排序
     let ordered = true;
     for (let i = 1; i < list.length; i++) {
       const a = list[i - 1], b = list[i];

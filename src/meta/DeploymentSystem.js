@@ -382,7 +382,7 @@ export function upgradeBuilding(buildingType) {
 export function setDeployedUnit(slot, unitId) {
   // 槽位不可为空 — 不允许移除兵种
   if (unitId === null || unitId === undefined) {
-    return { success: false, reason: '槽位不可为空，请拖拽其他兵种进行替换' };
+    return { success: false, reason: '槽位不可为空，请在兵种详情选择替换目标' };
   }
 
   const config = ConfigLoader.get('deployables');

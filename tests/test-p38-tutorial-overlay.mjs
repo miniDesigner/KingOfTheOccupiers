@@ -232,9 +232,9 @@ console.log('=== 测试6: 布阵界面引导点击不可穿透（deploy 独立�
   game._handleDeployDragEnd(w / 2, unitY, false);
   assert(!game._unitDetailId, '引导中点击兵种卡不打开详情（遮罩不再穿透）');
 
-  // 长按/拖拽兵种卡 → 拿不起来
+  // 触摸兵种卡 → 引导遮罩不产生滚动起点（长按拖拽上阵已移除）
   game._handleDeployDragStart(w / 2, unitY);
-  assert(!game._deployDrag.active, '引导中长按兵种卡无法进入拖拽');
+  assert(game._lastDeployY === null, '引导中触摸兵种卡不产生滚动起点');
 
   // 点羁绊卡 → 不打开羁绊详情
   const syn = RenderSystem.autoSynergyCardLayout(w);

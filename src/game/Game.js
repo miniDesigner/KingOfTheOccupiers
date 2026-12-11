@@ -170,11 +170,9 @@ export class Game {
     this._toastText = '';
     this._toastTimer = 0;
 
-    // 上阵拖拽状态
-    this._deployDrag = { active: false, type: null, id: null, fromSlot: -1, x: 0, y: 0 };
-    this._deployPress = null;       // 长按待激活的拖拽候选（兵种专用）
-    this._deployPressTimer = null;  // 长按计时器（DEPLOY_LONG_PRESS_MS 后激活拖拽）
-    this._lastDeployY = null; // 上阵界面滚动辅助
+    // 2026-12-11 交互改造：上阵不再走长按拖拽，统一走「详情 → 上阵 → 替换窗口选目标」
+    this._lastDeployY = null;         // 上阵界面滚动辅助
+    this._replacePickerUnitId = null; // 替换窗口：待上阵兵种 id（非空表示窗口打开）
     // 招募面板开关
     this._showRecruitPanel = false;
     // 兵种详情/升级面板
@@ -667,7 +665,8 @@ export class Game {
         return 'keep';
       }
       case 'deploy_select':
-        // 子面板优先：兵种详情 → 建筑详情 → 羁绊详情 → 招募面板 → 返回大厅
+        // 子面板优先：替换窗口 → 兵种详情 → 建筑详情 → 羁绊详情 → 招募面板 → 返回大厅
+        if (this._replacePickerUnitId) { this._replacePickerUnitId = null; return 'consumed'; }
         if (this._unitDetailId) { this._unitDetailId = null; return 'consumed'; }
         if (this._buildingDetailType) { this._buildingDetailType = null; return 'consumed'; }
         if (this._synergyDetailId) { this._synergyDetailId = null; return 'consumed'; }
@@ -794,15 +793,9 @@ export class Game {
    * 上阵选择界面点击
    * 玩家在战斗前安排兵种/羁绊上阵
    */
-  // === 上阵界面布局常量 ===
-  /** 长按激活拖拽的时长（ms）：原地按住满 0.5 秒才拿起，与图鉴上下滑动互斥。
-   *  调节手感只需改这里（如 400/600/800），界面提示文案需同步。 */
-  static get DEPLOY_LONG_PRESS_MS() { return 500; }
-
-  /** 按下后位移超过该阈值(px)即判定为「滑动列表」，取消长按候选，绝不再拿起卡片 */
-  static get DEPLOY_SCROLL_SLOP() { return 8; }
-
   // === 上阵界面布局 ===
+  // 2026-12-11：长按拖拽上阵已移除，上阵/替换统一走「兵种详情 → 上阵 → 替换窗口选槽位」。
+  // 触控事件仍复用 onDeployTouchStart/Move/End：只承担图鉴滚动 + 轻点开详情。
   // P36：垂直锚点（slot/synergy/building/unit 的 y 与 labelY）与横排宽度全部由
   // RenderSystem.deployLayout(w, h) 统一算出，渲染与命中共用同一份，禁止各自硬编码
   // （P33 曾因两边硬编码不同步导致点击错位）。下面两个静态方法仅为兼容旧调用保留。
@@ -1152,7 +1145,7 @@ export class Game {
         lines: [
           '兵种卡显示品质外框与上阵角标',
           '羁绊列表固定显示，不随兵种列表滚动',
-          '长按兵种卡 1 秒即可拿起上阵',
+          '兵种详情内「上阵」可自选替换目标',
         ],
       },
     ];
@@ -1207,122 +1200,32 @@ export class Game {
   }
 
   /**
-   * 上阵界面触摸按下
-   * - 兵种槽位/羁绊槽位/建筑区/羁绊列表：固定区，无拖拽不滚动，轻点在 DragEnd 中开详情
-   * - 兵种卡（未上阵）：原地按住满 1 秒才拿起；先滑动则取消候选只滚列表（与上下滑动互斥）
-   * - 已上阵兵种卡：不可拖拽（轻点仍可查看详情，换位请用详情内「上阵」按钮）
+   * 上阵界面触摸按下（2026-12-11 交互改造）
+   * - 长按拖拽上阵/替换已移除；这里只记录图鉴滚动起点，轻点开详情统一在 DragEnd 处理
+   * - 兵种槽位/羁绊/建筑区：固定区，不参与滚动
    */
   _handleDeployDragStart(x, y) {
-    // P38：引导激活时遮罩不可穿透 —— 除高亮区外禁止长按/拖拽拿起卡片
+    // P38：引导激活时遮罩不可穿透 —— 除高亮区外禁止交互
     if (this._interceptTutorialClick(x, y)) {
-      this._cancelDeployPress();
-      this._deployDrag.active = false;
+      this._lastDeployY = null;
       return;
     }
-    // 如果招募面板打开，不处理拖拽
-    if (this._showRecruitPanel) return;
-    // 如果详情面板打开，不处理拖拽
-    if (this._unitDetailId) return;
-    if (this._buildingDetailType) return;
-    if (this._synergyDetailId) return;
+    // 任何弹窗打开时都不滚动底下的图鉴
+    if (this._showRecruitPanel || this._unitDetailId || this._buildingDetailType ||
+        this._synergyDetailId || this._replacePickerUnitId) return;
 
     const layout = RenderSystem.deployLayout(this.screenWidth, this.screenHeight);
-    const w = this.screenWidth;
-    const profile = ProfileManager.get();
-    const unitListY = layout.unit.listY;
-
-    // === 固定区（兵种槽位/羁绊槽位/建筑强化/羁绊列表）：不产生拖拽候选，不参与滚动 ===
-    // 图鉴40张卡后列表变长：滚动区外的卡被clip挡住但命中仍会响应，
-    // 上界裁到 scrollAreaBottom，避免点底部提示带误触「看不见的卡」
-    if (y < unitListY - 20 || y > layout.scrollAreaBottom) {
-      return;
-    }
-
-    // === 可滚动区：兵种卡列表 ===
-    this._lastDeployY = y; // 用于滚动计算
-    const scrollY = this.metaScrollY || 0;
-    if (profile) {
-      const unitCards = DeploymentSystem.getAllUnitCardList();
-      const deployed = profile?.deployment?.units || [];
-      const card = layout.unit;
-      const cardStartX = (w - (card.perRow * card.w + (card.perRow - 1) * card.gap)) / 2;
-      for (let i = 0; i < unitCards.length; i++) {
-        const col = i % card.perRow;
-        const row = Math.floor(i / card.perRow);
-        const cx = cardStartX + col * (card.w + card.gap);
-        const cy = unitListY + row * (card.h + card.gap) - scrollY;
-        if (x >= cx && x <= cx + card.w && y >= cy && y <= cy + card.h) {
-          // 未拥有卡不可拖拽（点击走招募引导）；已上阵卡也不可拖拽（换位请打开详情用「上阵」按钮）
-          if (unitCards[i].owned && !deployed.includes(unitCards[i].id)) {
-            this._startDeployPress({ type: 'unit', id: unitCards[i].id, fromSlot: -1, x, y });
-          }
-          return;
-        }
-      }
-    }
+    // 图鉴40张卡后列表变长：只在上界与可视下界之间起手才滚动，
+    // 避免点底部提示带误触「看不见的卡」或误滚固定区
+    if (y < layout.unit.listY - 20 || y > layout.scrollAreaBottom) return;
+    this._lastDeployY = y;
   }
 
   /**
-   * 启动长按候选：手指原地按住满 DEPLOY_LONG_PRESS_MS(500ms) 才激活拖拽；
-   * 期间松手或先滑动（位移超 DEPLOY_SCROLL_SLOP）都会取消候选，只走列表滚动/点击。
-   */
-  _startDeployPress(press) {
-    this._deployPress = press;
-    this._deployPressTimer = setTimeout(() => {
-      this._deployPressTimer = null;
-      this._activateDeployDrag();
-    }, Game.DEPLOY_LONG_PRESS_MS);
-  }
-
-  /**
-   * 激活拖拽（唯一路径：原地长按到时）
-   */
-  _activateDeployDrag() {
-    if (!this._deployPress) return;
-    this._deployDrag = {
-      active: true,
-      type: this._deployPress.type,
-      id: this._deployPress.id,
-      fromSlot: this._deployPress.fromSlot,
-      x: this._deployPress.x,
-      y: this._deployPress.y,
-    };
-    this._deployPress = null;
-    this._lastDeployY = null; // 拖拽期间不参与列表滚动
-    this.audioManager.playButtonClick(); // 「拿起」反馈
-    this.showToast('已拿起 ⬆ 拖到槽位后松开', 0.8);
-  }
-
-  /**
-   * 取消长按候选（松手 / 判定为滑动列表 / 离开界面时调用）
-   */
-  _cancelDeployPress() {
-    if (this._deployPressTimer) {
-      clearTimeout(this._deployPressTimer);
-      this._deployPressTimer = null;
-    }
-    this._deployPress = null;
-  }
-
-  /**
-   * 上阵界面拖拽移动
+   * 上阵界面触摸移动：仅承担图鉴滚动（无拖拽）
    */
   _handleDeployDragMove(x, y) {
-    // 2026-11-24：滑动与拖拽互斥——长按未激活前一旦位移超过 slop，
-    // 立刻取消长按候选并转入列表滚动（从卡片上起手也能滑），绝不再拿起卡片。
-    // 这样「按住 1 秒」是拿起卡片的唯一入口，不会与图鉴上下滑动冲突。
-    if (this._deployPress && !this._deployDrag.active) {
-      const dx = Math.abs(x - this._deployPress.x);
-      const dy = Math.abs(y - this._deployPress.y);
-      if (dx > Game.DEPLOY_SCROLL_SLOP || dy > Game.DEPLOY_SCROLL_SLOP) {
-        this._cancelDeployPress();
-      }
-    }
-    if (this._deployDrag.active) {
-      this._deployDrag.x = x;
-      this._deployDrag.y = y;
-    } else if (this._lastDeployY != null) {
-      // 没有激活的拖拽 → 滚动列表
+    if (this._lastDeployY != null) {
       const dy = y - this._lastDeployY;
       // 上滑 dy<0 → scrollY 增 → 内容上移；上界 clamp 到图鉴内容高度，避免滚过头露空白
       this.metaScrollY = Math.min(this.deployMaxScroll(), Math.max(0, this.metaScrollY - dy));
@@ -1331,20 +1234,23 @@ export class Game {
   }
 
   /**
-   * 上阵界面拖拽结束/点击
+   * 上阵界面触摸结束/点击（2026-12-11 交互改造）
+   * 弹窗优先级：替换窗口 → 兵种详情 → 建筑详情 → 羁绊详情 → 招募面板
+   * 上阵/替换已无长按拖拽路径，全部走「详情 → 上阵 → 替换窗口选槽位」
    */
   _handleDeployDragEnd(x, y, isDrag) {
     // P38：引导激活时遮罩不可穿透 —— 除高亮区外禁止点击（返回按钮即高亮区，可正常点）
-    if (this._interceptTutorialClick(x, y)) {
-      this._deployDrag.active = false;
-      return;
-    }
+    if (this._interceptTutorialClick(x, y)) return;
     this._lastDeployY = null;
-    // 松手时取消未触发的长按计时器
-    this._cancelDeployPress();
     const w = this.screenWidth;
     const h = this.screenHeight;
     const layout = RenderSystem.deployLayout(w, h);
+
+    // === 替换窗口打开时，所有点击交给替换窗口处理（最高优先级）===
+    if (this._replacePickerUnitId) {
+      this._handleReplacePickerTap(x, y);
+      return;
+    }
 
     // 详情面板打开时，所有点击交给详情面板处理
     if (this._buildingDetailType) {
@@ -1368,50 +1274,10 @@ export class Game {
       return;
     }
 
-    // 只要长按拿起了拖拽，松手一律按「拖拽放置」处理（不看 isDrag）：
-    // 手指没怎么移动时 InputSystem 会判定为点击，若落入点击分支会在原位误开详情
-    if (this._deployDrag.active) {
-      // === 拖拽放置 ===
-      const drag = this._deployDrag;
-
-      if (drag.type === 'unit') {
-        // 检查是否放在兵种槽位上
-        // P36：槽位几何与 RenderSystem.drawDeploySelect 同源（避免命中框与渲染位置错位）
-        const uslot = layout.slot;
-        const uStartX = (w - (uslot.count * uslot.w + (uslot.count - 1) * uslot.gap)) / 2;
-        for (let i = 0; i < uslot.count; i++) {
-          const sx = uStartX + i * (uslot.w + uslot.gap);
-          if (x >= sx && x <= sx + uslot.w && y >= uslot.y && y <= uslot.y + uslot.h) {
-            // 放到槽位 i
-            const result = DeploymentSystem.setDeployedUnit(i, drag.id);
-      this._invalidateDeploymentBundle(); // P35：羁绊预览需重新派生
-            if (!result.success) {
-              this.showToast(result.reason || '无法上阵', 1.5);
-            } else {
-              this.audioManager.playButtonClick();
-            }
-            this._deployDrag.active = false;
-            return;
-          }
-        }
-        // 没有放在槽位上 → 视为「放回原处」，不触发点击、不弹详情
-        // （从槽位拖出但不放在另一个槽位上，保持原样）
-      }
-      // 注：羁绊不再支持拖拽，上阵/卸下/换位在羁绊详情面板内操作
-
-      this._deployDrag.active = false;
-      return;
-    }
-
-    // === 滚动手势（有移动但未长按拿起）→ 不触发点击，避免滚动误开详情 ===
-    if (isDrag) {
-      this._deployDrag.active = false;
-      return;
-    }
+    // === 滚动手势 → 不触发点击，避免滚动误开详情 ===
+    if (isDrag) return;
 
     // === 点击（非拖拽）===
-    // 点击意味着没有进行中的拖拽，复位拖拽状态（避免虚影残留）
-    this._deployDrag.active = false;
 
     // 新手引导第2步：布阵界面点「大厅」回大厅。命中判定用引导高亮圈（与遮罩放行区同源），
     // 消除外扩边缘「已放行却点不中」卡死。须在通用底栏命中之前处理，避免被原始按钮框吞掉。
@@ -1432,7 +1298,7 @@ export class Game {
 
     // 注：开始对战入口已移至大厅「开战」按钮，本界面只做布阵
 
-    // 点击已上阵的兵种槽位 → 打开该兵种详情（槽位不可拖拽，替换请长按兵种卡拖入或详情内上阵）
+    // 点击已上阵的兵种槽位 → 打开该兵种详情（替换走详情内「上阵」→ 替换窗口选目标）
     const clickProfile = ProfileManager.get();
     const uslotClick = layout.slot;
     const uClickStartX = (w - (uslotClick.count * uslotClick.w + (uslotClick.count - 1) * uslotClick.gap)) / 2;
@@ -1645,32 +1511,19 @@ export class Game {
       return;
     }
 
-    // 上阵按钮（左）
+    // 上阵按钮（左）：已上阵=禁用；未上阵=打开替换窗口，选目标槽位替换（2026-12-11）
     if (x >= acts.deploy.x && x <= acts.deploy.x + acts.deploy.w
         && y >= btnY && y <= btnY + btnH) {
       const profile = ProfileManager.get();
       const deployed = profile?.deployment?.units || [];
       if (deployed.includes(this._unitDetailId)) {
-        this.audioManager.playButtonClick();
-        this.showToast('该兵种已在阵上', 1.5);
-      } else {
-        let emptySlot = -1;
-        for (let s = 0; s < 6; s++) {
-          if (!deployed[s]) { emptySlot = s; break; }
-        }
-        if (emptySlot >= 0) {
-          const result = DeploymentSystem.setDeployedUnit(emptySlot, this._unitDetailId);
-      this._invalidateDeploymentBundle(); // P35：羁绊预览需重新派生
-          if (result.success) {
-            this.audioManager.playButtonClick();
-            this.showToast(`已上阵到 #${emptySlot + 1} 槽位`, 1.5);
-          } else {
-            this.showToast(result.reason || '无法上阵', 1.5);
-          }
-        } else {
-          this.showToast('槽位已满，请返回拖拽替换', 1.5);
-        }
+        // 已上阵按钮禁用：不响应点击，避免误触重复上阵
+        return;
       }
+      // 未上阵：关闭详情，打开替换窗口选择要替换的上阵目标
+      this._replacePickerUnitId = this._unitDetailId;
+      this._unitDetailId = null;
+      if (this.audioManager) this.audioManager.playButtonClick();
       return;
     }
 
@@ -1688,6 +1541,51 @@ export class Game {
         this.showToast(result.reason || '升级失败', 1.5);
       }
       return;
+    }
+  }
+
+  /**
+   * 替换窗口点击处理（2026-12-11）
+   * 从兵种详情「上阵」进入，列出当前 6 个上阵槽位，点选其一 → 用待上阵兵种替换该槽位。
+   * 布局与 RenderSystem._drawReplacePicker 共享 replacePickerLayout（渲染/命中共用一份）。
+   */
+  _handleReplacePickerTap(x, y) {
+    const w = this.screenWidth;
+    const h = this.screenHeight;
+    const L = RenderSystem.replacePickerLayout(w, h);
+    const unitId = this._replacePickerUnitId;
+
+    // 关闭按钮
+    if (x >= L.close.x && x <= L.close.x + L.close.w &&
+        y >= L.close.y && y <= L.close.y + L.close.h) {
+      this._replacePickerUnitId = null;
+      if (this.audioManager) this.audioManager.playButtonClick();
+      return;
+    }
+
+    // 面板外遮罩 → 关闭
+    if (x < L.panelX || x > L.panelX + L.panelW || y < L.panelY || y > L.panelY + L.panelH) {
+      this._replacePickerUnitId = null;
+      return;
+    }
+
+    // 点选槽位 → 替换该槽位兵种
+    for (let i = 0; i < L.cells.length; i++) {
+      const c = L.cells[i];
+      if (x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h) {
+        const result = DeploymentSystem.setDeployedUnit(i, unitId);
+        this._invalidateDeploymentBundle(); // P35：羁绊预览需重新派生
+        if (result.success) {
+          this._replacePickerUnitId = null;
+          if (this.audioManager) this.audioManager.playButtonClick();
+          const replaced = DeploymentSystem.getAllUnitCardList().find(u => u.id === unitId);
+          this.showToast(`已将「${replaced?.name || unitId}」替换到 #${i + 1} 槽位`, 1.6);
+        } else {
+          if (this.audioManager) this.audioManager.playButtonClick();
+          this.showToast(result.reason || '上阵失败', 1.5);
+        }
+        return;
+      }
     }
   }
 
@@ -3787,10 +3685,10 @@ export class Game {
       this.inputSystem.onDeployTouchStart = null;
       this.inputSystem.onDeployTouchMove = null;
       this.inputSystem.onDeployTouchEnd = null;
-      this._deployDrag.active = false;
-      this._cancelDeployPress();
+      this._lastDeployY = null;
       this._showRecruitPanel = false;
       this._unitDetailId = null;
+      this._replacePickerUnitId = null;
     }
 
     // 获取Profile数据
@@ -3850,7 +3748,8 @@ export class Game {
         ? SynergySystem.getSynergyDetail(this._synergyDetailId, this._ensureDeploymentBundle())
         : null,
       recruitableUnits: (this.screenState === 'deploy_select' && this._showRecruitPanel) ? DeploymentSystem.getRecruitableUnits() : null,
-      deployDrag: this._deployDrag,
+      // 2026-12-11 替换窗口：待上阵兵种 + 当前上阵摘要（与命中判定共用 RenderSystem 布局）
+      replacePickerUnitId: this._replacePickerUnitId,
       showRecruitPanel: this._showRecruitPanel,
       unitDetailId: this._unitDetailId,
       // 详情数据取自全量图鉴（含未拥有），未拥有兵种按 Lv.1 属性预览

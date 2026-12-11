@@ -260,7 +260,7 @@ console.log('=== 测试10: 渲染冒烟（布阵界面十帧无异常）===');
   let err = null;
   try {
     game.screenState = 'deploy_select';
-    game._deployDrag.active = false;
+    game._replacePickerUnitId = null;
     game.metaScrollY = 40; // 带滚动偏移渲染
     for (let i = 0; i < 10; i++) game.update(16);
     game.render();

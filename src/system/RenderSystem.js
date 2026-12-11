@@ -2864,14 +2864,13 @@ export class RenderSystem {
   /**
    * 绘制上阵选择界面
    * 玩家在战斗前安排兵种/羁绊上阵
-   * 支持拖拽上阵 + 滚动浏览兵种/羁绊卡
+   * 2026-12-11：上阵改走「详情 → 上阵 → 替换窗口」，无拖拽；支持滚动浏览图鉴
    */
   drawDeploySelect(gameState) {
     const { ctx } = this;
     const w = this.screenWidth;
     const h = this.screenHeight;
     const summary = gameState.deploymentSummary;
-    const drag = gameState.deployDrag || { active: false };
     const profile = gameState.profile;
     const scrollY = gameState.metaScrollY || 0;
 
@@ -2894,7 +2893,7 @@ export class RenderSystem {
     const qualityColor = (q) => QUALITY_COLORS[(q || 1) - 1] || '#9ca3af';
 
     // === 兵种槽位 ===
-    this._sectionLabel('兵种槽位', 15, L.slot.labelY, { accent: UI_THEME.skyDeep, hint: '点击详情 · 长按0.5秒' });
+    this._sectionLabel('兵种槽位', 15, L.slot.labelY, { accent: UI_THEME.skyDeep, hint: '点击查看' });
 
     const uslot = L.slot;
     const uStartX = (w - (uslot.count * uslot.w + (uslot.count - 1) * uslot.gap)) / 2;
@@ -2902,9 +2901,6 @@ export class RenderSystem {
     for (let i = 0; i < uslot.count; i++) {
       const sx = uStartX + i * (uslot.w + uslot.gap);
       const slotData = unitSlots[i] || { empty: true, slot: i };
-      const isDragTarget = drag.active && drag.type === 'unit' &&
-        drag.x >= sx && drag.x <= sx + uslot.w && drag.y >= uslot.y && drag.y <= uslot.y + uslot.h;
-      const isDragSource = drag.active && drag.type === 'unit' && drag.fromSlot === i;
       const qColor = qualityColor(slotData.quality);
 
       // 2026-11-23 夜色统一：上阵槽与图鉴卡同族，实槽改深靛蓝渐变底 + 品质色整卡边框，
@@ -2913,22 +2909,9 @@ export class RenderSystem {
       this._cardBg({ x: sx, y: uslot.y, w: uslot.w, h: uslot.h, r: 10 }, {
         tintGradient: slotData.empty ? null : ['rgba(46,72,112,0.96)', 'rgba(20,36,62,0.97)'],
         tint: slotData.empty ? 'rgba(255,255,255,0.10)' : 'rgba(20,36,62,0.97)',
-        border: isDragTarget ? UI_THEME.gold : (slotData.empty ? 'rgba(150,180,215,0.40)' : qColor),
+        border: slotData.empty ? 'rgba(150,180,215,0.40)' : qColor,
         flat: true,
       });
-      // 拖拽目标槽：金色光晕 + 呼吸描边，明确"松手放入这里"
-      if (isDragTarget && typeof ctx.createRadialGradient === 'function') {
-        const tCX = sx + uslot.w / 2, tCY = uslot.y + uslot.h / 2;
-        const tg = ctx.createRadialGradient(tCX, tCY, 6, tCX, tCY, uslot.w * 0.8);
-        tg.addColorStop(0, hexToRgba(UI_THEME.gold, 0.34));
-        tg.addColorStop(1, hexToRgba(UI_THEME.gold, 0));
-        ctx.fillStyle = tg;
-        ctx.fillRect(sx - 8, uslot.y - 8, uslot.w + 16, uslot.h + 16);
-        this._roundRectPath(sx + 1.5, uslot.y + 1.5, uslot.w - 3, uslot.h - 3, 10);
-        ctx.strokeStyle = UI_THEME.gold;
-        ctx.lineWidth = 3;
-        ctx.stroke();
-      }
       // 2026-11-23 与图鉴一致：立绘按卡高放大、横向溢出由圆角裁剪收口，铺满卡面主体；
       // 名称不再绘制，底部只留品质名 + Lv 细带（见下）。
       let slotArtDrawn = false;
@@ -2945,7 +2928,7 @@ export class RenderSystem {
         }
       }
       // 高品质(紫及以上)槽位内部微光，强化品质感
-      if (!slotData.empty && !isDragSource && (slotData.quality || 1) >= 4) {
+      if (!slotData.empty && (slotData.quality || 1) >= 4) {
         ctx.fillStyle = qColor;
         ctx.globalAlpha = 0.08;
         ctx.fillRect(sx, uslot.y, uslot.w, uslot.h);
@@ -2954,12 +2937,12 @@ export class RenderSystem {
       // 2026-11-30：移除左上角 #N 槽位编号胶囊——上阵顺序改由图鉴卡的「上阵」标记表达，
       // 槽位本身用品质边框 + 立绘区分，编号对玩家无决策价值且遮挡立绘。
 
-      if (slotData.empty && !isDragSource) {
+      if (slotData.empty) {
         ctx.fillStyle = 'rgba(234,248,255,0.55)';
         ctx.font = '9px "SourceHanSansSC"';
         ctx.textAlign = 'center';
         ctx.fillText('空槽位', sx + uslot.w / 2, uslot.y + uslot.h / 2);
-      } else if (!isDragSource) {
+      } else {
         // emoji 兜底：立绘加载失败时才画，避免与人物图叠字
         if (!slotArtDrawn) {
           ctx.fillStyle = qColor;
@@ -2994,24 +2977,6 @@ export class RenderSystem {
         }
         ctx.textBaseline = 'alphabetic';
         // P35：品质改由外框颜色 + 品质名表达，移除 ★ 重复计数
-      } else {
-        // 源槽（正在被拖走）：夜色压暗 + 品质色虚线框 + 中央提示，与跟随卡形成"取出"关系
-        ctx.save();
-        ctx.fillStyle = 'rgba(8,16,32,0.72)';
-        ctx.fillRect(sx, uslot.y, uslot.w, uslot.h);
-        if (typeof ctx.setLineDash === 'function') {
-          ctx.setLineDash([4, 3]);
-          this._roundRectPath(sx + 2, uslot.y + 2, uslot.w - 4, uslot.h - 4, 9);
-          ctx.strokeStyle = qColor;
-          ctx.lineWidth = 2;
-          ctx.stroke();
-          ctx.setLineDash([]);
-        }
-        ctx.fillStyle = 'rgba(234,248,255,0.62)';
-        ctx.font = '9px "SourceHanSansSC"';
-        ctx.textAlign = 'center';
-        ctx.fillText('移出中', sx + uslot.w / 2, uslot.y + uslot.h / 2 + 3);
-        ctx.restore();
       }
     }
 
@@ -3127,7 +3092,7 @@ export class RenderSystem {
     const ownedCount = unitCards.filter(u => u.owned !== false).length;
     const totalCount = unitCards.length || 40;
     this._sectionLabel(`兵种图鉴  ${ownedCount}/${totalCount}`, 15, L.unit.labelY, {
-      accent: UI_THEME.skyDeep, hint: '点击详情 · 长按0.5秒',
+      accent: UI_THEME.skyDeep, hint: '点击查看详情',
     });
 
     // === 列表容器底：填满可视区（图鉴40张卡恒超过一屏，不再需要自适应空态） ===
@@ -3165,35 +3130,27 @@ export class RenderSystem {
       const unit = unitCards[i];
       const owned = unit.owned !== false;
       const isDeployed = deployedUnits.includes(unit.id);
-      const isDragging = drag.active && drag.id === unit.id && drag.type === 'unit';
       const qColor = qualityColor(unit.quality);
       const centerX = cx + card.w / 2;
 
       // 2026-11-24：未拥有卡同样表达品质——降透明度的品质色整卡边框 + 信息条品质名。
       // 描边不交给 _cardBg —— 立绘会盖住卡内描边，改到本卡绘制末尾统一补画。
-      const cardBorder = isDragging ? UI_THEME.gold
-        : (owned ? qColor : hexToRgba(qColor, 0.66));
+      const cardBorder = owned ? qColor : hexToRgba(qColor, 0.66);
       this._cardBg({ x: cx, y: cy, w: card.w, h: card.h, r: 12 }, {
-        tintGradient: isDragging ? ['rgba(58,92,140,0.96)', 'rgba(32,54,86,0.96)']
-          : (owned ? ['rgba(46,72,112,0.96)', 'rgba(20,36,62,0.97)']
-                   : ['rgba(20,34,58,0.94)', 'rgba(10,19,36,0.96)']),
-        edge: isDragging ? null : (owned ? qColor : hexToRgba(qColor, 0.5)),
+        tintGradient: owned ? ['rgba(46,72,112,0.96)', 'rgba(20,36,62,0.97)']
+                            : ['rgba(20,34,58,0.94)', 'rgba(10,19,36,0.96)'],
+        edge: owned ? qColor : hexToRgba(qColor, 0.5),
         edgeSide: 'left',
         flat: true, // 夜色卡面必须平面底：_drawRaisedCard 预填白柔光会把夜色冲成灰白板
       });
 
-      // 2026-11-24：抽出补画描边，拖拽中只留卡底占位时也必须走一次，
-      // 否则原卡只剩 _cardBg 的左侧品质色条，四边轮廓断裂（用户截图的空框问题）。
+      // 2026-11-24：抽出补画描边，立绘盖住卡内描边后仍走一次保四边轮廓完整。
       const strokeCardBorder = () => {
         this._roundRectPath(cx + 1.5, cy + 1.5, card.w - 3, card.h - 3, 10.5);
         ctx.strokeStyle = cardBorder;
         ctx.lineWidth = 3; // 品质边框加粗到 3px，夜色底上清晰可辨
         ctx.stroke();
       };
-      if (isDragging) {
-        strokeCardBorder();
-        continue;
-      }
 
       // ---- 立绘：按卡高放大铺满整卡，圆角裁剪收口；底部信息条随后叠在立绘上 ----
       ctx.save();
@@ -3333,78 +3290,22 @@ export class RenderSystem {
     ctx.font = '9px "SourceHanSansSC"';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('点击卡片查看详情  |  长按0.5秒后拖动兵种卡上阵', tip.x + tip.w / 2, tip.y + 16);
+    ctx.fillText('点击卡片查看详情  |  详情内「上阵」自选替换目标', tip.x + tip.w / 2, tip.y + 16);
     ctx.fillStyle = 'rgba(198,220,244,0.82)';
     ctx.fillText('布阵完成后回大厅点「开战」出战', tip.x + tip.w / 2, tip.y + 34);
     ctx.textBaseline = 'alphabetic';
 
-    // === 拖拽视觉反馈（仅兵种）===
-    // 2026-11-23 升级：跟随卡从白底 emoji 旧样式改为与图鉴卡同语言的夜色立绘卡，
-    // 品质色整卡边框 + 立绘铺满 + 深底信息条，拿起状态一眼可辨。
-    if (drag.active && drag.type === 'unit') {
-      const deployables = ConfigLoader.getSafe('deployables');
-      const cfg = deployables?.units?.[drag.id];
-      if (cfg) {
-        const dqColor = qualityColor(cfg.quality);
-        const dCX = drag.x, dTop = drag.y - 46, dW = 76, dH = 92;
-        ctx.save();
-        ctx.globalAlpha = 0.94;
-        // 品质色光晕（跟手卡轻微提亮，强化"已拿起"）
-        if (typeof ctx.createRadialGradient === 'function') {
-          const halo = ctx.createRadialGradient(dCX, drag.y, 8, dCX, drag.y, dW * 0.72);
-          halo.addColorStop(0, hexToRgba(dqColor, 0.30));
-          halo.addColorStop(1, hexToRgba(dqColor, 0));
-          ctx.fillStyle = halo;
-          ctx.fillRect(dCX - dW, dTop - 10, dW * 2, dH + 20);
-        }
-        // 夜色卡底
-        this._cardBg({ x: dCX - dW / 2, y: dTop, w: dW, h: dH, r: 12 }, {
-          tintGradient: ['rgba(46,72,112,0.97)', 'rgba(20,36,62,0.98)'],
-          tint: 'rgba(20,36,62,0.98)', flat: true,
-        });
-        // 立绘铺满，圆角裁剪收口
-        ctx.save();
-        this._roundRectPath(dCX - dW / 2, dTop, dW, dH, 12);
-        ctx.clip();
-        let dragArtDrawn = false;
-        const dArtIdx = getUnitArtIndex(drag.id);
-        if (dArtIdx >= 1 && dArtIdx <= 40) {
-          dragArtDrawn = this._artUnit(dArtIdx, dCX - dW / 2, dTop, dW, dH, true, { alpha: 1, fit: 'contain' });
-        }
-        ctx.restore();
-        if (!dragArtDrawn) {
-          ctx.fillStyle = dqColor;
-          ctx.font = 'bold 40px "SourceHanSansSC"';
-          ctx.textAlign = 'center';
-          ctx.fillText(cfg.icon || '?', dCX, drag.y - 6);
-        }
-        // 深底信息条：名称 + Lv
-        const dBandY = dTop + dH - 26;
-        this._roundRectPath(dCX - dW / 2 + 3, dBandY, dW - 6, 23, 7);
-        ctx.fillStyle = 'rgba(6,14,30,0.90)';
-        ctx.fill();
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = UI_THEME.cloud;
-        ctx.font = 'bold 10px "SourceHanSansSC"';
-        ctx.fillText(cfg.name || '?', dCX, dBandY + 8);
-        ctx.fillStyle = UI_THEME.gold;
-        ctx.font = 'bold 9px "SourceHanSansSC"';
-        const collectedUnit = profile?.collectedUnits?.[drag.id];
-        ctx.fillText('Lv.' + (collectedUnit?.level || 1), dCX, dBandY + 17);
-        ctx.textBaseline = 'alphabetic';
-        // 品质色整卡描边补画（立绘会盖住卡底描边）
-        this._roundRectPath(dCX - dW / 2 + 1.5, dTop + 1.5, dW - 3, dH - 3, 11);
-        ctx.strokeStyle = dqColor;
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        ctx.restore();
-      }
-    }
+    // 2026-12-11：长按拖拽跟手卡已移除，上阵改走详情 → 替换窗口
 
     // === 招募面板覆盖层 ===
     if (gameState.showRecruitPanel && gameState.recruitableUnits) {
       this._drawRecruitPanel(gameState);
+    }
+
+    // === 替换目标窗口覆盖层（2026-12-11：优先于其它弹窗，均与详情互斥）===
+    if (gameState.replacePickerUnitId) {
+      this._drawReplacePicker(gameState);
+      return;
     }
 
     // === 建筑详情面板覆盖层(P33: 优先于兵种详情面板渲染,但两者不会同时打开) ===
@@ -3978,6 +3879,108 @@ export class RenderSystem {
   /**
    * 绘制兵种详情/升级面板
    */
+  /**
+   * 替换目标窗口（2026-12-11）：列出 6 个上阵槽位，点选其一完成替换。
+   * 几何全部来自 replacePickerLayout，与 Game._handleReplacePickerTap 同源。
+   */
+  _drawReplacePicker(gameState) {
+    const { ctx } = this;
+    const w = this.screenWidth;
+    const h = this.screenHeight;
+    const L = RenderSystem.replacePickerLayout(w, h);
+    const pendingId = gameState.replacePickerUnitId;
+    const unitCards = gameState.unitCards || [];
+    const pending = unitCards.find(u => u.id === pendingId);
+    const slots = (gameState.deploymentSummary && gameState.deploymentSummary.units) || [];
+
+    // 遮罩
+    this._modalDimActive = true;
+    this._drawModalScrim('rgba(0,0,0,0.6)');
+
+    // 面板底
+    this._cardBg({ x: L.panelX, y: L.panelY, w: L.panelW, h: L.panelH }, {
+      r: 18,
+      tintGradient: ['rgba(32,52,84,0.985)', 'rgba(14,26,48,0.99)'],
+      tint: 'rgba(16,30,54,0.99)',
+      border: UI_THEME.gold,
+      flat: true,
+    });
+
+    // 标题 + 副标题
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = UI_THEME.cloud;
+    ctx.font = 'bold 16px "SourceHanSansSC"';
+    ctx.fillText('选择替换目标', L.panelX + L.panelW / 2, L.panelY + 24);
+    ctx.fillStyle = 'rgba(198,220,244,0.88)';
+    ctx.font = '10px "SourceHanSansSC"';
+    const pendingName = pending?.name || pendingId || '';
+    ctx.fillText(`将「${pendingName}」上阵 · 点选要替换的槽位`, L.panelX + L.panelW / 2, L.panelY + 46);
+
+    // 关闭按钮
+    this._drawCloseButton(L.close, { style: 'detail', fontSize: 15 });
+
+    // 6 个槽位卡
+    const QUALITY_COLORS = ['#9ca3af', '#22c55e', '#3b82f6', '#a855f7', '#f97316', '#ef4444'];
+    for (let i = 0; i < L.cells.length; i++) {
+      const c = L.cells[i];
+      const sd = slots[i] || { empty: true, slot: i };
+      const qColor = QUALITY_COLORS[(sd.quality || 1) - 1] || '#9ca3af';
+      this._cardBg({ x: c.x, y: c.y, w: c.w, h: c.h, r: 10 }, {
+        tintGradient: ['rgba(46,72,112,0.96)', 'rgba(20,36,62,0.97)'],
+        tint: 'rgba(20,36,62,0.97)',
+        border: sd.empty ? 'rgba(150,180,215,0.40)' : qColor,
+        flat: true,
+      });
+
+      // 槽位序号胶囊（左上角）
+      this._roundRectPath(c.x + 6, c.y + 6, 26, 16, 8);
+      ctx.fillStyle = 'rgba(6,14,30,0.78)';
+      ctx.fill();
+      ctx.fillStyle = UI_THEME.gold;
+      ctx.font = 'bold 10px "SourceHanSansSC"';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`#${i + 1}`, c.x + 19, c.y + 14);
+
+      // 立绘（居中偏上）
+      let artDrawn = false;
+      if (!sd.empty && sd.artIndex >= 1 && sd.artIndex <= 40) {
+        const artSpan = c.h - 26;
+        ctx.save();
+        this._roundRectPath(c.x + (c.w - artSpan) / 2, c.y + 20, artSpan, artSpan, 8);
+        ctx.clip();
+        artDrawn = this._artUnit(sd.artIndex, c.x + (c.w - artSpan) / 2, c.y + 20,
+          artSpan, artSpan, true, { alpha: 0.98, fit: 'contain' });
+        ctx.restore();
+      }
+
+      // 底部信息条：名字 / 空槽位
+      this._roundRectPath(c.x + 4, c.y + c.h - 24, c.w - 8, 20, 6);
+      ctx.fillStyle = 'rgba(6,14,30,0.88)';
+      ctx.fill();
+      ctx.fillStyle = sd.empty ? 'rgba(198,220,244,0.72)' : UI_THEME.cloud;
+      ctx.font = 'bold 10px "SourceHanSansSC"';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const label = sd.empty ? '空槽位' : `${sd.name || '兵种'} Lv.${sd.level || 1}`;
+      ctx.fillText(label, c.x + c.w / 2, c.y + c.h - 14, c.w - 12);
+      if (!artDrawn && !sd.empty) {
+        ctx.fillStyle = qColor;
+        ctx.font = 'bold 22px "SourceHanSansSC"';
+        ctx.fillText(sd.icon || '?', c.x + c.w / 2, c.y + c.h / 2);
+      }
+    }
+
+    // 底部提示
+    ctx.fillStyle = 'rgba(198,220,244,0.78)';
+    ctx.font = '9px "SourceHanSansSC"';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('点选槽位完成替换 · 点击空白处取消', L.panelX + L.panelW / 2, L.panelY + L.panelH - 18);
+    ctx.textBaseline = 'alphabetic';
+  }
+
   _drawUnitDetailPanel(gameState) {
     const { ctx } = this;
     const w = this.screenWidth;
@@ -4328,25 +4331,24 @@ export class RenderSystem {
       return;
     }
 
-    // 上阵按钮（几何不变：已上阵=深绿夜面，可上阵=明黄主 CTA，槽满=夜色弱面）
-    const slotsFull = !isDeployed && deployedUnits.filter(Boolean).length >= 6;
-    const canDeploy = !isDeployed && !slotsFull;
+    // 上阵按钮（2026-12-11：未上阵=明黄主 CTA「上阵」→ 打开替换窗口；已上阵=深绿禁用「已上阵」）
+    // 槽位永远 6 满且替换必选目标，故不再有「槽位已满」分支
     const deployRect = acts.deploy;
-    if (canDeploy) {
+    if (!isDeployed) {
       this._primaryButton(deployRect, '上 阵');
     } else {
       this._cardBg(deployRect, {
         r: 10,
-        tintGradient: isDeployed ? ['rgba(22,78,58,0.92)', 'rgba(12,44,38,0.95)'] : NIGHT.cardSoft,
-        tint: isDeployed ? 'rgba(12,44,38,0.95)' : NIGHT.solid,
-        border: isDeployed ? 'rgba(74,222,128,0.55)' : NIGHT.borderDim,
+        tintGradient: ['rgba(22,78,58,0.92)', 'rgba(12,44,38,0.95)'],
+        tint: 'rgba(12,44,38,0.95)',
+        border: 'rgba(74,222,128,0.55)',
         flat: true,
       });
-      ctx.fillStyle = isDeployed ? '#6EE7B7' : NIGHT.hint;
+      ctx.fillStyle = '#6EE7B7';
       ctx.font = 'bold 13px "SourceHanSansSC"';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(isDeployed ? '✓ 已上阵' : '槽位已满', deployRect.x + deployRect.w / 2, btnCenterY(acts));
+      ctx.fillText('✓ 已上阵', deployRect.x + deployRect.w / 2, btnCenterY(acts));
     }
 
     // 升级按钮 / 已满级（几何不变）
@@ -5924,6 +5926,43 @@ export class RenderSystem {
       upgrade: { x: deployBtnX + btnW + btnGap, y: btnY, w: btnW, h: btnH, r: 10 },
       goto: { x: deployBtnX, y: btnY, w: panelW - 40, h: btnH, r: 10 },
     };
+  }
+
+  /**
+   * 替换目标窗口布局（2026-12-11，渲染与 Game._handleReplacePickerTap 共用单一真相源）
+   * 从兵种详情「上阵」进入，列出 6 个上阵槽位供玩家点选替换。
+   * @returns {{panelW,panelH,panelX,panelY,close,gridY,cellW,cellH,cellGap,cells:Array<{x,y,w,h,slot}>}}
+   */
+  static replacePickerLayout(screenWidth, screenHeight) {
+    const panelW = Math.min(screenWidth - 24, 360);
+    const headerH = 62;   // 标题 + 副标题
+    const tipH = 40;      // 底部提示
+    const pad = 12;
+    const cellGap = 8;
+    const cols = 2;
+    const rows = 3;
+    const cellW = (panelW - pad * 2 - cellGap) / cols;
+    const cellH = 84;
+    const gridH = rows * cellH + (rows - 1) * cellGap;
+    const contentH = headerH + gridH + tipH + pad * 2;
+    const panelH = Math.min(screenHeight - 40, contentH);
+    const panelX = (screenWidth - panelW) / 2;
+    const panelY = (screenHeight - panelH) / 2;
+    const gridY = panelY + headerH;
+    const close = { x: panelX + panelW - 40, y: panelY + 6, w: 30, h: 30 };
+    const cells = [];
+    for (let i = 0; i < 6; i++) {
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      cells.push({
+        slot: i,
+        x: panelX + pad + col * (cellW + cellGap),
+        y: gridY + row * (cellH + cellGap),
+        w: cellW,
+        h: cellH,
+      });
+    }
+    return { panelW, panelH, panelX, panelY, close, gridY, cellW, cellH, cellGap, cells };
   }
 
   /**
