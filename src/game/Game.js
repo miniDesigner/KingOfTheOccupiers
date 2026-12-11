@@ -3778,8 +3778,10 @@ export class Game {
       seasonDaysLeft: profile ? LadderSystem.seasonDaysLeft(profile) : 0,
       // 战力信息（大厅显示：总战力 + 当前段位参考战力）
       powerInfo: (this.screenState === 'lobby' && profile) ? PowerSystem.getLobbyPowerInfo(profile) : null,
-      // 可升级角标（大厅底部导航：布阵=可升级兵种数 / 科技=可升级节点数）
-      lobbyBadges: (this.screenState === 'lobby' && profile) ? {
+      // 可升级角标（底部导航：布阵=可升级兵种数 / 科技=可升级节点数）
+      // 底栏在布阵/科技/商店/招募等界面常驻，角标数据必须全界面提供，
+      // 否则切出大厅后 gameState.lobbyBadges=null，角标会凭空消失。
+      lobbyBadges: profile ? {
         deploy: DeploymentSystem.getUpgradeableUnitCount(),
         tech: TechTreeSystem.getUpgradeableNodeCount(),
       } : null,

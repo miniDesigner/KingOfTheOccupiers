@@ -165,5 +165,33 @@ console.log('=== 测试4: 大厅渲染（含 lobbyBadges 角标）无异常 ==='
   assert(!err, `角标为0时大厅渲染无异常${err ? '(' + err.message + ')' : ''}`);
 }
 
+console.log('=== 测试5: 底栏角标在非大厅界面依旧提供 ===');
+{
+  const profile = ProfileManager.get();
+  profile.stardust = 99999999; profile.gold = 99999999;
+  for (const c of Object.values(profile.collectedUnits)) c.recruitCount = 999999;
+  const expectedDeploy = DeploymentSystem.getUpgradeableUnitCount();
+  const expectedTech = TechTreeSystem.getUpgradeableNodeCount();
+  assert(expectedDeploy > 0, `可升级兵种数 >0 (${expectedDeploy})，用于验证角标非0`);
+
+  const origRender = game.renderSystem.render;
+  let captured = null;
+  game.renderSystem.render = (state) => { captured = state; };
+  try {
+    // 底栏常驻的 5 个界面：大厅 + 布阵 / 科技 / 商店 / 招募
+    for (const state of ['lobby', 'deploy_select', 'tech_panel', 'shop', 'gacha']) {
+      captured = null;
+      game.screenState = state;
+      game.render(0.016);
+      const badges = captured?.lobbyBadges;
+      assert(!!badges, `${state} 界面仍提供角标数据（不再只有大厅有）`);
+      assert(badges?.deploy === expectedDeploy && badges?.tech === expectedTech,
+        `${state} 角标数值与系统统计一致 (${badges?.deploy}/${badges?.tech})`);
+    }
+  } finally {
+    game.renderSystem.render = origRender;
+  }
+}
+
 console.log(`\n结果: ${passed} 通过, ${failed} 失败`);
 process.exit(failed === 0 ? 0 : 1);
