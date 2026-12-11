@@ -2246,11 +2246,16 @@ export class RenderSystem {
         this.drawHPBar(x, y - HEX_SIZE + 4, building.currentHp / building.maxHp, HEX_SIZE * 0.8);
       }
 
-      // 2026-12-04：建筑底部常驻「下一次产出」进度条。
-      // 金矿/主城 = 下一枚金币；兵营 = 下一名单位；箭塔无产出进度，不绘制。
-      const production = this._buildingProductionProgress(building);
+      // 建筑底部常驻「产出进度条」（2026-12-11 修复可见性 + 兵营语义）。
+      // 旧版画在 y + HEX_SIZE - 6（≈y+46），但尖顶格纵向半高 = HEX_SIZE*HEX_FLATTEN ≈ 36.8，
+      // 46 已越过本格底尖落进下一行格子范围，被 drawMap 后绘制的相邻格覆盖 → 截图里完全看不见。
+      // 新位置 y + HEX_SIZE*0.5（≈y+26）：在建筑贴图底(y+18)与底尖(y+36.8)之间的格内安全区，
+      // 宽度按该高度的格宽收窄到 0.6·HEX_SIZE，避免两端超出斜边。
+      // 语义：金矿/主城 = 下一枚金币(goldBuffer)；兵营 = 当前这一队生产进度(warriorBuffer/编队阈值)；箭塔不绘制。
+      const ownerPlayer = gameState?.players?.find(p => p.id === tile.owner);
+      const production = this._buildingProductionProgress(building, ownerPlayer?.groupThresholdReduction || 0);
       if (production) {
-        this.drawProgressBar(x, y + HEX_SIZE - 6, production.progress, HEX_SIZE * 0.7, production.color);
+        this.drawProgressBar(x, y + HEX_SIZE * 0.5, production.progress, HEX_SIZE * 0.6, production.color);
       }
     } else {
       // 空地
@@ -2663,29 +2668,33 @@ export class RenderSystem {
   }
 
   /**
-   * 建筑底部「下一次产出」进度。
-   * 返回 null 表示该建筑不显示进度条（箭塔等）。
+   * 建筑底部「产出进度」。返回 null 表示该建筑不显示进度条（箭塔等）。
    *
-   * 财政侧：EconomySystem 每帧按 goldRate*dt 累积 goldBuffer，满 1 扣 1，
-   * 因此小数部分就是下一枚金币的进度。
-   * 产兵侧：warriorBuffer 每帧累加 warriorRate*dt，攒够 groupThreshold 后
-   * 生成一队并减去整数部分；下一次单兵产出进度同样是小数部分。
+   * 金矿/主城：EconomySystem 每帧按 goldRate*dt 累积 goldBuffer，满 1 扣 1，
+   *   小数部分就是「下一次产 1 金币」的进度 → 直接取 goldBuffer 小数。
+   * 兵营：warriorBuffer 每帧累加 warriorRate*dt，攒够「编队阈值」就生成一队并清空。
+   *   用户口径要的是「当前这一队的生产进度」= warriorBuffer / 实际编队阈值（0→1 走满即出一队），
+   *   而不是旧版的「下一名单兵」小数部分。阈值口径必须与 EconomySystem.update 完全一致：
+   *   effectiveThreshold = max(3, groupThreshold - groupThresholdReduction)（兽族3阶羁绊减 2）。
    */
-  _buildingProductionProgress(building) {
+  _buildingProductionProgress(building, groupThresholdReduction = 0) {
     if (!building || building.type === 'arrow_tower') return null;
-    // 仅用于绘制，保留 3 位小数即可；避免 2.3 这类浮点值出现 0.30000000000000004 的抖动。
-    const fraction = (value) => {
+    // 仅用于绘制，保留 3 位小数即可；避免浮点值出现 0.30000000000000004 的抖动。
+    const frac = (value) => {
       const raw = Math.max(0, Number(value) || 0);
       return Math.round((raw - Math.floor(raw)) * 1000) / 1000;
     };
 
     // 主城与金矿都产金币；主城即使带其他速率口径，也优先按金币进度表达。
     if (building.type === 'headquarters' || building.producesGold?.()) {
-      return { progress: fraction(building.goldBuffer), color: '#fbbf24' };
+      return { progress: frac(building.goldBuffer), color: '#fbbf24' };
     }
 
+    // 兵营：当前这一队的生产进度，分母取与 EconomySystem 同源的实际编队阈值。
     if (building.producesWarriors?.()) {
-      return { progress: fraction(building.warriorBuffer), color: '#60a5fa' };
+      const threshold = Math.max(3, (building.groupThreshold || 9) - (groupThresholdReduction || 0));
+      const progress = Math.min(1, Math.max(0, (Number(building.warriorBuffer) || 0) / threshold));
+      return { progress: Math.round(progress * 1000) / 1000, color: '#60a5fa' };
     }
 
     return null;
@@ -5030,12 +5039,12 @@ export class RenderSystem {
           ctx.textBaseline = 'middle';
           const bandTextY = bandY + bandH / 2;
           // 2026-12-09：品质名统一白字、无描边（品质色由整卡边框 + 底图表达）
-          const qNameText = qNames[q - 1] || '普通';
-          ctx.fillStyle = '#ffffff';
-          ctx.textAlign = 'left';
-          ctx.fillText(qNameText, ax + 5, bandTextY);
+          // const qNameText = qNames[q - 1] || '普通';
+          // ctx.fillStyle = '#ffffff';
+          // ctx.textAlign = 'left';
+          // ctx.fillText(qNameText, ax + 5, bandTextY);
           ctx.fillStyle = '#FFD23F';
-          ctx.textAlign = 'right';
+          ctx.textAlign = 'middle';
           ctx.fillText('Lv.' + (collected?.level || 1), ax + slotW - 5, bandTextY);
         } else {
           ctx.fillStyle = 'rgba(234,248,255,0.7)';
