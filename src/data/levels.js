@@ -1,9 +1,12 @@
 /**
- * 战斗配置数据 (原关卡配置，改造为PvP对战模板)
- * 数据源: config/levels.json
+ * PvP 对战配置数据
  *
  * 对战布局(v1.9)：上下布局，玩家大本营永远在下方(r正方向)，向上进攻敌方；
  * 每次对战从 BOARD_LAYOUTS 随机抽取棋盘布局，障碍格将进攻路线切分为 2~3 条战线。
+ *
+ * 2026-12-11：已移除旧闯关关卡数据（原 config/levels.json 的 20 关）——
+ * 选关/星级结算流程不存在，唯一消费者 syncLevels/LEVELS 全项目无引用。
+ * 初始金币改由 config/game.json 的 economy.initialGold 提供。
  */
 
 import ConfigLoader from './ConfigLoader.js';
@@ -195,32 +198,4 @@ export function buildBattleConfig(layout, trophies) {
 export function getRandomBattleConfig(trophies) {
   const layout = BOARD_LAYOUTS[Math.floor(battleRandom() * BOARD_LAYOUTS.length)];
   return buildBattleConfig(layout, trophies);
-}
-
-// ========== 向后兼容函数（部分系统仍引用） ==========
-
-/**
- * 获取所有关卡数据（向后兼容）
- */
-export function getLevels() {
-  return ConfigLoader.get('levels').levels;
-}
-
-/**
- * 获取指定关卡（向后兼容，仅用于读取地图模板）
- */
-export function getLevel(id) {
-  const levels = getLevels();
-  return levels.find(l => l.id === id) || levels[0];
-}
-
-// ========== 向后兼容: 静态导出 ==========
-
-export let LEVELS;
-
-/**
- * 在 ConfigLoader.init() 完成后调用
- */
-export function syncLevels() {
-  LEVELS = getLevels();
 }

@@ -18,7 +18,6 @@ const CONFIG_FILES = {
   combat: 'combat.json',
   synergy: 'synergy.json',
   races: 'races.json',
-  levels: 'levels.json',
   audio: 'audio.json',
   techTree: 'tech-tree.json',
   equipment: 'equipment.json',
@@ -157,7 +156,7 @@ async function init(onProgress) {
 /**
  * 同步获取已加载的配置
  * 必须在 init() 完成后调用
- * @param {string} key - 配置名: game/buildings/tiles/combat/synergy/races/levels
+ * @param {string} key - 配置名: game/buildings/tiles/combat/synergy/races
  * @returns {object} 配置数据
  */
 function get(key) {

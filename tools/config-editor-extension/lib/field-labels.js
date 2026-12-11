@@ -115,9 +115,9 @@ const LABELS = {
   synergyEffects: '羁绊效果', synergyName: '羁绊名称',
   styleSynergy: '风格羁绊', style: '风格', appliesTo: '适用范围',
   special: '特殊', target: '目标', targetMeta: '目标元数据',
-  // —— 关卡 ——
+  // —— 关卡/战斗结果 ——
   levels: '关卡', levelComplete: '关卡完成', levelWin: '关卡胜利',
-  level_select: '关卡选择', defeat: '失败', victory: '胜利',
+  defeat: '失败', victory: '胜利',
   // —— 通用元数据 ——
   id: '标识', name: '名称', desc: '描述', description: '描述',
   icon: '图标', color: '颜色', colors: '颜色', type: '类型', kind: '类型',

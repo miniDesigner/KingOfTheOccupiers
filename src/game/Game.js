@@ -40,8 +40,7 @@ import { drawHealthAdvice } from '../system/HealthAdvice.js';
 
 import { FLIP_ANIMATION_DURATION, PLAYER_COLORS, getFlipCost,
   getHexSize, syncConfigToStatics } from '../config.js';
-import { getRandomBattleConfig,
-  syncLevels } from '../data/levels.js';
+import { getRandomBattleConfig } from '../data/levels.js';
 import { syncRaces, RACES } from '../data/races.js';
 import ConfigLoader from '../data/ConfigLoader.js';
 import { pixelToHex, hexToPixel } from '../world/HexMath.js';
@@ -3069,7 +3068,6 @@ export class Game {
     //      由 ShareSystem 按 scene 直接引用主包静态图，此处的 share_card 仅保留兼容、不再是分享用图。
     this.appAssets = APP_ASSETS;
     syncRaces();
-    syncLevels();
 
     // 2.1 P25 features 兜底：如果 features.shopDiamondTab=false（默认）但上次停留在 diamond 分页，重置到第 0 分页
     //     防御场景：用户上次停在 diamondTab=2，重启后 diamond 被隐藏，越界到不存在分类导致 drawShop 显示空白

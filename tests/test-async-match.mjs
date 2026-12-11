@@ -98,7 +98,6 @@ const { syncConfigToStatics } = await import('../src/config.js');
 await ConfigLoader.init();
 syncConfigToStatics();
 try { await import('../src/data/races.js').then(m => m.syncRaces && m.syncRaces()); } catch (e) { /* ignore */ }
-try { await import('../src/data/levels.js').then(m => m.syncLevels && m.syncLevels()); } catch (e) { /* ignore */ }
 
 const { Game } = await import('../src/game/Game.js');
 const { SnapshotPlayer } = await import('../src/entity/SnapshotPlayer.js');

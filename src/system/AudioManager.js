@@ -445,11 +445,6 @@ class AudioManager {
   playButtonClick() { this.play('button_click'); }
 
   /**
-   * 关卡选择
-   */
-  playLevelSelect() { this.play('level_select'); }
-
-  /**
    * 金币获取
    */
   playCoin() { this.play('coin'); }

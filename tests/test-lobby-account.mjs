@@ -94,7 +94,6 @@ const { syncConfigToStatics } = await import('../src/config.js');
 await ConfigLoader.init();
 syncConfigToStatics();
 try { await import('../src/data/races.js').then(m => m.syncRaces && m.syncRaces()); } catch (e) {}
-try { await import('../src/data/levels.js').then(m => m.syncLevels && m.syncLevels()); } catch (e) {}
 
 const { PlayerProfile } = await import('../src/meta/PlayerProfile.js');
 const PowerSystem = (await import('../src/meta/PowerSystem.js')).default;

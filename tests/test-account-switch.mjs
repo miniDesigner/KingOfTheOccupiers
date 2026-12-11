@@ -285,7 +285,6 @@ console.log('\n=== Game 集成 ===');
   await ConfigLoader.init();
   syncConfigToStatics();
   try { await import('../src/data/races.js').then(m => m.syncRaces && m.syncRaces()); } catch (e) {}
-  try { await import('../src/data/levels.js').then(m => m.syncLevels && m.syncLevels()); } catch (e) {}
 
   const { Game } = await import('../src/game/Game.js');
 

@@ -61,7 +61,6 @@ const { default: ConfigLoader, syncConfigToStatics, getFlipCost, getFlipAnimatio
 await ConfigLoader.init();
 syncConfigToStatics();
 try { await import('../src/data/races.js').then(m => m.syncRaces && m.syncRaces()); } catch (e) { /* races 可能已由 statics 同步 */ }
-try { await import('../src/data/levels.js').then(m => m.syncLevels && m.syncLevels()); } catch (e) { /* 同上 */ }
 
 const { HexMap } = await import('../src/world/HexMap.js');
 const { Player } = await import('../src/entity/Player.js');

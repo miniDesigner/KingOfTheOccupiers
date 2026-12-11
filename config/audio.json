@@ -116,12 +116,6 @@
       "throttle": 0.05,
       "_doc": "按钮点击 - UI按钮点击时播放"
     },
-    "level_select": {
-      "url": "assets/audio/sfx/level_select.mp3",
-      "volume": 0.5,
-      "throttle": 0.1,
-      "_doc": "关卡选择 - 选择关卡时播放"
-    },
     "coin": {
       "url": "assets/audio/sfx/coin.mp3",
       "volume": 0.4,
