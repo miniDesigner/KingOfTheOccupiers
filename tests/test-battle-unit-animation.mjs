@@ -62,6 +62,14 @@ test('兵种四态动画与血条已接入渲染层', () => {
   assert(!march.includes('pick_walkFrame'), '不再叠通用红衣行走帧');
 });
 
+test('兵种立绘下方不绘制底盘圆圈与生命数量文字', () => {
+  const march = bodyOf(rsSrc, 'drawMarchGroups(marchGroups, map, gameState) {');
+  assert(!march.includes('ctx.arc(x, y, baseRadius,'), '脚下阵营底盘圆已移除');
+  assert(!march.includes('effectiveHP'), '生命数量文字已移除');
+  assert(march.includes('drawUnitHPBar('), '上方队伍血条仍保留');
+  assert(march.includes('ctx.fillText(\'⚔\''), '交战状态标记仍保留');
+});
+
 test('动画状态渲染层私有，开局清零', () => {
   assert(rsSrc.includes('this._unitActors = new Map()'), '渲染层持有角色状态表');
   assert(rsSrc.includes('this._deathGhosts = []'), '死亡虚影独立队列');

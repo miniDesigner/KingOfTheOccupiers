@@ -2499,7 +2499,6 @@ export class RenderSystem {
       const isRanged = attackRange > 1;
       const combatStyles = group._combatStyles || group.combatStyles || ['melee'];
       const isMagic = combatStyles.includes('magic');
-      const isDefense = combatStyles.includes('defense');
       const fighting = group.state === 'fighting_warrior' || group.state === 'fighting_building';
 
       // 基础半径：战士数 + 品质加成（高品质兵种略大）——与圆盘/命中格心距约束同源
@@ -2527,18 +2526,7 @@ export class RenderSystem {
       ctx.fill();
       ctx.restore();
 
-      // === 阵营底盘 + 品质描边（保留编队辨识，角色立在其上） ===
-      ctx.save();
-      ctx.globalAlpha = 0.82;
-      ctx.fillStyle = playerColor;
-      ctx.beginPath();
-      ctx.arc(x, y, baseRadius, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 1;
-      ctx.strokeStyle = qColor;
-      ctx.lineWidth = isDefense ? 3 : 2;
-      ctx.stroke();
-      ctx.restore();
+      // 2026-12-11：移除兵种脚下的阵营底盘圆圈与品质描边，立绘资源自身已含完整视觉。
 
       // === 远程虚线环 / 法术光晕（底盘层，不盖住角色） ===
       if (isRanged) {
@@ -2601,23 +2589,17 @@ export class RenderSystem {
       const hpRatio = Math.max(0, Math.min(1, (group.warriors || 0) / hpMax));
       this.drawUnitHPBar(x, y - UNIT_ACTOR_SIZE - 4, hpRatio, baseRadius * 2 + 8, qColor);
 
-      // === 有效生命值（战士数 × 生命系数，反映兵种耐久差异） ===
-      const effectiveHP = Math.round(group.warriors * (group.hpCoeff || 1.0));
-      ctx.save();
-      ctx.font = 'bold 14px "SourceHanSansSC"';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = 'rgba(10,18,32,0.9)';
-      ctx.strokeText(effectiveHP, x, y + baseRadius + 9);
-      ctx.fillStyle = '#fff';
-      ctx.fillText(effectiveHP, x, y + baseRadius + 9);
+      // 2026-12-11：移除立绘下方的生命数量文字；耐久信息仍由上方队伍血条表达。
       // === 战斗状态标记 ===
       if (fighting) {
+        ctx.save();
+        ctx.font = 'bold 14px "SourceHanSansSC"';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
         ctx.fillStyle = '#f87171';
         ctx.fillText('⚔', x + baseRadius + 8, y - UNIT_ACTOR_SIZE - 1);
+        ctx.restore();
       }
-      ctx.restore();
     }
 
     // 本帧未出现的已登记队伍 → 生成死亡/离场消散动画（数据层已移除，这里只做表现）
