@@ -156,8 +156,10 @@ console.log('=== 测试3: 大厅上阵卡底部只显示等级并居中（布阵
   assert(lvTexts.every((t) => t.align === 'center'), '大厅等级文字全部水平居中');
   const renderSrc = rf(ROOT + 'src/system/RenderSystem.js', 'utf8');
   const qNameBlocks = [...renderSrc.matchAll(/const qNameText[\s\S]*?ctx\.fillText\(qNameText[^\n]*/g)].map((m) => m[0]);
-  assert(qNameBlocks.length === 1, '品质名代码只保留在布阵卡（大厅卡已移除）');
-  assert(qNameBlocks.every((b) => !b.includes('strokeText')), '布阵卡品质名文本无描边');
+  assert(qNameBlocks.length === 0, '大厅卡与布阵卡均已移除 qNameText 旧写法');
+  // 2026-12-11：布阵图鉴卡未拥有时仍显示品质名，按标注加了描边；大厅上阵卡已完全移除。
+  assert(renderSrc.includes("const _qName = QUALITY_NAMES[(unit.quality || 1) - 1] || '普通';"),
+    '布阵卡品质名按新口径绘制并带描边');
   assert(renderSrc.includes('LOBBY_DEPLOY_CARD_ART') && renderSrc.includes('artSpec.textW'),
     '文字底按新资源规格绘制');
 

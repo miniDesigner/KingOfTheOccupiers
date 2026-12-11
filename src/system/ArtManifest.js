@@ -1,6 +1,6 @@
 /**
  * 自动生成，请勿手改。由 tools/gen-art-manifest.mjs 从
- * assets/PLACEHOLDER-MANIFEST.csv 生成，共 328 条。
+ * assets/PLACEHOLDER-MANIFEST.csv 生成，共 353 条。
  *
  * 全量贴图映射：ART_ENTRIES / ART_INDEX / ART_BY_CODE / ART_BINDINGS
  * 界面背景：SCREEN_BG / RESULT_BG / LOADING_BG
@@ -8,7 +8,7 @@
  *
  * 占位图被正式素材「同名覆盖」时本文件无需改动。
  */
-export const ART_COUNT = 328;
+export const ART_COUNT = 353;
 
 export const ART_ENTRIES = [
   {
@@ -4930,6 +4930,381 @@ export const ART_ENTRIES = [
     "quality": "",
     "source": "紫色素材占位",
     "note": "用同尺寸红卡底同名覆盖即可替换"
+  },
+  {
+    "key": "deploy/title_tab",
+    "code": "DP-01",
+    "path": "deploy/title_tab.png",
+    "label": "布阵-分区标题底",
+    "cat": "deploy",
+    "w": 202,
+    "h": 79,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "对战准备素材包",
+    "note": "正式素材"
+  },
+  {
+    "key": "deploy/panel_slot",
+    "code": "DP-02",
+    "path": "deploy/panel_slot.png",
+    "label": "布阵-兵种槽位面板底",
+    "cat": "deploy",
+    "w": 1136,
+    "h": 383,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "对战准备素材包",
+    "note": "正式素材"
+  },
+  {
+    "key": "deploy/bar_codex_title",
+    "code": "DP-03",
+    "path": "deploy/bar_codex_title.png",
+    "label": "布阵-兵种图鉴标题条",
+    "cat": "deploy",
+    "w": 1206,
+    "h": 127,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "对战准备素材包",
+    "note": "正式素材"
+  },
+  {
+    "key": "deploy/bg_codex",
+    "code": "DP-04",
+    "path": "deploy/bg_codex.png",
+    "label": "布阵-兵种图鉴列表底",
+    "cat": "deploy",
+    "w": 1206,
+    "h": 1148,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "对战准备素材包",
+    "note": "正式素材"
+  },
+  {
+    "key": "deploy/banner_building",
+    "code": "DP-05",
+    "path": "deploy/banner_building.png",
+    "label": "布阵-建筑区横幅",
+    "cat": "deploy",
+    "w": 1206,
+    "h": 255,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "对战准备素材包",
+    "note": "正式素材"
+  },
+  {
+    "key": "deploy/frame_gray",
+    "code": "DP-06",
+    "path": "deploy/frame_gray.png",
+    "label": "布阵-灰卡框-普通",
+    "cat": "deploy",
+    "w": 269,
+    "h": 398,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "对战准备素材包",
+    "note": "正式素材"
+  },
+  {
+    "key": "deploy/frame_green",
+    "code": "DP-07",
+    "path": "deploy/frame_green.png",
+    "label": "布阵-绿卡框-精良",
+    "cat": "deploy",
+    "w": 268,
+    "h": 398,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "对战准备素材包",
+    "note": "正式素材"
+  },
+  {
+    "key": "deploy/frame_blue",
+    "code": "DP-08",
+    "path": "deploy/frame_blue.png",
+    "label": "布阵-蓝卡框-稀有",
+    "cat": "deploy",
+    "w": 268,
+    "h": 398,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "对战准备素材包",
+    "note": "正式素材"
+  },
+  {
+    "key": "deploy/frame_purple",
+    "code": "DP-09",
+    "path": "deploy/frame_purple.png",
+    "label": "布阵-紫卡框-史诗",
+    "cat": "deploy",
+    "w": 268,
+    "h": 398,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "对战准备素材包",
+    "note": "正式素材"
+  },
+  {
+    "key": "deploy/frame_orange",
+    "code": "DP-10",
+    "path": "deploy/frame_orange.png",
+    "label": "布阵-橙卡框-传说",
+    "cat": "deploy",
+    "w": 269,
+    "h": 398,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "对战准备素材包",
+    "note": "正式素材"
+  },
+  {
+    "key": "deploy/frame_red",
+    "code": "DP-11",
+    "path": "deploy/frame_red.png",
+    "label": "布阵-红卡框-神话",
+    "cat": "deploy",
+    "w": 269,
+    "h": 398,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "对战准备素材包",
+    "note": "正式素材"
+  },
+  {
+    "key": "deploy/tag_up",
+    "code": "DP-12",
+    "path": "deploy/tag_up.png",
+    "label": "布阵-上阵小角标",
+    "cat": "deploy",
+    "w": 49,
+    "h": 48,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "对战准备素材包",
+    "note": "正式素材"
+  },
+  {
+    "key": "deploy/tag_deployed",
+    "code": "DP-13",
+    "path": "deploy/tag_deployed.png",
+    "label": "布阵-上阵条",
+    "cat": "deploy",
+    "w": 162,
+    "h": 68,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "对战准备素材包",
+    "note": "正式素材"
+  },
+  {
+    "key": "deploy/tag_locked",
+    "code": "DP-14",
+    "path": "deploy/tag_locked.png",
+    "label": "布阵-未拥有条",
+    "cat": "deploy",
+    "w": 162,
+    "h": 68,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "对战准备素材包",
+    "note": "正式素材"
+  },
+  {
+    "key": "deploy/icon_castle",
+    "code": "DP-15",
+    "path": "deploy/icon_castle.png",
+    "label": "布阵-主城图标",
+    "cat": "deploy",
+    "w": 157,
+    "h": 180,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "对战准备素材包",
+    "note": "正式素材"
+  },
+  {
+    "key": "deploy/icon_tower",
+    "code": "DP-16",
+    "path": "deploy/icon_tower.png",
+    "label": "布阵-箭塔图标",
+    "cat": "deploy",
+    "w": 160,
+    "h": 175,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "对战准备素材包",
+    "note": "正式素材"
+  },
+  {
+    "key": "deploy/icon_gold",
+    "code": "DP-17",
+    "path": "deploy/icon_gold.png",
+    "label": "布阵-金矿图标",
+    "cat": "deploy",
+    "w": 177,
+    "h": 157,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "对战准备素材包",
+    "note": "正式素材"
+  },
+  {
+    "key": "deploy/synergy_01",
+    "code": "DP-18",
+    "path": "deploy/synergy_01.png",
+    "label": "布阵-羁绊1-激活",
+    "cat": "deploy",
+    "w": 167,
+    "h": 175,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "对战准备素材包",
+    "note": "正式素材"
+  },
+  {
+    "key": "deploy/synergy_01_off",
+    "code": "DP-22",
+    "path": "deploy/synergy_01_off.png",
+    "label": "布阵-羁绊1-未激活",
+    "cat": "deploy",
+    "w": 167,
+    "h": 175,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "对战准备素材包",
+    "note": "正式素材"
+  },
+  {
+    "key": "deploy/synergy_02",
+    "code": "DP-19",
+    "path": "deploy/synergy_02.png",
+    "label": "布阵-羁绊2-激活",
+    "cat": "deploy",
+    "w": 165,
+    "h": 176,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "对战准备素材包",
+    "note": "正式素材"
+  },
+  {
+    "key": "deploy/synergy_02_off",
+    "code": "DP-23",
+    "path": "deploy/synergy_02_off.png",
+    "label": "布阵-羁绊2-未激活",
+    "cat": "deploy",
+    "w": 165,
+    "h": 176,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "对战准备素材包",
+    "note": "正式素材"
+  },
+  {
+    "key": "deploy/synergy_03",
+    "code": "DP-20",
+    "path": "deploy/synergy_03.png",
+    "label": "布阵-羁绊3-激活",
+    "cat": "deploy",
+    "w": 165,
+    "h": 176,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "对战准备素材包",
+    "note": "正式素材"
+  },
+  {
+    "key": "deploy/synergy_03_off",
+    "code": "DP-24",
+    "path": "deploy/synergy_03_off.png",
+    "label": "布阵-羁绊3-未激活",
+    "cat": "deploy",
+    "w": 165,
+    "h": 176,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "对战准备素材包",
+    "note": "正式素材"
+  },
+  {
+    "key": "deploy/synergy_04",
+    "code": "DP-21",
+    "path": "deploy/synergy_04.png",
+    "label": "布阵-羁绊4-激活",
+    "cat": "deploy",
+    "w": 165,
+    "h": 176,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "对战准备素材包",
+    "note": "正式素材"
+  },
+  {
+    "key": "deploy/synergy_04_off",
+    "code": "DP-25",
+    "path": "deploy/synergy_04_off.png",
+    "label": "布阵-羁绊4-未激活",
+    "cat": "deploy",
+    "w": 165,
+    "h": 176,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "对战准备素材包",
+    "note": "正式素材"
   }
 ];
 
@@ -5527,6 +5902,81 @@ export const ART_BY_CODE = {
   ],
   "LO-28": [
     "ui/lobby_slot_red"
+  ],
+  "DP-01": [
+    "deploy/title_tab"
+  ],
+  "DP-02": [
+    "deploy/panel_slot"
+  ],
+  "DP-03": [
+    "deploy/bar_codex_title"
+  ],
+  "DP-04": [
+    "deploy/bg_codex"
+  ],
+  "DP-05": [
+    "deploy/banner_building"
+  ],
+  "DP-06": [
+    "deploy/frame_gray"
+  ],
+  "DP-07": [
+    "deploy/frame_green"
+  ],
+  "DP-08": [
+    "deploy/frame_blue"
+  ],
+  "DP-09": [
+    "deploy/frame_purple"
+  ],
+  "DP-10": [
+    "deploy/frame_orange"
+  ],
+  "DP-11": [
+    "deploy/frame_red"
+  ],
+  "DP-12": [
+    "deploy/tag_up"
+  ],
+  "DP-13": [
+    "deploy/tag_deployed"
+  ],
+  "DP-14": [
+    "deploy/tag_locked"
+  ],
+  "DP-15": [
+    "deploy/icon_castle"
+  ],
+  "DP-16": [
+    "deploy/icon_tower"
+  ],
+  "DP-17": [
+    "deploy/icon_gold"
+  ],
+  "DP-18": [
+    "deploy/synergy_01"
+  ],
+  "DP-22": [
+    "deploy/synergy_01_off"
+  ],
+  "DP-19": [
+    "deploy/synergy_02"
+  ],
+  "DP-23": [
+    "deploy/synergy_02_off"
+  ],
+  "DP-20": [
+    "deploy/synergy_03"
+  ],
+  "DP-24": [
+    "deploy/synergy_03_off"
+  ],
+  "DP-21": [
+    "deploy/synergy_04"
+  ],
+  "DP-25": [
+    "deploy/synergy_04_off"
   ]
 };
 
@@ -5891,6 +6341,156 @@ export const ART_BINDINGS = {
     "hook": "building",
     "keys": [
       "buildings/barracks_unit_40"
+    ]
+  },
+  "DP-01": {
+    "hook": "ui",
+    "keys": [
+      "deploy/title_tab"
+    ]
+  },
+  "DP-02": {
+    "hook": "ui",
+    "keys": [
+      "deploy/panel_slot"
+    ]
+  },
+  "DP-03": {
+    "hook": "ui",
+    "keys": [
+      "deploy/bar_codex_title"
+    ]
+  },
+  "DP-04": {
+    "hook": "ui",
+    "keys": [
+      "deploy/bg_codex"
+    ]
+  },
+  "DP-05": {
+    "hook": "ui",
+    "keys": [
+      "deploy/banner_building"
+    ]
+  },
+  "DP-06": {
+    "hook": "ui",
+    "keys": [
+      "deploy/frame_gray"
+    ]
+  },
+  "DP-07": {
+    "hook": "ui",
+    "keys": [
+      "deploy/frame_green"
+    ]
+  },
+  "DP-08": {
+    "hook": "ui",
+    "keys": [
+      "deploy/frame_blue"
+    ]
+  },
+  "DP-09": {
+    "hook": "ui",
+    "keys": [
+      "deploy/frame_purple"
+    ]
+  },
+  "DP-10": {
+    "hook": "ui",
+    "keys": [
+      "deploy/frame_orange"
+    ]
+  },
+  "DP-11": {
+    "hook": "ui",
+    "keys": [
+      "deploy/frame_red"
+    ]
+  },
+  "DP-12": {
+    "hook": "ui",
+    "keys": [
+      "deploy/tag_up"
+    ]
+  },
+  "DP-13": {
+    "hook": "ui",
+    "keys": [
+      "deploy/tag_deployed"
+    ]
+  },
+  "DP-14": {
+    "hook": "ui",
+    "keys": [
+      "deploy/tag_locked"
+    ]
+  },
+  "DP-15": {
+    "hook": "ui",
+    "keys": [
+      "deploy/icon_castle"
+    ]
+  },
+  "DP-16": {
+    "hook": "ui",
+    "keys": [
+      "deploy/icon_tower"
+    ]
+  },
+  "DP-17": {
+    "hook": "ui",
+    "keys": [
+      "deploy/icon_gold"
+    ]
+  },
+  "DP-18": {
+    "hook": "ui",
+    "keys": [
+      "deploy/synergy_01"
+    ]
+  },
+  "DP-19": {
+    "hook": "ui",
+    "keys": [
+      "deploy/synergy_02"
+    ]
+  },
+  "DP-20": {
+    "hook": "ui",
+    "keys": [
+      "deploy/synergy_03"
+    ]
+  },
+  "DP-21": {
+    "hook": "ui",
+    "keys": [
+      "deploy/synergy_04"
+    ]
+  },
+  "DP-22": {
+    "hook": "ui",
+    "keys": [
+      "deploy/synergy_01_off"
+    ]
+  },
+  "DP-23": {
+    "hook": "ui",
+    "keys": [
+      "deploy/synergy_02_off"
+    ]
+  },
+  "DP-24": {
+    "hook": "ui",
+    "keys": [
+      "deploy/synergy_03_off"
+    ]
+  },
+  "DP-25": {
+    "hook": "ui",
+    "keys": [
+      "deploy/synergy_04_off"
     ]
   },
   "FX-02": {

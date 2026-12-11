@@ -1,4 +1,4 @@
-﻿编号,目标路径（相对 assets/）,品类,状态 / 名称,尺寸（@3x 出图）,格式,九宫格,品质/段位色,数据来源,备注,后续替换说明
+编号,目标路径（相对 assets/）,品类,状态 / 名称,尺寸（@3x 出图）,格式,九宫格,品质/段位色,数据来源,备注,后续替换说明
 AP-01,assets/icon_432.png,应用,应用图标 432,432×432,PNG,,,占地之王-逐界面素材清单.csv,应用图标多尺寸 1 套；仓库现有 2 个 144×144 文件未引用、未覆盖,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 AP-02,assets/splash.png,应用,启动图,1500×2115,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 AP-02,assets/share_card.png,应用,战绩分享图（已弃用）,1500×2115,PNG,,,占地之王-逐界面素材清单.csv,2026-12-10 破图修复：分包资源主包取不到且非5:4；分享卡已迁主包 share/ 三张按入口分图,保留兼容不再作为分享用图
@@ -327,3 +327,28 @@ LO-25,ui/lobby_text_orange.png,界面,大厅-文字条底-传说(橙),136×40,PN
 LO-26,ui/lobby_text_red.png,界面,大厅-文字条底-神话(红),136×40,PNG,,,紫色素材占位,用同尺寸红底图同名覆盖即可替换
 LO-27,ui/lobby_slot_orange.png,界面,大厅-橙卡底-传说,157×242,PNG,,,紫色素材占位,用同尺寸橙卡底同名覆盖即可替换
 LO-28,ui/lobby_slot_red.png,界面,大厅-红卡底-神话,157×242,PNG,,,紫色素材占位,用同尺寸红卡底同名覆盖即可替换
+DP-01,deploy/title_tab.png,界面,布阵-分区标题底,202×79,PNG,,,对战准备素材包,正式素材
+DP-02,deploy/panel_slot.png,界面,布阵-兵种槽位面板底,1136×383,PNG,,,对战准备素材包,正式素材
+DP-03,deploy/bar_codex_title.png,界面,布阵-兵种图鉴标题条,1206×127,PNG,,,对战准备素材包,正式素材
+DP-04,deploy/bg_codex.png,界面,布阵-兵种图鉴列表底,1206×1148,PNG,,,对战准备素材包,正式素材
+DP-05,deploy/banner_building.png,界面,布阵-建筑区横幅,1206×255,PNG,,,对战准备素材包,正式素材
+DP-06,deploy/frame_gray.png,界面,布阵-灰卡框-普通,269×398,PNG,,,对战准备素材包,正式素材
+DP-07,deploy/frame_green.png,界面,布阵-绿卡框-精良,268×398,PNG,,,对战准备素材包,正式素材
+DP-08,deploy/frame_blue.png,界面,布阵-蓝卡框-稀有,268×398,PNG,,,对战准备素材包,正式素材
+DP-09,deploy/frame_purple.png,界面,布阵-紫卡框-史诗,268×398,PNG,,,对战准备素材包,正式素材
+DP-10,deploy/frame_orange.png,界面,布阵-橙卡框-传说,269×398,PNG,,,对战准备素材包,正式素材
+DP-11,deploy/frame_red.png,界面,布阵-红卡框-神话,269×398,PNG,,,对战准备素材包,正式素材
+DP-12,deploy/tag_up.png,界面,布阵-上阵小角标,49×48,PNG,,,对战准备素材包,正式素材
+DP-13,deploy/tag_deployed.png,界面,布阵-上阵条,162×68,PNG,,,对战准备素材包,正式素材
+DP-14,deploy/tag_locked.png,界面,布阵-未拥有条,162×68,PNG,,,对战准备素材包,正式素材
+DP-15,deploy/icon_castle.png,界面,布阵-主城图标,157×180,PNG,,,对战准备素材包,正式素材
+DP-16,deploy/icon_tower.png,界面,布阵-箭塔图标,160×175,PNG,,,对战准备素材包,正式素材
+DP-17,deploy/icon_gold.png,界面,布阵-金矿图标,177×157,PNG,,,对战准备素材包,正式素材
+DP-18,deploy/synergy_01.png,界面,布阵-羁绊1-激活,167×175,PNG,,,对战准备素材包,正式素材
+DP-22,deploy/synergy_01_off.png,界面,布阵-羁绊1-未激活,167×175,PNG,,,对战准备素材包,正式素材
+DP-19,deploy/synergy_02.png,界面,布阵-羁绊2-激活,165×176,PNG,,,对战准备素材包,正式素材
+DP-23,deploy/synergy_02_off.png,界面,布阵-羁绊2-未激活,165×176,PNG,,,对战准备素材包,正式素材
+DP-20,deploy/synergy_03.png,界面,布阵-羁绊3-激活,165×176,PNG,,,对战准备素材包,正式素材
+DP-24,deploy/synergy_03_off.png,界面,布阵-羁绊3-未激活,165×176,PNG,,,对战准备素材包,正式素材
+DP-21,deploy/synergy_04.png,界面,布阵-羁绊4-激活,165×176,PNG,,,对战准备素材包,正式素材
+DP-25,deploy/synergy_04_off.png,界面,布阵-羁绊4-未激活,165×176,PNG,,,对战准备素材包,正式素材
