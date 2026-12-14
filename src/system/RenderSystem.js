@@ -23,7 +23,7 @@ import { drawArtLayer, BATTLE_TONE_BY_LAYOUT, BG_BY_SCREEN, TERRITORY_EDGE,
   pick_unitDetail, pick_buildingDetail,
   pick_tutorialDots, pick_btnHover,
   iconKey, ICON_NAMES } from './ArtLayer.js';
-import { rowItemWidth, rowStartX, adaptiveFontSize, techNodeWidth, techTabWidth, TECH_NODE_H, TECH_NODE_PAD, ladderBarWidth, resourceBarLayout, LAYOUT_DESIGN_MAX, LAYOUT_MIN, DEPLOY_UNIT_SLOT_H, lobbyDeployCardH, lobbyFuncBtnRect, lobbyPlayerCardRect, lobbySeasonCombo, lobbyDeployCardY, lobbyDeployLabelY, lobbyDeployCardW, lobbyDeploySlotGap, lobbyDeployPanelW, lobbyDeployPanelH, lobbyDeployPanelTop, LOBBY_DEPLOY_CARD_ART,
+import { rowItemWidth, rowStartX, adaptiveFontSize, techNodeWidth, techTabWidth, TECH_NODE_H, TECH_NODE_PAD, ladderBarWidth, resourceBarLayout, LAYOUT_DESIGN_MAX, LAYOUT_MIN, lobbyDeployCardH, lobbyFuncBtnRect, lobbyPlayerCardRect, lobbySeasonCombo, lobbyDeployCardY, lobbyDeployLabelY, lobbyDeployCardW, lobbyDeploySlotGap, lobbyDeployPanelW, lobbyDeployPanelH, lobbyDeployPanelTop, LOBBY_DEPLOY_CARD_ART,
   lobbyBattleBtnW, lobbyBattleBtnH, lobbyNavBgTop, lobbyFit, lobbyNavMetrics,
   lobbyBattleY, LOBBY_BATTLE_H, settingsSplitRect, ANNOUNCE_UI, announcePanelLayout, announceCloseLayout, MAIL_UI, mailPanelLayout, mailClipLayout, mailRowLayout, mailClaimLayout, mailClaimAllLayout, mailDeleteReadLayout, mailScrollBarLayout, mailMaxScroll } from './Layout.js';
 // 安全区常量的单一真相源在 SafeArea.js，这里 re-export 保持既有引用兼容
@@ -2876,7 +2876,8 @@ export class RenderSystem {
     const leftLimit = RenderSystem.headerLeftLimit(
       [profile?.gold, profile?.diamond, profile?.stardust], w);
     this._screenBg();
-    this._screenHeader('对战准备', { cy: L.titleY, accent: UI_THEME.orange, leftLimit });
+    //2026.12.14隐藏布阵界面右上角标题部分
+    // this._screenHeader('对战准备', { cy: L.titleY, accent: UI_THEME.orange, leftLimit });
 
     // 品质色（Q1-Q6: 白/绿/蓝/紫/橙/红）—— 槽位与卡片共用
     const QUALITY_COLORS = ['#9ca3af', '#22c55e', '#3b82f6', '#a855f7', '#f97316', '#ef4444'];
@@ -2915,71 +2916,78 @@ export class RenderSystem {
       const slotData = unitSlots[i] || { empty: true, slot: i };
       const qColor = qualityColor(slotData.quality);
 
-      // 正式卡框：按品质取 bztj_* 框，空槽用灰框；贴图画在程序化底之上。
+      // 2026-12-14：卡牌尺寸与内容完整对标大厅「上阵兵种」——卡框/文字底均取大厅正式素材，
+      // 只显示居中等级（亮黄填充 + 黑描边）。尺寸由 deployLayout 复用 lobbyDeployCardW/H，
+      // 与大厅逐像素一致；deploy/frame_* 等布阵专属框仅保留给图鉴卡使用。
       const _q = slotData.quality || 1;
-      this._cardBg({ x: sx, y: uslot.y, w: uslot.w, h: uslot.h, r: 10 }, {
-        tintGradient: slotData.empty ? null : ['rgba(46,72,112,0.96)', 'rgba(20,36,62,0.97)'],
-        tint: slotData.empty ? 'rgba(255,255,255,0.10)' : 'rgba(20,36,62,0.97)',
-        border: slotData.empty ? 'rgba(150,180,215,0.40)' : qColor,
-        flat: true,
-      });
-      this._art('deploy/frame_' + DEPLOY_FRAME_KEYS[_q - 1], sx, uslot.y, uslot.w, uslot.h,
-        { alpha: 1, fit: 'fill' });
-      // 2026-11-23 与图鉴一致：立绘按卡高放大、横向溢出由圆角裁剪收口，铺满卡面主体；
-      // 名称不再绘制，底部只留品质名 + Lv 细带（见下）。
+      const _slotQ = Math.min(Math.max(_q, 1), 6) - 1;
+      const _slotFrameKey = ['ui/lobby_slot_gray', 'ui/lobby_slot_green', 'ui/lobby_slot_blue',
+        'ui/lobby_slot_purple', 'ui/lobby_slot_orange', 'ui/lobby_slot_red'][_slotQ];
+      const _slotTextKey = ['ui/lobby_text_gray', 'ui/lobby_text_green', 'ui/lobby_text_blue',
+        'ui/lobby_text_purple', 'ui/lobby_text_orange', 'ui/lobby_text_red'][_slotQ];
+      const _frameOk = this._art(_slotFrameKey, sx, uslot.y, uslot.w, uslot.h, { alpha: 0.9 });
+      if (!_frameOk) {
+        // 贴图未加载时的程序化兜底（几何与大厅卡同，仅视觉降级）
+        this._cardBg({ x: sx, y: uslot.y, w: uslot.w, h: uslot.h, r: 8 }, {
+          tint: slotData.empty ? 'rgba(255,255,255,0.10)' : 'rgba(20,36,62,0.97)',
+          border: slotData.empty ? 'rgba(150,180,215,0.40)' : qColor,
+          flat: true,
+        });
+      }
       let slotArtDrawn = false;
       if (!slotData.empty) {
-        const _uid = slotData.artIndex || Number(slotData.unitId || slotData.id || slotData.unitIndex || 0);
+        const _uid = getUnitArtIndex(slotData.unitId || slotData.id)
+          || slotData.artIndex
+          || Number(slotData.unitId || slotData.id || slotData.unitIndex || 0);
         if (_uid >= 1 && _uid <= 40) {
           ctx.save();
-          this._roundRectPath(sx, uslot.y, uslot.w, uslot.h, 10);
+          this._roundRectPath(sx, uslot.y, uslot.w, uslot.h, 8);
           ctx.clip();
-          const artSpan = uslot.h - 22;
-          slotArtDrawn = this._artUnit(_uid, sx + (uslot.w - artSpan) / 2, uslot.y + 2,
-            artSpan, artSpan, false, { alpha: 0.98, fit: 'contain' });
+          // 与大厅同口径：立绘高 = 卡高×0.9，宽按 174:216 等比，顶部对齐
+          const artH = uslot.h * 0.9, artW = artH * 174 / 216;
+          slotArtDrawn = this._artUnit(_uid, sx + uslot.w / 2 - artW / 2, uslot.y,
+            artW, artH, false, { alpha: 0.98, fit: 'cover' });
           ctx.restore();
         }
       }
-      // 高品质(紫及以上)槽位内部微光，强化品质感
-      if (!slotData.empty && (slotData.quality || 1) >= 4) {
-        ctx.fillStyle = qColor;
-        ctx.globalAlpha = 0.08;
-        ctx.fillRect(sx, uslot.y, uslot.w, uslot.h);
-        ctx.globalAlpha = 1;
-      }
-      // 2026-11-30：移除左上角 #N 槽位编号胶囊——上阵顺序改由图鉴卡的「上阵」标记表达，
-      // 槽位本身用品质边框 + 立绘区分，编号对玩家无决策价值且遮挡立绘。
 
       if (slotData.empty) {
-        ctx.fillStyle = 'rgba(234,248,255,0.55)';
-        ctx.font = '9px "SourceHanSansSC"';
+        ctx.fillStyle = 'rgba(234,248,255,0.70)';
+        ctx.font = `7px "SourceHanSansSC"`;
         ctx.textAlign = 'center';
-        ctx.fillText('空槽位', sx + uslot.w / 2, uslot.y + uslot.h / 2);
+        ctx.fillText('空槽', sx + uslot.w / 2, uslot.y + uslot.h / 2);
       } else {
         // emoji 兜底：立绘加载失败时才画，避免与人物图叠字
         if (!slotArtDrawn) {
-          ctx.fillStyle = qColor;
-          ctx.font = 'bold 26px "SourceHanSansSC"';
+          ctx.fillStyle = QUALITY_COLORS[_slotQ] || '#9ca3af';
+          ctx.font = 'bold 22px "SourceHanSansSC"';
           ctx.textAlign = 'center';
           ctx.fillText(slotData.icon || '?', sx + uslot.w / 2, uslot.y + uslot.h * 0.46);
         }
-        // 底部信息细带：白字 + 深棕描边，只显示等级（设计稿口径：卡底不显示品质名）
-        const bandY = uslot.y + uslot.h - 20;
-        this._roundRectPath(sx + 2, bandY, uslot.w - 4, 17, 5);
-        ctx.fillStyle = 'rgba(6,14,30,0.72)';
-        ctx.fill();
+        // 底部文字底：136×40 / 157×242 等比、居中贴在卡底；只显示等级
+        const artSpec = LOBBY_DEPLOY_CARD_ART;
+        const bandW = Math.max(1, Math.round(uslot.w * artSpec.textW / artSpec.cardW));
+        const bandH = Math.max(1, Math.round(uslot.w * artSpec.textH / artSpec.cardW));
+        const bandX = sx + Math.round((uslot.w - bandW) / 2);
+        const bandY = uslot.y + uslot.h - bandH - 6;
+        const bandOk = this._art(_slotTextKey, bandX, bandY, bandW, bandH, { alpha: 1 });
+        if (!bandOk) {
+          ctx.fillStyle = 'rgba(6,14,30,0.80)';
+          ctx.fillRect(bandX, bandY, bandW, bandH);
+        }
+        ctx.save();
+        ctx.font = `${Math.max(7, Math.round(bandH * 0.8))}px "SourceHanSansSC"`;
         ctx.textBaseline = 'middle';
         ctx.textAlign = 'center';
-        ctx.font = `bold ${Math.max(9, Math.round(11 * w / 430))}px "SourceHanSansSC"`;
         ctx.lineJoin = 'round';
         ctx.lineWidth = 2;
-        ctx.strokeStyle = '#3a1d11';
+        ctx.strokeStyle = '#000000';
         const _lvText = 'Lv.' + (slotData.level || 1);
-        ctx.strokeText(_lvText, sx + uslot.w / 2, bandY + 9);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(_lvText, sx + uslot.w / 2, bandY + 9);
-        ctx.textBaseline = 'alphabetic';
-        // P35：品质改由外框颜色 + 品质名表达，移除 ★ 重复计数
+        const _lvX = bandX + bandW / 2, _lvY = bandY + bandH / 2;
+        ctx.strokeText(_lvText, _lvX, _lvY);
+        ctx.fillStyle = '#FFF071';
+        ctx.fillText(_lvText, _lvX, _lvY);
+        ctx.restore();
       }
     }
 
@@ -3513,9 +3521,9 @@ export class RenderSystem {
     // --- 兵种槽位（顶部区域，须避开统一资源栏 0~50 的覆盖带）---
     const slotLabelY = 62;
     const slotY = 72;
-    // 上阵槽（2026-11-23 与图鉴一致化）：立绘放大占主体，去名称，只留品质+Lv 细带。
-    // 2026-11-24：高度提为 Layout 共享常量，大厅预览卡同尺寸。
-    const slotH = DEPLOY_UNIT_SLOT_H;
+    // 上阵槽（2026-12-14）：尺寸完整对标大厅出战卡——直接复用 lobbyDeployCardW/H/SlotGap，
+    // 两处卡框(157×242)、文字底(136×40)与命中几何从此同源，不再各存一套常量。
+    const slotH = lobbyDeployCardH(w, h);
 
     // --- 羁绊（4 类风格卡，正方形）---
     const synLabelY = slotY + slotH + SECTION_GAP;
@@ -3539,9 +3547,9 @@ export class RenderSystem {
         y: slotY,
         h: slotH,
         labelY: slotLabelY,
-        gap: 5,
+        gap: lobbyDeploySlotGap(w, h),
         count: 6,
-        w: rowItemWidth(6, 5, w, 8, LAYOUT_MIN.unitSlot, LAYOUT_DESIGN_MAX.unitSlot),
+        w: lobbyDeployCardW(w, h),
       },
       synergy: Object.assign({ labelY: synLabelY }, synPanel),
       building: {

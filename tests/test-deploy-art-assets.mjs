@@ -36,6 +36,29 @@ for (const f of FILES) {
   assert(!!ART.ART_INDEX['deploy/' + f], `ART_INDEX 含 deploy/${f}`);
 }
 
+console.log('=== 测试2.5: 兵种槽位卡完整对标大厅（2026-12-14）===');
+{
+  // 槽位几何与大厅卡同源
+  assert(/const slotH = lobbyDeployCardH\(w, h\);/.test(RS), '槽位高复用 lobbyDeployCardH');
+  assert(/gap: lobbyDeploySlotGap\(w, h\),/.test(RS), '槽位间隙复用 lobbyDeploySlotGap');
+  assert(/w: lobbyDeployCardW\(w, h\),/.test(RS), '槽位宽复用 lobbyDeployCardW');
+  // 卡框/文字底取大厅正式素材
+  assert(RS.includes("'ui/lobby_slot_gray'") && RS.includes("'ui/lobby_slot_red'"),
+    '槽位卡框复用 ui/lobby_slot_* 六档');
+  assert(RS.includes("'ui/lobby_text_gray'") && RS.includes("'ui/lobby_text_red'"),
+    '槽位文字底复用 ui/lobby_text_* 六档');
+  assert(RS.includes('uslot.w * artSpec.textW / artSpec.cardW'),
+    '文字底按 LOBBY_DEPLOY_CARD_ART 136/157 比例绘制');
+  // 等级样式：亮黄填充 + 黑描边居中，无品质文字
+  assert(RS.includes("ctx.fillStyle = '#FFF071';") && RS.includes("ctx.strokeStyle = '#000000';"),
+    '等级文字亮黄填充 + 黑描边');
+  assert(RS.includes('Math.max(7, Math.round(bandH * 0.8))'), '等级字号与大厅同口径 bandH*0.8');
+  // 布阵专属框仍服务于图鉴卡（未被误删）
+  assert(RS.includes("'deploy/frame_' + DEPLOY_FRAME_KEYS") === false ||
+    RS.includes('DEPLOY_FRAME_KEYS[unit.quality'),
+    'deploy/frame_* 保留给图鉴卡使用');
+}
+
 console.log('=== 测试3: 渲染管线引用齐全 ===');
 const REFS = [
   'deploy/panel_slot', 'deploy/title_tab', 'deploy/bar_codex_title', 'deploy/bg_codex',

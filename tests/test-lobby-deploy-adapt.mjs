@@ -77,8 +77,9 @@ const { lobbyDeployCardH, lobbyDeployCardW, lobbyDeploySlotGap,
   lobbyDeployPanelW, lobbyDeployPanelH, lobbyDeployPanelTop, lobbyDeployPanelBottom,
   lobbyDeployCardY, lobbyDeployLabelY,
   lobbyBattleBtnW, lobbyBattleBtnH, lobbyBattlePanelGap, lobbyBattleNavGap, lobbyNavBgTop, lobbyBattleY,
-  LOBBY_BATTLE_NAV_GAP_DESIGN, LOBBY_BATTLE_BOTTOM, LOBBY_BATTLE_H, DEPLOY_UNIT_SLOT_H } =
+  LOBBY_BATTLE_NAV_GAP_DESIGN, LOBBY_BATTLE_BOTTOM, LOBBY_BATTLE_H } =
   await import('../src/system/Layout.js');
+const { RenderSystem: _RSForSlot } = await import('../src/system/RenderSystem.js');
 const ConfigLoader = (await import('../src/data/ConfigLoader.js')).default;
 const { Game } = await import('../src/game/Game.js');
 const ProfileManager = (await import('../src/meta/ProfileManager.js')).default;
@@ -139,8 +140,12 @@ console.log('=== 测试4: 430×873 基准画布等比适配（卡 85×54 / 顶�
     const expected = Math.max(Math.round(48 * k), Math.round(85 * k));
     assert(lobbyDeployCardH(w) === expected,
       `屏宽 ${w}: 大厅卡高 ${lobbyDeployCardH(w)} = 85×k 换算 ${expected}`);
-    assert(lobbyDeployCardH(w) < DEPLOY_UNIT_SLOT_H,
-      `屏宽 ${w}: 大厅卡高 ${lobbyDeployCardH(w)} < 布阵槽高 ${DEPLOY_UNIT_SLOT_H}`);
+    // 2026-12-14：布阵槽位卡尺寸完整对标大厅，两处必须逐像素同源（渲染与命中共用 deployLayout）
+    const slot = _RSForSlot.deployLayout(w, Math.round(w * 932 / 430)).slot;
+    assert(slot.h === lobbyDeployCardH(w, Math.round(w * 932 / 430)),
+      `屏宽 ${w}: 布阵槽高 ${slot.h} = 大厅卡高 ${lobbyDeployCardH(w, Math.round(w * 932 / 430))}`);
+    assert(slot.w === lobbyDeployCardW(w, Math.round(w * 932 / 430)),
+      `屏宽 ${w}: 布阵槽宽 ${slot.w} = 大厅卡宽 ${lobbyDeployCardW(w, Math.round(w * 932 / 430))}`);
   }
   assert(lobbyDeployCardH(240) > 0, '极窄屏仍有正高度卡（等比缩放，不再用固定 55 兜底）');
   const w = 375, H = 932, k = lobbyFit(w, H).k;
