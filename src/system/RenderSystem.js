@@ -2894,7 +2894,7 @@ export class RenderSystem {
     this._art('deploy/panel_slot', _panelX, L.slot.labelY - 4, _panelW, _panelH,
       { alpha: 1, fit: 'fill' });
     const _tabW = Math.round(72 * w / 430), _tabH = Math.round(28 * w / 430);
-    this._art('deploy/title_tab', _panelX + 2, L.slot.labelY - 4, _tabW, _tabH,
+    this._art('deploy/title_tab', _panelX + 10, L.slot.labelY - 4, _tabW, _tabH,
       { alpha: 1, fit: 'fill' });
     ctx.save();
     ctx.font = `bold ${Math.max(11, Math.round(14 * w / 430))}px "SourceHanSansSC"`;
@@ -2904,7 +2904,7 @@ export class RenderSystem {
     ctx.lineWidth = 2;
     ctx.strokeStyle = '#000000';
     ctx.fillStyle = '#ffffff';
-    const _tabTx = _panelX + 8, _tabTy = L.slot.labelY + 8;
+    const _tabTx = _panelX + 17, _tabTy = L.slot.labelY + 8;
     ctx.strokeText('兵种槽位', _tabTx, _tabTy);
     ctx.fillText('兵种槽位', _tabTx, _tabTy);
     ctx.restore();
@@ -3019,12 +3019,12 @@ export class RenderSystem {
       // 底部进度：黄字 + 黑描边（标注 30 → 430 屏约 11px）
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = `bold ${Math.max(10, Math.round(11 * w / 430))}px "SourceHanSansSC"`;
+      ctx.font = `bold ${Math.max(10, Math.round(13 * w / 430))}px "SourceHanSansSC"`;
       ctx.lineJoin = 'round';
       ctx.lineWidth = 2;
       ctx.strokeStyle = '#000000';
-      const _synText = isActive ? `${syn.level}/${syn.maxLevel || 6}` : '0';
-      const _synTy = _synY + _synH - 4;
+      const _synText = isActive ? `${syn.level}/${syn.maxLevel || 6}` : `0/${syn?.maxLevel || 6}`;
+      const _synTy = _synY + _synH - 12;
       ctx.strokeText(_synText, synCX, _synTy);
       ctx.fillStyle = '#fff071';
       ctx.fillText(_synText, synCX, _synTy);
@@ -3036,9 +3036,10 @@ export class RenderSystem {
     const bldSlotW = L.building.w, bldSlotH = L.building.h, bldGap = L.building.gap;
     const bldStartX = (w - (3 * bldSlotW + 2 * bldGap)) / 2;
     const bldSlotY = L.building.y;
+    // 底图严格按标注 255 高（= bldSlotH）绘制，不再额外上下外扩，避免压住下方图鉴标题条。
     const _bannerW = Math.min(w - 16, Math.round(430 * w / 430));
-    this._art('deploy/banner_building', (w - _bannerW) / 2, bldSlotY - 16, _bannerW,
-      Math.round(bldSlotH + 22), { alpha: 1, fit: 'fill' });
+    this._art('deploy/banner_building', (w - _bannerW) / 2, bldSlotY, _bannerW,
+      bldSlotH, { alpha: 1, fit: 'fill' });
     const buildings = summary?.buildings || {};
     // 2026-12-04：原「兵营强化」卡改为「主城强化」（兵营属性已由兵种决定）。
     const bldKeys = ['headquarters', 'arrow_tower', 'gold_mine'];
@@ -3050,10 +3051,10 @@ export class RenderSystem {
       const bldData = buildings[bldType] || { level: 1, maxLevel: 1 };
       const sx = bldStartX + i * (bldSlotW + bldGap);
       const bldCX = sx + bldSlotW / 2;
-      // 正式图标：按设计稿 157~177×180 等比缩放，高度占卡面上部
-      const _iconH = Math.round(bldSlotH * 0.62);
+      // 正式图标：素材标注 180×180，按《对战准备》设计基准宽 1206 等比换算到屏宽。
+      const _iconH = Math.max(52, Math.round(180 * w / 1206));
       let bldArtDrawn = this._art('deploy/' + bldArtKeys[i],
-        bldCX - _iconH / 2, bldSlotY - 2, _iconH, _iconH, { alpha: 1, fit: 'contain' });
+        bldCX - _iconH / 2, bldSlotY, _iconH, _iconH, { alpha: 1, fit: 'contain' });
       if (!bldArtDrawn) {
         ctx.fillStyle = UI_THEME.orangeDeep;
         ctx.font = 'bold 30px "SourceHanSansSC"';
@@ -3064,7 +3065,7 @@ export class RenderSystem {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.lineJoin = 'round';
-      const _nameY = bldSlotY + _iconH + 1;
+      const _nameY = bldSlotY + _iconH - 2;
       ctx.font = `bold ${Math.max(11, Math.round(12 * w / 430))}px "SourceHanSansSC"`;
       ctx.lineWidth = 3;
       ctx.strokeStyle = '#3a1d11';
@@ -3491,8 +3492,8 @@ export class RenderSystem {
     // 2026-11-23 图标放大：羁绊卡 65→80 正方形，正式 synergy 贴图做主视觉，
     // 底部深底信息条放名称+Lv。窄屏收敛到 68 保证 4 张 + 3 间距不溢出。
     const count = 4;
-    const gap = 6;
-    const size = Math.max(68, Math.min(80, Math.floor((screenWidth - 16 - (count - 1) * gap) / count)));
+    const gap = 12;
+    const size = Math.max(63, Math.min(72, Math.floor((screenWidth - 16 - (count - 1) * gap) / count)));
     const startX = (screenWidth - (count * size + (count - 1) * gap)) / 2;
     return { count, size, gap, y, startX };
   }
@@ -3512,13 +3513,13 @@ export class RenderSystem {
    */
   static deployLayout(w, h) {
     // 区块间距：屏高越大留得越开（矮屏 14 / 中屏 18 / 高屏 22）
-    const SECTION_GAP = h >= 780 ? 24 : (h >= 680 ? 20 : 16);
+    const SECTION_GAP = h >= 780 ? 20 : (h >= 680 ? 16 : 12);
 
     const titleY = 25;
 
     // --- 兵种槽位（顶部区域，须避开统一资源栏 0~50 的覆盖带）---
     const slotLabelY = 62;
-    const slotY = 72;
+    const slotY = 90;
     // 上阵槽（2026-12-14）：尺寸完整对标大厅出战卡——直接复用 lobbyDeployCardW/H/SlotGap，
     // 两处卡框(157×242)、文字底(136×40)与命中几何从此同源，不再各存一套常量。
     const slotH = lobbyDeployCardH(w, h);
@@ -3528,10 +3529,11 @@ export class RenderSystem {
     const synPanel = RenderSystem.autoSynergyCardLayout(w, synLabelY + 10);
 
     // --- 建筑强化（3 张卡）---
-    const bldLabelY = synPanel.y + synPanel.size + SECTION_GAP;
+    const bldLabelY = synPanel.y + synPanel.size + SECTION_GAP - 14;
     const bldY = bldLabelY + 10;
-    // 2026-11-23 图标放大：建筑卡 50→78，正式 building_up 贴图做主视觉，底部深底信息条
-    const bldH = 78;
+    // 2026-12-14：《对战准备》底图 banner_building 标注 255px（设计稿基准宽 1206），
+    // 等比换算到屏宽；窄屏兜底 78 保证图标 + 两行文字仍能完整放进横幅。
+    const bldH = Math.max(78, Math.round(255 * w / 1206));
 
     // --- 已拥有兵种（可滚动区，标题固定不随滚动）---
     const unitLabelY = bldY + bldH + SECTION_GAP;
@@ -5071,7 +5073,7 @@ export class RenderSystem {
           ctx.textAlign = 'center';
           ctx.lineJoin = 'round';
           ctx.lineWidth = 2;
-          ctx.strokeStyle = '#123252';
+          ctx.strokeStyle = '#000000';
           const lvText = 'Lv.' + (collected?.level || 1);
           const lvX = bandX + bandW / 2, lvY = bandY + bandH / 2;
           ctx.strokeText(lvText, lvX, lvY);

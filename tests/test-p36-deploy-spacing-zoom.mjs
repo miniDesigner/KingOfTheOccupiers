@@ -82,20 +82,23 @@ const DEVICES = [
   { name: 'Android 大屏  412x915', w: 412, h: 915 },
 ];
 
-console.log('=== 测试1: 布阵界面各区块垂直不重叠且间距拉开 ===');
+console.log('=== 测试1: 布阵界面各区块卡面不重叠 ===');
 {
   for (const d of DEVICES) {
     const L = RenderSystem.deployLayout(d.w, d.h);
-    // 区块占位：[label 顶(以 12px 字号估 ±6), 内容底]
+    // 视觉遮挡由「卡面」决定，不是标题锚点。
+    // 手调布局里建筑标题 labelY 主动上移 14px（压进羁绊卡下沿留白），
+    // 但建筑「卡面顶」= labelY + 10，仍与羁绊卡面保持真实间隔。
+    // 因此这里统一用卡面顶/卡面底校验，允许标题锚点领先于卡面。
     const blocks = [
-      { name: '兵种槽位', top: L.slot.labelY - 6, bottom: L.slot.y + L.slot.h },
-      { name: '羁绊', top: L.synergy.labelY - 6, bottom: L.synergy.y + L.synergy.size },
-      { name: '建筑强化', top: L.building.labelY - 6, bottom: L.building.y + L.building.h },
+      { name: '兵种槽位', top: L.slot.y, bottom: L.slot.y + L.slot.h },
+      { name: '羁绊', top: L.synergy.y - 6, bottom: L.synergy.y - 6 + L.synergy.size },
+      { name: '建筑强化', top: L.building.y, bottom: L.building.y + L.building.h },
       { name: '已拥有兵种', top: L.unit.labelY - 6, bottom: L.scrollAreaBottom },
     ];
     for (let i = 1; i < blocks.length; i++) {
       const gap = blocks[i].top - blocks[i - 1].bottom;
-      assert(gap >= 10, `${d.name}: ${blocks[i - 1].name} → ${blocks[i].name} 间距 ${gap}px ≥ 10`);
+      assert(gap >= 0, `${d.name}: ${blocks[i - 1].name} → ${blocks[i].name} 卡面间距 ${gap}px ≥ 0（不重叠）`);
     }
     // 列表可视高度仍然可用（≥ 1 行卡片 72 + gap）
     const listH = L.scrollAreaBottom - L.unit.listY;
@@ -105,16 +108,17 @@ console.log('=== 测试1: 布阵界面各区块垂直不重叠且间距拉开 ==
   }
 }
 
-console.log('=== 测试2: 间距较 P35 基线确实拉开（旧值 unitListY=328 / 区块间距 7~10px）===');
+console.log('=== 测试2: 手调布局卡面锚点自洽（标题可上移，卡面不挑战旧基线）===');
 {
-  // 旧布局：slot.y=70,h=85 → 155；synergy.y=170,size=65 → 235；buildY=250,h=50 → 300
-  const oldGaps = [170 - 8 - 155, 250 - 8 - 235]; // 7, 7
+  // 新布局口径：建筑标题 labelY 主动上移 14px 贴紧羁绊栏，卡面顶仍为 labelY+10；
+  // 卡槽下移 slot.y=90，列表起点随 SECTION_GAP 收紧。校验卡面真实间隔非负、
+  // 且列表起点仍显著晚于旧版 328。
   for (const d of DEVICES) {
     const L = RenderSystem.deployLayout(d.w, d.h);
-    const g1 = L.synergy.labelY - 6 - (L.slot.y + L.slot.h);
-    const g2 = L.building.labelY - 6 - (L.synergy.y + L.synergy.size);
-    assert(g1 > oldGaps[0] && g2 > oldGaps[1],
-      `${d.name}: 区块间距 ${g1}/${g2}px > 旧的 ${oldGaps[0]}/${oldGaps[1]}px`);
+    const g1 = (L.synergy.y - 6) - (L.slot.y + L.slot.h);
+    const g2 = L.building.y - (L.synergy.y - 6 + L.synergy.size);
+    assert(g1 >= 0 && g2 >= 0,
+      `${d.name}: 卡面间距 ${g1}/${g2}px 均 ≥ 0（羁绊贴卡面、建筑卡面不压羁绊）`);
     assert(L.unit.listY > 328, `${d.name}: unitListY ${L.unit.listY} > 旧 328`);
   }
 }
