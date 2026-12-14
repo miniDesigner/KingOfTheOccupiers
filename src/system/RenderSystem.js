@@ -3255,13 +3255,14 @@ export class RenderSystem {
       }
       ctx.textBaseline = 'alphabetic';
 
-      // ---- 角标：上阵标记 / 可升级 / 未拥有锁 ----
+      // ---- 角标：上阵标记 / 可升级 / 未拥有锁（三者同处卡牌右上角，互斥不重叠）----
+      // 2026-12-14：「上阵」「未拥有」由卡顶居中改为右上角贴放，与「可升级 ↑」角标同一区域。
       // 2026-11-30：上阵编号「阵N」统一改为「上阵」——玩家只需知道已上阵，顺序在图鉴排序中已表达。
+      const tagW = Math.min(card.w - 6, Math.round(58 * w / 430));
+      const tagH = Math.round(tagW * 68 / 162);
+      const tagX = cx + card.w - tagW - 3, tagY = cy + 2;
       if (isDeployed) {
         // 正式「上阵」蓝条（162×68），白字 + 黑描边（标注 42 → 约 15px）
-        const tagW = Math.min(card.w - 6, Math.round(58 * w / 430));
-        const tagH = Math.round(tagW * 68 / 162);
-        const tagX = cx + (card.w - tagW) / 2, tagY = cy + 2;
         this._art('deploy/tag_deployed', tagX, tagY, tagW, tagH, { alpha: 1, fit: 'fill' });
         ctx.save();
         ctx.font = `bold ${Math.max(10, Math.round(13 * w / 430))}px "SourceHanSansSC"`;
@@ -3293,9 +3294,6 @@ export class RenderSystem {
         ctx.textBaseline = 'alphabetic';
       } else if (!owned) {
         // 正式「未拥有」灰条（162×68），白字 + 深红描边（标注 36 → 约 13px）
-        const tagW = Math.min(card.w - 6, Math.round(58 * w / 430));
-        const tagH = Math.round(tagW * 68 / 162);
-        const tagX = cx + (card.w - tagW) / 2, tagY = cy + 2;
         this._art('deploy/tag_locked', tagX, tagY, tagW, tagH, { alpha: 1, fit: 'fill' });
         ctx.save();
         ctx.font = `bold ${Math.max(10, Math.round(12 * w / 430))}px "SourceHanSansSC"`;
