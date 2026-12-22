@@ -1,7 +1,8 @@
 # Ardot 元素对照表 · Loading 加载页（`screen:loading`）
 
-> 日期：2026-12-21　｜　Ardot 文件：`758255462702954` → Page「加载界面」　｜　画板节点 `99:2`
+> 日期：2026-12-21（初建）／2026-12-22（Ardot 更新同步）　｜　Ardot 文件：`758255462702954` → Page「加载界面」　｜　画板节点 `99:2`
 > 对照对象：`src/game/Game.js` `renderLoadingScreen()` + `HealthAdvice.js` + `IcpFiling.js`
+> 2026-12-22 变更：ICP 两行下移到健康忠告面板下方并新增深蓝描边；两区各自编组为 `Frame 1`/`Frame 2`。详见 §7。
 
 ## 1. 定位与同步口径
 
@@ -34,11 +35,13 @@
 | `div:progressBarTrack` | 99:11 | 315/1929/660/36 | 105/643/220/12 | `barX=cx+20`、`barY=cy+28` | 底槽 `rgba(43,74,111,0.18)`，圆角 18 |
 | `div:progressBarFill` | 99:12 | 315/1929/660/36 | 105/643/220/12 | 进度条 `p` 填充（设计稿取 100% 满态） | 渐变 `#FFD23F`→`#FF8C42` 左→右 |
 | `txt:progress` | 99:13 | 305/1999/680/52 | 中心 215/675；fs13 | `加载中... ${pct}%` | 字号 39（13×3），`#2B4A6F`，居中 |
-| `txt:icpFiling` | 99:14 | 305/2115/680/40 | 中心 215/712；fs10 | `IcpFiling.js` 备案号行 | `粤ICP备2026211472号-1X`，字号 30，云白 82% |
-| `txt:icpEntity` | 99:15 | 305/2154/680/40 | 中心 215/725；fs10 | `IcpFiling.js` 主办单位行 | `摩若游戏（广州）有限公司`，字号 30，云白 82% |
-| `div:healthPanel` | 99:16 | 291/2298/708/324 | 97/766/236/108 | `healthAdviceLayout()` panel | `rgba(14,26,46,0.46)`，圆角 36（12×3） |
-| `txt:healthTitle` | 99:17 | 305/2332/680/52 | 中心 215/786；fs13 | `HEALTH_ADVICE_TITLE` | `健康游戏忠告`，字号 39，云白 96% |
-| `txt:healthLine1~4` | 99:18~21 | 305/2384+51i/680/48 | 中心 215/(802.5+17i)；fs12 | `HEALTH_ADVICE_LINES` | 标准四句，字号 36，云白 90% |
+| `Frame 2`（ICP 编组） | 119:2 | 305/2624/680/80 | — | 新增编组（2026-12-22） | ICP 两行容器，健康忠告面板下方 |
+| `txt:icpFiling` | 99:14 | 0/0/680/40（框内）→ 全局 305/2624 | 中心 215/881.7；fs10 | `IcpFiling.js` 备案号行 | `粤ICP备2026211472号-1X`，字号 30 bold，云白 82%，**描边 #192B42 2px OUTSIDE** |
+| `txt:icpEntity` | 99:15 | 0/40/680/40（框内）→ 全局 305/2664 | 中心 215/894.7；fs10 | `IcpFiling.js` 主办单位行 | `摩若游戏（广州）有限公司`，字号 30 bold，云白 82%，**描边 #192B42 2px OUTSIDE** |
+| `Frame 1`（健康忠告编组） | 119:1 | 291/2298/708/324 | — | 新增编组（2026-12-22） | 健康忠告容器，绝对坐标未变 |
+| `div:healthPanel` | 99:16 | 0/0/708/324（框内）→ 全局 291/2298 | 97/766/236/108 | `healthAdviceLayout()` panel | `rgba(14,26,46,0.46)`，圆角 36（12×3） |
+| `txt:healthTitle` | 99:17 | 14/34/680/52（框内）→ 全局 305/2332 | 中心 215/786；fs13 | `HEALTH_ADVICE_TITLE` | `健康游戏忠告`，字号 39，云白 96% |
+| `txt:healthLine1~4` | 99:18~21 | 14/(86+51i)/680/48（框内）→ 全局 305/(2384+51i) | 中心 215/(802.5+17i)；fs12 | `HEALTH_ADVICE_LINES` | 标准四句，字号 36，云白 90% |
 
 ## 4. 安全区编组
 
@@ -49,8 +52,8 @@
 
 - 图片上传链（R-IMG）：`img:loadingArt` hash `7006b3d3…`、`img:ageRating` hash `257e79bc…`，均走 register_assets→PUT→upload_images，非占位。
 - CaptureLayout：`problemsOnly` 仅报背景/蒙层/卡片/文字的正常层叠 overlap，无裁切/越界/退化。
-- 像素对照：代码侧 `renderLoadingScreen(1)` 截图（1290×2796）与 Ardot `screen:loading` 截图逐项比对，主视觉、适龄、进度卡、进度条、百分比、ICP、健康忠告位置一致。
-- 代码改动：**零**。测试未新增/改动，全量测试状态不变（351 项 346 通过，5 项为存量布局失败）。
+- 像素对照（初建时）：代码侧 `renderLoadingScreen(1)` 截图（1290×2796）与 Ardot `screen:loading` 截图逐项比对，主视觉、适龄、进度卡、进度条、百分比、ICP、健康忠告位置一致。
+- 2026-12-22 同步验证：`node --test tests/test-icp-filing.mjs` **63/63 通过**，含首行中心≈881.65 逻辑（对齐 Ardot 2624÷3）、描边 `#192B42`/`2÷3`px、极端矮屏（320×300@58）安全区钳制断言。
 
 ## 6. 后续变更指引
 
@@ -58,3 +61,16 @@
 - 健康忠告文案变更：改 `HealthAdvice.js` → 同步本表与设计稿 `txt:healthTitle`/`txt:healthLine1~4`。
 - 布局调整：改 `renderLoadingScreen` 坐标 → 设计像素 ÷3 换算后更新本表与设计稿对应节点。
 - 若改为 spec 驱动渲染（当前未采用）：需重签本表坐标契约与 spec 字段映射。
+
+## 7. 2026-12-22 Ardot 更新同步记录（ICP 下移 + 描边）
+
+用户微调 Ardot 加载页，对照节点树识别两处变更并按 §1 口径同步代码：
+
+| # | Ardot 变更 | 代码同步 |
+|---|---|---|
+| 1 | `txt:icpFiling`(99:14)/`txt:icpEntity`(99:15) 新增描边：`strokeWeight=2` 设计px、`OUTSIDE`、`rgb(25,43,66)=#192B42`；字体 `SourceHanSansSC Bold` | `IcpFiling.js` `drawIcpFiling()` 加 `strokeText`（lineWidth `2/3`、lineJoin round、bold 字体），先 stroke 后 fill |
+| 2 | ICP 从「进度卡下方/忠告上方」下移到「健康忠告面板下方」，编组进 `Frame 2`(119:2)，全局 y=2624/2664 设计px | `icpFilingLayout()` 锚点改为 `healthAdviceLayout().panel.y + panel.h`；首行中心≈881.7 逻辑（对齐 2624÷3 框顶 + 半行高）；行距 13.3（设计 40÷3）；新增末行 `h-6` 安全区钳制 + 不侵入面板 |
+| 3 | 健康忠告编组进 `Frame 1`(119:1)，绝对坐标未变 | 代码零改动（仅更新本表相对坐标标注） |
+
+- 用户确认方案：**同步描边 + 下移，安全区内钳制**（窄屏自动收紧，不压 home indicator）。
+- 备案号/主办单位文案、`group:safeArea` 编组均未变。
