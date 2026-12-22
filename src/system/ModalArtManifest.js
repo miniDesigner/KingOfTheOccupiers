@@ -1,6 +1,6 @@
 /**
  * 弹窗美术素材注册（完整迁移 Ardot 弹窗设计稿 2026-12-22）。
- * 由 tools/ardot-sync 导出，62 张纯装饰底图/框/图标（无烤死文案）。
+ * 由 tools/ardot-sync 导出，78 张纯装饰底图/框/图标（无烤死文案）。
  * 在 ArtSystem 实例化后调用 registerModalArt() 注入 ART_INDEX。
  */
 import { ART_INDEX } from './ArtManifest.js';
@@ -26,13 +26,28 @@ export const MODAL_ART_ENTRIES = {
   'modal_prog_bg': { key: 'modal/modal_prog_bg', path: 'modal/modal_prog_bg.png', w: 678, h: 40, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
   'modal_prog_fill': { key: 'modal/modal_prog_fill', path: 'modal/modal_prog_fill.png', w: 673, h: 35, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
   'modal_ribbon_green': { key: 'modal/modal_ribbon_green', path: 'modal/modal_ribbon_green.png', w: 1250, h: 193, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
+  'modal_ribbon_gray': { key: 'modal/modal_ribbon_gray', path: 'modal/modal_ribbon_gray.png', w: 1250, h: 193, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "品质变体" },
+  'modal_ribbon_blue': { key: 'modal/modal_ribbon_blue', path: 'modal/modal_ribbon_blue.png', w: 1250, h: 193, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "品质变体" },
+  'modal_ribbon_purple': { key: 'modal/modal_ribbon_purple', path: 'modal/modal_ribbon_purple.png', w: 1250, h: 193, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "品质变体" },
+  'modal_ribbon_orange': { key: 'modal/modal_ribbon_orange', path: 'modal/modal_ribbon_orange.png', w: 1250, h: 193, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "品质变体" },
+  'modal_ribbon_red': { key: 'modal/modal_ribbon_red', path: 'modal/modal_ribbon_red.png', w: 1250, h: 193, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "品质变体" },
   'modal_section_title_bg': { key: 'modal/modal_section_title_bg', path: 'modal/modal_section_title_bg.png', w: 339, h: 69, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
   'modal_skill_header': { key: 'modal/modal_skill_header', path: 'modal/modal_skill_header.png', w: 916, h: 84, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
   'modal_skill_row_bottom': { key: 'modal/modal_skill_row_bottom', path: 'modal/modal_skill_row_bottom.png', w: 916, h: 85, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
   'modal_skill_row_mid': { key: 'modal/modal_skill_row_mid', path: 'modal/modal_skill_row_mid.png', w: 916, h: 85, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
   'modal_text_bg': { key: 'modal/modal_text_bg', path: 'modal/modal_text_bg.png', w: 997, h: 1192, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
   'modal_title_bar_green': { key: 'modal/modal_title_bar_green', path: 'modal/modal_title_bar_green.png', w: 994, h: 81, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
+  'modal_title_bar_gray': { key: 'modal/modal_title_bar_gray', path: 'modal/modal_title_bar_gray.png', w: 994, h: 81, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "品质变体" },
+  'modal_title_bar_blue': { key: 'modal/modal_title_bar_blue', path: 'modal/modal_title_bar_blue.png', w: 994, h: 81, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "品质变体" },
+  'modal_title_bar_purple': { key: 'modal/modal_title_bar_purple', path: 'modal/modal_title_bar_purple.png', w: 994, h: 81, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "品质变体" },
+  'modal_title_bar_orange': { key: 'modal/modal_title_bar_orange', path: 'modal/modal_title_bar_orange.png', w: 994, h: 81, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "品质变体" },
+  'modal_title_bar_red': { key: 'modal/modal_title_bar_red', path: 'modal/modal_title_bar_red.png', w: 994, h: 81, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "品质变体" },
   'modal_top_glow': { key: 'modal/modal_top_glow', path: 'modal/modal_top_glow.png', w: 986, h: 616, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
+  'modal_top_glow_gray': { key: 'modal/modal_top_glow_gray', path: 'modal/modal_top_glow_gray.png', w: 986, h: 616, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "品质变体" },
+  'modal_top_glow_blue': { key: 'modal/modal_top_glow_blue', path: 'modal/modal_top_glow_blue.png', w: 986, h: 616, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "品质变体" },
+  'modal_top_glow_purple': { key: 'modal/modal_top_glow_purple', path: 'modal/modal_top_glow_purple.png', w: 986, h: 616, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "品质变体" },
+  'modal_top_glow_orange': { key: 'modal/modal_top_glow_orange', path: 'modal/modal_top_glow_orange.png', w: 986, h: 616, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "品质变体" },
+  'modal_top_glow_red': { key: 'modal/modal_top_glow_red', path: 'modal/modal_top_glow_red.png', w: 986, h: 616, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "品质变体" },
   'replace_bg': { key: 'modal/replace_bg', path: 'modal/replace_bg.png', w: 1088, h: 1420, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
   'replace_card_common': { key: 'modal/replace_card_common', path: 'modal/replace_card_common.png', w: 269, h: 398, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
   'replace_card_epic': { key: 'modal/replace_card_epic', path: 'modal/replace_card_epic.png', w: 268, h: 398, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
@@ -67,6 +82,7 @@ export const MODAL_ART_ENTRIES = {
   'unit_bg_gray': { key: 'modal/unit_bg_gray', path: 'modal/unit_bg_gray.png', w: 1088, h: 1907, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
   'unit_bg_green': { key: 'modal/unit_bg_green', path: 'modal/unit_bg_green.png', w: 1088, h: 1907, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
   'unit_bg_orange': { key: 'modal/unit_bg_orange', path: 'modal/unit_bg_orange.png', w: 1088, h: 1907, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
+  'unit_bg_red': { key: 'modal/unit_bg_red', path: 'modal/unit_bg_red.png', w: 1088, h: 1907, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "品质变体" },
   'unit_bg_purple': { key: 'modal/unit_bg_purple', path: 'modal/unit_bg_purple.png', w: 1088, h: 1907, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
 };
 

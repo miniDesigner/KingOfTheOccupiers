@@ -1394,3 +1394,28 @@
 
 - [x] 升级消耗资源图标可见
 - [x] 战斗方式图标取自 Ardot 专属素材
+
+## 32. C_ModalUnitDetail 新增 Quality 属性对齐（2026-12-22）
+
+### 32.1 Ardot 事实源
+`C_ModalUnitDetail` 已由单变体改为组件集 `92:660`，新增 `Quality` 变体属性，共 7 个变体：
+`gray` / `green` / `blue` / `purple` / `orange` / `Variant7` / `red`（均 1088×1907）。
+逐节点比对 imageHash 后确认，**每个品质有 4 张专属美术**，不是只换底图：
+- `panel_bg_lv` 底图 1088×1907
+- `panel_caidai_lv` 彩带 1250×193
+- `panel_caidaidi_lv` 拱形光晕 994×81（此前代码写作 `modal_title_bar_green`）
+- `top_guang_lv` 顶部光晕 986×616（此前代码写作 `modal_top_glow`）
+`Variant7` 的 4 张素材与 `orange` 完全一致（仅多「未拥有」标记 `Group 15`，代码按运行时状态画），故不单列。
+
+### 32.2 代码对齐
+- `src/system/ModalArt.js`：新增 `QUALITY_ART` 六档品质映射（bg/ribbon/arc/glow），`QUALITY_BG_KEY` 保留为兼容别名。品质 6 由原来复用橙色改为 Ardot 红色变体。
+- `src/system/RenderSystem.js`：兵种详情 4 处素材绘制全部改走 `qArt.*`，不再写死 green 光晕 / 拱形 / 彩带。
+- `assets/modal/`：新增 16 张正式素材（5 品质 × 彩带/拱形/顶部光晕 + red 底图），全部 PIL 校验通过。
+- `ModalArtManifest.js`：62 → 78 张。
+
+### 32.3 验证
+- 迁移测试扩到 60/60：新增 6 档品质「素材落盘 + 注册 + 渲染切换整套素材」断言；原写死 green 的断言改为按运行时品质动态取值。
+- 全量 114 个测试：109 通过 / 5 存量失败，与基线一致。
+
+- [x] 6 档品质底图 / 彩带 / 拱形光晕 / 顶部光晕整套切换
+- [x] 运行时品质（unit.quality）驱动，不被静态变体覆盖

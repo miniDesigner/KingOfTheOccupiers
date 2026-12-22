@@ -72,14 +72,24 @@ export class ModalPainter {
   len(m) { return m * this.sx; }
 }
 
-/** 品质 → 兵种详情底图 key（Ardot 5 变体 + 灰/红兜底） */
+/**
+ * 品质 → 兵种详情整套 Ardot 变体素材（C_ModalUnitDetail 新增 Quality 属性，2026-12-22）
+ * 每个品质有 4 张专属素材：底图 / 彩带 / 拱形光晕 / 顶部光晕。
+ * Ardot Variant7 与 orange 的 4 张素材完全一致（仅多「未拥有」标记，代码按运行时状态画），故不单列。
+ */
+export const QUALITY_ART = {
+  1: { bg: 'unit_bg_gray',   ribbon: 'modal_ribbon_gray',   arc: 'modal_title_bar_gray',   glow: 'modal_top_glow_gray' },
+  2: { bg: 'unit_bg_green',  ribbon: 'modal_ribbon_green',  arc: 'modal_title_bar_green',  glow: 'modal_top_glow' },
+  3: { bg: 'unit_bg_blue',   ribbon: 'modal_ribbon_blue',   arc: 'modal_title_bar_blue',   glow: 'modal_top_glow_blue' },
+  4: { bg: 'unit_bg_purple', ribbon: 'modal_ribbon_purple', arc: 'modal_title_bar_purple', glow: 'modal_top_glow_purple' },
+  5: { bg: 'unit_bg_orange', ribbon: 'modal_ribbon_orange', arc: 'modal_title_bar_orange', glow: 'modal_top_glow_orange' },
+  6: { bg: 'unit_bg_red',    ribbon: 'modal_ribbon_red',    arc: 'modal_title_bar_red',    glow: 'modal_top_glow_red' },
+};
+
+/** 兼容旧引用：品质 → 底图 key */
 export const QUALITY_BG_KEY = {
-  1: 'unit_bg_gray',     // 普通
-  2: 'unit_bg_green',    // 精良（Ardot Default）
-  3: 'unit_bg_blue',     // 稀有（Ardot Variant2）
-  4: 'unit_bg_purple',   // 史诗（Ardot Variant4）
-  5: 'unit_bg_orange',   // 传说（Ardot Variant5）
-  6: 'unit_bg_orange',   // 神话（复用橙，Ardot 无第6变体）
+  1: QUALITY_ART[1].bg, 2: QUALITY_ART[2].bg, 3: QUALITY_ART[3].bg,
+  4: QUALITY_ART[4].bg, 5: QUALITY_ART[5].bg, 6: QUALITY_ART[6].bg,
 };
 
 /** 品质 → 替换卡片图 key */

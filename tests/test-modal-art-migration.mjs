@@ -49,6 +49,7 @@ const assert = (cond, msg) => {
 };
 
 const { ArtSystem } = await import('../src/system/ArtSystem.js');
+const { QUALITY_ART } = await import('../src/system/ModalArt.js');
 const { MODAL_ART_ENTRIES } = await import('../src/system/ModalArtManifest.js');
 const { ART_INDEX } = await import('../src/system/ArtManifest.js');
 const { RenderSystem } = await import('../src/system/RenderSystem.js');
@@ -58,7 +59,7 @@ const ProfileManager = (await import('../src/meta/ProfileManager.js')).default;
 await ConfigLoader.init();
 
 console.log('=== 测试1: 弹窗素材清单完整 ===');
-assert(Object.keys(MODAL_ART_ENTRIES).length === 62, `共 62 张弹窗素材（实际 ${Object.keys(MODAL_ART_ENTRIES).length}）`);
+assert(Object.keys(MODAL_ART_ENTRIES).length === 78, `共 78 张弹窗素材（实际 ${Object.keys(MODAL_ART_ENTRIES).length}）`);
 const missing = Object.values(MODAL_ART_ENTRIES).filter(e => !existsSync(ROOT + 'assets/' + e.path));
 assert(missing.length === 0, `所有素材文件落盘（缺失 ${missing.length}）${missing.length ? ': ' + missing.map(e => e.path).join(',') : ''}`);
 assert(!!ART_INDEX[MODAL_ART_ENTRIES['modal_text_bg'].key], 'registerModalArt 已执行（ART_INDEX 含 modal 素材）');
@@ -88,10 +89,11 @@ console.log('=== 测试2: 兵种详情（已拥有）美术铺陈 + 运行时数
   try { rs._drawUnitDetailPanel(gs); } catch (e) { err = e; }
   assert(!err, `渲染无异常${err ? '(' + err.message + ')' : ''}`);
   const k = keys();
-  assert(k.includes('modal/unit_bg_green') || k.includes('modal/unit_bg_blue') || k.includes('modal/unit_bg_purple') || k.includes('modal/unit_bg_orange') || k.includes('modal/unit_bg_gray'), '按品质铺 Ardot 兵种详情底图');
-  assert(k.includes('modal/modal_top_glow') && k.includes('modal/modal_ribbon_green') && k.includes('modal/modal_text_bg'), '顶部光效 / 彩带 / 文字底板齐全');
+  const qa = QUALITY_ART[ownedUnit.quality || 1] || QUALITY_ART[2];
+  assert(k.includes('modal/' + qa.bg), '按品质铺 Ardot 兵种详情底图');
+  assert(k.includes('modal/' + qa.glow) && k.includes('modal/' + qa.ribbon) && k.includes('modal/modal_text_bg'), '顶部光效 / 彩带 / 文字底板齐全');
   const idxTextBg = drawn.findIndex(d => d.key === 'modal/modal_text_bg');
-  const idxRibbon = drawn.findIndex(d => d.key === 'modal/modal_ribbon_green');
+  const idxRibbon = drawn.findIndex(d => d.key === 'modal/' + qa.ribbon);
   assert(idxRibbon > idxTextBg, '彩带图层在文字底板之上且晚于立绘（Ardot 89:4）');
   assert(k.includes('modal/modal_stat_row') && k.includes('modal/modal_stat_icon_plate'), '属性行美术底条与图标底座已铺');
   assert(k.includes('modal/modal_skill_header') && k.includes('modal/modal_prog_bg'), '技能标题条与招募进度条已铺');
@@ -219,6 +221,27 @@ console.log('=== 测试5: 兵种详情文字样式与按钮文案对齐 Ardot ==
   assert(!!styleDraw, '战斗方式图标取自 Ardot 92:327;92:246');
   assert(styleDraw && near(styleDraw.w, 72 * 340 / 1088, 0.05) && near(styleDraw.h, 80 * 600 / 1907, 0.05),
     '战斗方式图标按 Ardot 72×80 母版尺寸映射');
+}
+
+console.log('=== 测试6: C_ModalUnitDetail Quality 六档变体素材完整且按品质切换 ===');
+{
+  for (let q = 1; q <= 6; q++) {
+    const a = QUALITY_ART[q];
+    const parts = ['bg', 'ribbon', 'arc', 'glow'];
+    const missingFile = parts.filter(k => !existsSync(ROOT + 'assets/modal/' + a[k] + '.png'));
+    assert(missingFile.length === 0, `品质 ${q} 四张素材落盘（缺 ${missingFile.join(',')}）`);
+    const missingReg = parts.filter(k => !ART_INDEX['modal/' + a[k]]);
+    assert(missingReg.length === 0, `品质 ${q} 四张素材已注册（缺 ${missingReg.join(',')}）`);
+  }
+  for (let q = 1; q <= 6; q++) {
+    drawn.length = 0;
+    const a = QUALITY_ART[q];
+    try { rs._drawUnitDetailPanel({ unitDetailData: { ...ownedUnit, quality: q }, profile }); } catch (e) { /* 渲染异常已在测试2断言 */ }
+    const kk = keys();
+    assert(kk.includes('modal/' + a.bg) && kk.includes('modal/' + a.ribbon)
+      && kk.includes('modal/' + a.arc) && kk.includes('modal/' + a.glow),
+      `品质 ${q} 渲染切换整套 Ardot 素材`);
+  }
 }
 
 ArtSystem.draw = origDraw;

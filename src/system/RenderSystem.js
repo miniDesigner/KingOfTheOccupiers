@@ -14,7 +14,7 @@ import { ArtSystem } from './ArtSystem.js';
 import { ArdotLayout } from './ArdotLayout.js';
 import { ArdotSpecRenderer } from './ArdotSpecRenderer.js';
 import { FontSystem } from './FontSystem.js';
-import { ModalPainter, QUALITY_BG_KEY, QUALITY_CARD_KEY } from './ModalArt.js';
+import { ModalPainter, QUALITY_ART, QUALITY_BG_KEY, QUALITY_CARD_KEY } from './ModalArt.js';
 import { SCREEN_BG, RESULT_BG, ART_HOOKS, ART_PREFIXES, ART_INDEX } from './ArtManifest.js';
 import { drawArtLayer, BATTLE_TONE_BY_LAYOUT, BG_BY_SCREEN, TERRITORY_EDGE,
   APP_ASSETS, FONT_CARDS, UNIT_SMALL_KEYS_ALL,
@@ -3897,14 +3897,15 @@ export class RenderSystem {
     const quality = unit.quality || 1;
     const qColor = qColors[quality - 1] || '#9ca3af';
     const qName = qNames[quality - 1] || '?';
+    const qArt = QUALITY_ART[quality] || QUALITY_ART[2];
     const artOn = this._artEnabled !== false;
 
     // 2026-12-22 完整迁移 Ardot 兵种详情彩色美术稿：母版 1088×1907（C_ModalUnitDetail）
     const p = new ModalPainter(ctx, { x: L.panelX, y: L.panelY, w: L.panelW, h: L.panelH }, 1088, 1907);
     if (artOn) {
-      p.art(QUALITY_BG_KEY[quality] || 'unit_bg_green', 0, 0, 1088, 1907);
-      p.art('modal_top_glow', 51, -222, 986, 616);
-      p.art('modal_title_bar_green', 47, 253, 994, 81);
+      p.art(qArt.bg, 0, 0, 1088, 1907);
+      p.art(qArt.glow, 51, -222, 986, 616);
+      p.art(qArt.arc, 47, 253, 994, 81);
       p.art('modal_text_bg', 45.5, 444, 997, 1192);
     } else {
       this._cardBg({ x: L.panelX, y: L.panelY, w: L.panelW, h: L.panelH }, {
@@ -3934,7 +3935,7 @@ export class RenderSystem {
     }
 
     // 彩带（Ardot 89:4 panel_caidai_lv）：图层在立绘之上、所有文字之下
-    if (artOn) p.art('modal_ribbon_green', -81, 331, 1250, 193);
+    if (artOn) p.art(qArt.ribbon, -81, 331, 1250, 193);
 
     // 未拥有：运行时状态胶囊（Ardot 母版为拥有态，不加静态文案）
     if (!isOwned) {
