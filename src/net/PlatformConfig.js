@@ -52,10 +52,12 @@ export default {
   // --- 平台不可用降级（熔断）---
   // 微信开发者工具的红色 `POST .../api/report 400` 来自底层网络栈，JS 无法拦截；
   // 唯一能让它不再刷屏的办法是失败后不再发请求。开启后：首次失败即熔断，
-  // 清空队列并停掉心跳/定时器，只保留一次性 console.warn 警报，后续静默。
+  // 清空队列并停掉心跳/定时器，只保留一次性 console.log 提示，后续静默。
   degradeOnFailure: true,
   // 是否把降级状态跨会话保留（开发者工具重新编译后也不再尝试上报）。
-  // 默认关闭以避免平台短暂抖动导致长期误杀；确认平台长期不可用时可置 true，
-  // 平台恢复后调用 tracker.resetDegrade()（或 configure({ resetDegrade: true })）解除。
-  degradePersist: false,
+  // 2026-12-22 开启：平台 CloudBase 账户欠费导致 /api/report 持续返回 400
+  // （FUNCTIONS_INVOCATION_FAILED / InsufficientBalance），首次失败后持久化标记，
+  // 避免每次重新编译都重复打印一次红色 400。
+  // 平台恢复（充值）后调用 tracker.resetDegrade()（或 configure({ resetDegrade: true })）解除。
+  degradePersist: true,
 };
