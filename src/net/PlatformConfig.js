@@ -48,4 +48,14 @@ export default {
   flushIntervalMs: 3000,
   heartbeatIntervalMs: 5 * 60 * 1000, // 心跳：驱动看板「实时在线/峰值/分服在线」
   debug: false,
+
+  // --- 平台不可用降级（熔断）---
+  // 微信开发者工具的红色 `POST .../api/report 400` 来自底层网络栈，JS 无法拦截；
+  // 唯一能让它不再刷屏的办法是失败后不再发请求。开启后：首次失败即熔断，
+  // 清空队列并停掉心跳/定时器，只保留一次性 console.warn 警报，后续静默。
+  degradeOnFailure: true,
+  // 是否把降级状态跨会话保留（开发者工具重新编译后也不再尝试上报）。
+  // 默认关闭以避免平台短暂抖动导致长期误杀；确认平台长期不可用时可置 true，
+  // 平台恢复后调用 tracker.resetDegrade()（或 configure({ resetDegrade: true })）解除。
+  degradePersist: false,
 };

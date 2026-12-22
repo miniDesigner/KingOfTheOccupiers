@@ -21,11 +21,10 @@ check(rs.includes("Math.min(rect.w, rect.h) * 0.92, 1)"),
 check(rs.includes("ctx.save();") && rs.includes('if (this._artIcon(ART_PREFIXES.state'),
   '图片可用时直接返回，不叠加文字兜底');
 
-console.log('=== 测试2: 六处关闭按钮全部改为图片通道（含 12-11 新增替换窗口）===');
+console.log('=== 测试2: 五处关闭按钮全部改为图片通道（含 12-11 新增替换窗口）===');
 const calls = (rs.match(/this\._drawCloseButton\(/g) || []).length;
-check(calls === 6, `六处调用全部接入（实际 ${calls}）`);
-check(rs.includes("this._drawCloseButton({ x: panelX + panelW - 35, y: panelY + 5, w: 30, h: 30 },"),
-  '招募兵种面板关闭按钮已替换，几何不变');
+check(calls === 5, `五处调用全部接入（实际 ${calls}）`);
+check(!rs.includes('_drawRecruitPanel'), '招募幽灵弹窗渲染已从代码移除');
 check(rs.includes("this._drawCloseButton({ x: panelX + panelW - 36, y: panelY + 10, w: 26, h: 26 },"),
   '羁绊详情关闭按钮已替换，几何不变');
 check(rs.includes("this._drawCloseButton({ x: L.panelX + L.panelW - 36, y: L.panelY + 10, w: 26, h: 26 },"),

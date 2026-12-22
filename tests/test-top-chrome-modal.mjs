@@ -47,7 +47,7 @@ test('大厅设置按钮已移除，入口迁入账号窗口', () => {
 
 test('全部全屏模态遮罩都标记顶栏重绘', () => {
   const methods = [
-    '_drawRecruitPanel(gameState)', '_drawSynergyDetailPanel(gameState)',
+    '_drawSynergyDetailPanel(gameState)',
     '_drawBuildingDetailPanel(gameState)', '_drawUnitDetailPanel(gameState)',
     'drawGameOver(gameState)', 'drawMatchOverlay()', '_drawSettingsOverlay(gameState)',
     '_drawAccountOverlay(gameState)', '_drawComplianceOverlay(gameState)',

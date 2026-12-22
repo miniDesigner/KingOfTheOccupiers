@@ -51,20 +51,27 @@
   </script>
   <script type="module">
     import { Game } from '../src/game/Game.js?v=2';
+    import { renderDprOf } from '../src/system/RenderDpr.js?v=2';
+    import { FontSystem } from '../src/system/FontSystem.js?v=2';
 
     // 设置Canvas尺寸
     const canvas = document.getElementById('gameCanvas');
     const screenWidth = window.innerWidth;
     const screenHeight = window.innerHeight;
     const pixelRatio = window.devicePixelRatio || 1;
+    // 渲染 DPR 取下限 3（设计稿 3x 基准），避免 PC 浏览器/工具低 DPR 下 3x 素材被降采样模糊。
+    // 逻辑坐标不变；canvas CSS 显示尺寸仍用逻辑像素，物理 buffer 用 renderDpr。
+    const renderDpr = renderDprOf(pixelRatio);
 
-    canvas.width = screenWidth * pixelRatio;
-    canvas.height = screenHeight * pixelRatio;
+    canvas.width = screenWidth * renderDpr;
+    canvas.height = screenHeight * renderDpr;
     canvas.style.width = screenWidth + 'px';
     canvas.style.height = screenHeight + 'px';
 
     const ctx = canvas.getContext('2d');
-    ctx.scale(pixelRatio, pixelRatio);
+    ctx.scale(renderDpr, renderDpr);
+    // 族名别名层：浏览器预览族名本就是规范名（不会替换），接入仅为与微信入口行为一致。
+    FontSystem.installFontAlias(ctx);
 
     // 启动游戏(异步: 先加载JSON配置)
     const game = new Game(canvas, ctx, screenWidth, screenHeight);

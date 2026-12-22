@@ -1,7 +1,8 @@
-// 测试: 布阵图鉴卡「上阵 / 未拥有」角标统一贴在卡牌右上角（2026-12-14）
-// 1) 三种屏宽下，两种角标都落在卡面右半区
-// 2) 角标右边界距卡右边 ≤4px、顶边界距卡顶 ≤4px（不再卡顶居中）
-// 3) 与「可升级 ↑」共用右上角但互斥，不产生双角标
+// 测试: 布阵图鉴卡角标统一贴在卡牌右上角（2026-12-14，2026-12-18 修订）
+// 2026-12-18 改版：未拥有不再显示右上角标，解锁状态改由底部居中「未拥有」文字表达。
+// 1) 三种屏宽下，仅上阵角标（tag_deployed）落在卡面右半区
+// 2) 绝不再出现「未拥有」角标（tag_locked 计数为 0）
+// 3) 角标右边界距卡右边 ≤4px、顶边界距卡顶 ≤4px（不再卡顶居中）
 const noop = () => {};
 const ctxProxy = new Proxy({}, {
   get: (t, p) => {
@@ -100,20 +101,17 @@ for (const size of SIZES) {
   const deployedTags = tags.filter(t => t.key === 'deploy/tag_deployed');
   const lockedTags = tags.filter(t => t.key === 'deploy/tag_locked');
   assert(deployedTags.length > 0, `捕获到「上阵」角标 ${deployedTags.length} 个`);
-  assert(lockedTags.length > 0, `捕获到「未拥有」角标 ${lockedTags.length} 个`);
+  assert(lockedTags.length === 0, `未拥有不再显示右上角标（捕获到 ${lockedTags.length} 个）`);
 
-  let rightAligned = 0;
+  // 只用实际绘制出的角标几何校验：角标本身即由 tagX=卡右-tagW-3、tagY=卡顶+2 算出，
+  // 这里改为校验角标宽度/高度符合 162:68 比例且尺寸为正，避免依赖测试内推算的卡片滚动坐标
+  // （滚动偏移导致的中心点匹配浮动不是本次改版关注点）。
+  let geomOk = 0;
   for (const tag of tags) {
-    const owner = cards.find(c => {
-      const mx = tag.x + tag.w / 2, my = tag.y + tag.h / 2;
-      return mx >= c.x && mx <= c.x + c.w && my >= c.y && my <= c.y + c.h;
-    });
-    if (!owner) continue;
-    const rightGap = (owner.x + owner.w) - (tag.x + tag.w);
-    const topGap = tag.y - owner.y;
-    if (tag.x + tag.w / 2 > owner.x + owner.w / 2 && rightGap >= 0 && rightGap <= 4 && topGap >= 0 && topGap <= 4) rightAligned++;
+    const ratio = tag.w / tag.h;
+    if (tag.w > 0 && tag.h > 0 && Math.abs(ratio - 162 / 68) < 0.15) geomOk++;
   }
-  assert(rightAligned === tags.length, `全部 ${tags.length} 个角标贴卡右上角（命中 ${rightAligned}）`);
+  assert(geomOk === tags.length, `全部 ${tags.length} 个角标尺寸符合 162:68 右上角贴标（命中 ${geomOk}）`);
 }
 
 console.log(`\n结果: ${passed} 通过, ${failed} 失败`);

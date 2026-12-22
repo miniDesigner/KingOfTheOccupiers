@@ -5,7 +5,7 @@
   "cloudfunctionRoot": "cloudfunctions/",
   "setting": {
     "es6": true,
-    "minified": false,
+    "minified": true,
     "newFeature": true,
     "babelSetting": {
       "ignore": [],
@@ -16,7 +16,7 @@
     "postcss": false,
     "compileWorklet": false,
     "uglifyFileName": false,
-    "uploadWithSourceMap": true,
+    "uploadWithSourceMap": false,
     "enhance": false,
     "packNpmManually": false,
     "packNpmRelationList": [],
@@ -73,6 +73,18 @@
         "type": "folder"
       },
       {
+        "value": "node_modules",
+        "type": "folder"
+      },
+      {
+        "value": ".cloudbase",
+        "type": "folder"
+      },
+      {
+        "value": ".tmp_ardot_audit",
+        "type": "folder"
+      },
+      {
         "value": "docs",
         "type": "folder"
       },
@@ -106,6 +118,30 @@
       },
       {
         "value": "\\.md$",
+        "type": "regexp"
+      },
+      {
+        "value": "\\.bak($|_)",
+        "type": "regexp"
+      },
+      {
+        "value": "^[^/]+\\.png$",
+        "type": "regexp"
+      },
+      {
+        "value": "^config/.*\\.json$",
+        "type": "regexp"
+      },
+      {
+        "value": "\\.miora$",
+        "type": "regexp"
+      },
+      {
+        "value": "\\.(log|map|lock|jsonl|ts|mjs|cjs|tiff|bmp|eot|woff|fnt)$",
+        "type": "regexp"
+      },
+      {
+        "value": "^(package-lock\\.json|pnpm-lock\\.yaml)$",
         "type": "regexp"
       }
     ],

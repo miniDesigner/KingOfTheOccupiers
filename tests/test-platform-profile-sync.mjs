@@ -187,3 +187,25 @@ test('纯逻辑：空指令不改变存档，计数收敛为非负整数', () =>
   assert.equal(toCount({}), null);
   assert.equal(toCount('abc'), null);
 });
+
+test('平台下发失败静默：只作一次普通消息提示，不告警不报错，不熔断轮询', () => {
+  // 凭证错误分类：覆盖真机日志里的 "Access token is invalid ... ACCESS_TOKEN_INVALID" 原文
+  assert.match(profileSrc, /function _platformSyncErrorKind\(e\)/);
+  assert.match(profileSrc, /ACCESS_TOKEN_INVALID\|Access token is invalid\|ACCESS_TOKEN_KID_INVALID\|credential missing/);
+  // 平台停用属预期状态：统一一次性门控，避免每 10 秒轮询刷屏
+  assert.match(profileSrc, /let _platformSyncSilenced = false/);
+  assert.match(profileSrc, /if \(!_platformSyncSilenced\)/);
+  assert.match(profileSrc, /_platformSyncSilenced = true/);
+  // 成功时重置门控，平台恢复后可再次提示
+  assert.match(profileSrc, /_platformSyncSilenced = false;/);
+  const fnBlock = profileSrc.slice(
+    profileSrc.indexOf('async function syncPlatformProfile'),
+    profileSrc.indexOf('服务端权威结算'),
+  );
+  // 提示走 console.log（普通消息），绝不 console.warn/error（警报/报错）
+  assert.match(fnBlock, /console\.log\('\[Cloud\] 平台下发/);
+  assert.doesNotMatch(fnBlock, /console\.warn/);
+  assert.doesNotMatch(fnBlock, /console\.error/);
+  // 不熔断：catch 仍返回空 applied，下一轮轮询照常发起（平台恢复后可自愈）
+  assert.match(fnBlock, /return \{ applied: \{\} \};/);
+});

@@ -17,13 +17,18 @@ import { Game, BOOT_LOADING_BG } from './src/game/Game.js';
 import { ArtSystem } from './src/system/ArtSystem.js';
 import ShareSystem from './src/meta/ShareSystem.js';
 import { normalizeSafeAreaUnit } from './src/system/SafeArea.js';
+import { renderDprOf } from './src/system/RenderDpr.js';
+import { FontSystem } from './src/system/FontSystem.js';
 import tracker from './src/net/PlatformTracker.js';
 import { CloudClient } from './src/net/CloudClient.js';
 
 // ============ 1. Canvas + 屏幕信息 ============
 const canvas = wx.createCanvas();
 const ctx = canvas.getContext('2d');
-// 全局字体：源码所有 ctx.font 直接使用 "SourceHanSansSC"（主包 fonts/ 思源黑体子集），加载失败自动回退
+// 全局字体：源码所有 ctx.font 直接使用 "SourceHanSansSC"（主包 fonts/ 思源黑体子集），加载失败自动回退。
+// 2026-12-19：装族名别名层——微信 PC 端 wx.loadFont 返回 "CustomFont1"（≠规范名），
+// 若不替换，243 处硬编码族名在 PC 端 Canvas 找不到 → 回退系统字体。真机返回规范名零回归。
+FontSystem.installFontAlias(ctx);
 
 /**
  * 屏幕信息（新基础库优先拆分 API，旧库降级 getSystemInfoSync）
@@ -77,10 +82,15 @@ const { screenWidth, screenHeight, pixelRatio, safeArea: rawSafeArea } = _displa
 // 顶部资源栏与标题被灵动岛（居中药丸）压住。归一化后再交给 Game/RenderSystem。
 const safeArea = normalizeSafeAreaUnit(rawSafeArea, screenWidth, screenHeight, pixelRatio);
 
-// 高分辨率渲染
-canvas.width = screenWidth * pixelRatio;
-canvas.height = screenHeight * pixelRatio;
-ctx.scale(pixelRatio, pixelRatio);
+// 高分辨率渲染（2026-12-19 PC 工具模糊修复）：
+// 设备 DPR 仅用于 safeArea 归一化（判断物理/逻辑像素）；渲染 DPR 单独取下限 3，
+// 与设计稿 3x 基准对齐。PC 开发者工具常报告 pixelRatio=1~2，若按设备值设 buffer，
+// 3x 卡面素材会被降采样再放大显示→模糊；真机 DPR=3 时两者相等，零回归。
+// 逻辑坐标不变（ctx.scale 同步换算），命中/布局/滚动不受影响。
+const renderDpr = renderDprOf(pixelRatio);
+canvas.width = screenWidth * renderDpr;
+canvas.height = screenHeight * renderDpr;
+ctx.scale(renderDpr, renderDpr);
 
 // ============ 1.5 云开发初始化（2026-12-02 起：微信环境开启） ============
 // 游戏存档云环境 cloud1-d2gaze6uy943b06ab（微信开发者工具云开发控制台创建，自带文档库）。
@@ -91,15 +101,21 @@ const _isWxBoot = typeof wx !== 'undefined' && typeof wx.cloud === 'object'
   && typeof wx.cloud.callFunction === 'function' && typeof wx.cloud.init === 'function';
 globalThis.TK_CLOUD_ENABLED = _isWxBoot;
 
-// ============ 1.6 开发/体验版自动开 vConsole（正式版关闭） ============
-// 真机预览验收隐私弹窗需要看 [Cloud]/[WxUserProfile] 日志；不必每次在手机
-// 右上角「... → 打开调试」手动开。envVersion: develop=预览、trial=体验版、release=正式版。
-// 正式版必须关闭：vConsole 有性能开销且会暴露内部日志。
+// ============ 1.6 调试开关（提审前必须确认 AUTO_DEBUG = false） ============
+// AUTO_DEBUG = true  → 预览版(develop)/体验版(trial)自动开 vConsole；正式版(release)始终关闭。
+//                      日常调试用（看 [Cloud]/[WxUserProfile] 日志，不必每次在手机右上角手动开）。
+// AUTO_DEBUG = false → 所有版本彻底关闭调试：左上角 FPS 面板、右下角 vConsole 按钮均不出现。
+//                      提审/上传用（微信审核会拒绝带调试模式的版本）。
+// 切换后必须重新上传代码包才生效；只改本地不重新上传无效。
+// 临时需要看日志时，可在手机微信右上角「... → 打开调试」手动开启，不必切回 true。
+const AUTO_DEBUG = false;
+
 if (typeof wx !== 'undefined' && typeof wx.setEnableDebug === 'function') {
   try {
     const acct = typeof wx.getAccountInfoSync === 'function' ? wx.getAccountInfoSync() : null;
     const envVersion = acct && acct.miniProgram && acct.miniProgram.envVersion;
-    wx.setEnableDebug({ enableDebug: envVersion === 'develop' || envVersion === 'trial' });
+    const enableDebug = AUTO_DEBUG && (envVersion === 'develop' || envVersion === 'trial');
+    wx.setEnableDebug({ enableDebug });
   } catch (e) {
     // 老基础库不支持 getAccountInfoSync / setEnableDebug 时静默跳过，不阻断启动
   }

@@ -3,6 +3,7 @@
 // 文字字色 ffffff / 描边 000000 / 描边 4 / 投影 7 / 字号 48。
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { NAV_BADGE_ARDOT_SPEC } from '../src/system/Layout.js';
 
 const ROOT = new URL('..', import.meta.url);
 const rsSrc = readFileSync(new URL('src/system/RenderSystem.js', ROOT), 'utf-8');
@@ -30,6 +31,33 @@ console.log('=== 大厅底部导航选中态 ===');
   assert(/outlineText\(navLabels\[i\][\s\S]*?,\s*48,[\s\S]*?fill: '#ffffff'[\s\S]*?stroke: Math\.max\(2, px\(4\)\)[\s\S]*?strokeColor: '#000000'[\s\S]*?shadowBlur: Math\.max\(2, px\(7\)\)/.test(block),
     '底栏文字：字号 48 / 白字 / 黑描边 4 / 投影 7');
   console.log('  ✓ 选中底图 + 图标放大 + 标注图文字样式');
+}
+
+{
+  // 角标对齐 Ardot C/NavBar_Btn：tag:bg / tag:num（元素对照表 §12）
+  assert.deepEqual(
+    { w: NAV_BADGE_ARDOT_SPEC.width, h: NAV_BADGE_ARDOT_SPEC.height,
+      color: NAV_BADGE_ARDOT_SPEC.color, fontPx: NAV_BADGE_ARDOT_SPEC.fontPx,
+      right: NAV_BADGE_ARDOT_SPEC.anchorFromRight, top: NAV_BADGE_ARDOT_SPEC.anchorFromTop },
+    { w: 37, h: 38, color: '#FF0000', fontPx: 20, right: 15, top: 20 },
+    '角标 spec 与 Ardot Dev Mode 实测一致（37×38 / #FF0000 / 20px / 右沿15 / 顶20）');
+  assert.equal(NAV_BADGE_ARDOT_SPEC.fontFamily, 'SourceHanSansSC', '角标字体与 Ardot 一致');
+  assert.equal(NAV_BADGE_ARDOT_SPEC.maxLabel, '99+', '角标文字上限保持 99+');
+
+  const start = rsSrc.indexOf('_drawLobbyNav(gameState, activeIndex) {');
+  const end = rsSrc.indexOf('绘制科技树面板', start);
+  const block = rsSrc.slice(start, end);
+  assert(block.includes('NAV_BADGE_ARDOT_SPEC'), '角标绘制读取 Ardot spec 常量');
+  assert(/badgeKey = navLabels\[i\] === '布阵' \? 'deploy'[\s\S]*?'科技' \? 'tech'/.test(block),
+    '角标按按钮名映射 deploy/tech，不依赖固定索引');
+  assert(block.includes('const badgeW = Math.max(1, px(badge.width));'), '角标宽度按 designS 适配');
+  assert(block.includes('const badgeH = Math.max(1, px(badge.height));'), '角标高度按 designS 适配');
+  assert(block.includes('x + btnW - px(badge.anchorFromRight)'), '角标中心锚定按钮右沿');
+  assert(block.includes('navY + px(badge.anchorFromTop)'), '角标中心锚定按钮顶边');
+  assert(block.includes('this._roundRectPath('), '角标背景用胶囊圆角，不再用圆形 arc');
+  assert(!/ctx\.arc\(bx, by/.test(block), '不再按数字位数切换圆形半径');
+  assert(block.includes('badgeCount >= 100 ? badge.maxLabel'), '角标数字 >=100 显示 99+');
+  console.log('  ✓ 角标：Ardot spec / 胶囊背景 / 固定尺寸 / 按钮相对定位 / 运行时数字');
 }
 
 {

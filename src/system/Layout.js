@@ -406,6 +406,26 @@ export function lobbyNavMetrics(screenW, screenH, count = 5) {
     startX: (screenW - (count * btnW + (count - 1) * gap)) / 2, k };
 }
 
+/**
+ * 底栏按钮角标 spec：Ardot C/NavBar_Btn 的 tag:bg / tag:num。
+ * 所有数值为 Ardot 1290 设计像素，渲染端统一用 px()/designS 换算：
+ * - tag:bg（54:1 / 54:4）：37×38、#FF0000、圆角 45（胶囊）
+ * - tag:num（54:3 / 54:5）：SourceHanSansSC Bold 20px、#FFFFFF、居中
+ * - anchor：删除前角标 rect（42:3811 / 43:19）中心相对按钮右沿 -15、顶边 +20
+ * 尺寸固定，不随 badgeCount 位数变化；显隐与内容仍由运行时 gameState 决定。
+ */
+export const NAV_BADGE_ARDOT_SPEC = Object.freeze({
+  width: 37,
+  height: 38,
+  color: '#FF0000',
+  fontPx: 20,
+  fontColor: '#FFFFFF',
+  fontFamily: 'SourceHanSansSC',
+  anchorFromRight: 15,
+  anchorFromTop: 20,
+  maxLabel: '99+',
+});
+
 /** 底栏第 i 项 rect */
 export function lobbyNavItemRect(i, screenW, screenH, count = 5) {
   const m = lobbyNavMetrics(screenW, screenH, count);

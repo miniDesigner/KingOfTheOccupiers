@@ -181,7 +181,6 @@ console.log('=== 测试4: 布阵界面不再用星星表达品质 ===');
     autoSynergies: SynergySystem.getAutoSynergyPanelData(game._ensureDeploymentBundle()),
     deployDrag: { active: false },
     metaScrollY: 0,
-    showRecruitPanel: false,
   };
   rs.drawDeploySelect(deployState);
   const stars = ctxProxy.__calls.filter((c) => c.op === 'fillText' && String(c.args[0]).includes('★'));
@@ -253,7 +252,6 @@ console.log('=== 测试8: 点击羁绊卡 → 弹出详情，点击外部/关闭
   game._synergyDetailId = null;
   game._unitDetailId = null;
   game._buildingDetailType = null;
-  game._showRecruitPanel = false;
   game._deployDrag = { active: false };
 
   const apc = RenderSystem.deployLayout(400, game.screenHeight).synergy;

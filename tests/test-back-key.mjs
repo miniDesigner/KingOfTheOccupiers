@@ -209,11 +209,6 @@ section('布阵界面返回（子面板优先）');
   browserBack();
   let r = game.tryBack();
   check('返回关闭兵种详情', r === 'consumed' && game._unitDetailId === null && game.screenState === 'deploy_select', `r=${r} detail=${game._unitDetailId}`);
-  // 招募面板
-  game._showRecruitPanel = true;
-  browserBack();
-  r = game.tryBack();
-  check('返回关闭招募面板', r === 'consumed' && game._showRecruitPanel === false && game.screenState === 'deploy_select');
   // 无子面板 → 回大厅
   browserBack();
   r = game.tryBack();

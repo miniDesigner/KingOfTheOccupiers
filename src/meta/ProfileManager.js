@@ -377,6 +377,17 @@ async function syncFromCloud() {
   }
 }
 
+// 平台下发错误静默：数据平台暂时停用期间，服务端返回凭证失效 / 请求失败属预期状态。
+// 客户端重试无法自愈，启动一次 + 每 10 秒轮询会重复同一失败。
+// 统一降级为普通 console.log 消息提示（非警报、非报错），且只提示一次直到调用成功；
+// 仍保留轮询调用，以便平台恢复后自动恢复下发并重置提示门控。不制造黄色/红色警报。
+let _platformSyncSilenced = false;
+function _platformSyncErrorKind(e) {
+  const msg = String((e && e.message) || e || '');
+  return /ACCESS_TOKEN_INVALID|Access token is invalid|ACCESS_TOKEN_KID_INVALID|credential missing/i.test(msg)
+    ? 'credential' : 'other';
+}
+
 /**
  * 拉取平台档案维护手工编辑 / GM 指令下发的资源变更并应用到当前存档。
  * 只覆盖 5 个白名单字段，局外进度（兵种/任务/邮件等）不动。
@@ -387,6 +398,8 @@ async function syncPlatformProfile() {
   if (!_cloudEnabled) return { applied: {} };
   try {
     const r = await CloudClient.syncPlatformProfile();
+    // 调用成功说明平台已恢复：重置静默门控，便于下次停用时再提示一次
+    _platformSyncSilenced = false;
     const applied = (r && r.applied) || {};
     const keys = Object.keys(applied);
     if (keys.length === 0) return { applied: {} };
@@ -411,7 +424,14 @@ async function syncPlatformProfile() {
     if (changed) save(); // 本地落盘 + 云推；云端已是新值，幂等
     return { applied, version: r && r.version };
   } catch (e) {
-    console.warn('[Cloud] syncPlatformProfile failed:', e && e.message || e);
+    // 平台停用期间的失败属预期状态：只作一次普通消息提示，不制造 warn/error 警报。
+    // 不熔断轮询——平台恢复后调用成功会重置门控，下发自动恢复。
+    if (!_platformSyncSilenced) {
+      _platformSyncSilenced = true;
+      const kind = _platformSyncErrorKind(e) === 'credential' ? '凭证失效' : '暂不可用';
+      console.log('[Cloud] 平台下发' + kind + '，已静默（不告警、不报错）；'
+        + '平台恢复后轮询会自动恢复。原始错误：', e && e.message || e);
+    }
     return { applied: {} };
   }
 }

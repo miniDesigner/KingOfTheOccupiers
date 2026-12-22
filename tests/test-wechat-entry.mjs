@@ -138,9 +138,13 @@ console.log('\n=== 1. 启动链路（P0 修复回归：start() 必须被调用�
 {
   check('globalThis.__game 调试钩子已暴露', !!game);
   check('game.start() 已执行 → 配置加载完成进入大厅', started, `screenState=${game && game.screenState}`);
-  check('Canvas 尺寸 = screenWidth × pixelRatio（高分屏适配）',
-    canvasStub.width === WIN.screenWidth * WIN.pixelRatio && canvasStub.height === WIN.screenHeight * WIN.pixelRatio,
-    `canvas=${canvasStub.width}x${canvasStub.height}`);
+  // 2026-12-19 渲染 DPR 下限修复后：canvas 物理像素 = 逻辑尺寸 × renderDprOf(设备 pixelRatio)，
+  // 不再直接等于设备 pixelRatio（低 DPR 抬到 3，改善 PC 工具清晰度）。
+  const { renderDprOf } = await import('../src/system/RenderDpr.js');
+  const expectedRd = renderDprOf(WIN.pixelRatio);
+  check('Canvas 尺寸 = screenWidth × renderDprOf(pixelRatio)（渲染 DPR 下限适配）',
+    canvasStub.width === WIN.screenWidth * expectedRd && canvasStub.height === WIN.screenHeight * expectedRd,
+    `canvas=${canvasStub.width}x${canvasStub.height}, 期望=${WIN.screenWidth * expectedRd}x${WIN.screenHeight * expectedRd}`);
 }
 
 console.log('\n=== 2. 屏幕信息 API 兼容 ===');

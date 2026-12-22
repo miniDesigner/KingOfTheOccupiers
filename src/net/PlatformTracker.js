@@ -33,6 +33,8 @@ const EVENT_NAME_RE = /^[a-z_][a-z0-9_]{0,63}$/;
 const EXTRA_KEY_RE = /^[A-Za-z_][A-Za-z0-9_]{0,39}$/;
 const SENSITIVE_KEY_RE = /pass(word)?|phone|mobile|idcard|id_card|token|secret|openid|unionid|email|credential/i;
 const REGISTER_FLAG_KEY = 'tk_platform_registered';
+// 平台降级标记（degradePersist 开启时跨会话保留：一旦连不上，后续只告警不再报错）
+const DEGRADE_FLAG_KEY = 'tk_platform_degraded';
 // 微信资料授权后同步到平台的展示昵称（可选；不授权则为空，不影响埋点主链路）
 const NICKNAME_KEY = 'tk_platform_nickname';
 const AVATAR_KEY = 'tk_platform_avatar';
@@ -52,6 +54,17 @@ let _playerNickname = null;
 let _playerAvatar = null;
 // 来源平台：平台默认 wechat；接 QQ/抖音等环境时经 configure({platform}) 或 setPlayerId(id, source) 切换
 let _platform = 'wechat';
+
+// --- 平台降级（熔断）---
+// 平台一旦不可用（网络失败 / 非 2xx），开发者工具控制台会打印红色网络错误
+// （如 `POST .../api/report 400 (Bad Request)`）。该错误来自微信底层网络栈，
+// JS 层无法拦截；唯一能让它「不再报错」的办法就是不再发起 wx.request。
+// 因此：首次失败 → 进入降级 → 清空队列、停掉定时器/心跳 → 之后所有事件静默丢弃，
+// 只保留一次性 console.log 消息提示（非警报）。平台修复后由 resetDegrade() 手动恢复。
+let _degraded = false;
+let _degradedReason = '';
+let _degradedAt = 0;
+let _warnedDegraded = false;
 
 /** 启动时恢复本机昵称缓存（授权状态跨会话保持，重进游戏无需重复授权） */
 function _restoreNickname() {
@@ -109,7 +122,7 @@ function _sanitizeExtra(extra) {
 
 /** 启动/停止定时批量上报（只在真微信 + 启用时启动，避免 Node 测试挂进程） */
 function _ensureTimer() {
-  const shouldRun = _cfg.enabled && _isRealWx();
+  const shouldRun = _cfg.enabled && !_degraded && _isRealWx();
   if (shouldRun && !_timer) {
     _timer = setInterval(flush, Math.max(1000, _cfg.flushIntervalMs));
   } else if (!shouldRun && _timer) {
@@ -196,6 +209,8 @@ function setPlayerNickname(nickname, avatarUrl = '') {
  */
 function track(event, params = {}) {
   if (!_cfg.enabled) return false;
+  // 降级后事件不再入队：避免队列空转/内存堆积，也确保 flush 不会发出请求
+  if (_degraded) return false;
   if (typeof event !== 'string' || !EVENT_NAME_RE.test(event)) return false;
 
   const item = {
@@ -352,7 +367,7 @@ function stopProfileSync() {
  * 只在真微信 + 启用时启动，避免 Node 测试挂定时器。
  */
 function startHeartbeat(params = {}) {
-  if (!_cfg.enabled || !_isRealWx() || _heartbeatTimer) return false;
+  if (!_cfg.enabled || _degraded || !_isRealWx() || _heartbeatTimer) return false;
   const beat = () => track('heartbeat', params);
   beat();
   _heartbeatTimer = setInterval(beat, Math.max(60 * 1000, _cfg.heartbeatIntervalMs || 5 * 60 * 1000));
@@ -371,7 +386,7 @@ function stopHeartbeat() {
 
 /** 立即发送队列中的事件，返回本批条数；失败静默丢弃（埋点允许丢，不允许卡游戏） */
 function flush() {
-  if (!_cfg.enabled || !_isRealWx() || _flushing || !_playerId || _queue.length === 0) return 0;
+  if (!_cfg.enabled || _degraded || !_isRealWx() || _flushing || !_playerId || _queue.length === 0) return 0;
   const batch = _queue.splice(0, Math.max(1, _cfg.batchSize));
   // 入口阶段事件入队时玩家 ID 尚未就绪，发送前统一回填，
   // 否则看板拿不到 player_id 就无法做 DAU / 新增去重。
@@ -394,21 +409,83 @@ function flush() {
       header: { 'Content-Type': 'application/json' },
       data: JSON.stringify(payload),
       success(res) {
-        if (_cfg.debug && res && res.statusCode !== 200) {
-          console.warn('[PlatformTracker] report status:', res.statusCode);
+        const code = res && res.statusCode;
+        // 非 2xx（400/401/5xx）视为平台不可用：立即降级，不再发后续请求，
+        // 避免开发者工具持续打印红色 `POST .../api/report 400`。
+        if (typeof code === 'number' && (code < 200 || code >= 300)) {
+          _degrade('HTTP ' + code);
         }
       },
-      fail() { /* 静默：网络失败不重试，避免堆积 */ },
+      fail(err) {
+        // 网络不可达/域名未配置同样降级；只告警一次，不再重试刷屏
+        _degrade('network fail' + (err && err.errMsg ? ': ' + err.errMsg : ''));
+      },
       complete() {
         _flushing = false;
-        if (_queue.length >= Math.max(1, _cfg.batchSize)) flush();
+        if (!_degraded && _queue.length >= Math.max(1, _cfg.batchSize)) flush();
       },
     });
   } catch (e) {
     _flushing = false;
-    if (_cfg.debug) console.warn('[PlatformTracker] report threw:', e && e.message);
+    _degrade('request threw' + (e && e.message ? ': ' + e.message : ''));
   }
   return batch.length;
+}
+
+/**
+ * 一次性降级消息提示：只打印一次 console.log（普通消息，非警报），绝不刷屏、绝不用 warn/error。
+ * 数据平台暂时停用属预期运维状态，不制造黄色/红色警报，仅留普通消息说明当前状态与恢复方式。
+ */
+function _warnDegraded(msg) {
+  if (_warnedDegraded) return;
+  _warnedDegraded = true;
+  console.log('[PlatformTracker] 数据平台暂不可用，已静默降级（' + msg
+    + '）。已停止上报，不产生报错或警报；平台恢复后调用 tracker.resetDegrade() 重新启用。');
+}
+
+/** 进入降级：清空队列 + 停掉定时器/心跳，之后所有 track/flush 直接返回 */
+function _degrade(reason) {
+  if (_degraded || _cfg.degradeOnFailure === false) return;
+  _degraded = true;
+  _degradedReason = String(reason || 'unknown').slice(0, 128);
+  _degradedAt = Date.now();
+  _queue.length = 0;
+  if (_timer) { clearInterval(_timer); _timer = null; }
+  if (_heartbeatTimer) { clearInterval(_heartbeatTimer); _heartbeatTimer = null; }
+  if (_profileTimer) { clearTimeout(_profileTimer); _profileTimer = null; }
+  _pendingProfile = null;
+  // 跨会话保留降级标记：开发者工具重新编译后也不再尝试上报（彻底无红色错误）
+  if (_cfg.degradePersist) _storageSet(DEGRADE_FLAG_KEY, _degradedReason);
+  _warnDegraded(_degradedReason);
+}
+
+/** 启动时恢复跨会话降级标记 */
+function _restoreDegrade() {
+  if (!_cfg.degradePersist) return;
+  try {
+    const v = _storageGet(DEGRADE_FLAG_KEY);
+    if (v) {
+      _degraded = true;
+      _degradedReason = String(v).slice(0, 128);
+      _degradedAt = Date.now();
+      _warnDegraded(_degradedReason + '（跨会话保留）');
+    }
+  } catch (e) { /* 存储不可用忽略 */ }
+}
+
+/**
+ * 手动解除降级（平台修复后调用）；configure({ resetDegrade: true }) 等效。
+ * 注意：仅在确认平台已恢复后调用，否则会再次触发一次失败告警。
+ */
+function resetDegrade() {
+  if (!_degraded) return false;
+  _degraded = false;
+  _degradedReason = '';
+  _degradedAt = 0;
+  _warnedDegraded = false;
+  if (_cfg.degradePersist) _storageSet(DEGRADE_FLAG_KEY, '');
+  _ensureTimer();
+  return true;
 }
 
 /** 运行时覆盖配置（如从服务端注入 appKey，避免写死在仓库） */
@@ -416,6 +493,7 @@ function configure(patch = {}) {
   if (!patch || typeof patch !== 'object') return { ..._cfg };
   _cfg = { ..._cfg, ...patch };
   if (Object.prototype.hasOwnProperty.call(patch, 'platform')) setPlatform(patch.platform);
+  if (patch.resetDegrade === true) resetDegrade();
   _ensureTimer();
   return { ..._cfg };
 }
@@ -442,10 +520,13 @@ function getState() {
     heartbeatActive: !!_heartbeatTimer,
     hasNickname: !!_playerNickname,
     platform: _platform,
+    degraded: _degraded,
+    degradedReason: _degradedReason,
   };
 }
 
 _restoreNickname();
+_restoreDegrade();
 _ensureTimer();
 _bindHideHook();
 
@@ -453,12 +534,12 @@ const api = {
   track, registerOnce, setPlayerId, setPlayerNickname, setPlatform, reportProfile,
   reportProfileDebounced, flushProfile, stopProfileSync,
   configure, flush, getState, trackAd, trackEconomy,
-  startHeartbeat, stopHeartbeat,
+  startHeartbeat, stopHeartbeat, resetDegrade,
 };
 export {
   track, registerOnce, setPlayerId, setPlayerNickname, setPlatform, reportProfile,
   reportProfileDebounced, flushProfile, stopProfileSync,
   configure, flush, getState, trackAd, trackEconomy,
-  startHeartbeat, stopHeartbeat,
+  startHeartbeat, stopHeartbeat, resetDegrade,
 };
 export default api;

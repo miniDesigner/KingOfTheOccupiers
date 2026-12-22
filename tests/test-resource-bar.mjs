@@ -173,8 +173,6 @@ console.log('\n=== 3. 羁绊详情/招募弹窗同场景 ===');
     collectedSynergies: [],
     collectedUnits: [],
     deployDrag: { active: false },
-    showRecruitPanel: true,
-    recruitableUnits: [],
     synergyDetailId: 'synergy_x',
     synergyDetailData: { id: 'synergy_x', name: '测试羁绊', quality: 2, effects: [], level: 1 },
   }, { cameraX: 0, cameraY: 0, scale: 1 }, 0.016);

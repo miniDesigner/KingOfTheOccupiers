@@ -37,6 +37,7 @@ import AudioManager from '../system/AudioManager.js';
 import AdManager from '../system/AdManager.js';
 import ComplianceSystem, { AGE_RATING_ART_KEY } from '../system/ComplianceSystem.js';
 import { drawHealthAdvice } from '../system/HealthAdvice.js';
+import { drawIcpFiling } from '../system/IcpFiling.js';
 
 import { FLIP_ANIMATION_DURATION, PLAYER_COLORS, getFlipCost,
   getHexSize, syncConfigToStatics } from '../config.js';
@@ -71,6 +72,15 @@ import { generateOpponent, searchDelay, RULES_VERSION as ASYNC_RULES_VERSION,
  * 保证冷启动第一帧就能看到游戏名称插画，不会闪天蓝底。
  */
 export const BOOT_LOADING_BG = 'boot/loading';
+
+/**
+ * 【临时调试开关】字体诊断打印（跨端排查字体不一致用）。
+ * 验证方法：改成 true → 重新编译 → 真机 / IDE / 微信 PC 客户端打开游戏，
+ *   控制台（IDE / 真机远程调试）会打印 [FontSystem DIAG] JSON，
+ *   微信环境额外弹窗显示 env / title / number 的 family 与 ok。
+ * 排查完成后改回 false 即可，无任何副作用（默认关闭）。
+ */
+const FONT_DEBUG = false; // 排查已拿到证据（PC 端 wx.loadFont 返回 CustomFont1），已关闭调试弹窗
 
 export class Game {
   constructor(canvas, ctx, screenWidth, screenHeight, safeArea) {
@@ -172,8 +182,6 @@ export class Game {
     // 2026-12-11 交互改造：上阵不再走长按拖拽，统一走「详情 → 上阵 → 替换窗口选目标」
     this._lastDeployY = null;         // 上阵界面滚动辅助
     this._replacePickerUnitId = null; // 替换窗口：待上阵兵种 id（非空表示窗口打开）
-    // 招募面板开关
-    this._showRecruitPanel = false;
     // 兵种详情/升级面板
     this._unitDetailId = null;
     this._buildingDetailType = null;  // P33: 建筑升级详情面板状态('barracks'/'arrow_tower'/'gold_mine'/null)
@@ -664,12 +672,11 @@ export class Game {
         return 'keep';
       }
       case 'deploy_select':
-        // 子面板优先：替换窗口 → 兵种详情 → 建筑详情 → 羁绊详情 → 招募面板 → 返回大厅
+        // 子面板优先：替换窗口 → 兵种详情 → 建筑详情 → 羁绊详情 → 返回大厅
         if (this._replacePickerUnitId) { this._replacePickerUnitId = null; return 'consumed'; }
         if (this._unitDetailId) { this._unitDetailId = null; return 'consumed'; }
         if (this._buildingDetailType) { this._buildingDetailType = null; return 'consumed'; }
         if (this._synergyDetailId) { this._synergyDetailId = null; return 'consumed'; }
-        if (this._showRecruitPanel) { this._showRecruitPanel = false; return 'consumed'; }
         this.audioManager.playButtonClick();
         // 新手引导第2步（布阵界面点「大厅」）= 返回键等价路径：
         // 直接回大厅但不推进 step 会让 step 卡在 1、界面却在大厅（截图复现的死局）。
@@ -807,7 +814,7 @@ export class Game {
    * 与 RenderSystem 列表容器高度同源：内容总高 - 可视高，下限 0。
    */
   deployMaxScroll() {
-    const layout = RenderSystem.deployLayout(this.screenWidth, this.screenHeight);
+    const layout = RenderSystem.deployLayout(this.screenWidth, this.screenHeight, this.safeAreaTop || 0);
     const total = DeploymentSystem.getAllUnitCardList().length;
     const rows = Math.ceil(Math.max(1, total) / Math.max(1, layout.unit.perRow));
     const contentH = rows * (layout.unit.h + layout.unit.gap) - layout.unit.gap + 16;
@@ -1210,10 +1217,10 @@ export class Game {
       return;
     }
     // 任何弹窗打开时都不滚动底下的图鉴
-    if (this._showRecruitPanel || this._unitDetailId || this._buildingDetailType ||
+    if (this._unitDetailId || this._buildingDetailType ||
         this._synergyDetailId || this._replacePickerUnitId) return;
 
-    const layout = RenderSystem.deployLayout(this.screenWidth, this.screenHeight);
+    const layout = RenderSystem.deployLayout(this.screenWidth, this.screenHeight, this.safeAreaTop || 0);
     // 图鉴40张卡后列表变长：只在上界与可视下界之间起手才滚动，
     // 避免点底部提示带误触「看不见的卡」或误滚固定区
     if (y < layout.unit.listY - 20 || y > layout.scrollAreaBottom) return;
@@ -1234,7 +1241,7 @@ export class Game {
 
   /**
    * 上阵界面触摸结束/点击（2026-12-11 交互改造）
-   * 弹窗优先级：替换窗口 → 兵种详情 → 建筑详情 → 羁绊详情 → 招募面板
+   * 弹窗优先级：替换窗口 → 兵种详情 → 建筑详情 → 羁绊详情
    * 上阵/替换已无长按拖拽路径，全部走「详情 → 上阵 → 替换窗口选槽位」
    */
   _handleDeployDragEnd(x, y, isDrag) {
@@ -1243,7 +1250,7 @@ export class Game {
     this._lastDeployY = null;
     const w = this.screenWidth;
     const h = this.screenHeight;
-    const layout = RenderSystem.deployLayout(w, h);
+    const layout = RenderSystem.deployLayout(w, h, this.safeAreaTop || 0);
 
     // === 替换窗口打开时，所有点击交给替换窗口处理（最高优先级）===
     if (this._replacePickerUnitId) {
@@ -1262,14 +1269,6 @@ export class Game {
     }
     if (this._unitDetailId) {
       this._handleUnitDetailTap(x, y);
-      return;
-    }
-
-    // 招募面板打开时，所有点击交给招募面板处理
-    // 注意：不检查 isDrag，因为触摸屏上手指轻触很容易超过3px阈值被误判为拖拽，
-    // 导致招募面板内的所有点击（兵种卡片、关闭按钮）永远无法触发
-    if (this._showRecruitPanel) {
-      this._handleRecruitPanelTap(x, y);
       return;
     }
 
@@ -1582,60 +1581,6 @@ export class Game {
         } else {
           if (this.audioManager) this.audioManager.playButtonClick();
           this.showToast(result.reason || '上阵失败', 1.5);
-        }
-        return;
-      }
-    }
-  }
-
-  /**
-   * 招募面板点击处理
-   */
-  _handleRecruitPanelTap(x, y) {
-    const w = this.screenWidth;
-    const h = this.screenHeight;
-
-    // 面板尺寸（与 RenderSystem._drawRecruitPanel 一致）
-    const panelW = Math.min(w - 20, 340);
-    const panelH = Math.min(h - 80, 460);
-    const panelX = (w - panelW) / 2;
-    const panelY = 50;
-
-    // 关闭按钮（与渲染位置一致：panelX + panelW - 35, panelY + 5）
-    const closeBtnX = panelX + panelW - 35, closeBtnY = panelY + 5, closeBtnSize = 30;
-    if (x >= closeBtnX && x <= closeBtnX + closeBtnSize &&
-        y >= closeBtnY && y <= closeBtnY + closeBtnSize) {
-      this._showRecruitPanel = false;
-      this.audioManager.playButtonClick();
-      return;
-    }
-
-    // 背景遮罩点击（关闭面板）
-    if (x < panelX || x > panelX + panelW || y < panelY || y > panelY + panelH) {
-      this._showRecruitPanel = false;
-      return;
-    }
-
-    // 兵种卡片点击 → 招募
-    const recruitable = DeploymentSystem.getRecruitableUnits();
-    const cardW = 140, cardH = 85, cardGap = 8;
-    const cols = Math.floor((panelW - 20) / (cardW + cardGap));
-    const listStartY = panelY + 50;  // 与 RenderSystem._drawRecruitPanel 渲染位置一致
-    for (let i = 0; i < recruitable.length; i++) {
-      const col = i % cols;
-      const row = Math.floor(i / cols);
-      const cx = panelX + 10 + col * (cardW + cardGap);
-      const cy = listStartY + row * (cardH + cardGap);
-      if (x >= cx && x <= cx + cardW && y >= cy && y <= cy + cardH) {
-        const unit = recruitable[i];
-        const result = DeploymentSystem.unlockUnit(unit.id);
-        if (result.success) {
-          this.audioManager.playSynergy();
-          this.animManager.flashScreen('#ffd700', 0.2);
-          this.showToast(`成功招募 ${unit.name}！`, 2.0);
-        } else {
-          this.audioManager.playButtonClick();
-          this.showToast(result.reason || '招募失败', 1.5);
         }
         return;
       }
@@ -2962,7 +2907,11 @@ export class Game {
     ctx.font = FontSystem.font(13, 'bold', 'number');
     ctx.fillText(`加载中... ${pct}%`, w / 2, cy + 60);
 
-    // 4) 健康游戏忠告：标准文案常驻加载页（版号/提审必查项）。
+    // 4) ICP 备案信息：备案号 + 主办单位，常驻加载页（工信部备案显著位置要求）。
+    //    位置在进度卡底边下方、健康忠告面板顶边之上；窄屏自动合并单行避免遮挡。
+    drawIcpFiling(ctx, w, h, safeBottom + 24);
+
+    // 5) 健康游戏忠告：标准文案常驻加载页（版号/提审必查项）。
     //    位于底部蒙层内、进度卡下方，浅色小字不遮挡插画主体。
     //    底边距 = home indicator 高度 + 24px 呼吸位，避免被手势区遮挡。
     drawHealthAdvice(ctx, w, h, safeBottom + 24);
@@ -3061,6 +3010,8 @@ export class Game {
     //      Node 测试环境无 wx / document，FontSystem.available=false，零副作用。
     if (ConfigLoader.getSafe('game')?.features?.useCustomFont !== false) {
       FontSystem.load({}, { enabled: true });
+      // 【临时调试】FONT_DEBUG=true 时打印字体诊断（控制台 + 微信弹窗）；默认关闭。
+      if (FONT_DEBUG) FontSystem.debugDump();
     }
 
     // 2.07 应用级资源：把 icon_432 / splash / share_card 登记到运行时常量（不走 Canvas 命中几何）。
@@ -3684,7 +3635,6 @@ export class Game {
       this.inputSystem.onDeployTouchMove = null;
       this.inputSystem.onDeployTouchEnd = null;
       this._lastDeployY = null;
-      this._showRecruitPanel = false;
       this._unitDetailId = null;
       this._replacePickerUnitId = null;
     }
@@ -3745,10 +3695,8 @@ export class Game {
       synergyDetailData: (this.screenState === 'deploy_select' && this._synergyDetailId)
         ? SynergySystem.getSynergyDetail(this._synergyDetailId, this._ensureDeploymentBundle())
         : null,
-      recruitableUnits: (this.screenState === 'deploy_select' && this._showRecruitPanel) ? DeploymentSystem.getRecruitableUnits() : null,
       // 2026-12-11 替换窗口：待上阵兵种 + 当前上阵摘要（与命中判定共用 RenderSystem 布局）
       replacePickerUnitId: this._replacePickerUnitId,
-      showRecruitPanel: this._showRecruitPanel,
       unitDetailId: this._unitDetailId,
       // 详情数据取自全量图鉴（含未拥有），未拥有兵种按 Lv.1 属性预览
       unitDetailData: (this.screenState === 'deploy_select' && this._unitDetailId)

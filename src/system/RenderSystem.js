@@ -11,6 +11,8 @@ import ConfigLoader from '../data/ConfigLoader.js';
 import DeploymentSystem, { UPGRADE_COST_GROWTH, MAX_UNIT_LEVEL, getUnitArtIndex } from '../meta/DeploymentSystem.js';
 import { clampSafeArea } from './SafeArea.js';
 import { ArtSystem } from './ArtSystem.js';
+import { ArdotLayout } from './ArdotLayout.js';
+import { ArdotSpecRenderer } from './ArdotSpecRenderer.js';
 import { FontSystem } from './FontSystem.js';
 import { SCREEN_BG, RESULT_BG, ART_HOOKS, ART_PREFIXES, ART_INDEX } from './ArtManifest.js';
 import { drawArtLayer, BATTLE_TONE_BY_LAYOUT, BG_BY_SCREEN, TERRITORY_EDGE,
@@ -25,6 +27,7 @@ import { drawArtLayer, BATTLE_TONE_BY_LAYOUT, BG_BY_SCREEN, TERRITORY_EDGE,
   iconKey, ICON_NAMES } from './ArtLayer.js';
 import { rowItemWidth, rowStartX, adaptiveFontSize, techNodeWidth, techTabWidth, TECH_NODE_H, TECH_NODE_PAD, ladderBarWidth, resourceBarLayout, LAYOUT_DESIGN_MAX, LAYOUT_MIN, lobbyDeployCardH, lobbyFuncBtnRect, lobbyPlayerCardRect, lobbySeasonCombo, lobbyDeployCardY, lobbyDeployLabelY, lobbyDeployCardW, lobbyDeploySlotGap, lobbyDeployPanelW, lobbyDeployPanelH, lobbyDeployPanelTop, LOBBY_DEPLOY_CARD_ART,
   lobbyBattleBtnW, lobbyBattleBtnH, lobbyNavBgTop, lobbyFit, lobbyNavMetrics,
+  NAV_BADGE_ARDOT_SPEC,
   lobbyBattleY, LOBBY_BATTLE_H, settingsSplitRect, ANNOUNCE_UI, announcePanelLayout, announceCloseLayout, MAIL_UI, mailPanelLayout, mailClipLayout, mailRowLayout, mailClaimLayout, mailClaimAllLayout, mailDeleteReadLayout, mailScrollBarLayout, mailMaxScroll } from './Layout.js';
 // 安全区常量的单一真相源在 SafeArea.js，这里 re-export 保持既有引用兼容
 export { SAFE_AREA_MAX } from './SafeArea.js';
@@ -606,7 +609,13 @@ export class RenderSystem {
     ctx.fillStyle = SUBPAGE_BG_FALLBACK;
     ctx.fillRect(0, full.y, w, full.h);
 
-    const drawn = a > 0 && this._art(bgKey || this._screenBgKey(), 0, full.y, w, full.h, { fit: 'cover', alpha: a });
+    // 路线 A：默认底图来自主界面共享组件 C/Background 的 Ardot spec；
+    // 指定 bgKey 或显式 artAlpha 的界面仍走原路径，spec 缺失时同样回退。
+    let drawn = false;
+    if (!bgKey && artAlpha === undefined && a > 0 && ArdotSpecRenderer.enabled) {
+      drawn = ArdotSpecRenderer.renderChrome(this, 'background', null);
+    }
+    if (!drawn) drawn = a > 0 && this._art(bgKey || this._screenBgKey(), 0, full.y, w, full.h, { fit: 'cover', alpha: a });
     if (!drawn) {
       // 底图缺失时退化为一层夜景渐变，至少保持「深底 + 云白卡」的对比关系
       if (typeof ctx.createLinearGradient === 'function') {
@@ -1460,6 +1469,11 @@ export class RenderSystem {
     // 例外集合 UNREPLACED_WATERMARK_KEYS 保留为精确拦截结构；原水印资源已于 2026-11-30 删除，
     // 集合为空。后续若同名正式图回归，从集合移除对应 key 即可恢复显示，几何/命中全程不变。
     if (UNREPLACED_WATERMARK_KEYS.has(key) || (this._artEffectDecor !== true && isWatermarkArtKey(key))) return false;
+    // Ardot 设计稿覆盖：命中时用 Ardot 的矩形替换代码计算矩形（未命中原样透传）。
+    // 传入代码绘制矩形用于「同一素材多次绘制」的几何最近邻匹配；
+    // 返回的尺寸已按同比放大比例还原成代码尺寸（Ardot 侧用素材原始像素）。
+    const o = ArdotLayout.art(key, x, y, w, h);
+    if (o) return ArtSystem.draw(this.ctx, key, o.x, o.y, o.w, o.h, opts);
     return ArtSystem.draw(this.ctx, key, x, y, w, h, opts);
   }
 
@@ -1473,7 +1487,13 @@ export class RenderSystem {
     const a = alpha === undefined ? ArtSystem.alpha : alpha;
     // 背景不受安全区影响：顶/底延伸进刘海与 home indicator 区，铺满物理全屏
     const full = this._bgFullRect();
-    const ok = this._art(this._screenBgKey(), 0, full.y, w, full.h, { fit: 'cover', alpha: a });
+    // 路线 A：大厅满不透明底图来自共享组件 C/Background 的 Ardot spec；
+    // 半透明氛围叠层（alpha !== 1）仍走原路径，spec 缺失时同样回退。
+    let ok = false;
+    if (a === 1 && ArdotSpecRenderer.enabled) {
+      ok = ArdotSpecRenderer.renderChrome(this, 'background', null);
+    }
+    if (!ok) ok = this._art(this._screenBgKey(), 0, full.y, w, full.h, { fit: 'cover', alpha: a });
 
     // === 氛围叠层：bg/* 与 tiles/* 共 16 张按「界面 + 本局布局」选择 ===
     // 全部为低不透明度叠加，不删改任何既有绘制；未启用 / 图片失败静默跳过。
@@ -1799,6 +1819,13 @@ export class RenderSystem {
     const bottom = this.safeAreaBottom;
     // 记录当前界面 / 战斗结果，供美术资源层选择底图
     this._curScreen = (gameState && gameState.screenState) || 'playing';
+    // Ardot 覆盖层：同步当前界面，并在启用时把 ctx 换成带覆盖的代理
+    // （只拦截 fillRect/strokeRect/fillText/strokeText，其余原样透传；未启用时 ctx 不变）
+    ArdotLayout.setScreen(this._curScreen);
+    if (ArdotLayout.enabled && !this._ardotWrapped) {
+      this.ctx = ArdotLayout.wrap(this.ctx);
+      this._ardotWrapped = true;
+    }
     this._curGameStatus = (gameState && gameState.gameStatus) || 'playing';
     // 本局棋盘布局 id（供 bg/battle_tone_* 与 tiles/territory_tone_* 5 套色调选图）
     this._layoutId = (gameState && gameState.layoutId) || 'plains';
@@ -1876,13 +1903,17 @@ export class RenderSystem {
         this._drawResourceBar(gameState); // P16：大厅资源栏统一左上角（与子界面一致）
         this._drawTutorialOverlay(gameState, inputSystem);
         return;
-      case 'deploy_select':
+      case 'deploy_select': {
         this.drawDeploySelect(gameState);
         // 统一资源栏在界面(含兵种详情/招募/羁绊弹窗)之后叠加，弹窗打开时依然可见
         this._drawResourceBar(gameState);
+        // 底栏与大厅统一走同一条路径（规范 R6.1）：底板/分隔线来自共享 chrome spec，
+        // 按钮图标/文字/选中态由代码按 lobbyNavMetrics 适配绘制，与点击命中同源。
+        // 注意：renderDeploy 已跳过 spec 里的 bind:bottomNav，这里不会重复绘制（R5.2）。
         this._drawLobbyNav(gameState, 3); // 底栏常驻：布阵选中；替代原返回按钮
         this._drawTutorialOverlay(gameState, inputSystem);
         return;
+      }
       case 'tech_panel':
         this.drawTechPanel(gameState);
         this._drawResourceBar(gameState);
@@ -1998,6 +2029,9 @@ export class RenderSystem {
    * 货币簇固定左上角 2×2 网格（金币/钻石/星尘），奖杯属天梯段位信息、不计入资源。
    */
   _drawResourceBar(gameState) {
+    // 路线 A：顶部资源栏由主界面共享组件 C/TopBar 的 Ardot spec 驱动，
+    // Ardot 里改底板/图标/文字几何、颜色后重新导出即可生效；spec 缺失时回退下方硬编码。
+    if (ArdotSpecRenderer.enabled && ArdotSpecRenderer.renderChrome(this, 'topBar', gameState)) return;
     const { ctx } = this;
     const w = this.screenWidth;
     const profile = gameState.profile || {};
@@ -2858,6 +2892,23 @@ export class RenderSystem {
    * 2026-12-11：上阵改走「详情 → 上阵 → 替换窗口」，无拖拽；支持滚动浏览图鉴
    */
   drawDeploySelect(gameState) {
+    // 路线 A：Ardot 为设计主源。若存在导出 spec 则直接按 spec 渲染，
+    // Ardot 中修改坐标/尺寸/文本并重新导出后，此处无需改动即可生效。
+    if (ArdotSpecRenderer.enabled && ArdotSpecRenderer.getSpec('deploy_select')) {
+      const previousArdotLayout = ArdotLayout.enabled;
+      ArdotLayout.setEnabled(false);
+      try {
+        if (ArdotSpecRenderer.renderDeploy(this, gameState)) {
+          // 路线 A 只负责静态界面（槽位/羁绊/建筑/图鉴/底栏）。点击卡片弹出的
+          // 招募/替换/羁绊/建筑/兵种详情属于交互覆盖层，必须继续绘制，
+          // 否则表现为「卡片点开详情、羁绊/建筑按钮点击无弹窗」。
+          this._drawDeployOverlays(gameState);
+          return;
+        }
+      } finally {
+        ArdotLayout.setEnabled(previousArdotLayout);
+      }
+    }
     const { ctx } = this;
     const w = this.screenWidth;
     const h = this.screenHeight;
@@ -2868,7 +2919,7 @@ export class RenderSystem {
     // === 布局（P36：统一走 RenderSystem.deployLayout，与 Game 命中框同源）===
     // 横排元素宽度按屏宽自适应（iPhone 5 320 屏宽下硬编码会溢出左右屏），
     // 区块垂直锚点由 deployLayout 一次性算好，渲染与点击共用同一份，杜绝双源漂移。
-    const L = RenderSystem.deployLayout(w, h);
+    const L = RenderSystem.deployLayout(w, h, this.safeAreaTop || 0);
     const autoSynergies = gameState.autoSynergies || [];
     const unitListY = L.unit.listY;
 
@@ -3054,7 +3105,7 @@ export class RenderSystem {
       // 正式图标：素材标注 180×180，按《对战准备》设计基准宽 1206 等比换算到屏宽。
       const _iconH = Math.max(52, Math.round(180 * w / 1206));
       let bldArtDrawn = this._art('deploy/' + bldArtKeys[i],
-        bldCX - _iconH / 2, bldSlotY, _iconH, _iconH, { alpha: 1, fit: 'contain' });
+        bldCX - _iconH / 2, bldSlotY + 5, _iconH, _iconH, { alpha: 1, fit: 'contain' });
       if (!bldArtDrawn) {
         ctx.fillStyle = UI_THEME.orangeDeep;
         ctx.font = 'bold 30px "SourceHanSansSC"';
@@ -3065,23 +3116,23 @@ export class RenderSystem {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.lineJoin = 'round';
-      const _nameY = bldSlotY + _iconH - 2;
-      ctx.font = `bold ${Math.max(11, Math.round(12 * w / 430))}px "SourceHanSansSC"`;
+      const _nameY = bldSlotY + _iconH + 1;
+      ctx.font = `bold ${Math.max(11, Math.round(14 * w / 430))}px "SourceHanSansSC"`;
       ctx.lineWidth = 3;
       ctx.strokeStyle = '#3a1d11';
       ctx.strokeText(bldNames[bldType] || bldType, bldCX, _nameY);
-      ctx.fillStyle = '#fff071';
+      ctx.fillStyle = '#ffffff';
       ctx.fillText(bldNames[bldType] || bldType, bldCX, _nameY);
       const isMaxLevel = bldData.level >= bldData.maxLevel;
       const _lvY = _nameY + 16;
-      ctx.font = `bold ${Math.max(12, Math.round(15 * w / 430))}px "SourceHanSansSC"`;
-      ctx.strokeText(`Lv.${bldData.level}/${bldData.maxLevel}`, bldCX, _lvY);
-      ctx.fillStyle = '#ffffff';
+      ctx.font = `bold ${Math.max(10, Math.round(13 * w / 430))}px "SourceHanSansSC"`;
+      ctx.strokeText(`lv.${bldData.level}/${bldData.maxLevel}`, bldCX, _lvY);
+      ctx.fillStyle = '#fff071';
       ctx.fillText(`Lv.${bldData.level}/${bldData.maxLevel}`, bldCX, _lvY);
       // 右上黄色感叹号角标（btn_shang），仅未满级时显示
       if (!isMaxLevel) {
         const _badgeS = Math.round(17 * w / 430);
-        this._art('deploy/tag_up', bldCX + bldSlotW * 0.24, _lvY - 4, _badgeS, _badgeS,
+        this._art('deploy/tag_up', bldCX + bldSlotW * 0.24, _lvY - _badgeS / 2, _badgeS, _badgeS,
           { alpha: 1, fit: 'contain' });
       }
       ctx.textBaseline = 'alphabetic';
@@ -3154,7 +3205,7 @@ export class RenderSystem {
       const qColor = qualityColor(unit.quality);
       const centerX = cx + card.w / 2;
 
-      // 2026-11-24：未拥有卡同样表达品质——降透明度的品质色整卡边框 + 信息条品质名。
+      // 2026-11-24：未拥有卡同样表达品质——降透明度的品质色整卡边框；2026-12-18 起信息条改为居中"未拥有"。
       // 描边不交给 _cardBg —— 立绘会盖住卡内描边，改到本卡绘制末尾统一补画。
       const cardBorder = owned ? qColor : hexToRgba(qColor, 0.66);
       this._cardBg({ x: cx, y: cy, w: card.w, h: card.h, r: 12 }, {
@@ -3183,7 +3234,8 @@ export class RenderSystem {
       ctx.clip();
       let unitArtDrawn = false;
       ctx.save();
-      if (!owned) ctx.globalAlpha = 0.46; // 未拥有：压暗但仍可辨认是哪只兵种
+      // 2026-12-18：立绘不再按 owned 压暗（移除 globalAlpha 0.46）；未拥有态改由
+      // Ardot C_CodexCard.img:Owned 黑色蒙版表达，立绘保持正常显示。
       if (unit.artIndex >= 1 && unit.artIndex <= 40) {
         unitArtDrawn = this._artUnit(unit.artIndex, cx + (card.w - cardArtW) / 2, cy,
           cardArtW, cardArtH, false, { alpha: 0.98, fit: 'cover' });
@@ -3191,12 +3243,19 @@ export class RenderSystem {
       ctx.restore();
       if (!unitArtDrawn) {
         ctx.save();
-        if (!owned) ctx.globalAlpha = 0.4;
         ctx.fillStyle = qColor;
         ctx.font = 'bold 40px "SourceHanSansSC"';
         ctx.textAlign = 'center';
         ctx.fillText(unit.icon || '?', centerX, cy + card.h * 0.52);
         ctx.restore();
+      }
+      // 未拥有：叠加 Ardot C_CodexCard.img:Owned 黑色蒙版（70% 黑、圆角 20），
+      // 盖在立绘之上、信息条之下。卡内框 x=20/268, y=19/398, w=228/268, h=355/398。
+      if (!owned) {
+        this._roundRectPath(cx + card.w * 20 / 268, cy + card.h * 19 / 398,
+          card.w * 228 / 268, card.h * 355 / 398, card.w * 20 / 268);
+        ctx.fillStyle = 'rgba(0,0,0,0.7)';
+        ctx.fill();
       }
       ctx.restore();
 
@@ -3240,29 +3299,30 @@ export class RenderSystem {
           ctx.fillText(_cnt, cx + card.w - infoInset, infoMidY);
         }
       } else {
-        // 2026-11-24：图鉴不是招募商店，解锁花费数值放在卡下无决策语境，去掉。
-        // 2026-11-30：信息条压到单行，品质名（左）+ 行动提示（右）同排；卡框已表达品质色。
-        ctx.textAlign = 'left';
-        ctx.font = `bold ${Math.max(9, Math.round(10 * w / 430))}px "SourceHanSansSC"`;
-        const _qName = QUALITY_NAMES[(unit.quality || 1) - 1] || '普通';
-        ctx.strokeText(_qName, cx + infoInset, infoMidY);
-        ctx.fillStyle = qColor;
-        ctx.fillText(_qName, cx + infoInset, infoMidY);
-        ctx.textAlign = 'right';
-        ctx.font = `${Math.max(9, Math.round(10 * w / 430))}px "SourceHanSansSC"`;
-        ctx.strokeText('去招募', cx + card.w - infoInset, infoMidY);
-        ctx.fillStyle = 'rgba(234,248,255,0.86)';
-        ctx.fillText('去招募', cx + card.w - infoInset, infoMidY);
+        // 2026-12-18 布阵改版：未拥有不显示等级/进度，底部居中「未拥有」纯文字（无底框信息条）。
+        // 2026-12-18 位置适配：对齐 Ardot C_CodexCard.txt:notOwned 卡内框
+        // x=20/268, y=327/398, w=228/268, h=38/398，水平垂直居中，无投影。
+        const noX = cx + card.w * 20 / 268;
+        const noY = cy + card.h * 327 / 398;
+        const noW = card.w * 228 / 268;
+        const noH = card.h * 38 / 398;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `bold ${Math.max(10, Math.round(12 * w / 430))}px "SourceHanSansSC"`;
+        ctx.strokeText('未拥有', noX + noW / 2, noY + noH / 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText('未拥有', noX + noW / 2, noY + noH / 2);
       }
       ctx.textBaseline = 'alphabetic';
 
-      // ---- 角标：上阵标记 / 可升级 / 未拥有锁（三者同处卡牌右上角，互斥不重叠）----
-      // 2026-12-14：「上阵」「未拥有」由卡顶居中改为右上角贴放，与「可升级 ↑」角标同一区域。
+      // ---- 角标：上阵标记 / 可升级（二者同处卡牌右上角，互斥不重叠）----
+      // 2026-12-18 布阵改版：未拥有不再显示右上角标，解锁状态改由底部居中「未拥有」文字表达。
+      // 2026-12-14：「上阵」由卡顶居中改为右上角贴放，与「可升级 ↑」角标同一区域。
       // 2026-11-30：上阵编号「阵N」统一改为「上阵」——玩家只需知道已上阵，顺序在图鉴排序中已表达。
       const tagW = Math.min(card.w - 6, Math.round(58 * w / 430));
       const tagH = Math.round(tagW * 68 / 162);
       const tagX = cx + card.w - tagW - 3, tagY = cy + 2;
-      if (isDeployed) {
+      if (isDeployed && owned) {
         // 正式「上阵」蓝条（162×68），白字 + 黑描边（标注 42 → 约 15px）
         this._art('deploy/tag_deployed', tagX, tagY, tagW, tagH, { alpha: 1, fit: 'fill' });
         ctx.save();
@@ -3293,22 +3353,8 @@ export class RenderSystem {
         ctx.textBaseline = 'middle';
         ctx.fillText('↑', cx + card.w - 9, cy + 9 + 0.5);
         ctx.textBaseline = 'alphabetic';
-      } else if (!owned) {
-        // 正式「未拥有」灰条（162×68），白字 + 深红描边（标注 36 → 约 13px）
-        this._art('deploy/tag_locked', tagX, tagY, tagW, tagH, { alpha: 1, fit: 'fill' });
-        ctx.save();
-        ctx.font = `bold ${Math.max(10, Math.round(12 * w / 430))}px "SourceHanSansSC"`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.lineJoin = 'round';
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = '#7c0723';
-        const _tagTx = tagX + tagW / 2, _tagTy = tagY + tagH / 2;
-        ctx.strokeText('未拥有', _tagTx, _tagTy);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText('未拥有', _tagTx, _tagTy);
-        ctx.restore();
       }
+      // 2026-12-18：移除原 !owned 分支的 tag_locked 右上角标。
 
       // ---- 描边补画：立绘与信息条会盖住卡底描边，最后统一描一次保证四边与圆角完整 ----
       strokeCardBorder();
@@ -3337,146 +3383,31 @@ export class RenderSystem {
 
     // 2026-12-11：长按拖拽跟手卡已移除，上阵改走详情 → 替换窗口
 
-    // === 招募面板覆盖层 ===
-    if (gameState.showRecruitPanel && gameState.recruitableUnits) {
-      this._drawRecruitPanel(gameState);
-    }
+    // === 交互覆盖层（替换/羁绊/建筑/兵种详情）===
+    // 与路线 A 共用同一方法，保证 spec 渲染与兜底渲染的弹窗行为一致。
+    this._drawDeployOverlays(gameState);
 
-    // === 替换目标窗口覆盖层（2026-12-11：优先于其它弹窗，均与详情互斥）===
+  }
+
+  /**
+   * 布阵页交互覆盖层：替换目标窗口 / 羁绊·建筑·兵种详情。
+   * 路线 A（Ardot spec）与手写兜底路径都调用本方法，避免 spec 分支提前 return
+   * 导致「点击卡片/羁绊/建筑无弹窗」。
+   */
+  _drawDeployOverlays(gameState) {
+    // === 替换目标窗口覆盖层（优先于其它弹窗，均与详情互斥）===
     if (gameState.replacePickerUnitId) {
       this._drawReplacePicker(gameState);
       return;
     }
 
-    // === 建筑详情面板覆盖层(P33: 优先于兵种详情面板渲染,但两者不会同时打开) ===
-    // P35：羁绊详情面板（点击羁绊卡弹出）
+    // === 羁绊/建筑/兵种详情面板（三者互斥，羁绊优先）===
     if (gameState.synergyDetailId && gameState.synergyDetailData) {
       this._drawSynergyDetailPanel(gameState);
     } else if (gameState.buildingDetailType && gameState.buildingDetailData) {
       this._drawBuildingDetailPanel(gameState);
     } else if (gameState.unitDetailId && gameState.unitDetailData) {
       this._drawUnitDetailPanel(gameState);
-    }
-
-  }
-
-  /**
-   * 绘制招募面板
-   */
-  _drawRecruitPanel(gameState) {
-    const { ctx } = this;
-    const w = this.screenWidth;
-    const h = this.screenHeight;
-    const profile = gameState.profile;
-    const recruitable = gameState.recruitableUnits || [];
-
-    // 遮罩（顶栏随后由 renderScreen 原样重绘，不被压暗）
-    this._modalDimActive = true;
-    this._drawModalScrim('rgba(0,0,0,0.6)');
-
-    // 面板
-    const panelW = Math.min(w - 20, 340);
-    const panelH = Math.min(h - 80, 460);
-    const panelX = (w - panelW) / 2;
-    const panelY = 50;
-
-    // 夜色面板 + 紫色强调条（招募题材色，几何不变）
-    this._cardBg({ x: panelX, y: panelY, w: panelW, h: panelH }, {
-      r: 18, tintGradient: ['rgba(20,38,68,0.98)', 'rgba(10,20,42,0.99)'],
-      tint: 'rgba(10,20,42,0.99)', border: NIGHT.border,
-      edge: '#A855F7', edgeSide: 'left',
-    });
-
-    // 标题（浅色文字 + 正式图标）
-    this._artIcon(ART_PREFIXES.nav, 'gacha', panelX + 36, panelY + 20, 18, 0.95);
-    ctx.fillStyle = NIGHT.title;
-    ctx.font = 'bold 16px "SourceHanSansSC"';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('招募兵种', panelX + panelW / 2, panelY + 20);
-
-    // 货币显示：正式资源图标 + 数值（与顶部资源栏同源）
-    this._drawCurrencyRun([['gold', profile?.gold || 0], ['stardust', profile?.stardust || 0]],
-      panelX + 14, panelY + 38, { plus: false, iconSize: 11, fontSize: 10, color: NIGHT.body });
-
-    // 关闭按钮：图片优先，几何不变（与 Game 命中同源）
-    this._drawCloseButton({ x: panelX + panelW - 35, y: panelY + 5, w: 30, h: 30 },
-      { style: 'night', fontSize: 16, glyph: '×' });
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-
-    // 兵种卡片列表
-    const cardW = 140, cardH = 85, cardGap = 8;
-    const cols = Math.floor((panelW - 20) / (cardW + cardGap));
-    const listStartY = panelY + 50;
-    const styleNames = { melee: '近战', ranged: '远程', defense: '防御', magic: '法术' };
-
-    if (recruitable.length === 0) {
-      ctx.fillStyle = NIGHT.hint;
-      ctx.font = '13px "SourceHanSansSC"';
-      ctx.textAlign = 'center';
-      ctx.fillText('所有兵种已招募完毕！', panelX + panelW / 2, listStartY + 40);
-      return;
-    }
-
-    for (let i = 0; i < recruitable.length; i++) {
-      const col = i % cols;
-      const row = Math.floor(i / cols);
-      const cx = panelX + 10 + col * (cardW + cardGap);
-      const cy = listStartY + row * (cardH + cardGap);
-      const unit = recruitable[i];
-
-      // 卡片背景（夜色卡，可招募=明黄描边，资源不足=弱面，几何不变）
-      this._cardBg({ x: cx, y: cy, w: cardW, h: cardH, r: 10 }, {
-        r: 10,
-        tintGradient: unit.affordable ? NIGHT.card : NIGHT.cardSoft,
-        tint: NIGHT.solid,
-        border: unit.affordable ? UI_THEME.gold : NIGHT.borderDim,
-      });
-
-      // 图标：正式立绘（与图鉴同源），失败回退 emoji
-      const _rArt = getUnitArtIndex(unit.id);
-      let recruitArtDrawn = false;
-      if (_rArt >= 1 && _rArt <= 40) {
-        recruitArtDrawn = this._artUnit(_rArt, cx + 5, cy + 3, 40, 48, false, { alpha: 0.98, fit: 'cover' });
-      }
-      if (!recruitArtDrawn) {
-        ctx.fillStyle = unit.affordable ? '#7FC9EC' : NIGHT.hint;
-        ctx.font = 'bold 22px "SourceHanSansSC"';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(unit.icon || '?', cx + 25, cy + 25);
-      }
-
-      // 名称
-      ctx.fillStyle = unit.affordable ? NIGHT.title : NIGHT.hint;
-      ctx.font = 'bold 11px "SourceHanSansSC"';
-      ctx.textAlign = 'left';
-      ctx.fillText(unit.name || '?', cx + 48, cy + 18);
-
-      // 战斗风格
-      ctx.fillStyle = NIGHT.hint;
-      ctx.font = '9px "SourceHanSansSC"';
-      const styles = (unit.combatStyles || []).map(s => styleNames[s] || s).join('/');
-      ctx.fillText(styles, cx + 48, cy + 32);
-
-      // 特殊能力
-      if (unit.special) {
-        ctx.fillStyle = NIGHT.hint;
-        ctx.font = '8px "SourceHanSansSC"';
-        ctx.fillText('特: ' + (unit.special.desc || unit.special.type || '未知'), cx + 48, cy + 45);
-      }
-
-      // 费用：正式资源图标 + 数值
-      this._drawCurrencyRun([['stardust', unit.cost.starDust], ['gold', unit.cost.gold]],
-        cx + 8, cy + 68, { plus: false, iconSize: 10, fontSize: 10, color: NIGHT.body });
-
-      // 招募提示
-      ctx.fillStyle = unit.affordable ? ON_DARK.green : '#F87171';
-      ctx.font = '9px "SourceHanSansSC"';
-      ctx.textAlign = 'right';
-      ctx.fillText(unit.affordable ? '点击招募' : '资源不足', cx + cardW - 8, cy + 68);
-      ctx.textBaseline = 'alphabetic';
     }
   }
 
@@ -3511,7 +3442,20 @@ export class RenderSystem {
    * @param {number} w 屏宽（inner 坐标）
    * @param {number} h 屏高（inner 坐标）
    */
-  static deployLayout(w, h) {
+  static deployLayout(w, h, safeAreaTop = 0) {
+    // 路线 A：若布阵页由 Ardot spec 驱动，命中布局也直接用 spec 派生，
+    // 保证「渲染坐标」与「点击命中」同源 —— Ardot 改坐标后两边一起变。
+    if (ArdotSpecRenderer.enabled) {
+      const spec = ArdotSpecRenderer.getSpec('deploy_select');
+      // 命中布局必须与路线 A 渲染用同一个屏宽适配系数 k，
+      // 否则窄屏下卡片视觉缩放后点击命中仍按 430 基准，出现「点不中/点错卡」。
+      const k = lobbyFit(w, h).k;
+      // 传入真实屏宽高与刘海：getDeployLayout 需与渲染用同一个内容画布居中偏移，
+      // 且 nodeRect 对 full/底部固定按 safeAreaTop 动态减、对 content 固定减 177（E28）——
+      // 命中必须带同一真实刘海，否则浏览器/异形屏上「渲染减 X、命中减 Y」不一致就会错位。
+      const fromSpec = spec && ArdotSpecRenderer.getDeployLayout(spec, k, w, h, safeAreaTop);
+      if (fromSpec) return fromSpec;
+    }
     // 区块间距：屏高越大留得越开（矮屏 14 / 中屏 18 / 高屏 22）
     const SECTION_GAP = h >= 780 ? 20 : (h >= 680 ? 16 : 12);
 
@@ -3529,14 +3473,14 @@ export class RenderSystem {
     const synPanel = RenderSystem.autoSynergyCardLayout(w, synLabelY + 10);
 
     // --- 建筑强化（3 张卡）---
-    const bldLabelY = synPanel.y + synPanel.size + SECTION_GAP - 14;
-    const bldY = bldLabelY + 10;
+    const bldLabelY = synPanel.y + synPanel.size ;
+    const bldY = bldLabelY;
     // 2026-12-14：《对战准备》底图 banner_building 标注 255px（设计稿基准宽 1206），
     // 等比换算到屏宽；窄屏兜底 78 保证图标 + 两行文字仍能完整放进横幅。
     const bldH = Math.max(78, Math.round(255 * w / 1206));
 
     // --- 已拥有兵种（可滚动区，标题固定不随滚动）---
-    const unitLabelY = bldY + bldH + SECTION_GAP;
+    const unitLabelY = bldY + bldH + SECTION_GAP + 12;
     // 卡片改成云白厚底后投影更明显，标题与首行卡之间留 12px 呼吸位
     const unitListY = unitLabelY + 12;
 
@@ -5158,15 +5102,23 @@ export class RenderSystem {
     const navLabels = ['商店', '招募', '大厅', '布阵', '科技'];
     const navArt = ['icons/nav_shop', 'icons/nav_gacha', 'icons/nav_lobby',
       'icons/nav_deploy', 'icons/nav_tech'];
-    art('ui/lobby_nav_bg', 0, m.bgTop, w, h - m.bgTop, 0.92);
-    // 2026-12-09 按钮之间的间隙中间补分隔线（原图 6×171 设计像素，1206 基准）
-    // 条数 = navCount-1，随商店开关自适应；画在按钮之前作为底图层，不侵入选中态底图
-    const divW = px(6);
-    const divH = px(171);
-    const divY = navY + btnH / 2 - divH / 2; // 垂直居中于按钮区
-    for (let i = 0; i < navCount - 1; i++) {
-      const gapCx = navStartX + i * (btnW + navGap) + btnW + navGap / 2;
-      art('ui/lobby_nav_divider', gapCx - divW / 2, divY, divW, divH, 1);
+    // 路线 A：底栏底板与分隔线来自主界面共享组件 C/NavBar 的 Ardot spec。
+    // 按钮图标/文字/选中态仍由下方代码绘制，保留运行时选中态、角标与按压反馈；
+    // spec 缺失时完整回退到下方硬编码绘制。
+    const usedChrome = ArdotSpecRenderer.enabled
+      && ArdotSpecRenderer.renderChrome(this, 'bottomNav', gameState,
+        (n) => n.name === 'bg:nav' || n.name.startsWith('div:'));
+    if (!usedChrome) {
+      art('ui/lobby_nav_bg', 0, m.bgTop, w, h - m.bgTop, 0.92);
+      // 2026-12-09 按钮之间的间隙中间补分隔线（原图 6×171 设计像素，1206 基准）
+      // 条数 = navCount-1，随商店开关自适应；画在按钮之前作为底图层，不侵入选中态底图
+      const divW = px(6);
+      const divH = px(171);
+      const divY = navY + btnH / 2 - divH / 2; // 垂直居中于按钮区
+      for (let i = 0; i < navCount - 1; i++) {
+        const gapCx = navStartX + i * (btnW + navGap) + btnW + navGap / 2;
+        art('ui/lobby_nav_divider', gapCx - divW / 2, divY, divW, divH, 1);
+      }
     }
     for (let i = 0; i < navCount; i++) {
       const x = navStartX + i * (btnW + navGap);
@@ -5188,17 +5140,27 @@ export class RenderSystem {
         outlineText(navLabels[i], cx, navY + btnH - px(8), 48,
           { scale: S, fill: '#ffffff', stroke: Math.max(2, px(4)), strokeColor: '#000000',
             shadowBlur: Math.max(2, px(7)) });
-        const badgeCount = i === 3 ? (gameState.lobbyBadges?.deploy || 0)
-          : i === 4 ? (gameState.lobbyBadges?.tech || 0) : 0;
+        // 角标样式/位置/适配全部对齐 Ardot C/NavBar_Btn 的 tag:bg / tag:num。
+        // 设计值集中在 NAV_BADGE_ARDOT_SPEC（Ardot 1290 设计像素），按 px()/designS 换算，
+        // 不随 badgeCount 位数改变几何；显隐与数字仍由 gameState.lobbyBadges 运行时决定。
+        const badgeKey = navLabels[i] === '布阵' ? 'deploy'
+          : navLabels[i] === '科技' ? 'tech' : null;
+        const badgeCount = badgeKey ? (gameState.lobbyBadges?.[badgeKey] || 0) : 0;
         if (badgeCount > 0) {
-          const bx = x + btnW - Math.round(5 * k), by = navY + Math.round(5 * k);
-          const br = Math.round((badgeCount >= 10 ? 9 : 7) * k);
-          ctx.fillStyle = '#ef4444';
-          ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#ffffff';
-          ctx.font = `bold ${Math.max(8, Math.round(8 * k))}px "SourceHanSansSC"`;
-          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText(badgeCount >= 100 ? '99+' : String(badgeCount), bx, by + 0.5);
+          const badge = NAV_BADGE_ARDOT_SPEC;
+          const badgeW = Math.max(1, px(badge.width));
+          const badgeH = Math.max(1, px(badge.height));
+          const bx = x + btnW - px(badge.anchorFromRight);
+          const by = navY + px(badge.anchorFromTop);
+          this._roundRectPath(bx - badgeW / 2, by - badgeH / 2, badgeW, badgeH,
+            Math.min(badgeW, badgeH) / 2);
+          ctx.fillStyle = badge.color;
+          ctx.fill();
+          ctx.fillStyle = badge.fontColor;
+          ctx.font = `bold ${Math.max(7, px(badge.fontPx))}px "${badge.fontFamily}"`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(badgeCount >= 100 ? badge.maxLabel : String(badgeCount), bx, by + 0.5);
         }
       });
     }
