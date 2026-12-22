@@ -1509,7 +1509,7 @@ export class Game {
       return;
     }
 
-    // 上阵按钮（左）：已上阵=禁用；未上阵=打开替换窗口，选目标槽位替换（2026-12-11）
+    // 上阵按钮（右，2026-12-22 对齐 Ardot）：已上阵=禁用；未上阵=打开替换窗口选槽位替换
     if (x >= acts.deploy.x && x <= acts.deploy.x + acts.deploy.w
         && y >= btnY && y <= btnY + btnH) {
       const profile = ProfileManager.get();
@@ -1525,7 +1525,7 @@ export class Game {
       return;
     }
 
-    // 升级按钮（右）
+    // 升级按钮（左，2026-12-22 对齐 Ardot）
     if (x >= acts.upgrade.x && x <= acts.upgrade.x + acts.upgrade.w
         && y >= btnY && y <= btnY + btnH) {
       const result = DeploymentSystem.upgradeUnit(this._unitDetailId);

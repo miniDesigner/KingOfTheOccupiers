@@ -3904,7 +3904,6 @@ export class RenderSystem {
     if (artOn) {
       p.art(QUALITY_BG_KEY[quality] || 'unit_bg_green', 0, 0, 1088, 1907);
       p.art('modal_top_glow', 51, -222, 986, 616);
-      p.art('modal_ribbon_green', -81, 331, 1250, 193);
       p.art('modal_title_bar_green', 47, 253, 994, 81);
       p.art('modal_text_bg', 45.5, 444, 997, 1192);
     } else {
@@ -3934,6 +3933,9 @@ export class RenderSystem {
       ctx.restore();
     }
 
+    // 彩带（Ardot 89:4 panel_caidai_lv）：图层在立绘之上、所有文字之下
+    if (artOn) p.art('modal_ribbon_green', -81, 331, 1250, 193);
+
     // 未拥有：运行时状态胶囊（Ardot 母版为拥有态，不加静态文案）
     if (!isOwned) {
       const tag = p.rect(46, 252, 168, 62);
@@ -3956,14 +3958,14 @@ export class RenderSystem {
 
     // 名称（母版 92:231，78px 白字黑描边）
     p.text(unit.name || '?', 377, 309, 338, 113, 78,
-      { color: '#ffffff', stroke: '#000000', strokeWidth: 3 });
+      { color: '#ffffff', stroke: '#000000', strokeWidth: p.len(4) });
 
     // 等级徽章 + 运行时品质 / 等级 / 战斗风格
     if (artOn) p.art('modal_level_badge', 83, 507, 133, 66);
     p.text(isOwned ? `Lv.${unit.level}` : 'Lv.1 预览', 99, 508, 104, 62, 42,
-      { color: '#a1d869', stroke: '#000000', strokeWidth: 1 });
+      { color: '#a1d869', stroke: '#000000', strokeWidth: p.len(4) });
     p.text(qName, 353, 407, 120, 87, 60,
-      { color: '#ffffff', stroke: '#000000', strokeWidth: 2 });
+      { color: '#ffffff', stroke: '#000000', strokeWidth: p.len(4) });
     const styleNames = { melee: '近战', ranged: '远程', defense: '防御', magic: '法术' };
     const combatStyles = unit.combatStyles || [];
     const styles = combatStyles.map(s => styleNames[s] || s).join('/');
@@ -3971,8 +3973,8 @@ export class RenderSystem {
       const iconR = p.rect(513, 410.5, 72, 80);
       this._artIcon(ART_PREFIXES.synergy, combatStyles[0],
         iconR.x + iconR.w / 2, iconR.y + iconR.h / 2, Math.min(iconR.w, iconR.h) * 0.9, 1);
-      p.text(styles, 602, 410.5, 190, 80, 52,
-        { align: 'left', color: '#ffffff', stroke: '#000000', strokeWidth: 2 });
+      p.text(styles, 602, 410.5, 190, 80, 60,
+        { align: 'left', color: '#ffffff', stroke: '#000000', strokeWidth: p.len(4) });
     }
 
     // 属性区（Ardot 2 列 × 3 行，每项底条 + 图标底座 + 属性图标 + 运行时数值）
@@ -3991,16 +3993,16 @@ export class RenderSystem {
         p.art(iconKey, ix, iy, iw, ih);
       }
       p.text(label, bx + 98, by + 16.5, 182, 61, 42,
-        { align: 'left', color: '#ffffff', stroke: '#000000', strokeWidth: 1 });
+        { align: 'left', color: '#32496b' });
       p.text(value, bx + 230, by + 16.5, 182, 61, 42,
-        { align: 'right', color: '#ffffff', stroke: '#000000', strokeWidth: 1 });
+        { align: 'right', color: '#ffffff', stroke: '#000000', strokeWidth: p.len(3) });
     }
 
     // 特殊（运行时文案）
     if (unit.special && unit.special.desc) {
       if (artOn) p.art('modal_skill_row_mid', 86, 907, 916, 84);
       p.text(`特殊：${unit.special.desc}`, 116, 915, 857, 66, 42,
-        { align: 'left', color: '#a1d869', stroke: '#000000', strokeWidth: 1 });
+        { align: 'left', color: '#a1d869', stroke: '#000000', strokeWidth: p.len(4) });
     }
 
     // 技能列表（3蓝默认 + 2紫Lv.6/12 + 1橙Lv.18；品质≥5 默认解锁橙色主动）
@@ -4040,7 +4042,7 @@ export class RenderSystem {
     const unlockedCount = skills.filter(isSkillUnlocked).length;
     if (artOn) p.art('modal_skill_header', 85, 1005, 916, 84);
     p.text(`技能（${unlockedCount}/${skills.length}）`, 116.5, 1013, 885, 66, 42,
-      { align: 'left', color: '#ffffff', stroke: '#000000', strokeWidth: 2 });
+      { align: 'left', color: '#ffffff', stroke: '#000000', strokeWidth: p.len(4) });
     for (let i = 0; i < 6; i++) {
       const rowY = 1098 + i * 84;
       if (artOn && (i === 1 || i === 3 || i === 5)) {
@@ -4049,14 +4051,16 @@ export class RenderSystem {
       const sk = skills[i];
       if (!sk) continue;
       const unlocked = isSkillUnlocked(sk);
-      const color = unlocked ? '#ffffff' : 'rgba(205,220,240,0.55)';
-      p.text(sk.name, 116, rowY, 216, 66, 42,
-        { align: 'left', color, stroke: '#000000', strokeWidth: 1 });
-      p.text(`${sk.kind === 'active' ? '主动' : '被动'}・${skLabel(sk)}`, 402, rowY, 355, 66, 42,
-        { align: 'left', color, stroke: '#000000', strokeWidth: 1 });
+      // Ardot 92:209-223：已解锁 fs36 白字黑描边 sw4；未解锁 fs36 #5a677a 无描边
+      const color = unlocked ? '#ffffff' : '#5a677a';
+      const rowOpts = unlocked
+        ? { align: 'left', color, stroke: '#000000', strokeWidth: p.len(4) }
+        : { align: 'left', color };
+      p.text(sk.name, 116, rowY, 216, 66, 36, rowOpts);
+      p.text(`${sk.kind === 'active' ? '主动' : '被动'}・${skLabel(sk)}`, 402, rowY, 355, 66, 36, rowOpts);
       if (!unlocked) {
-        p.text(`锁 Lv.${sk.unlockLevel}`, 757, rowY, 216, 66, 42,
-          { align: 'right', color: '#ff8080', stroke: '#000000', strokeWidth: 1 });
+        p.text(`锁 Lv.${sk.unlockLevel}`, 757, rowY, 216, 66, 36,
+          { align: 'right', color: '#5a677a' });
       } else if (i < 3 && artOn) {
         p.art('modal_icon_check', 911.88, 1108 + i * 81, 61, 51);
       }
@@ -4076,26 +4080,24 @@ export class RenderSystem {
       ArtSystem.draw(ctx, 'modal/modal_prog_fill', fillR.x, fillR.y,
         Math.max(1, fillR.w * ratio), fillR.h, { alpha: 1, fit: 'fill' });
     }
-    p.text(isMaxLevel ? '已满级' : `${recruitCurrent}/${recruitNeeded}`, 880, 509.5, 160, 61, 42,
-      { align: 'right', color: (isMaxLevel || recruitReady) ? '#a1d869' : '#ffffff',
-        stroke: '#000000', strokeWidth: 1 });
+    // Ardot 92:402：白字黑描边 sw4，右对齐于 (936,509.5,66,61)
+    p.text(isMaxLevel ? '已满级' : `${recruitCurrent}/${recruitNeeded}`, 936, 509.5, 66, 61, 42,
+      { align: 'right', color: '#ffffff', stroke: '#000000', strokeWidth: p.len(4) });
 
     if (!isOwned) {
       const uc = unit.unlockCost || {};
+      // Ardot 92:7/92:413 图标 90×90 突出在底条左侧；92:409/414 数值框右对齐
       if (artOn) {
+        p.art('modal_icon_stardust', 46, 1642, 90, 90);
+        p.art('modal_icon_gold', 282.5, 1642, 90, 90);
         p.art('modal_cost_bar', 63, 1645, 204, 80);
         p.art('modal_cost_bar', 299.5, 1645, 204, 80);
       }
-      const sr = p.rect(119, 1645, 132, 80);
-      const gr = p.rect(355.5, 1645, 132, 80);
-      this._drawCurrencyRun([['stardust', uc.stardust || 0]], sr.x + sr.w / 2, sr.y + sr.h / 2, {
-        align: 'center', iconSize: p.len(42), fontSize: p.len(42), tokenGap: p.len(6),
-        color: unit.affordable ? '#72d77a' : '#ff8080', plus: false, alpha: 0.98,
-      });
-      this._drawCurrencyRun([['gold', uc.gold || 0]], gr.x + gr.w / 2, gr.y + gr.h / 2, {
-        align: 'center', iconSize: p.len(42), fontSize: p.len(42), tokenGap: p.len(6),
-        color: unit.affordable ? '#72d77a' : '#ff8080', plus: false, alpha: 0.98,
-      });
+      const unlockColor = unit.affordable ? '#72d779' : '#ff8080';
+      p.text(uc.stardust || 0, 119, 1645, 132, 80, 42,
+        { align: 'right', color: unlockColor, stroke: '#000000', strokeWidth: p.len(4) });
+      p.text(uc.gold || 0, 355.5, 1645, 132, 80, 42,
+        { align: 'right', color: unlockColor, stroke: '#000000', strokeWidth: p.len(4) });
     } else if (!isMaxLevel) {
       // === 升级消耗 ===（运行时成长 + 正式资源图标）
       const cost = unit.upgradeCost || { starDust: 0, gold: 0 };
@@ -4105,19 +4107,17 @@ export class RenderSystem {
       const hasGold = (profile?.gold || 0) >= scaledGold;
       canUpgrade = recruitReady && hasStarDust && hasGold;
       if (artOn) {
+        p.art('modal_icon_stardust', 46, 1642, 90, 90);
+        p.art('modal_icon_gold', 282.5, 1642, 90, 90);
         p.art('modal_cost_bar', 63, 1645, 204, 80);
         p.art('modal_cost_bar', 299.5, 1645, 204, 80);
       }
-      const sr = p.rect(119, 1645, 132, 80);
-      const gr = p.rect(355.5, 1645, 132, 80);
-      this._drawCurrencyRun([['stardust', scaledStarDust]], sr.x + sr.w / 2, sr.y + sr.h / 2, {
-        align: 'center', iconSize: p.len(42), fontSize: p.len(42), tokenGap: p.len(6),
-        color: hasStarDust ? '#72d77a' : '#ff8080', plus: false, alpha: 0.98,
-      });
-      this._drawCurrencyRun([['gold', scaledGold]], gr.x + gr.w / 2, gr.y + gr.h / 2, {
-        align: 'center', iconSize: p.len(42), fontSize: p.len(42), tokenGap: p.len(6),
-        color: hasGold ? '#72d77a' : '#ff8080', plus: false, alpha: 0.98,
-      });
+      p.text(scaledStarDust, 119, 1645, 132, 80, 42,
+        { align: 'right', color: hasStarDust ? '#72d779' : '#ff8080',
+          stroke: '#000000', strokeWidth: p.len(4) });
+      p.text(scaledGold, 355.5, 1645, 132, 80, 42,
+        { align: 'right', color: hasGold ? '#72d779' : '#ff8080',
+          stroke: '#000000', strokeWidth: p.len(4) });
     }
 
     // 底部按钮：美术铺到代码命中矩形，文案全部运行时注入
@@ -4138,11 +4138,11 @@ export class RenderSystem {
       }
       ctx.save();
       ctx.font = FontSystem.font(p.len(60), 'bold');
-      ctx.fillStyle = disabled ? '#c9d3e2' : '#ffffff';
+      ctx.fillStyle = '#ffffff';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.strokeStyle = '#000000';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = disabled ? '#3b4650' : '#000000';
+      ctx.lineWidth = p.len(5);
       ctx.lineJoin = 'round';
       const tx = rect.x + rect.w / 2;
       const ty = rect.y + rect.h / 2;
@@ -4155,9 +4155,10 @@ export class RenderSystem {
       drawAction(acts.goto, '前往获取');
       return;
     }
-    // Ardot 已上阵态仍是绿色按钮（仅语义禁用，视觉不变灰）
+    // Ardot 母版：左「升级」(92:394 灰底)、右「已上阵/上阵」(92:389 绿底)。
+    // 文案固定按设计稿：条件不足只切禁用底图与描边色，不改文字。
+    drawAction(acts.upgrade, '升 级', isMaxLevel || !canUpgrade);
     drawAction(acts.deploy, isDeployed ? '已上阵' : '上 阵');
-    drawAction(acts.upgrade, isMaxLevel ? '已满级' : (canUpgrade ? '升 级' : '条件不足'), isMaxLevel || !canUpgrade);
   }
 
 
@@ -5720,7 +5721,7 @@ export class RenderSystem {
 
   /**
    * 兵种详情底部按钮几何（渲染与 Game._handleUnitDetailTap 共用单一真相源）
-   * 已拥有：上阵(左) + 升级(右)；未拥有：整行「前往获取」。
+   * 2026-12-22 对齐 Ardot：已拥有 = 升级(左, 92:394 灰底) + 上阵(右, 92:389 绿底)；未拥有 = 整行「前往获取」。
    */
   static unitDetailActionLayout(screenWidth, screenHeight) {
     const { panelW, panelX, panelY, panelH } = RenderSystem.unitDetailPanelLayout(screenWidth, screenHeight);
@@ -5728,12 +5729,12 @@ export class RenderSystem {
     const btnY = panelY + panelH - 50;
     const btnGap = 10;
     const btnW = (panelW - 40 - btnGap) / 2;
-    const deployBtnX = panelX + 20;
+    const leftBtnX = panelX + 20;
     return {
       btnH: btnH, btnY: btnY,
-      deploy: { x: deployBtnX, y: btnY, w: btnW, h: btnH, r: 10 },
-      upgrade: { x: deployBtnX + btnW + btnGap, y: btnY, w: btnW, h: btnH, r: 10 },
-      goto: { x: deployBtnX, y: btnY, w: panelW - 40, h: btnH, r: 10 },
+      upgrade: { x: leftBtnX, y: btnY, w: btnW, h: btnH, r: 10 },
+      deploy: { x: leftBtnX + btnW + btnGap, y: btnY, w: btnW, h: btnH, r: 10 },
+      goto: { x: leftBtnX, y: btnY, w: panelW - 40, h: btnH, r: 10 },
     };
   }
 

@@ -58,7 +58,7 @@ const ProfileManager = (await import('../src/meta/ProfileManager.js')).default;
 await ConfigLoader.init();
 
 console.log('=== 测试1: 弹窗素材清单完整 ===');
-assert(Object.keys(MODAL_ART_ENTRIES).length === 56, `共 56 张弹窗素材（实际 ${Object.keys(MODAL_ART_ENTRIES).length}）`);
+assert(Object.keys(MODAL_ART_ENTRIES).length === 58, `共 58 张弹窗素材（实际 ${Object.keys(MODAL_ART_ENTRIES).length}）`);
 const missing = Object.values(MODAL_ART_ENTRIES).filter(e => !existsSync(ROOT + 'assets/' + e.path));
 assert(missing.length === 0, `所有素材文件落盘（缺失 ${missing.length}）${missing.length ? ': ' + missing.map(e => e.path).join(',') : ''}`);
 assert(!!ART_INDEX[MODAL_ART_ENTRIES['modal_text_bg'].key], 'registerModalArt 已执行（ART_INDEX 含 modal 素材）');
@@ -90,12 +90,19 @@ console.log('=== 测试2: 兵种详情（已拥有）美术铺陈 + 运行时数
   const k = keys();
   assert(k.includes('modal/unit_bg_green') || k.includes('modal/unit_bg_blue') || k.includes('modal/unit_bg_purple') || k.includes('modal/unit_bg_orange') || k.includes('modal/unit_bg_gray'), '按品质铺 Ardot 兵种详情底图');
   assert(k.includes('modal/modal_top_glow') && k.includes('modal/modal_ribbon_green') && k.includes('modal/modal_text_bg'), '顶部光效 / 彩带 / 文字底板齐全');
+  const idxTextBg = drawn.findIndex(d => d.key === 'modal/modal_text_bg');
+  const idxRibbon = drawn.findIndex(d => d.key === 'modal/modal_ribbon_green');
+  assert(idxRibbon > idxTextBg, '彩带图层在文字底板之上且晚于立绘（Ardot 89:4）');
   assert(k.includes('modal/modal_stat_row') && k.includes('modal/modal_stat_icon_plate'), '属性行美术底条与图标底座已铺');
   assert(k.includes('modal/modal_skill_header') && k.includes('modal/modal_prog_bg'), '技能标题条与招募进度条已铺');
   assert(k.includes('modal/modal_btn_secondary') || k.includes('modal/modal_btn_secondary_disabled'), '底部按钮使用 Ardot 按钮图（含禁用态）');
   const acts = RenderSystem.unitDetailActionLayout(430, 932);
   assert(drawn.some(d => rectHit(d, acts.deploy.x, acts.deploy.y, acts.deploy.w, acts.deploy.h)), '上阵按钮美术对齐命中矩形');
   assert(drawn.some(d => rectHit(d, acts.upgrade.x, acts.upgrade.y, acts.upgrade.w, acts.upgrade.h)), '升级按钮美术对齐命中矩形');
+  assert(acts.upgrade.x < acts.deploy.x, '升级在左 / 上阵在右（Ardot 92:394 / 92:389）');
+  assert(k.includes('modal/modal_icon_stardust') && k.includes('modal/modal_icon_gold'), '升级消耗两枚 Ardot 90×90 货币图标已铺');
+  const sd = drawn.find(d => d.key === 'modal/modal_icon_stardust');
+  assert(sd && near(sd.w, 90 * 340 / 1088, 0.1) && near(sd.h, 90 * 600 / 1907, 0.1), '星尘图标按 Ardot 90×90 母版尺寸映射');
   assert(k.includes('modal/modal_prog_fill'), '进度条按运行时招募进度填充');
 }
 
@@ -161,6 +168,45 @@ console.log('=== 测试4: 羁绊 / 建筑 / 替换窗口美术铺陈 ===');
   assert(rk.filter(x => x.startsWith('modal/replace_card_')).length === 6, '替换窗口 6 张品质卡已铺');
   const P = RenderSystem.replacePickerLayout(430, 932);
   assert(P.cells.length === 6, '替换窗口命中区仍是 3×2 六格');
+}
+
+console.log('=== 测试5: 兵种详情文字样式与按钮文案对齐 Ardot ===');
+{
+  const { ModalPainter } = await import('../src/system/ModalArt.js');
+  const textCalls = [];
+  const optsCalls = [];
+  const recCtx = new Proxy({}, {
+    get: (t, p) => {
+      if (p === 'canvas') return canvasStub;
+      if (p === 'measureText') return () => ({ width: 50 });
+      if (p === 'createLinearGradient' || p === 'createRadialGradient') return () => ({ addColorStop: noop });
+      if (p === 'fillText' || p === 'strokeText') return (s, x, y) => textCalls.push({ op: p, s: String(s), x, y });
+      return (...args) => undefined;
+    },
+    set: () => true,
+  });
+  const origText = ModalPainter.prototype.text;
+  ModalPainter.prototype.text = function (content, mx, my, mw, mh, fontSize, opts = {}) {
+    optsCalls.push({ content: String(content), fontSize, opts });
+    return origText.call(this, content, mx, my, mw, mh, fontSize, opts);
+  };
+  const rsRec = new RenderSystem(recCtx, 430, 932);
+  let err = null;
+  try { rsRec._drawUnitDetailPanel({ unitDetailData: ownedUnit, profile }); } catch (e) { err = e; }
+  ModalPainter.prototype.text = origText;
+  assert(!err, `记录渲染无异常${err ? '(' + err.message + ')' : ''}`);
+
+  const texts = textCalls.map(c => c.s);
+  assert(texts.includes('升 级'), '升级按钮文案固定为「升级」（条件不足不改字）');
+  assert(!texts.includes('条件不足'), '不再出现「条件不足」临时文案');
+  assert(texts.includes('已上阵') || texts.includes('上 阵'), '上阵按钮文案按运行时状态注入');
+
+  const f78 = optsCalls.find(t => t.fontSize === 78);
+  assert(f78 && near(f78.opts.strokeWidth, 4 * 340 / 1088, 0.01), '名称描边 = Ardot sw4（设计px 映射）');
+  assert(optsCalls.some(t => t.fontSize === 36), '技能行字号 = Ardot fs36');
+  assert(optsCalls.some(t => t.opts.color === '#32496b'), '属性标签颜色 = Ardot #32496b');
+  assert(optsCalls.some(t => t.fontSize === 60 && t.opts.stroke), '品质/战斗风格字号 = Ardot fs60');
+  assert(optsCalls.some(t => t.opts.color === '#5a677a'), '未解锁技能色 = Ardot #5a677a');
 }
 
 ArtSystem.draw = origDraw;

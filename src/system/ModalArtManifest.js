@@ -15,6 +15,8 @@ export const MODAL_ART_ENTRIES = {
   'modal_btn_close': { key: 'modal/modal_btn_close', path: 'modal/modal_btn_close.png', w: 84, h: 84, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
   'modal_btn_close_blue': { key: 'modal/modal_btn_close_blue', path: 'modal/modal_btn_close_blue.png', w: 128, h: 132, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
   'modal_cost_bar': { key: 'modal/modal_cost_bar', path: 'modal/modal_cost_bar.png', w: 204, h: 80, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
+  'modal_icon_stardust': { key: 'modal/modal_icon_stardust', path: 'modal/modal_icon_stardust.png', w: 90, h: 90, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
+  'modal_icon_gold': { key: 'modal/modal_icon_gold', path: 'modal/modal_icon_gold.png', w: 90, h: 90, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
   'modal_icon_check': { key: 'modal/modal_icon_check', path: 'modal/modal_icon_check.png', w: 61, h: 51, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
   'modal_level_badge': { key: 'modal/modal_level_badge', path: 'modal/modal_level_badge.png', w: 133, h: 66, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
   'modal_prog_bg': { key: 'modal/modal_prog_bg', path: 'modal/modal_prog_bg.png', w: 678, h: 40, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },

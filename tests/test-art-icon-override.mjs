@@ -30,8 +30,12 @@ const buildingCostAt = renderSrc.indexOf('// 升级花费（与 DeploymentSystem
 assert.ok(unitCostAt > 0 && buildingCostAt > 0, '两处升级消耗代码段仍存在');
 
 const unitSection = renderSrc.slice(unitCostAt, unitCostAt + 1400);
-assert.match(unitSection, /_drawCurrencyRun\(\[\['stardust', scaledStarDust\]\]/, '兵种升级星尘消耗走图标通道');
-assert.match(unitSection, /_drawCurrencyRun\(\[\['gold', scaledGold\]\]/, '兵种升级金币消耗走图标通道');
+// 2026-12-22：对齐 Ardot 92:7/92:413，升级消耗改用导出的 90×90 正式图标 + p.text 数值，
+// 不再走通用 _drawCurrencyRun（其 42px 图标居中在数值区，与设计稿不符）
+assert.match(unitSection, /p\.art\('modal_icon_stardust', 46, 1642, 90, 90\)/, '兵种升级星尘消耗走 Ardot 正式图标通道');
+assert.match(unitSection, /p\.art\('modal_icon_gold', 282\.5, 1642, 90, 90\)/, '兵种升级金币消耗走 Ardot 正式图标通道');
+assert.match(unitSection, /p\.text\(scaledStarDust, 119, 1645, 132, 80, 42/, '星尘数值按 Ardot 文本框右对齐');
+assert.match(unitSection, /p\.text\(scaledGold, 355\.5, 1645, 132, 80, 42/, '金币数值按 Ardot 文本框右对齐');
 assert.doesNotMatch(unitSection, /fillText\(`✦ \$\{scaledStarDust\}`|fillText\(`◆ \$\{scaledGold\}`/,
   '兵种详情不得再直接输出文本符号');
 
