@@ -1,0 +1,260 @@
+{
+  "generatedAt": "2026-12-15T10:53:22",
+  "artEntryCount": 353,
+  "screenCount": 20,
+  "totalArdotNodeCount": 1544,
+  "totalArdotImageNodeCount": 315,
+  "totalArdotTextNodeCount": 617,
+  "matchedKeyCount": 142,
+  "screens": {
+    "lobby": {
+      "name": "01 大厅 lobby",
+      "rootNodeId": "8:348",
+      "canvas": [
+        1290,
+        2796
+      ],
+      "codeArtKeys": 149,
+      "ardotImageNodes": 51,
+      "ardotTextNodes": 27,
+      "matchedKeys": 41
+    },
+    "deploy_select": {
+      "name": "02 布阵 deploy_select",
+      "rootNodeId": "8:349",
+      "canvas": [
+        1290,
+        2796
+      ],
+      "codeArtKeys": 134,
+      "ardotImageNodes": 77,
+      "ardotTextNodes": 154,
+      "matchedKeys": 28
+    },
+    "tech_panel": {
+      "name": "03 科技 tech_panel",
+      "rootNodeId": "8:350",
+      "canvas": [
+        1290,
+        2796
+      ],
+      "codeArtKeys": 17,
+      "ardotImageNodes": 24,
+      "ardotTextNodes": 53,
+      "matchedKeys": 13
+    },
+    "shop": {
+      "name": "04 商店 shop",
+      "rootNodeId": "8:351",
+      "canvas": [
+        1290,
+        2796
+      ],
+      "codeArtKeys": 32,
+      "ardotImageNodes": 20,
+      "ardotTextNodes": 28,
+      "matchedKeys": 13
+    },
+    "quest": {
+      "name": "05 任务 quest",
+      "rootNodeId": "8:352",
+      "canvas": [
+        1290,
+        2796
+      ],
+      "codeArtKeys": 28,
+      "ardotImageNodes": 33,
+      "ardotTextNodes": 55,
+      "matchedKeys": 6
+    },
+    "achievement": {
+      "name": "06 成就 achievement",
+      "rootNodeId": "8:353",
+      "canvas": [
+        1290,
+        2796
+      ],
+      "codeArtKeys": 20,
+      "ardotImageNodes": 30,
+      "ardotTextNodes": 57,
+      "matchedKeys": 5
+    },
+    "battle_pass": {
+      "name": "07 通行证 battle_pass",
+      "rootNodeId": "8:354",
+      "canvas": [
+        1290,
+        2796
+      ],
+      "codeArtKeys": 20,
+      "ardotImageNodes": 31,
+      "ardotTextNodes": 66,
+      "matchedKeys": 5
+    },
+    "gacha": {
+      "name": "08 招募 gacha",
+      "rootNodeId": "8:355",
+      "canvas": [
+        1290,
+        2796
+      ],
+      "codeArtKeys": 110,
+      "ardotImageNodes": 22,
+      "ardotTextNodes": 36,
+      "matchedKeys": 13
+    },
+    "leaderboard": {
+      "name": "09 排行榜 leaderboard",
+      "rootNodeId": "8:356",
+      "canvas": [
+        1290,
+        2796
+      ],
+      "codeArtKeys": 21,
+      "ardotImageNodes": 13,
+      "ardotTextNodes": 75,
+      "matchedKeys": 6
+    },
+    "loading": {
+      "name": "10 加载 loading",
+      "rootNodeId": "14:1575",
+      "canvas": [
+        1290,
+        2796
+      ],
+      "codeArtKeys": 20,
+      "ardotImageNodes": 3,
+      "ardotTextNodes": 4,
+      "matchedKeys": 3
+    },
+    "playing": {
+      "name": "11 对战 playing",
+      "rootNodeId": "14:1587",
+      "canvas": [
+        1290,
+        2796
+      ],
+      "codeArtKeys": 85,
+      "ardotImageNodes": 2,
+      "ardotTextNodes": 7,
+      "matchedKeys": 2
+    },
+    "game_over_win": {
+      "name": "12 结算胜利 game_over_win",
+      "rootNodeId": "14:1615",
+      "canvas": [
+        1290,
+        2796
+      ],
+      "codeArtKeys": 30,
+      "ardotImageNodes": 2,
+      "ardotTextNodes": 6,
+      "matchedKeys": 2
+    },
+    "game_over_lose": {
+      "name": "13 结算失败 game_over_lose",
+      "rootNodeId": "14:1628",
+      "canvas": [
+        1290,
+        2796
+      ],
+      "codeArtKeys": 30,
+      "ardotImageNodes": 1,
+      "ardotTextNodes": 5,
+      "matchedKeys": 1
+    },
+    "matchmaking": {
+      "name": "14 匹配中 matchmaking",
+      "rootNodeId": "14:1638",
+      "canvas": [
+        1290,
+        2796
+      ],
+      "codeArtKeys": 17,
+      "ardotImageNodes": 1,
+      "ardotTextNodes": 4,
+      "matchedKeys": 0
+    },
+    "compliance_block": {
+      "name": "15 未成年人拦截 compliance_block",
+      "rootNodeId": "14:1649",
+      "canvas": [
+        1290,
+        2796
+      ],
+      "codeArtKeys": 25,
+      "ardotImageNodes": 1,
+      "ardotTextNodes": 5,
+      "matchedKeys": 1
+    },
+    "announce": {
+      "name": "16 公告 announce",
+      "rootNodeId": "14:1664",
+      "canvas": [
+        1290,
+        2796
+      ],
+      "codeArtKeys": 34,
+      "ardotImageNodes": 1,
+      "ardotTextNodes": 10,
+      "matchedKeys": 1
+    },
+    "mail": {
+      "name": "17 邮箱 mail",
+      "rootNodeId": "14:1683",
+      "canvas": [
+        1290,
+        2796
+      ],
+      "codeArtKeys": 29,
+      "ardotImageNodes": 1,
+      "ardotTextNodes": 13,
+      "matchedKeys": 1
+    },
+    "account": {
+      "name": "18 账号 account",
+      "rootNodeId": "14:1709",
+      "canvas": [
+        1290,
+        2796
+      ],
+      "codeArtKeys": 36,
+      "ardotImageNodes": 1,
+      "ardotTextNodes": 5,
+      "matchedKeys": 1
+    },
+    "tutorial": {
+      "name": "19 新手引导 tutorial",
+      "rootNodeId": "14:1724",
+      "canvas": [
+        1290,
+        2796
+      ],
+      "codeArtKeys": 20,
+      "ardotImageNodes": 1,
+      "ardotTextNodes": 4,
+      "matchedKeys": 0
+    },
+    "boot_error": {
+      "name": "20 启动失败 boot_error",
+      "rootNodeId": "14:1736",
+      "canvas": [
+        1290,
+        2796
+      ],
+      "codeArtKeys": 16,
+      "ardotImageNodes": 0,
+      "ardotTextNodes": 3,
+      "matchedKeys": 0
+    }
+  },
+  "unmatchedArdotHashes": [],
+  "warnings": [
+    {
+      "type": "design_only_screen_without_render_entry",
+      "screens": [
+        "boot_error"
+      ]
+    }
+  ]
+}
