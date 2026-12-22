@@ -14,6 +14,7 @@ import { ArtSystem } from './ArtSystem.js';
 import { ArdotLayout } from './ArdotLayout.js';
 import { ArdotSpecRenderer } from './ArdotSpecRenderer.js';
 import { FontSystem } from './FontSystem.js';
+import { ModalPainter, QUALITY_BG_KEY, QUALITY_CARD_KEY } from './ModalArt.js';
 import { SCREEN_BG, RESULT_BG, ART_HOOKS, ART_PREFIXES, ART_INDEX } from './ArtManifest.js';
 import { drawArtLayer, BATTLE_TONE_BY_LAYOUT, BG_BY_SCREEN, TERRITORY_EDGE,
   APP_ASSETS, FONT_CARDS, UNIT_SMALL_KEYS_ALL,
@@ -3543,109 +3544,72 @@ export class RenderSystem {
     const { panelW, panelH, panelX, panelY } = RenderSystem.synergyDetailPanelLayout(w, h);
     const styleColor = { melee: '#ef4444', ranged: '#22c55e', defense: '#3b82f6', magic: '#a855f7' }[d.style] || '#a855f7';
 
-    // 2026-11-23 夜色重设计：深靛蓝渐变 + 风格色整卡边框，与兵种详情同族
-    this._cardBg({ x: panelX, y: panelY, w: panelW, h: panelH }, {
-      r: 18,
-      tintGradient: ['rgba(32,52,84,0.985)', 'rgba(14,26,48,0.99)'],
-      tint: 'rgba(14,26,48,0.99)',
-      border: styleColor,
-      flat: true,
-    });
+    // 2026-12-22 完整迁移 Ardot 羁绊弹窗彩色美术稿：母版 1088×1659。
+    const p = new ModalPainter(ctx, { x: panelX, y: panelY, w: panelW, h: panelH }, 1088, 1659);
+    const artOn = this._artEnabled !== false;
+    // 底图 / 光效 / 大图标 / 彩带 / 文字底板（纯装饰，素材缺失时程序化兜底）
+    if (artOn) {
+      p.art('synergy_bg', 0, 0, 1088, 1659);
+      p.art('synergy_top_glow', 200, -133, 687, 449);
+      p.art('synergy_icon', 391, 15, 306, 321);
+      p.art('synergy_ribbon', -81, 335.5, 1250, 193);
+      p.art('synergy_title_bar', 47, 253, 994, 81);
+      p.art('synergy_text_bg', 45.5, 454, 997, 1030);
+    }
+    // 羁绊图标贴图（运行时风格）：盖在 Ardot 大图标位；未激活压暗
+    const heroR = p.rect(391, 15, 306, 321);
+    this._artIcon(ART_PREFIXES.synergy, d.style,
+      heroR.x + heroR.w / 2, heroR.y + heroR.h / 2, Math.min(heroR.w, heroR.h) * 0.86,
+      d.active ? 1 : 0.55);
 
-    ctx.textBaseline = 'middle';
-
-    // 关闭按钮：图片优先，几何不变（与 Game._handleSynergyDetailTap 命中同源）
-    this._drawCloseButton({ x: panelX + panelW - 36, y: panelY + 10, w: 26, h: 26 },
+    // 关闭按钮：Ardot 图优先，命中几何与 Game 同源
+    if (artOn) p.art('modal_btn_close_blue', 943, 27, 128, 132);
+    else this._drawCloseButton({ x: panelX + panelW - 36, y: panelY + 10, w: 26, h: 26 },
       { style: 'detail', fontSize: 15 });
+
+    // 标题（运行时羁绊名）+ 等级
+    p.text(d.name || '?', 327, 320, 418, 113, 78, { color: '#ffffff', stroke: '#000000', strokeWidth: 3 });
+    p.text(d.active ? `Lv.${d.level}/${d.maxLevel}` : '未激活', 327, 408, 418, 87, 60,
+      { color: '#ffffff', stroke: '#000000', strokeWidth: 2 });
+
+    // 两个分区标题条（Ardot 紫底条 + 白字）
+    if (artOn) {
+      p.art('modal_section_title_bg', 374.5, 521, 339, 69);
+      p.art('modal_section_title_bg', 375, 782, 339, 69);
+    }
+    p.text('如何激活', 398, 521, 290, 64, 48, { color: '#ffffff', stroke: '#000000', strokeWidth: 2 });
+    p.text('等级效果', 399, 782.5, 290, 64, 48, { color: '#ffffff', stroke: '#000000', strokeWidth: 2 });
+
+    // 激活说明（运行时文案）：风格名嵌在文案中
+    const styleName = { melee: '近战', ranged: '远程', defense: '防御', magic: '法术' }[d.style] || '近战';
+    p.text(`上阵「${styleName}」风格兵种，每 1 个提升 1 级（最高 Lv.${d.maxLevel || 6}）`,
+      115, 633.5, 858, 105, 36, { align: 'left', color: '#ffffff', stroke: '#000000', strokeWidth: 2 });
+
+    // 等级效果列表：6 行，当前等级高亮、未达灰显（运行时）
+    const levels = d.levels || [];
+    for (let i = 0; i < 6; i++) {
+      const lv = levels[i];
+      const rowY = 892 + i * 94;
+      const isCur = lv && lv.isCurrent;
+      const dim = !lv || (!lv.active && !lv.isCurrent);
+      const color = isCur ? '#d5beff' : (dim ? '#5a678a' : '#ffffff');
+      p.text(`Lv.${i + 1}`, 168, rowY, 169, 60, 48, { color, stroke: isCur ? '#000000' : null, strokeWidth: 2 });
+      const eff = lv ? (lv.effects || []).join('  ') : '';
+      p.text(eff, 518, rowY, 402, 60, 48, { align: 'right', color, stroke: isCur ? '#000000' : null, strokeWidth: 2 });
+    }
+
+    // 底部说明（两行，运行时 tip）
+    const tipText = d.tip || '羁绊由上阵兵种自动派生，无需手动选择\n等级 = 上阵的该风格兵种数量';
+    const tipR = p.rect(46, 1501, 995, 108);
+    ctx.save();
+    ctx.font = FontSystem.font(p.len(36), 'bold');
+    ctx.fillStyle = '#064c93';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-
-    // 大图标主视觉：风格色径向光晕 + 正式 synergy 贴图（未激活压暗）
-    const heroCX = panelX + panelW / 2, heroCY = panelY + 90, heroSpan = 112;
-    if (typeof ctx.createRadialGradient === 'function') {
-      const halo = ctx.createRadialGradient(heroCX, heroCY, 8, heroCX, heroCY, heroSpan * 0.78);
-      halo.addColorStop(0, hexToRgba(styleColor, d.active ? 0.40 : 0.18));
-      halo.addColorStop(0.6, hexToRgba(styleColor, d.active ? 0.14 : 0.06));
-      halo.addColorStop(1, hexToRgba(styleColor, 0));
-      ctx.fillStyle = halo;
-      ctx.fillRect(heroCX - heroSpan, heroCY - heroSpan, heroSpan * 2, heroSpan * 2);
-    } else {
-      ctx.fillStyle = hexToRgba(styleColor, d.active ? 0.12 : 0.06);
-      ctx.beginPath();
-      ctx.arc(heroCX, heroCY, heroSpan * 0.6, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    let heroDrawn = this._artIcon(ART_PREFIXES.synergy, d.style, heroCX, heroCY, 80, d.active ? 1 : 0.5);
-    if (!heroDrawn) {
-      ctx.fillStyle = styleColor;
-      ctx.font = 'bold 66px "SourceHanSansSC"';
-      ctx.textAlign = 'center';
-      ctx.fillText(d.icon || '?', heroCX, heroCY);
-    }
-
-    // 信息条：不透明深底 + 风格色描边，叠在图标下缘
-    const bandY = panelY + 136;
-    this._roundRectPath(panelX + 12, bandY, panelW - 24, 44, 10);
-    ctx.fillStyle = '#0a1428';
-    ctx.fill();
-    ctx.strokeStyle = hexToRgba(styleColor, 0.58);
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    ctx.textAlign = 'center';
-    ctx.fillStyle = UI_THEME.cloud;
-    ctx.font = 'bold 15px "SourceHanSansSC"';
-    ctx.fillText(d.name || '?', panelX + panelW / 2, bandY + 15);
-    ctx.fillStyle = d.active ? UI_THEME.gold : 'rgba(234,248,255,0.60)';
-    ctx.font = 'bold 11px "SourceHanSansSC"';
-    ctx.fillText(d.active ? `Lv.${d.level}/${d.maxLevel} · ${d.count} 个上阵` : '未激活 · 上阵对应风格兵种',
-      panelX + panelW / 2, bandY + 32);
-
-    // 内容区：浅色文字 + 风格色标题
-    let y = panelY + 198;
-    const leftX = panelX + 18;
-    ctx.textAlign = 'left';
-    ctx.fillStyle = styleColor;
-    ctx.font = 'bold 12px "SourceHanSansSC"';
-    ctx.fillText('如何激活', leftX, y);
-    y += 18;
-    ctx.fillStyle = 'rgba(234,248,255,0.86)';
-    ctx.font = '11px "SourceHanSansSC"';
-    ctx.fillText(d.activateDesc, leftX + 6, y);
-    y += 16;
-    ctx.fillStyle = d.active ? '#6ee7a8' : 'rgba(234,248,255,0.60)';
-    ctx.font = 'bold 11px "SourceHanSansSC"';
-    ctx.fillText(d.currentDesc, leftX + 6, y);
-    y += 16;
-    if (d.sourceUnits && d.sourceUnits.length > 0) {
-      ctx.fillStyle = 'rgba(234,248,255,0.60)';
-      ctx.font = '10px "SourceHanSansSC"';
-      const line = '贡献兵种: ' + d.sourceUnits.map((u) => `${u.icon}${u.name}`).join(' ');
-      ctx.fillText(line.length > 30 ? line.slice(0, 29) + '…' : line, leftX + 6, y);
-      y += 16;
-    }
-
-    y += 6;
-    ctx.fillStyle = styleColor;
-    ctx.font = 'bold 12px "SourceHanSansSC"';
-    ctx.fillText('等级效果', leftX, y);
-    y += 18;
-    for (const lv of d.levels || []) {
-      if (y > panelY + panelH - 30) break;
-      ctx.font = 'bold 10px "SourceHanSansSC"';
-      ctx.fillStyle = lv.isCurrent ? UI_THEME.gold : (lv.active ? '#6ee7a8' : 'rgba(234,248,255,0.46)');
-      ctx.textAlign = 'left';
-      ctx.fillText(`Lv.${lv.level}`, leftX + 6, y);
-      ctx.font = '10px "SourceHanSansSC"';
-      ctx.fillStyle = lv.isCurrent ? UI_THEME.gold : (lv.active ? 'rgba(234,248,255,0.86)' : 'rgba(234,248,255,0.46)');
-      ctx.fillText((lv.effects || []).join('  '), leftX + 50, y);
-      y += 15;
-    }
-
-    // 底部提示
-    ctx.textAlign = 'center';
-    ctx.fillStyle = 'rgba(234,248,255,0.50)';
-    ctx.font = '9px "SourceHanSansSC"';
-    ctx.fillText(d.tip || '', panelX + panelW / 2, panelY + panelH - 14);
+    const tipLines = String(tipText).split('\n');
+    tipLines.forEach((line, i) => ctx.fillText(line, tipR.x + tipR.w / 2,
+      tipR.y + tipR.h / 2 + (i - (tipLines.length - 1) / 2) * p.len(42)));
+    ctx.restore();
     ctx.textBaseline = 'alphabetic';
   }
 
@@ -3728,136 +3692,79 @@ export class RenderSystem {
     // 布局（与 Game._handleBuildingDetailTap 共享，含升级按钮命中区）
     const L = RenderSystem.buildingDetailPanelLayout(w, h);
 
-    // 2026-11-23 夜色重设计：深紫靛渐变 + 橙色整卡边框，与建筑卡同族
-    this._cardBg({ x: L.panelX, y: L.panelY, w: L.panelW, h: L.panelH }, {
-      r: 18,
-      tintGradient: ['rgba(58,50,86,0.985)', 'rgba(22,20,44,0.99)'],
-      tint: 'rgba(22,20,44,0.99)',
-      border: 'rgba(249,138,66,0.92)',
-      flat: true,
-    });
-    // 主城复用 barracks 城堡图标（暂无专用 building_up 贴图）
-    const _buKey = ({ headquarters: 'barracks', barracks: 'barracks', arrow_tower: 'tower', gold_mine: 'mine' })[bld.type];
-
-    ctx.textBaseline = 'middle';
-
-    // 关闭按钮：图片优先，几何不变（与 Game 命中同源）
-    this._drawCloseButton({ x: L.panelX + L.panelW - 36, y: L.panelY + 10, w: 26, h: 26 },
+    // 2026-12-22 完整迁移 Ardot 建筑弹窗彩色美术稿：母版 1088×1659。
+    const p = new ModalPainter(ctx, { x: L.panelX, y: L.panelY, w: L.panelW, h: L.panelH }, 1088, 1659);
+    const artOn = this._artEnabled !== false;
+    if (artOn) {
+      p.art('synergy_bg', 0, -5, 1088, 1659);          // 蓝底（复用羁绊底图）
+      p.art('building_top_glow', 98, -312, 892, 557);  // 顶部光效
+      p.art('building_icon', 180, -298, 728, 728);     // 建筑主视觉
+      p.art('synergy_ribbon', -81, 330.5, 1250, 193);  // 彩带
+      p.art('building_text_bg', 45.5, 449, 997, 959);  // 文字底板
+    }
+    // 关闭按钮
+    if (artOn) p.art('modal_btn_close_blue', 943, 20, 128, 132);
+    else this._drawCloseButton({ x: L.panelX + L.panelW - 36, y: L.panelY + 10, w: 26, h: 26 },
       { style: 'detail', fontSize: 15 });
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
 
-    // 大图标主视觉：橙色径向光晕 + 正式 building_up 贴图
-    const heroCX = L.panelX + L.panelW / 2, heroCY = L.panelY + 84, heroSpan = 106;
-    if (typeof ctx.createRadialGradient === 'function') {
-      const halo = ctx.createRadialGradient(heroCX, heroCY, 8, heroCX, heroCY, heroSpan * 0.78);
-      halo.addColorStop(0, hexToRgba(UI_THEME.gold, 0.38));
-      halo.addColorStop(0.6, hexToRgba(UI_THEME.gold, 0.13));
-      halo.addColorStop(1, hexToRgba(UI_THEME.gold, 0));
-      ctx.fillStyle = halo;
-      ctx.fillRect(heroCX - heroSpan, heroCY - heroSpan, heroSpan * 2, heroSpan * 2);
-    } else {
-      ctx.fillStyle = hexToRgba(UI_THEME.gold, 0.12);
-      ctx.beginPath();
-      ctx.arc(heroCX, heroCY, heroSpan * 0.6, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    let heroDrawn = this._artIcon(ART_PREFIXES.buildingUp, _buKey, heroCX, heroCY, 76, 1);
-    if (!heroDrawn) {
-      ctx.fillStyle = UI_THEME.gold;
-      ctx.font = 'bold 62px "SourceHanSansSC"';
-      ctx.textAlign = 'center';
-      ctx.fillText(bld.icon || '▣', heroCX, heroCY);
-    }
-
-    // 信息条：不透明深底 + 橙色描边
-    const bandY = L.panelY + 130;
-    this._roundRectPath(L.panelX + 12, bandY, L.panelW - 24, 44, 10);
-    ctx.fillStyle = '#0a1428';
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(249,138,66,0.58)';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
+    // 建筑名 + 等级（运行时）
     const maxLv = bld.maxLevel || (bld.upgradeCost && bld.upgradeCost.maxLevel) || bld.level || 1;
-    ctx.textAlign = 'center';
-    ctx.fillStyle = UI_THEME.cloud;
-    ctx.font = 'bold 15px "SourceHanSansSC"';
-    ctx.fillText(bld.name || bld.type, L.panelX + L.panelW / 2, bandY + 15);
-    ctx.fillStyle = UI_THEME.gold;
-    ctx.font = 'bold 11px "SourceHanSansSC"';
-    ctx.fillText(`Lv.${bld.level}/${maxLv}`, L.panelX + L.panelW / 2, bandY + 32);
+    p.text(bld.name || bld.type, 335, 315, 418, 113, 78, { color: '#ffffff', stroke: '#000000', strokeWidth: 3 });
+    p.text(`Lv.${bld.level}`, 385, 403, 318, 87, 60, { color: '#ffffff', stroke: '#000000', strokeWidth: 2 });
 
-    const leftX = L.panelX + 18;
-    let y = L.panelY + 190;
-
-    // ---- 当前效果 ----
-    ctx.textAlign = 'left';
-    ctx.fillStyle = UI_THEME.gold;
-    ctx.font = 'bold 11px "SourceHanSansSC"';
-    ctx.fillText(`当前效果 (Lv.${bld.level})`, leftX, y);
-    y += 17;
-    ctx.fillStyle = 'rgba(234,248,255,0.86)';
-    ctx.font = '11px "SourceHanSansSC"';
-    for (const line of RenderSystem.buildingEffectLines(bld.type, bld.stats)) {
-      ctx.fillText(line, leftX + 8, y);
-      y += 15;
-    }
-
-    // ---- 下一级 / 满级 ----
+    // 升级指示 Lv.cur → Lv.next（运行时）
     const cost = bld.upgradeCost;
     const maxed = !cost || cost.maxed || !bld.nextStats;
-    y += 6;
-    if (maxed) {
-      ctx.fillStyle = '#6ee7a8';
-      ctx.font = 'bold 11px "SourceHanSansSC"';
-      ctx.fillText('已满级，无法继续强化', leftX, y);
-    } else {
-      ctx.fillStyle = UI_THEME.gold;
-      ctx.font = 'bold 11px "SourceHanSansSC"';
-      ctx.fillText(`升级至 Lv.${bld.level + 1}`, leftX, y);
-      y += 17;
-      ctx.fillStyle = 'rgba(234,248,255,0.86)';
-      ctx.font = '11px "SourceHanSansSC"';
-      for (const line of RenderSystem.buildingDiffLines(bld.type, bld.stats, bld.nextStats)) {
-        ctx.fillText(line, leftX + 8, y);
-        y += 15;
-      }
-      // 升级花费（与 DeploymentSystem.upgradeBuilding 同源）
-      const cur = bld.currency || { stardust: 0, gold: 0 };
-      const okStar = cur.stardust >= cost.starDust;
-      const okGold = cur.gold >= cost.gold;
-      y += 5;
-      // 2026-12-04：建筑升级花费同样接入正式资源图标，缺图时回退原符号文案。
-      const drawCostLine = (name, sym, label, need, have, ok) => {
-        const iconSize = 11;
-        const text = `${label} ${need}（拥有 ${have}）${ok ? '✓' : '✕'}`;
-        if (this._artIcon(ART_PREFIXES.currency, name, leftX + 8 + iconSize / 2, y, iconSize, 0.95)) {
-          ctx.fillText(text, leftX + 8 + iconSize + 3, y);
-        } else {
-          ctx.fillText(`${sym} ${text}`, leftX + 8, y);
-        }
-      };
-      ctx.fillStyle = okStar ? '#6ee7a8' : '#f87171';
-      drawCostLine('stardust', '✦', '星尘', cost.starDust, cur.stardust, okStar);
-      y += 15;
-      ctx.fillStyle = okGold ? '#6ee7a8' : '#f87171';
-      drawCostLine('gold', '◆', '金币', cost.gold, cur.gold, okGold);
+    p.text(`Lv.${bld.level}`, 239, 531, 194, 70, 52, { color: '#ffffff', stroke: '#000000', strokeWidth: 2 });
+    p.text('➜', 430, 531, 91, 70, 52, { color: '#ffc107' });
+    p.text(maxed ? 'MAX' : `Lv.${bld.level + 1}`, 520, 531, 194, 70, 52,
+      { color: '#ffffff', stroke: '#000000', strokeWidth: 2 });
+
+    // 属性行（4 行：生命/产金/防御/攻击，当前值 + 绿色升级后值，运行时）
+    const attrRows = [
+      ['生命', bld.stats?.hp, bld.nextStats?.hp],
+      ['产金', bld.stats?.goldRate != null ? `${bld.stats.goldRate}/秒` : undefined,
+        bld.nextStats?.goldRate != null ? `${bld.nextStats.goldRate}/秒` : undefined],
+      ['防御', bld.stats?.defense, bld.nextStats?.defense],
+      ['攻击', bld.stats?.attackDamage, bld.nextStats?.attackDamage],
+    ];
+    const attrTop = 672;
+    for (let i = 0; i < 4; i++) {
+      const rowY = attrTop + i * 107;
+      if (artOn) p.art('building_attr_row', 87, rowY - 0, 915, 89);
+      const [label, cur, next] = attrRows[i];
+      p.text(label, 172.5 - 87 + 87, rowY + 14.5, 268, 60, 48, { align: 'left', color: '#ffffff', stroke: '#000000', strokeWidth: 1 });
+      p.text(cur != null ? String(cur) : '—', 343.5, rowY + 15, 200, 60, 48, { align: 'right', color: '#ffffff' });
+      p.text(maxed ? '' : (next != null ? String(next) : ''), 701.5, rowY + 15, 202, 60, 48,
+        { align: 'right', color: '#72d77a', stroke: '#000000', strokeWidth: 1 });
     }
 
-    // ---- 升级按钮（命中区由 buildingDetailPanelLayout 统一给出，几何不变）----
+    // 消耗行（星尘/金币，运行时货币 + 勾选状态）
+    const cur = bld.currency || { stardust: 0, gold: 0 };
+    // 升级花费（与 DeploymentSystem.upgradeBuilding 同源）
+    const costRows = [
+      ['星尘', 'stardust', cost?.starDust, cur.stardust, 1136],
+      ['金币', 'gold', cost?.gold, cur.gold, 1259],
+    ];
+    for (const [label, name, need, have, rowY] of costRows) {
+      if (artOn) p.art('building_cost_row', 86, rowY, 915, 103);
+      const ok = need == null || have >= need;
+      const iconR = p.rect(120, rowY + 20, 60, 60);
+      this._artIcon(ART_PREFIXES.currency, name, iconR.x + iconR.w / 2, iconR.y + iconR.h / 2, iconR.w * 0.8, 1);
+      p.text(label, 200, rowY + 22, 96, 60, 48, { align: 'left', color: '#ffffff' });
+      p.text(need != null ? `${have}/${need}` : `${have}`, 392, rowY + 22, 268, 60, 48,
+        { align: 'right', color: ok ? '#72d77a' : '#ff6b6b' });
+      p.text(ok ? '✓' : '✕', 783, rowY + 19, 77, 65, 48, { color: ok ? '#72d77a' : '#ff6b6b' });
+    }
+
+    // 升级按钮：Ardot 黄按钮图对齐到代码命中区（L.btn），保证视觉/命中一致
     const canUpgrade = !maxed && !!bld.canAfford;
-    if (canUpgrade) {
+    if (artOn) {
+      p.art('building_upgrade_btn', 272, 1432, 544, 167, { alpha: canUpgrade ? 1 : 0.55 });
+      p.text(maxed ? '已满级' : (canUpgrade ? '升 级' : '资源不足'), 544, 1442, 272, 142, 68,
+        { color: '#ffffff', stroke: '#000000', strokeWidth: 2 });
+    } else if (canUpgrade) {
       this._primaryButton({ x: L.btnX, y: L.btnY, w: L.btnW, h: L.btnH, r: 10 }, maxed ? '已满级' : '升 级');
-    } else {
-      this._cardBg({ x: L.btnX, y: L.btnY, w: L.btnW, h: L.btnH, r: 10 }, {
-        r: 10, tint: 'rgba(8,18,38,0.92)', border: 'rgba(234,248,255,0.30)', flat: true,
-      });
-      ctx.fillStyle = 'rgba(234,248,255,0.72)';
-      ctx.font = 'bold 14px "SourceHanSansSC"';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(maxed ? '已满级' : '资源不足', L.btnX + L.btnW / 2, L.btnY + L.btnH / 2);
-      ctx.textBaseline = 'alphabetic';
     }
   }
 
@@ -3882,43 +3789,46 @@ export class RenderSystem {
     this._modalDimActive = true;
     this._drawModalScrim('rgba(0,0,0,0.6)');
 
-    // 面板底
-    this._cardBg({ x: L.panelX, y: L.panelY, w: L.panelW, h: L.panelH }, {
-      r: 18,
-      tintGradient: ['rgba(32,52,84,0.985)', 'rgba(14,26,48,0.99)'],
-      tint: 'rgba(16,30,54,0.99)',
-      border: UI_THEME.gold,
-      flat: true,
-    });
+    // 2026-12-22 完整迁移 Ardot 替换窗口彩色美术稿：母版 1088×1420。
+    const p = new ModalPainter(ctx, { x: L.panelX, y: L.panelY, w: L.panelW, h: L.panelH }, 1088, 1420);
+    const artOn = this._artEnabled !== false;
+    if (artOn) {
+      p.art('replace_bg', 0, 0, 1088, 1420);
+      p.art('replace_text_bg', 45.5, 183, 997, 1054);
+      p.art('replace_title_bg', 186.5, 228, 715, 69);
+    }
 
-    // 标题 + 副标题
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = UI_THEME.cloud;
-    ctx.font = 'bold 16px "SourceHanSansSC"';
-    ctx.fillText('选择替换目标', L.panelX + L.panelW / 2, L.panelY + 24);
-    ctx.fillStyle = 'rgba(198,220,244,0.88)';
-    ctx.font = '10px "SourceHanSansSC"';
+    // 标题 + 副标题（运行时：待上阵兵种名）
+    p.text('选择替换的目标', 306, 47, 476, 98, 68, { color: '#ffffff', stroke: '#000000', strokeWidth: 3 });
     const pendingName = pending?.name || pendingId || '';
-    ctx.fillText(`将「${pendingName}」上阵 · 点选要替换的槽位`, L.panelX + L.panelW / 2, L.panelY + 46);
+    p.text(`将「${pendingName}」上阵·点选要替换的槽位`, 256, 235.5, 576, 52, 36,
+      { color: '#ffffff', stroke: '#000000', strokeWidth: 2 });
 
-    // 关闭按钮
-    this._drawCloseButton(L.close, { style: 'detail', fontSize: 15 });
+    // 关闭按钮（命中几何与 Game 同源，用 L.close）
+    if (artOn) p.art('modal_btn_close_blue', 943, 25, 128, 132);
+    else this._drawCloseButton(L.close, { style: 'detail', fontSize: 15 });
 
-    // 6 个槽位卡
+    // 6 个槽位卡（3列×2行，逻辑矩形来自 layout；品质色卡图 + 运行时立绘/等级）
     const QUALITY_COLORS = ['#9ca3af', '#22c55e', '#3b82f6', '#a855f7', '#f97316', '#ef4444'];
     for (let i = 0; i < L.cells.length; i++) {
       const c = L.cells[i];
       const sd = slots[i] || { empty: true, slot: i };
       const qColor = QUALITY_COLORS[(sd.quality || 1) - 1] || '#9ca3af';
-      this._cardBg({ x: c.x, y: c.y, w: c.w, h: c.h, r: 10 }, {
-        tintGradient: ['rgba(46,72,112,0.96)', 'rgba(20,36,62,0.97)'],
-        tint: 'rgba(20,36,62,0.97)',
-        border: sd.empty ? 'rgba(150,180,215,0.40)' : qColor,
-        flat: true,
-      });
-
-      // 槽位序号胶囊（左上角）
+      // 品质色卡：用素材铺到命中格；空槽用程序化兜底
+      const cardKey = sd.empty ? null : QUALITY_CARD_KEY[sd.quality || 1];
+      let cardDrawn = false;
+      if (artOn && cardKey) {
+        cardDrawn = ArtSystem.draw(ctx, 'modal/' + cardKey, c.x, c.y, c.w, c.h, { alpha: 1, fit: 'fill' });
+      }
+      if (!cardDrawn) {
+        this._cardBg({ x: c.x, y: c.y, w: c.w, h: c.h, r: 10 }, {
+          tintGradient: ['rgba(46,72,112,0.96)', 'rgba(20,36,62,0.97)'],
+          tint: 'rgba(20,36,62,0.97)',
+          border: sd.empty ? 'rgba(150,180,215,0.40)' : qColor,
+          flat: true,
+        });
+      }
+      // 序号胶囊（左上）
       this._roundRectPath(c.x + 6, c.y + 6, 26, 16, 8);
       ctx.fillStyle = 'rgba(6,14,30,0.78)';
       ctx.fill();
@@ -3928,7 +3838,7 @@ export class RenderSystem {
       ctx.textBaseline = 'middle';
       ctx.fillText(`#${i + 1}`, c.x + 19, c.y + 14);
 
-      // 立绘（居中偏上）
+      // 立绘（居中偏上，运行时）
       let artDrawn = false;
       if (!sd.empty && sd.artIndex >= 1 && sd.artIndex <= 40) {
         const artSpan = c.h - 26;
@@ -3939,8 +3849,7 @@ export class RenderSystem {
           artSpan, artSpan, true, { alpha: 0.98, fit: 'contain' });
         ctx.restore();
       }
-
-      // 底部信息条：名字 / 空槽位
+      // 底部等级条（运行时）
       this._roundRectPath(c.x + 4, c.y + c.h - 24, c.w - 8, 20, 6);
       ctx.fillStyle = 'rgba(6,14,30,0.88)';
       ctx.fill();
@@ -3948,7 +3857,7 @@ export class RenderSystem {
       ctx.font = 'bold 10px "SourceHanSansSC"';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      const label = sd.empty ? '空槽位' : `${sd.name || '兵种'} Lv.${sd.level || 1}`;
+      const label = sd.empty ? '空槽位' : `Lv.${sd.level || 1}`;
       ctx.fillText(label, c.x + c.w / 2, c.y + c.h - 14, c.w - 12);
       if (!artDrawn && !sd.empty) {
         ctx.fillStyle = qColor;
@@ -3957,12 +3866,13 @@ export class RenderSystem {
       }
     }
 
-    // 底部提示
-    ctx.fillStyle = 'rgba(198,220,244,0.78)';
-    ctx.font = '9px "SourceHanSansSC"';
+    // 底部提示（固定文，与 Ardot 一致）
+    const tipR = p.rect(256, 1288, 576, 52);
+    ctx.fillStyle = '#064c93';
+    ctx.font = FontSystem.font(p.len(36), 'bold');
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('点选槽位完成替换 · 点击空白处取消', L.panelX + L.panelW / 2, L.panelY + L.panelH - 18);
+    ctx.fillText('点选槽位完成替换·点击空白处取消', tipR.x + tipR.w / 2, tipR.y + tipR.h / 2);
     ctx.textBaseline = 'alphabetic';
   }
 
@@ -3978,387 +3888,278 @@ export class RenderSystem {
     this._modalDimActive = true;
     this._drawModalScrim('rgba(0,0,0,0.6)');
 
-    // 面板（加高适配 6 行技能列表；布局与 Game._handleUnitDetailTap 共享 unitDetailPanelLayout）
-    const { panelW, panelH, panelX, panelY } = RenderSystem.unitDetailPanelLayout(w, h);
-
+    // 几何全部来自 *Layout()（与 Game._handleUnitDetailTap 同源），只把 Ardot 母版美术映射进来
+    const L = RenderSystem.unitDetailPanelLayout(w, h);
+    const { panelX, panelW, panelH, panelY } = L;
+    const acts = RenderSystem.unitDetailActionLayout(w, h);
     const qColors = ['#9ca3af', '#22c55e', '#3b82f6', '#a855f7', '#f97316', '#ef4444'];
-    // 品质用名称描述（与抽卡界面一致），颜色仅用于视觉强调不再作为文字描述
     const qNames = ['普通', '精良', '稀有', '史诗', '传说', '神话'];
-    const qColor = qColors[(unit.quality || 1) - 1] || '#9ca3af';
-    const qName = qNames[(unit.quality || 1) - 1] || '?';
+    const quality = unit.quality || 1;
+    const qColor = qColors[quality - 1] || '#9ca3af';
+    const qName = qNames[quality - 1] || '?';
+    const artOn = this._artEnabled !== false;
 
-    // 2026-11-23 大立绘布局：面板改深靛蓝夜色渐变 + 品质色整卡边框，与布阵界面同族
-    this._cardBg({ x: panelX, y: panelY, w: panelW, h: panelH }, {
-      r: 18,
-      tintGradient: ['rgba(32,52,84,0.985)', 'rgba(14,26,48,0.99)'],
-      tint: 'rgba(16,30,54,0.99)',
-      border: qColor,
-      flat: true,
-    });
-
-    // 2026-11-23：去掉「兵种详情」标题栏，顶部空间全部让给半身像主视觉
-
-    // 关闭按钮：图片优先（原夜色软底仅作图片加载失败兜底），几何不变
-    this._drawCloseButton({ x: panelX + panelW - 35, y: panelY + 4, w: 28, h: 28 },
-      { style: 'card', fontSize: 17, glyph: '×' });
-
-    // === 半身像主视觉区（2026-11-23 放大版）===
-    // 去掉标题后整块顶部让给立绘：用源矩形裁剪只取原图上方 65%（头+胸+腰），
-    // 放大到接近卡片满宽的展示区，人物成为唯一第一焦点。
-    const artCX = panelX + panelW / 2;
-    const artTop = panelY + 12;
-    const artH = 230;
-    const artX = panelX + 10;
-    const artW = panelW - 20;
-    const artCY = artTop + artH / 2;
-
-    // 品质色径向光晕（老基础库 createRadialGradient 可能缺失）
-    if (typeof ctx.createRadialGradient === 'function') {
-      const halo = ctx.createRadialGradient(artCX, artCY, 12, artCX, artCY, artH * 0.82);
-      halo.addColorStop(0, hexToRgba(qColor, 0.38));
-      halo.addColorStop(0.6, hexToRgba(qColor, 0.14));
-      halo.addColorStop(1, hexToRgba(qColor, 0));
-      ctx.fillStyle = halo;
-      ctx.fillRect(artX, artTop, artW, artH + 10);
+    // 2026-12-22 完整迁移 Ardot 兵种详情彩色美术稿：母版 1088×1907（C_ModalUnitDetail）
+    const p = new ModalPainter(ctx, { x: L.panelX, y: L.panelY, w: L.panelW, h: L.panelH }, 1088, 1907);
+    if (artOn) {
+      p.art(QUALITY_BG_KEY[quality] || 'unit_bg_green', 0, 0, 1088, 1907);
+      p.art('modal_top_glow', 51, -222, 986, 616);
+      p.art('modal_ribbon_green', -81, 331, 1250, 193);
+      p.art('modal_title_bar_green', 47, 253, 994, 81);
+      p.art('modal_text_bg', 45.5, 444, 997, 1192);
     } else {
-      ctx.fillStyle = hexToRgba(qColor, 0.1);
-      ctx.beginPath();
-      ctx.arc(artCX, artCY, artH * 0.55, 0, Math.PI * 2);
-      ctx.fill();
+      this._cardBg({ x: L.panelX, y: L.panelY, w: L.panelW, h: L.panelH }, {
+        r: 18,
+        tintGradient: ['rgba(32,52,84,0.985)', 'rgba(14,26,48,0.99)'],
+        tint: 'rgba(16,30,54,0.99)',
+        border: qColor,
+        flat: true,
+      });
     }
 
-    // 半身立绘本体：crop.bottom=0.35 → 只画源图上方 65%，contain 保证头部不被裁掉
+    // 半身立绘：母版 (39,-413.5,1010,842)，只取源图上方 65% 保证头部完整
+    const artR = p.rect(39, -413.5, 1010, 842);
     let detailArtDrawn = false;
     if (unit.artIndex >= 1 && unit.artIndex <= 40) {
-      detailArtDrawn = this._artUnit(unit.artIndex, artX, artTop, artW, artH, false,
+      detailArtDrawn = this._artUnit(unit.artIndex, artR.x, artR.y, artR.w, artR.h, false,
         { alpha: isOwned ? 1 : 0.72, fit: 'contain', crop: { bottom: 0.35 } });
     }
     if (!detailArtDrawn) {
-      ctx.font = 'bold 76px "SourceHanSansSC"';
+      ctx.save();
+      ctx.font = FontSystem.font(p.len(150), 'bold');
       ctx.fillStyle = qColor;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(unit.icon || '?', artCX, artCY);
+      ctx.fillText(unit.icon || '?', artR.x + artR.w / 2, artR.y + artR.h / 2);
+      ctx.restore();
     }
 
-    // 未拥有：状态胶囊移到左上角（右上角让给关闭按钮）
+    // 未拥有：运行时状态胶囊（Ardot 母版为拥有态，不加静态文案）
     if (!isOwned) {
-      const tagW = 56, tagH = 18;
-      const tagX = artX + 6, tagY = artTop + 8;
+      const tag = p.rect(46, 252, 168, 62);
       ctx.save();
-      this._roundRectPath(tagX, tagY, tagW, tagH, tagH / 2);
-      ctx.fillStyle = 'rgba(6,14,28,0.82)';
+      this._roundRectPath(tag.x, tag.y, tag.w, tag.h, tag.h / 2);
+      ctx.fillStyle = 'rgba(6,14,28,0.86)';
       ctx.fill();
-      ctx.restore();
-      ctx.fillStyle = 'rgba(234,248,255,0.92)';
-      ctx.font = 'bold 10px "SourceHanSansSC"';
+      ctx.fillStyle = 'rgba(234,248,255,0.94)';
+      ctx.font = FontSystem.font(p.len(34), 'bold');
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('未拥有', tagX + tagW / 2, tagY + tagH / 2 + 0.5);
+      ctx.fillText('未拥有', tag.x + tag.w / 2, tag.y + tag.h / 2);
+      ctx.restore();
     }
 
-    // 名称信息条：叠在半身像下缘的深色圆角带
-    const nameY = artTop + artH - 30;
-    this._roundRectPath(panelX + 12, nameY, panelW - 24, 42, 10);
-    // 不透明底：半透明会让立绘下半身从信息条透出，破坏「只显示半身像」的观感
-    ctx.fillStyle = '#0a1428';
-    ctx.fill();
-    ctx.strokeStyle = hexToRgba(qColor, 0.65);
-    ctx.lineWidth = 2;
-    ctx.stroke();
+    // 关闭按钮：Ardot 图优先；命中几何与 Game 同源
+    if (artOn) p.art('modal_btn_close', 972, 34.5, 84, 84);
+    else this._drawCloseButton({ x: panelX + panelW - 35, y: panelY + 4, w: 28, h: 28 },
+      { style: 'card', fontSize: 17, glyph: '×' });
 
-    ctx.textAlign = 'center';
-    ctx.fillStyle = UI_THEME.cloud;
-    ctx.font = 'bold 17px "SourceHanSansSC"';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(unit.name || '?', artCX, nameY + 14);
+    // 名称（母版 92:231，78px 白字黑描边）
+    p.text(unit.name || '?', 377, 309, 338, 113, 78,
+      { color: '#ffffff', stroke: '#000000', strokeWidth: 3 });
 
-    // 第二行：品质胶囊 + 等级 + 战斗风格
+    // 等级徽章 + 运行时品质 / 等级 / 战斗风格
+    if (artOn) p.art('modal_level_badge', 83, 507, 133, 66);
+    p.text(isOwned ? `Lv.${unit.level}` : 'Lv.1 预览', 99, 508, 104, 62, 42,
+      { color: '#a1d869', stroke: '#000000', strokeWidth: 1 });
+    p.text(qName, 353, 407, 120, 87, 60,
+      { color: '#ffffff', stroke: '#000000', strokeWidth: 2 });
     const styleNames = { melee: '近战', ranged: '远程', defense: '防御', magic: '法术' };
-    const styles = (unit.combatStyles || []).map(s => styleNames[s] || s).join('/');
-    const lvText = isOwned ? `Lv.${unit.level}` : 'Lv.1 预览';
-    ctx.font = 'bold 10px "SourceHanSansSC"';
-    const meta = `[${qName}]  ${lvText}${styles ? '  ·  ' + styles : ''}`;
-    ctx.fillStyle = qColor;
-    ctx.fillText(meta, artCX, nameY + 31);
-    ctx.textBaseline = 'alphabetic';
-
-    // === 属性区（夜色卡 + 浅色文字，下移让位半身像）===
-    const statsY = panelY + 266;
-    this._cardBg({ x: panelX + 10, y: statsY, w: panelW - 20, h: 66, r: 10 }, {
-      r: 10, tint: 'rgba(8,20,42,0.56)', border: 'rgba(234,248,255,0.16)', flat: true,
-    });
-
-    ctx.textAlign = 'left';
-    ctx.font = '11px "SourceHanSansSC"';
-    const colX1 = panelX + 22;
-    const colX2 = panelX + panelW / 2 + 8;
-    const rowH = 17;
-
-    ctx.fillStyle = 'rgba(234,248,255,0.58)';
-    ctx.fillText('攻击', colX1, statsY + 15);
-    ctx.fillText('生命', colX2, statsY + 15);
-    ctx.fillText('速度', colX1, statsY + 15 + rowH);
-    ctx.fillText('射程', colX2, statsY + 15 + rowH);
-    ctx.fillText('生产', colX1, statsY + 15 + rowH * 2);
-    // 2026-12-04：建筑生命（兵营耐久）随兵种等级成长，与实战兵营同源
-    ctx.fillText('建筑生命', colX2, statsY + 15 + rowH * 2);
-
-    ctx.fillStyle = UI_THEME.cloud;
-    ctx.font = 'bold 11px "SourceHanSansSC"';
-    ctx.textAlign = 'right';
-    ctx.fillText(unit.attackCoeff.toFixed(2), colX1 + 62, statsY + 15);
-    ctx.fillText(unit.hpCoeff.toFixed(2), colX2 + 62, statsY + 15);
-    ctx.fillText(unit.speedCoeff.toFixed(2), colX1 + 62, statsY + 15 + rowH);
-    ctx.fillText(`${unit.attackRange}格`, colX2 + 62, statsY + 15 + rowH);
-    ctx.fillText(`${Number(unit.productionTime || 3).toFixed(1)}s`, colX1 + 62, statsY + 15 + rowH * 2);
-    ctx.fillText(`${Math.round(unit.barracksDurability || 20)}`, colX2 + 62, statsY + 15 + rowH * 2);
-
-    // === 特殊技能 ===
-    let nextY = statsY + 80;
-    if (unit.special && unit.special.desc) {
-      ctx.textAlign = 'left';
-      ctx.fillStyle = 'rgba(234,248,255,0.58)';
-      ctx.font = '10px "SourceHanSansSC"';
-      ctx.fillText('特殊:', panelX + 15, nextY);
-      ctx.fillStyle = UI_THEME.skyLight;
-      ctx.fillText(unit.special.desc, panelX + 50, nextY);
-      nextY += 20;
+    const combatStyles = unit.combatStyles || [];
+    const styles = combatStyles.map(s => styleNames[s] || s).join('/');
+    if (combatStyles.length) {
+      const iconR = p.rect(513, 410.5, 72, 80);
+      this._artIcon(ART_PREFIXES.synergy, combatStyles[0],
+        iconR.x + iconR.w / 2, iconR.y + iconR.h / 2, Math.min(iconR.w, iconR.h) * 0.9, 1);
+      p.text(styles, 602, 410.5, 190, 80, 52,
+        { align: 'left', color: '#ffffff', stroke: '#000000', strokeWidth: 2 });
     }
 
-    // === 技能列表（3蓝默认 + 2紫Lv.6/12 + 1橙Lv.18；兵种品质≥5默认解锁橙色主动） ===
-    const skills = unit.skills || [];
-    if (skills.length > 0) {
-      // 解锁判定（与 SkillSystem.getUnitSkillList 规则一致）
-      const isSkillUnlocked = (sk) =>
-        (sk.unlockLevel || 1) <= 1
-        || (sk.kind === 'active' && (unit.quality || 1) >= 5)
-        || (unit.level || 1) >= (sk.unlockLevel || 1);
-      const unlockedCount = skills.filter(isSkillUnlocked).length;
-
-      // 区块标题行
-      ctx.textAlign = 'left';
-      ctx.fillStyle = UI_THEME.skyLight;
-      ctx.font = 'bold 10px "SourceHanSansSC"';
-      ctx.fillText(`技能 (${unlockedCount}/${skills.length})`, panelX + 15, nextY);
-      ctx.textAlign = 'right';
-      ctx.font = '9px "SourceHanSansSC"';
-      ctx.fillStyle = 'rgba(234,248,255,0.5)';
-      ctx.fillText('紫6/12级 · 橙18级解锁', panelX + panelW - 15, nextY);
-      nextY += 5;
-
-      // 技能类型 → 短标签
-      const pct = (v) => '+' + Math.round(v * 100) + '%';
-      const skLabel = (sk) => {
-        switch (sk.type) {
-          case 'attack_bonus': return '攻击' + pct(sk.value);
-          case 'damage_bonus': return '伤害' + pct(sk.value);
-          case 'crit_bonus': return '暴击' + pct(sk.value);
-          case 'crit_damage': return '暴伤' + pct(sk.value);
-          case 'damage_reduction': return '减伤' + pct(sk.value);
-          case 'damage_reflect': return '反伤' + pct(sk.value);
-          case 'armor_pierce': return '穿甲' + pct(sk.value);
-          case 'spell_damage': return '法伤' + pct(sk.value);
-          case 'execute_bonus': return '残血攻' + pct(sk.value);
-          case 'kill_bonus': return '击杀攻' + pct(sk.value);
-          case 'post_battle_heal': return '回血' + pct(sk.value);
-          case 'splash': return '溅射' + pct(sk.value);
-          case 'speed_bonus': return '速度' + pct(sk.value);
-          case 'first_strike': return '先手攻击';
-          case 'revive': return pct(sk.value) + '复活' + (sk.count || 1) + '人';
-          case 'single': return `单体爆发·${sk.cooldown}s`;
-          case 'aoe': return `范围杀伤·${sk.cooldown}s`;
-          case 'pierce': return `直线穿透·${sk.cooldown}s`;
-          case 'ray': return `毁灭射线·${sk.cooldown}s`;
-          case 'taunt': return `嘲讽控场·${sk.cooldown}s`;
-          case 'dash': return `极速冲刺·${sk.cooldown}s`;
-          case 'summon': return `召唤援军·${sk.cooldown}s`;
-          default: return '';
-        }
-      };
-      // 技能品质色（蓝/紫/橙）
-      const skQColors = { 3: '#3b82f6', 4: '#a855f7', 5: '#f97316' };
-
-      for (const sk of skills) {
-        nextY += 14;
-        const unlocked = isSkillUnlocked(sk);
-
-        // 品质色点（功能色保留）
-        ctx.beginPath();
-        ctx.arc(panelX + 19, nextY - 3, 3, 0, Math.PI * 2);
-        ctx.fillStyle = unlocked ? (skQColors[sk.quality] || 'rgba(234,248,255,0.5)') : 'rgba(234,248,255,0.2)';
-        ctx.fill();
-
-        // 技能名（锁定置灰）
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = unlocked ? UI_THEME.cloud : 'rgba(234,248,255,0.42)';
-        ctx.font = 'bold 10px "SourceHanSansSC"';
-        ctx.fillText(sk.name, panelX + 27, nextY - 3);
-
-        // 被动/主动 + 数值标签
-        ctx.fillStyle = unlocked ? 'rgba(234,248,255,0.62)' : 'rgba(234,248,255,0.28)';
-        ctx.font = '9px "SourceHanSansSC"';
-        ctx.fillText(`${sk.kind === 'active' ? '主动' : '被动'}·${skLabel(sk)}`, panelX + 92, nextY - 3);
-
-        // 右侧解锁状态
-        ctx.textAlign = 'right';
-        if (!unlocked) {
-          ctx.fillStyle = '#F87171';
-          ctx.font = '9px "SourceHanSansSC"';
-          ctx.fillText('锁 Lv.' + sk.unlockLevel, panelX + panelW - 15, nextY - 3);
-        } else if (sk.kind === 'active') {
-          ctx.fillStyle = UI_THEME.orange;
-          ctx.font = 'bold 9px "SourceHanSansSC"';
-          ctx.fillText('主动', panelX + panelW - 15, nextY - 3);
-        } else {
-          ctx.fillStyle = '#4ADE80';
-          ctx.font = '9px "SourceHanSansSC"';
-          ctx.fillText('✓', panelX + panelW - 15, nextY - 3);
-        }
+    // 属性区（Ardot 2 列 × 3 行，每项底条 + 图标底座 + 属性图标 + 运行时数值）
+    const statRows = [
+      ['modal_stat_attack',     '攻击',     unit.attackCoeff.toFixed(2),                 86,  587, 106,   607,   54, 55],
+      ['modal_stat_hp',         '生命',     unit.hpCoeff.toFixed(2),                     561, 587, 578,   607.5, 60, 53],
+      ['modal_stat_speed',      '速度',     unit.speedCoeff.toFixed(2),                  86,  693, 109,   711,   48, 59],
+      ['modal_stat_range',      '射程',     `${unit.attackRange}格`,                     561, 693, 576,   709.5, 64, 62],
+      ['modal_stat_production', '生产',     `${Number(unit.productionTime || 3).toFixed(1)}s`, 86, 799, 104.5, 815.5, 57, 62],
+      ['modal_stat_barracks',   '建筑生命', `${Math.round(unit.barracksDurability || 20)}`, 561, 799, 577.5, 824, 61, 45],
+    ];
+    for (const [iconKey, label, value, bx, by, ix, iy, iw, ih] of statRows) {
+      if (artOn) {
+        p.art('modal_stat_row', bx, by, 440, 94);
+        p.art('modal_stat_icon_plate', bx + 7, by + 6.5, 82, 82);
+        p.art(iconKey, ix, iy, iw, ih);
       }
-      nextY += 14;
+      p.text(label, bx + 98, by + 16.5, 182, 61, 42,
+        { align: 'left', color: '#ffffff', stroke: '#000000', strokeWidth: 1 });
+      p.text(value, bx + 230, by + 16.5, 182, 61, 42,
+        { align: 'right', color: '#ffffff', stroke: '#000000', strokeWidth: 1 });
     }
 
-    // === 招募进度（未拥有改为解锁费用预览）===
-    nextY += 8; // 2026-11-23：技能列表与招募/解锁区之间留呼吸位，避免文字黏连
+    // 特殊（运行时文案）
+    if (unit.special && unit.special.desc) {
+      if (artOn) p.art('modal_skill_row_mid', 86, 907, 916, 84);
+      p.text(`特殊：${unit.special.desc}`, 116, 915, 857, 66, 42,
+        { align: 'left', color: '#a1d869', stroke: '#000000', strokeWidth: 1 });
+    }
+
+    // 技能列表（3蓝默认 + 2紫Lv.6/12 + 1橙Lv.18；品质≥5 默认解锁橙色主动）
+    const skills = unit.skills || [];
+    const isSkillUnlocked = (sk) =>
+      (sk.unlockLevel || 1) <= 1
+      || (sk.kind === 'active' && (unit.quality || 1) >= 5)
+      || (unit.level || 1) >= (sk.unlockLevel || 1);
+    const pct = (v) => '+' + Math.round(v * 100) + '%';
+    const skLabel = (sk) => {
+      switch (sk.type) {
+        case 'attack_bonus': return '攻击' + pct(sk.value);
+        case 'damage_bonus': return '伤害' + pct(sk.value);
+        case 'crit_bonus': return '暴击' + pct(sk.value);
+        case 'crit_damage': return '暴伤' + pct(sk.value);
+        case 'damage_reduction': return '减伤' + pct(sk.value);
+        case 'damage_reflect': return '反伤' + pct(sk.value);
+        case 'armor_pierce': return '穿甲' + pct(sk.value);
+        case 'spell_damage': return '法伤' + pct(sk.value);
+        case 'execute_bonus': return '残血攻' + pct(sk.value);
+        case 'kill_bonus': return '击杀攻' + pct(sk.value);
+        case 'post_battle_heal': return '回血' + pct(sk.value);
+        case 'splash': return '溅射' + pct(sk.value);
+        case 'speed_bonus': return '速度' + pct(sk.value);
+        case 'first_strike': return '先手攻击';
+        case 'revive': return pct(sk.value) + '复活' + (sk.count || 1) + '人';
+        case 'single': return `单体爆发·${sk.cooldown}s`;
+        case 'aoe': return `范围杀伤·${sk.cooldown}s`;
+        case 'pierce': return `直线穿透·${sk.cooldown}s`;
+        case 'ray': return `毁灭射线·${sk.cooldown}s`;
+        case 'taunt': return `嘲讽控场·${sk.cooldown}s`;
+        case 'dash': return `极速冲刺·${sk.cooldown}s`;
+        case 'summon': return `召唤援军·${sk.cooldown}s`;
+        default: return '';
+      }
+    };
+    const unlockedCount = skills.filter(isSkillUnlocked).length;
+    if (artOn) p.art('modal_skill_header', 85, 1005, 916, 84);
+    p.text(`技能（${unlockedCount}/${skills.length}）`, 116.5, 1013, 885, 66, 42,
+      { align: 'left', color: '#ffffff', stroke: '#000000', strokeWidth: 2 });
+    for (let i = 0; i < 6; i++) {
+      const rowY = 1098 + i * 84;
+      if (artOn && (i === 1 || i === 3 || i === 5)) {
+        p.art(i === 5 ? 'modal_skill_row_bottom' : 'modal_skill_row_mid', 85, rowY - 7, 916, 85);
+      }
+      const sk = skills[i];
+      if (!sk) continue;
+      const unlocked = isSkillUnlocked(sk);
+      const color = unlocked ? '#ffffff' : 'rgba(205,220,240,0.55)';
+      p.text(sk.name, 116, rowY, 216, 66, 42,
+        { align: 'left', color, stroke: '#000000', strokeWidth: 1 });
+      p.text(`${sk.kind === 'active' ? '主动' : '被动'}・${skLabel(sk)}`, 402, rowY, 355, 66, 42,
+        { align: 'left', color, stroke: '#000000', strokeWidth: 1 });
+      if (!unlocked) {
+        p.text(`锁 Lv.${sk.unlockLevel}`, 757, rowY, 216, 66, 42,
+          { align: 'right', color: '#ff8080', stroke: '#000000', strokeWidth: 1 });
+      } else if (i < 3 && artOn) {
+        p.art('modal_icon_check', 911.88, 1108 + i * 81, 61, 51);
+      }
+    }
+
+    // 招募进度 / 解锁消耗（运行时）
     const recruitNeeded = (unit.recruitRequired || 0) * unit.level;
     const recruitCurrent = unit.recruitCount || 0;
     const recruitReady = recruitNeeded > 0 && recruitCurrent >= recruitNeeded;
     const isMaxLevel = unit.level >= MAX_UNIT_LEVEL;
-    let canUpgrade = false; // 未拥有分支不计算，保持 false（该分支提前 return）
+    let canUpgrade = false;
+
+    if (artOn) {
+      p.art('modal_prog_bg', 237, 520, 678, 40);
+      const fillR = p.rect(239.5, 522.5, 673, 35);
+      const ratio = isMaxLevel ? 1 : Math.min(1, recruitCurrent / Math.max(1, recruitNeeded));
+      ArtSystem.draw(ctx, 'modal/modal_prog_fill', fillR.x, fillR.y,
+        Math.max(1, fillR.w * ratio), fillR.h, { alpha: 1, fit: 'fill' });
+    }
+    p.text(isMaxLevel ? '已满级' : `${recruitCurrent}/${recruitNeeded}`, 880, 509.5, 160, 61, 42,
+      { align: 'right', color: (isMaxLevel || recruitReady) ? '#a1d869' : '#ffffff',
+        stroke: '#000000', strokeWidth: 1 });
 
     if (!isOwned) {
       const uc = unit.unlockCost || {};
-      ctx.textAlign = 'left';
-      ctx.fillStyle = 'rgba(234,248,255,0.58)';
-      ctx.font = '10px "SourceHanSansSC"';
-      ctx.fillText('解锁消耗:', panelX + 15, nextY);
-      ctx.textAlign = 'right';
-      this._drawCurrencyRun(
-        [['stardust', uc.stardust || 0], ['gold', uc.gold || 0]].filter(e => e[1] > 0),
-        panelX + panelW - 15, nextY,
-        { align: 'right', iconSize: 11, fontSize: 10, tokenGap: 8, iconGap: 2,
-          alpha: unit.affordable ? 0.95 : 0.6, plus: false }
-      );
-      ctx.textAlign = 'left';
-      ctx.fillStyle = unit.affordable ? '#4ADE80' : '#F87171';
-      ctx.font = '9px "SourceHanSansSC"';
-      ctx.fillText(unit.affordable ? '资源充足，去招募吧' : '资源不足，可先攒材料', panelX + 15, nextY + 16);
-      nextY += 32;
-      // 未拥有不展示升级消耗，直接把 nextY 推到按钮区之前
-    } else {
-    ctx.textAlign = 'left';
-    ctx.fillStyle = 'rgba(234,248,255,0.58)';
-    ctx.font = '10px "SourceHanSansSC"';
-    ctx.fillText('招募进度:', panelX + 15, nextY);
-
-    ctx.fillStyle = isMaxLevel ? UI_THEME.orange : (recruitReady ? '#4ADE80' : 'rgba(234,248,255,0.7)');
-    ctx.textAlign = 'right';
-    ctx.font = 'bold 10px "SourceHanSansSC"';
-    if (isMaxLevel) {
-      ctx.fillText('已满级', panelX + panelW - 15, nextY);
-    } else {
-      ctx.fillText(`${recruitCurrent}/${recruitNeeded}`, panelX + panelW - 15, nextY);
-    }
-    nextY += 8;
-
-    // 进度条（云白槽底 + 明黄/功能色填充，几何不变）
-    if (!isMaxLevel && recruitNeeded > 0) {
-      const barX = panelX + 15;
-      const barW = panelW - 30;
-      const barH = 6;
-      this._progressBar({ x: barX, y: nextY, w: barW, h: barH },
-        Math.min(1, recruitCurrent / recruitNeeded),
-        { color: recruitReady ? UI_THEME.green : UI_THEME.skyDeep });
-    }
-    nextY += 20;
-
-    // === 升级消耗 ===
-    if (!isMaxLevel) {
+      if (artOn) {
+        p.art('modal_cost_bar', 63, 1645, 204, 80);
+        p.art('modal_cost_bar', 299.5, 1645, 204, 80);
+      }
+      const sr = p.rect(119, 1645, 132, 80);
+      const gr = p.rect(355.5, 1645, 132, 80);
+      this._drawCurrencyRun([['stardust', uc.stardust || 0]], sr.x + sr.w / 2, sr.y + sr.h / 2, {
+        align: 'center', iconSize: p.len(42), fontSize: p.len(42), tokenGap: p.len(6),
+        color: unit.affordable ? '#72d77a' : '#ff8080', plus: false, alpha: 0.98,
+      });
+      this._drawCurrencyRun([['gold', uc.gold || 0]], gr.x + gr.w / 2, gr.y + gr.h / 2, {
+        align: 'center', iconSize: p.len(42), fontSize: p.len(42), tokenGap: p.len(6),
+        color: unit.affordable ? '#72d77a' : '#ff8080', plus: false, alpha: 0.98,
+      });
+    } else if (!isMaxLevel) {
+      // === 升级消耗 ===（运行时成长 + 正式资源图标）
       const cost = unit.upgradeCost || { starDust: 0, gold: 0 };
       const scaledStarDust = Math.floor((cost.starDust || 0) * Math.pow(UPGRADE_COST_GROWTH, unit.level - 1));
       const scaledGold = Math.floor((cost.gold || 0) * Math.pow(UPGRADE_COST_GROWTH, unit.level - 1));
       const hasStarDust = (profile?.stardust || 0) >= scaledStarDust;
       const hasGold = (profile?.gold || 0) >= scaledGold;
       canUpgrade = recruitReady && hasStarDust && hasGold;
-
-      ctx.textAlign = 'left';
-      ctx.fillStyle = 'rgba(234,248,255,0.58)';
-      ctx.font = '10px "SourceHanSansSC"';
-      ctx.fillText('升级消耗:', panelX + 15, nextY);
-
-      // 2026-12-04：升级消耗接入正式资源图标（与解锁消耗同源），不再用 ✦/◆ 文本符号。
-      // 仍按原锚点右对齐，图片未就绪时 _drawCurrencyRun 自动回退符号，几何与命中不变。
-      ctx.textAlign = 'right';
-      this._drawCurrencyRun([['stardust', scaledStarDust]], panelX + panelW / 2, nextY, {
-        align: 'right', iconSize: 10, fontSize: 10, tokenGap: 8, iconGap: 2,
-        color: hasStarDust ? '#4ADE80' : '#F87171', plus: false, alpha: 0.95,
+      if (artOn) {
+        p.art('modal_cost_bar', 63, 1645, 204, 80);
+        p.art('modal_cost_bar', 299.5, 1645, 204, 80);
+      }
+      const sr = p.rect(119, 1645, 132, 80);
+      const gr = p.rect(355.5, 1645, 132, 80);
+      this._drawCurrencyRun([['stardust', scaledStarDust]], sr.x + sr.w / 2, sr.y + sr.h / 2, {
+        align: 'center', iconSize: p.len(42), fontSize: p.len(42), tokenGap: p.len(6),
+        color: hasStarDust ? '#72d77a' : '#ff8080', plus: false, alpha: 0.98,
       });
-      this._drawCurrencyRun([['gold', scaledGold]], panelX + panelW - 15, nextY, {
-        align: 'right', iconSize: 10, fontSize: 10, tokenGap: 8, iconGap: 2,
-        color: hasGold ? '#4ADE80' : '#F87171', plus: false, alpha: 0.95,
+      this._drawCurrencyRun([['gold', scaledGold]], gr.x + gr.w / 2, gr.y + gr.h / 2, {
+        align: 'center', iconSize: p.len(42), fontSize: p.len(42), tokenGap: p.len(6),
+        color: hasGold ? '#72d77a' : '#ff8080', plus: false, alpha: 0.98,
       });
-      nextY += 15;
     }
-    } // end isOwned 招募进度/升级消耗
 
-    // === 底部按钮区（几何来自 unitDetailActionLayout，与 Game 命中同源）===
-    const acts = RenderSystem.unitDetailActionLayout(w, h);
-    const btnCenterY = () => acts.btnY + acts.btnH / 2;
+    // 底部按钮：美术铺到代码命中矩形，文案全部运行时注入
     const deployedUnits = profile?.deployment?.units || [];
     const isDeployed = deployedUnits.includes(unit.id);
+    const drawAction = (rect, label, disabled = false, wide = false) => {
+      if (artOn) {
+        ArtSystem.draw(ctx, 'modal/' + (disabled ? 'modal_btn_secondary_disabled' : 'modal_btn_secondary'),
+          rect.x, rect.y, rect.w, rect.h, { alpha: 1, fit: 'fill' });
+      } else {
+        this._cardBg(rect, {
+          r: 10,
+          tintGradient: disabled ? NIGHT.cardSoft : ['rgba(92,64,24,0.95)', 'rgba(48,32,16,0.96)'],
+          tint: disabled ? NIGHT.solid : 'rgba(48,32,16,0.96)',
+          border: disabled ? NIGHT.borderDim : 'rgba(251,191,36,0.6)',
+          flat: true,
+        });
+      }
+      ctx.save();
+      ctx.font = FontSystem.font(p.len(60), 'bold');
+      ctx.fillStyle = disabled ? '#c9d3e2' : '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = 2;
+      ctx.lineJoin = 'round';
+      const tx = rect.x + rect.w / 2;
+      const ty = rect.y + rect.h / 2;
+      ctx.strokeText(label, tx, ty);
+      ctx.fillText(label, tx, ty);
+      ctx.restore();
+    };
 
     if (!isOwned) {
-      // 未拥有：整行主 CTA「前往获取」，点击跳招募页
-      this._primaryButton(acts.goto, '前往获取');
-      ctx.textBaseline = 'alphabetic';
+      drawAction(acts.goto, '前往获取');
       return;
     }
-
-    // 上阵按钮（2026-12-11：未上阵=明黄主 CTA「上阵」→ 打开替换窗口；已上阵=深绿禁用「已上阵」）
-    // 槽位永远 6 满且替换必选目标，故不再有「槽位已满」分支
-    const deployRect = acts.deploy;
-    if (!isDeployed) {
-      this._primaryButton(deployRect, '上 阵');
-    } else {
-      this._cardBg(deployRect, {
-        r: 10,
-        tintGradient: ['rgba(22,78,58,0.92)', 'rgba(12,44,38,0.95)'],
-        tint: 'rgba(12,44,38,0.95)',
-        border: 'rgba(74,222,128,0.55)',
-        flat: true,
-      });
-      ctx.fillStyle = '#6EE7B7';
-      ctx.font = 'bold 13px "SourceHanSansSC"';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('✓ 已上阵', deployRect.x + deployRect.w / 2, btnCenterY(acts));
-    }
-
-    // 升级按钮 / 已满级（几何不变）
-    const upgradeRect = acts.upgrade;
-    if (!isMaxLevel) {
-      if (canUpgrade) {
-        this._primaryButton(upgradeRect, '升 级');
-      } else {
-        this._cardBg(upgradeRect, { r: 10, tintGradient: NIGHT.cardSoft, tint: NIGHT.solid, border: NIGHT.borderDim, flat: true });
-        ctx.fillStyle = NIGHT.hint;
-        ctx.font = 'bold 13px "SourceHanSansSC"';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('条件不足', upgradeRect.x + upgradeRect.w / 2, btnCenterY(acts));
-      }
-    } else {
-      this._cardBg(upgradeRect, { r: 10, tintGradient: ['rgba(92,64,24,0.95)', 'rgba(48,32,16,0.96)'], tint: 'rgba(48,32,16,0.96)', border: 'rgba(251,191,36,0.6)', flat: true });
-      ctx.fillStyle = '#FCD34D';
-      ctx.font = 'bold 14px "SourceHanSansSC"';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('★ 已满级 ★', upgradeRect.x + upgradeRect.w / 2, btnCenterY(acts));
-    }
-    ctx.textBaseline = 'alphabetic';
+    // Ardot 已上阵态仍是绿色按钮（仅语义禁用，视觉不变灰）
+    drawAction(acts.deploy, isDeployed ? '已上阵' : '上 阵');
+    drawAction(acts.upgrade, isMaxLevel ? '已满级' : (canUpgrade ? '升 级' : '条件不足'), isMaxLevel || !canUpgrade);
   }
+
 
   /**
    * 战斗结算界面按钮几何（P36：渲染与 Game.handlePlayingClick 命中共用的单一真相源）
@@ -5829,10 +5630,13 @@ export class RenderSystem {
    */
   static buildingDetailPanelLayout(screenWidth, screenHeight) {
     const panelW = Math.min(screenWidth - 40, 340);
-    // 2026-11-23 大图标重设计：面板 330→430，上部让出 176px 给图标主视觉+信息条
-    const panelH = Math.min(screenHeight - 40, Math.min(Math.max(screenHeight * 0.46, 430), 470));
+    // 2026-12-22 Ardot 同步：设计基准 430×932 下建筑面板 1020×1410 设计px
+    //   → 逻辑 340×470，中心 (215, 450)，较居中偏上 16 逻辑。
+    const scale = Math.min(screenWidth / 430, screenHeight / 932);
+    const designH = 1410 / 3; // 470 逻辑
+    const panelH = Math.min(screenHeight - 40, designH * scale);
     const panelX = (screenWidth - panelW) / 2;
-    const panelY = (screenHeight - panelH) / 2 - 16;
+    const panelY = (screenHeight - panelH) / 2 - 16 * scale;
     const btnW = Math.min(180, panelW - 40);
     const btnH = 36;
     const btnX = panelX + (panelW - btnW) / 2;
@@ -5939,35 +5743,41 @@ export class RenderSystem {
    * @returns {{panelW,panelH,panelX,panelY,close,gridY,cellW,cellH,cellGap,cells:Array<{x,y,w,h,slot}>}}
    */
   static replacePickerLayout(screenWidth, screenHeight) {
+    // 2026-12-22 Ardot 同步：设计基准 430×932 下替换窗口 1080×1362 设计px
+    //   → 逻辑 360×454，中心 (215, 466)，较居中偏下 6 逻辑。
+    //   卡片网格由 2列×3行（横条）改为 Ardot 的 3列×2行（竖卡）。
+    //   布局全部按母版 C_ModalReplacePicker 1088×1420 的真实比例换算：
+    //     卡 x=101/410/718 宽269、y=345/783 高398 → 左右边距101、间距40。
+    const scale = Math.min(screenWidth / 430, screenHeight / 932);
     const panelW = Math.min(screenWidth - 24, 360);
-    const headerH = 62;   // 标题 + 副标题
-    const tipH = 40;      // 底部提示
-    const pad = 12;
-    const cellGap = 8;
-    const cols = 2;
-    const rows = 3;
-    const cellW = (panelW - pad * 2 - cellGap) / cols;
-    const cellH = 84;
-    const gridH = rows * cellH + (rows - 1) * cellGap;
-    const contentH = headerH + gridH + tipH + pad * 2;
-    const panelH = Math.min(screenHeight - 40, contentH);
+    const designH = 1362 / 3; // 454 逻辑
+    const panelH = Math.min(screenHeight - 40, designH * scale);
     const panelX = (screenWidth - panelW) / 2;
-    const panelY = (screenHeight - panelH) / 2;
+    const panelY = (screenHeight - panelH) / 2 + 6 * scale;
+    const sx = panelW / 1088;   // 母版宽 → 逻辑面板宽
+    const sy = panelH / 1420;   // 母版高 → 逻辑面板高
+    const pad = 101 * sx;
+    const cellW = 269 * sx;
+    const cellH = 398 * sy;
+    const cellGapX = 40 * sx;
+    const cellGapY = 40 * sy;
+    const headerH = 345 * sy;   // 卡片顶边相对面板顶（副标题区）
     const gridY = panelY + headerH;
-    const close = { x: panelX + panelW - 40, y: panelY + 6, w: 30, h: 30 };
+    const close = { x: panelX + 943 * sx, y: panelY + 25 * sy, w: 128 * sx, h: 96 * sy };
     const cells = [];
     for (let i = 0; i < 6; i++) {
-      const col = i % cols;
-      const row = Math.floor(i / cols);
+      const col = i % 3;
+      const row = Math.floor(i / 3);
       cells.push({
         slot: i,
-        x: panelX + pad + col * (cellW + cellGap),
-        y: gridY + row * (cellH + cellGap),
+        x: panelX + pad + col * (cellW + cellGapX),
+        y: gridY + row * (cellH + cellGapY),
         w: cellW,
         h: cellH,
       });
     }
-    return { panelW, panelH, panelX, panelY, close, gridY, cellW, cellH, cellGap, cells };
+    return { panelW, panelH, panelX, panelY, close, gridY, cellW, cellH,
+      cellGap: cellGapX, cellGapX, cellGapY, pad, sx, sy, cells };
   }
 
   /**
@@ -5975,9 +5785,14 @@ export class RenderSystem {
    */
   static synergyDetailPanelLayout(screenWidth, screenHeight) {
     const panelW = Math.min(screenWidth - 20, 330);
-    // 2026-11-23 大图标重设计：面板 400→480，上部让出 180px 给图标主视觉+信息条
-    const panelH = Math.min(screenHeight - 40, Math.min(Math.max(screenHeight * 0.50, 480), 520));
-    return { panelW, panelH, panelX: (screenWidth - panelW) / 2, panelY: (screenHeight - panelH) / 2 };
+    // 2026-12-22 Ardot 同步：设计基准 430×932 下羁绊面板 990×1622 设计px
+    //   → 逻辑 330×540.67，中心 (215, 476.7)。用设计基准比例 + 响应式钳制，
+    //   基准屏精确对齐 Ardot，窄屏按屏高收敛不溢出。
+    const scale = Math.min(screenWidth / 430, screenHeight / 932);
+    const designH = 1622 / 3; // 540.67 逻辑
+    const panelH = Math.min(screenHeight - 40, designH * scale);
+    const panelY = (screenHeight - panelH) / 2 + 10 * scale; // Ardot 较居中偏下 10 逻辑
+    return { panelW, panelH, panelX: (screenWidth - panelW) / 2, panelY };
   }
 
   // ==================== 任务面板 ====================

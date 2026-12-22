@@ -98,10 +98,10 @@
 
 | Ardot 节点 | 代码来源 | 已补内容 | 几何口径 |
 |---|---|---|---|
-| `24:2 overlay:unitDetail` | `unitDetailPanelLayout()` + `_drawUnitDetailPanel()` | 不透明遮罩、深靛蓝面板、黄强调条、兵种立绘、名称/标签、三维属性、上阵/关闭按钮 | panel 1020×1800 @135/498（=340×600×3，居中） |
-| `24:3 overlay:synergyDetail` | `synergyDetailPanelLayout()` + `_drawSynergyDetailPanel()` | 遮罩、面板、羁绊图标、激活进度、加成行、关联兵种、关闭按钮 | panel 990×1560 @150/618（=330×520×3，居中） |
-| `24:4 overlay:buildingDetail` | `buildingDetailPanelLayout()` + `_drawBuildingDetailPanel()` | 遮罩、面板、建筑主视觉、名称、当前/升级产出、升级按钮 | panel 1020×1410 @135/645（=340×470×3，上移 16×3） |
-| `24:5 overlay:replacePicker` | `replacePickerLayout()` + `_drawReplacePicker()` | 不透明遮罩、面板、标题/提示、当前槽、4 个候选格、取消按钮 | panel 1080×1182 @105/807（按 header/grid/tip 公式×3） |
+| `24:2 overlay:unitDetail` | `unitDetailPanelLayout()` + `_drawUnitDetailPanel()` | **2026-12-22 完整迁移 Ardot 彩色美术稿**：品质底图（5 变体）、顶部光效、彩带、文字底板、半身立绘、等级徽章/招募进度、2×3 属性行、特殊、6 行技能、双货币消耗、上阵/升级/前往获取按钮；所有文案与数值运行时注入 | panel 340×600 @45/166（430×932 基准）；母版 `C_ModalUnitDetail` 1088×1907，实例 `67:35` 1020×1800 @135/498 |
+| `24:3 overlay:synergyDetail` | `synergyDetailPanelLayout()` + `_drawSynergyDetailPanel()` | **2026-12-22 完整迁移 Ardot 彩色美术稿**：蓝底图、顶部光效、大图标、彩带、标题条、文字底板、两分区标题、6 行等级效果、底部 tip | panel 330×540.7 @50/205.7（430×932 基准）；母版 1088×1659 |
+| `24:4 overlay:buildingDetail` | `buildingDetailPanelLayout()` + `_drawBuildingDetailPanel()` | **2026-12-22 完整迁移 Ardot 彩色美术稿**：蓝底图、顶部光效、建筑主视觉、彩带、文字底板、4 行属性对比、2 行消耗、升级按钮 | panel 340×470 @45/215（430×932 基准）；母版 1088×1659 |
+| `24:5 overlay:replacePicker` | `replacePickerLayout()` + `_drawReplacePicker()` | **2026-12-22 完整迁移 Ardot 彩色美术稿**：蓝底图、文字底板、标题条、3×2 六格品质色卡 + 运行时立绘/等级、底部提示 | panel 360×454 @35/245（430×932 基准）；母版 1088×1420，格 89×127.2 |
 
 ### 5.3 素材复用说明
 
@@ -1317,3 +1317,30 @@
 - [x] codexBg / codexTitleBar 全机型贴物理屏边（E45）
 - [x] buildingBanner 内缩不误伤
 - [x] spec 数据层与 Ardot 一致，无需重导
+
+## 29. 布阵 4 个弹窗完整迁移 Ardot 彩色美术稿（2026-12-22）
+
+用户确认「同步几何 + 网格 + 美术底图」「完整迁移美术风格」「一次性完整迁移」。本轮把 4 个弹窗从夜色程序化绘制整体迁移到 Ardot 彩色美术稿，保持「Ardot 唯一 UI 事实源 + 运行时数据不烤死」闭环。
+
+### 29.1 Ardot 事实源（读取节点树，非推测）
+- `C_ModalUnitDetail` `67:34`：母版 1088×1907；面板实例 `67:35` 1020×1800 @135/498。底图 `87:2` 有 5 个品质变体（gray/green/blue/purple/orange）；主视觉 `97:2` 位于 (39,-413.5,1010,842)；名称 `92:231` fs78 白字黑描边；等级徽章 `92:36` (83,507,133,66)；属性区 2 列×3 行 440×94；技能标题 `92:206` (85,1005,916,84)，6 行 y=1098+84i；消耗 `92:408` (46,1642)；按钮 `92:394` / `92:389` (45.5/584.5,1738,458×122)。
+- 羁绊 / 建筑母版 1088×1659；替换窗口母版 1088×1420，卡片 269×398、3 列×2 行。
+- 母版坐标通过 `ModalPainter` 映射到各 `*Layout()` 给出的逻辑 panel 矩形；**不改命中区**，上阵/升级/前往获取/关闭仍由 Layout 单一真相源提供。
+
+### 29.2 代码改动
+- 新增 `src/system/ModalArtManifest.js`：56 张弹窗素材注册（`ART_INDEX['modal/*']`），`ArtSystem.js` 导入后立即注册。
+- 新增 `src/system/ModalArt.js`：`ModalPainter`（母版矩形映射、素材铺陈、运行时文案、品质 → 底图/色卡映射）。
+- `src/system/RenderSystem.js`：
+  - `synergyDetailPanelLayout()` / `buildingDetailPanelLayout()` / `replacePickerLayout()` 改为 Ardot 母版比例换算；`replacePickerLayout()` 由 2列×3行改 3列×2行。
+  - `_drawSynergyDetailPanel()` / `_drawBuildingDetailPanel()` / `_drawReplacePicker()` / `_drawUnitDetailPanel()` 全部重写为 `ModalPainter` 美术铺陈 + 运行时文案。
+  - 兵种详情保留：技能解锁判定、`skLabel()` 数值格式化、招募进度、升级消耗成长、货币充足色、上阵/升级/前往获取三态文案；已上阵态按 Ardot 保持绿色按钮（语义禁用但视觉不变灰）。
+- `assets/modal/*.png`：56 张从 Ardot 导出的正式素材（含 5 品质底图、光效/彩带/文字底板、属性行、技能行、进度条、品质卡、按钮等），全部 PIL 校验无损坏。
+
+### 29.3 验证
+- `tests/test-modal-art-migration.mjs` 新增 26 条断言：56 张素材落盘与注册、4 个弹窗美术链路、兵种详情已拥有/未拥有两态、按钮美术对齐命中矩形、替换窗口 3×2 六格；26/26 通过。
+- `test-deploy-detail` 10/10、`test-synergy-detail` 57/57、`test-building-cost-gacha-layout` 130/130、`test-deploy-art-assets` 110/110、`test-top-chrome-modal` 8/8 通过。
+- `test-p35-synergy-ui` 98/1、`test-deploy-longpress` 29/1 的失败项均为存量布局断言（布阵卡品质名描边、图鉴卡取景框），与本次弹窗迁移无关。
+- Ardot 母版 `67:34` 截图对照通过：立绘溢出、彩带/名称、等级徽章+进度、2×3 属性、特殊、技能 6 行、双货币消耗、绿色「已上阵」+ 灰色「升级」层级一致。
+- [x] 4 个弹窗完整迁移 Ardot 彩色美术风格
+- [x] 运行时数据（等级/品质/技能/羁绊/产出/货币/按钮状态）不被静态文案覆盖
+- [x] 所有命中区仍由 `*Layout()` 单一真相源提供
