@@ -1,6 +1,6 @@
 /**
  * 弹窗美术素材注册（完整迁移 Ardot 弹窗设计稿 2026-12-22）。
- * 由 tools/ardot-sync 导出，56 张纯装饰底图/框/图标（无烤死文案）。
+ * 由 tools/ardot-sync 导出，62 张纯装饰底图/框/图标（无烤死文案）。
  * 在 ArtSystem 实例化后调用 registerModalArt() 注入 ART_INDEX。
  */
 import { ART_INDEX } from './ArtManifest.js';
@@ -17,6 +17,10 @@ export const MODAL_ART_ENTRIES = {
   'modal_cost_bar': { key: 'modal/modal_cost_bar', path: 'modal/modal_cost_bar.png', w: 204, h: 80, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
   'modal_icon_stardust': { key: 'modal/modal_icon_stardust', path: 'modal/modal_icon_stardust.png', w: 90, h: 90, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
   'modal_icon_gold': { key: 'modal/modal_icon_gold', path: 'modal/modal_icon_gold.png', w: 90, h: 90, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
+  'modal_style_melee': { key: 'modal/modal_style_melee', path: 'modal/modal_style_melee.png', w: 72, h: 80, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
+  'modal_style_ranged': { key: 'modal/modal_style_ranged', path: 'modal/modal_style_ranged.png', w: 72, h: 80, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
+  'modal_style_defense': { key: 'modal/modal_style_defense', path: 'modal/modal_style_defense.png', w: 72, h: 80, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
+  'modal_style_magic': { key: 'modal/modal_style_magic', path: 'modal/modal_style_magic.png', w: 72, h: 80, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
   'modal_icon_check': { key: 'modal/modal_icon_check', path: 'modal/modal_icon_check.png', w: 61, h: 51, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
   'modal_level_badge': { key: 'modal/modal_level_badge', path: 'modal/modal_level_badge.png', w: 133, h: 66, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
   'modal_prog_bg': { key: 'modal/modal_prog_bg', path: 'modal/modal_prog_bg.png', w: 678, h: 40, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },

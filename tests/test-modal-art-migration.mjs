@@ -58,7 +58,7 @@ const ProfileManager = (await import('../src/meta/ProfileManager.js')).default;
 await ConfigLoader.init();
 
 console.log('=== 测试1: 弹窗素材清单完整 ===');
-assert(Object.keys(MODAL_ART_ENTRIES).length === 58, `共 58 张弹窗素材（实际 ${Object.keys(MODAL_ART_ENTRIES).length}）`);
+assert(Object.keys(MODAL_ART_ENTRIES).length === 62, `共 62 张弹窗素材（实际 ${Object.keys(MODAL_ART_ENTRIES).length}）`);
 const missing = Object.values(MODAL_ART_ENTRIES).filter(e => !existsSync(ROOT + 'assets/' + e.path));
 assert(missing.length === 0, `所有素材文件落盘（缺失 ${missing.length}）${missing.length ? ': ' + missing.map(e => e.path).join(',') : ''}`);
 assert(!!ART_INDEX[MODAL_ART_ENTRIES['modal_text_bg'].key], 'registerModalArt 已执行（ART_INDEX 含 modal 素材）');
@@ -103,6 +103,9 @@ console.log('=== 测试2: 兵种详情（已拥有）美术铺陈 + 运行时数
   assert(k.includes('modal/modal_icon_stardust') && k.includes('modal/modal_icon_gold'), '升级消耗两枚 Ardot 90×90 货币图标已铺');
   const sd = drawn.find(d => d.key === 'modal/modal_icon_stardust');
   assert(sd && near(sd.w, 90 * 340 / 1088, 0.1) && near(sd.h, 90 * 600 / 1907, 0.1), '星尘图标按 Ardot 90×90 母版尺寸映射');
+  const idxBar = drawn.findIndex(d => d.key === 'modal/modal_cost_bar');
+  const idxIcon = drawn.findIndex(d => d.key === 'modal/modal_icon_stardust');
+  assert(idxBar >= 0 && idxIcon > idxBar, '消耗图标压在底条之上（Ardot 92:12 底条→图标→数值）');
   assert(k.includes('modal/modal_prog_fill'), '进度条按运行时招募进度填充');
 }
 
@@ -207,6 +210,15 @@ console.log('=== 测试5: 兵种详情文字样式与按钮文案对齐 Ardot ==
   assert(optsCalls.some(t => t.opts.color === '#32496b'), '属性标签颜色 = Ardot #32496b');
   assert(optsCalls.some(t => t.fontSize === 60 && t.opts.stroke), '品质/战斗风格字号 = Ardot fs60');
   assert(optsCalls.some(t => t.opts.color === '#5a677a'), '未解锁技能色 = Ardot #5a677a');
+
+  // 战斗方式图标必须来自 Ardot 专属素材，不是 synergy 图标
+  drawn.length = 0;
+  const rsStyle = new RenderSystem(recCtx, 430, 932);
+  try { rsStyle._drawUnitDetailPanel({ unitDetailData: { ...ownedUnit, combatStyles: ['melee'] }, profile }); } catch (e) { /* 已在上文断言无异常 */ }
+  const styleDraw = drawn.find(d => d.key === 'modal/modal_style_melee');
+  assert(!!styleDraw, '战斗方式图标取自 Ardot 92:327;92:246');
+  assert(styleDraw && near(styleDraw.w, 72 * 340 / 1088, 0.05) && near(styleDraw.h, 80 * 600 / 1907, 0.05),
+    '战斗方式图标按 Ardot 72×80 母版尺寸映射');
 }
 
 ArtSystem.draw = origDraw;

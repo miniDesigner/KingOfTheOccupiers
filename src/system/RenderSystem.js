@@ -3970,9 +3970,17 @@ export class RenderSystem {
     const combatStyles = unit.combatStyles || [];
     const styles = combatStyles.map(s => styleNames[s] || s).join('/');
     if (combatStyles.length) {
-      const iconR = p.rect(513, 410.5, 72, 80);
-      this._artIcon(ART_PREFIXES.synergy, combatStyles[0],
-        iconR.x + iconR.w / 2, iconR.y + iconR.h / 2, Math.min(iconR.w, iconR.h) * 0.9, 1);
+      // Ardot 92:327;92:245-248 战斗方式专属图标（非 synergy 图标），母版 (513,410.5,72,80)
+      const STYLE_ICON = { melee: 'modal_style_melee', ranged: 'modal_style_ranged',
+        defense: 'modal_style_defense', magic: 'modal_style_magic' };
+      const styleIcon = STYLE_ICON[combatStyles[0]] || 'modal_style_melee';
+      if (artOn) {
+        p.art(styleIcon, 513, 410.5, 72, 80);
+      } else {
+        const iconR = p.rect(513, 410.5, 72, 80);
+        this._artIcon(ART_PREFIXES.synergy, combatStyles[0],
+          iconR.x + iconR.w / 2, iconR.y + iconR.h / 2, Math.min(iconR.w, iconR.h) * 0.9, 1);
+      }
       p.text(styles, 602, 410.5, 190, 80, 60,
         { align: 'left', color: '#ffffff', stroke: '#000000', strokeWidth: p.len(4) });
     }
@@ -4088,10 +4096,11 @@ export class RenderSystem {
       const uc = unit.unlockCost || {};
       // Ardot 92:7/92:413 图标 90×90 突出在底条左侧；92:409/414 数值框右对齐
       if (artOn) {
-        p.art('modal_icon_stardust', 46, 1642, 90, 90);
-        p.art('modal_icon_gold', 282.5, 1642, 90, 90);
+        // Ardot 92:12：底条 → 图标 → 数值；图标必须压在底条之上，否则被底条盖住
         p.art('modal_cost_bar', 63, 1645, 204, 80);
         p.art('modal_cost_bar', 299.5, 1645, 204, 80);
+        p.art('modal_icon_stardust', 46, 1642, 90, 90);
+        p.art('modal_icon_gold', 282.5, 1642, 90, 90);
       }
       const unlockColor = unit.affordable ? '#72d779' : '#ff8080';
       p.text(uc.stardust || 0, 119, 1645, 132, 80, 42,
@@ -4107,10 +4116,11 @@ export class RenderSystem {
       const hasGold = (profile?.gold || 0) >= scaledGold;
       canUpgrade = recruitReady && hasStarDust && hasGold;
       if (artOn) {
-        p.art('modal_icon_stardust', 46, 1642, 90, 90);
-        p.art('modal_icon_gold', 282.5, 1642, 90, 90);
+        // Ardot 92:12：底条 → 图标 → 数值；图标必须压在底条之上，否则被底条盖住
         p.art('modal_cost_bar', 63, 1645, 204, 80);
         p.art('modal_cost_bar', 299.5, 1645, 204, 80);
+        p.art('modal_icon_stardust', 46, 1642, 90, 90);
+        p.art('modal_icon_gold', 282.5, 1642, 90, 90);
       }
       p.text(scaledStarDust, 119, 1645, 132, 80, 42,
         { align: 'right', color: hasStarDust ? '#72d779' : '#ff8080',
