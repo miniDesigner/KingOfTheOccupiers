@@ -3922,7 +3922,7 @@ export class RenderSystem {
     let detailArtDrawn = false;
     if (unit.artIndex >= 1 && unit.artIndex <= 40) {
       detailArtDrawn = this._artUnit(unit.artIndex, artR.x, artR.y, artR.w, artR.h, false,
-        { alpha: isOwned ? 1 : 0.72, fit: 'contain', crop: { bottom: 0.35 } });
+        { alpha: 1, fit: 'contain', crop: { bottom: 0.35 } });
     }
     if (!detailArtDrawn) {
       ctx.save();
@@ -3937,21 +3937,6 @@ export class RenderSystem {
     // 彩带（Ardot 89:4 panel_caidai_lv）：图层在立绘之上、所有文字之下
     if (artOn) p.art(qArt.ribbon, -81, 331, 1250, 193);
 
-    // 未拥有：运行时状态胶囊（Ardot 母版为拥有态，不加静态文案）
-    if (!isOwned) {
-      const tag = p.rect(46, 252, 168, 62);
-      ctx.save();
-      this._roundRectPath(tag.x, tag.y, tag.w, tag.h, tag.h / 2);
-      ctx.fillStyle = 'rgba(6,14,28,0.86)';
-      ctx.fill();
-      ctx.fillStyle = 'rgba(234,248,255,0.94)';
-      ctx.font = FontSystem.font(p.len(34), 'bold');
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('未拥有', tag.x + tag.w / 2, tag.y + tag.h / 2);
-      ctx.restore();
-    }
-
     // 关闭按钮：Ardot 图优先；命中几何与 Game 同源
     if (artOn) p.art('modal_btn_close', 972, 34.5, 84, 84);
     else this._drawCloseButton({ x: panelX + panelW - 35, y: panelY + 4, w: 28, h: 28 },
@@ -3961,12 +3946,22 @@ export class RenderSystem {
     p.text(unit.name || '?', 377, 309, 338, 113, 78,
       { color: '#ffffff', stroke: '#000000', strokeWidth: p.len(4) });
 
-    // 等级徽章 + 运行时品质 / 等级 / 战斗风格
-    if (artOn) p.art('modal_level_badge', 83, 507, 133, 66);
-    p.text(isOwned ? `Lv.${unit.level}` : 'Lv.1 预览', 99, 508, 104, 62, 42,
+    // 2026-12-22 对齐 C_ModalUnitDetail Owned / NotOwned 两态（母版实测坐标）
+    // Owned：等级组 121:344 @(83,507)；类别 121:362 @(353,408)
+    // NotOwned：等级组 121:600 隐藏，等级徽章并入类别 121:604 @(176.5,418.5)；类别 121:618 @(176.5,408)
+    const badgeX = isOwned ? 83 : 176.5;
+    const badgeY = isOwned ? 507 : 418.5;
+    if (artOn) p.art(isOwned ? 'modal_level_badge' : 'modal_notowned_level_badge', badgeX, badgeY, 133, 66);
+    p.text(`Lv.${isOwned ? unit.level : 1}`, badgeX + 16, badgeY + 1, 104, 62, 42,
       { color: '#a1d869', stroke: '#000000', strokeWidth: p.len(4) });
-    p.text(qName, 353, 407, 120, 87, 60,
-      { color: '#ffffff', stroke: '#000000', strokeWidth: p.len(4) });
+    // Ardot 121:619 静态文案「传说·预览」→ 运行时品质名 + 「·预览」
+    if (isOwned) {
+      p.text(qName, 353, 407, 120, 87, 60,
+        { color: '#ffffff', stroke: '#000000', strokeWidth: p.len(4) });
+    } else {
+      p.text(`${qName}·预览`, 349.5, 408, 300, 87, 60,
+        { color: '#ffffff', stroke: '#000000', strokeWidth: p.len(4) });
+    }
     const styleNames = { melee: '近战', ranged: '远程', defense: '防御', magic: '法术' };
     const combatStyles = unit.combatStyles || [];
     const styles = combatStyles.map(s => styleNames[s] || s).join('/');
@@ -3975,18 +3970,21 @@ export class RenderSystem {
       const STYLE_ICON = { melee: 'modal_style_melee', ranged: 'modal_style_ranged',
         defense: 'modal_style_defense', magic: 'modal_style_magic' };
       const styleIcon = STYLE_ICON[combatStyles[0]] || 'modal_style_melee';
+      const styleX = isOwned ? 513 : 689.5;
+      const styleY = isOwned ? 410.5 : 411.5;
       if (artOn) {
-        p.art(styleIcon, 513, 410.5, 72, 80);
+        p.art(styleIcon, styleX, styleY, 72, 80);
       } else {
-        const iconR = p.rect(513, 410.5, 72, 80);
+        const iconR = p.rect(styleX, styleY, 72, 80);
         this._artIcon(ART_PREFIXES.synergy, combatStyles[0],
           iconR.x + iconR.w / 2, iconR.y + iconR.h / 2, Math.min(iconR.w, iconR.h) * 0.9, 1);
       }
-      p.text(styles, 602, 410.5, 190, 80, 60,
+      p.text(styles, isOwned ? 602 : 778.5, styleY, isOwned ? 190 : 120, 80, 60,
         { align: 'left', color: '#ffffff', stroke: '#000000', strokeWidth: p.len(4) });
     }
 
-    // 属性区（Ardot 2 列 × 3 行，每项底条 + 图标底座 + 属性图标 + 运行时数值）
+    // 属性区：NotOwned 无等级组，Frame 2 @y524.5（Owned @587），整体上移 62.5
+    const statShift = isOwned ? 0 : -62.5;
     const statRows = [
       ['modal_stat_attack',     '攻击',     unit.attackCoeff.toFixed(2),                 86,  587, 106,   607,   54, 55],
       ['modal_stat_hp',         '生命',     unit.hpCoeff.toFixed(2),                     561, 587, 578,   607.5, 60, 53],
@@ -3995,7 +3993,9 @@ export class RenderSystem {
       ['modal_stat_production', '生产',     `${Number(unit.productionTime || 3).toFixed(1)}s`, 86, 799, 104.5, 815.5, 57, 62],
       ['modal_stat_barracks',   '建筑生命', `${Math.round(unit.barracksDurability || 20)}`, 561, 799, 577.5, 824, 61, 45],
     ];
-    for (const [iconKey, label, value, bx, by, ix, iy, iw, ih] of statRows) {
+    for (const [iconKey, label, value, bx, rawBy, ix, rawIy, iw, ih] of statRows) {
+      const by = rawBy + statShift;
+      const iy = rawIy + statShift;
       if (artOn) {
         p.art('modal_stat_row', bx, by, 440, 94);
         p.art('modal_stat_icon_plate', bx + 7, by + 6.5, 82, 82);
@@ -4009,8 +4009,9 @@ export class RenderSystem {
 
     // 特殊（运行时文案）
     if (unit.special && unit.special.desc) {
-      if (artOn) p.art('modal_skill_row_mid', 86, 907, 916, 84);
-      p.text(`特殊：${unit.special.desc}`, 116, 915, 857, 66, 42,
+      const specialShift = isOwned ? 0 : -33;
+      if (artOn) p.art('modal_skill_row_mid', 86, 907 + specialShift, 916, 84);
+      p.text(`特殊：${unit.special.desc}`, 116, 915 + specialShift, 857, 66, 42,
         { align: 'left', color: '#a1d869', stroke: '#000000', strokeWidth: p.len(4) });
     }
 
@@ -4049,11 +4050,12 @@ export class RenderSystem {
       }
     };
     const unlockedCount = skills.filter(isSkillUnlocked).length;
-    if (artOn) p.art('modal_skill_header', 85, 1005, 916, 84);
-    p.text(`技能（${unlockedCount}/${skills.length}）`, 116.5, 1013, 885, 66, 42,
+    const skillShift = isOwned ? 0 : -3.5;
+    if (artOn) p.art('modal_skill_header', 85, 1005 + skillShift, 916, 84);
+    p.text(`技能（${unlockedCount}/${skills.length}）`, 116.5, 1013 + skillShift, 885, 66, 42,
       { align: 'left', color: '#ffffff', stroke: '#000000', strokeWidth: p.len(4) });
     for (let i = 0; i < 6; i++) {
-      const rowY = 1098 + i * 84;
+      const rowY = 1098 + i * 84 + skillShift;
       if (artOn && (i === 1 || i === 3 || i === 5)) {
         p.art(i === 5 ? 'modal_skill_row_bottom' : 'modal_skill_row_mid', 85, rowY - 7, 916, 85);
       }
@@ -4071,7 +4073,7 @@ export class RenderSystem {
         p.text(`锁 Lv.${sk.unlockLevel}`, 757, rowY, 216, 66, 36,
           { align: 'right', color: '#5a677a' });
       } else if (i < 3 && artOn) {
-        p.art('modal_icon_check', 911.88, 1108 + i * 81, 61, 51);
+        p.art('modal_icon_check', 911.88, 1108 + i * 81 + skillShift, 61, 51);
       }
     }
 
@@ -4082,33 +4084,20 @@ export class RenderSystem {
     const isMaxLevel = unit.level >= MAX_UNIT_LEVEL;
     let canUpgrade = false;
 
-    if (artOn) {
-      p.art('modal_prog_bg', 237, 520, 678, 40);
-      const fillR = p.rect(239.5, 522.5, 673, 35);
-      const ratio = isMaxLevel ? 1 : Math.min(1, recruitCurrent / Math.max(1, recruitNeeded));
-      ArtSystem.draw(ctx, 'modal/modal_prog_fill', fillR.x, fillR.y,
-        Math.max(1, fillR.w * ratio), fillR.h, { alpha: 1, fit: 'fill' });
-    }
-    // Ardot 92:402：白字黑描边 sw4，右对齐于 (936,509.5,66,61)
-    p.text(isMaxLevel ? '已满级' : `${recruitCurrent}/${recruitNeeded}`, 936, 509.5, 66, 61, 42,
-      { align: 'right', color: '#ffffff', stroke: '#000000', strokeWidth: p.len(4) });
-
-    if (!isOwned) {
-      const uc = unit.unlockCost || {};
-      // Ardot 92:7/92:413 图标 90×90 突出在底条左侧；92:409/414 数值框右对齐
+    if (isOwned) {
       if (artOn) {
-        // Ardot 92:12：底条 → 图标 → 数值；图标必须压在底条之上，否则被底条盖住
-        p.art('modal_cost_bar', 63, 1645, 204, 80);
-        p.art('modal_cost_bar', 299.5, 1645, 204, 80);
-        p.art('modal_icon_stardust', 46, 1642, 90, 90);
-        p.art('modal_icon_gold', 282.5, 1642, 90, 90);
+        p.art('modal_prog_bg', 237, 520, 678, 40);
+        const fillR = p.rect(239.5, 522.5, 673, 35);
+        const ratio = isMaxLevel ? 1 : Math.min(1, recruitCurrent / Math.max(1, recruitNeeded));
+        ArtSystem.draw(ctx, 'modal/modal_prog_fill', fillR.x, fillR.y,
+          Math.max(1, fillR.w * ratio), fillR.h, { alpha: 1, fit: 'fill' });
       }
-      const unlockColor = unit.affordable ? '#72d779' : '#ff8080';
-      p.text(uc.stardust || 0, 119, 1645, 132, 80, 42,
-        { align: 'right', color: unlockColor, stroke: '#000000', strokeWidth: p.len(4) });
-      p.text(uc.gold || 0, 355.5, 1645, 132, 80, 42,
-        { align: 'right', color: unlockColor, stroke: '#000000', strokeWidth: p.len(4) });
-    } else if (!isMaxLevel) {
+      // Ardot 92:402：白字黑描边 sw4，右对齐于 (936,509.5,66,61)
+      p.text(isMaxLevel ? '已满级' : `${recruitCurrent}/${recruitNeeded}`, 936, 509.5, 66, 61, 42,
+        { align: 'right', color: '#ffffff', stroke: '#000000', strokeWidth: p.len(4) });
+    }
+
+    if (isOwned && !isMaxLevel) {
       // === 升级消耗 ===（运行时成长 + 正式资源图标）
       const cost = unit.upgradeCost || { starDust: 0, gold: 0 };
       const scaledStarDust = Math.floor((cost.starDust || 0) * Math.pow(UPGRADE_COST_GROWTH, unit.level - 1));
@@ -4134,10 +4123,12 @@ export class RenderSystem {
     // 底部按钮：美术铺到代码命中矩形，文案全部运行时注入
     const deployedUnits = profile?.deployment?.units || [];
     const isDeployed = deployedUnits.includes(unit.id);
-    const drawAction = (rect, label, disabled = false, wide = false) => {
+    const drawAction = (rect, label, disabled = false, primary = false) => {
       if (artOn) {
-        ArtSystem.draw(ctx, 'modal/' + (disabled ? 'modal_btn_secondary_disabled' : 'modal_btn_secondary'),
-          rect.x, rect.y, rect.w, rect.h, { alpha: 1, fit: 'fill' });
+        const artKey = primary ? 'modal_btn_primary'
+          : (disabled ? 'modal_btn_secondary_disabled' : 'modal_btn_secondary');
+        ArtSystem.draw(ctx, 'modal/' + artKey, rect.x, rect.y, rect.w, rect.h,
+          { alpha: 1, fit: 'fill' });
       } else {
         this._cardBg(rect, {
           r: 10,
@@ -4163,13 +4154,21 @@ export class RenderSystem {
     };
 
     if (!isOwned) {
-      drawAction(acts.goto, '前往获取');
-      return;
+      // Ardot 121:572 按钮组：单个「前往获取」@(315,1702.5,458,122)，橙底 btn_erji_cheng_001
+      drawAction(acts.goto, '前往获取', false, true);
+    } else {
+      // Ardot 母版：左「升级」(92:394 灰底)、右「已上阵/上阵」(92:389 绿底)。
+      // 文案固定按设计稿：条件不足只切禁用底图与描边色，不改文字。
+      drawAction(acts.upgrade, '升 级', isMaxLevel || !canUpgrade);
+      drawAction(acts.deploy, isDeployed ? '已上阵' : '上 阵');
     }
-    // Ardot 母版：左「升级」(92:394 灰底)、右「已上阵/上阵」(92:389 绿底)。
-    // 文案固定按设计稿：条件不足只切禁用底图与描边色，不改文字。
-    drawAction(acts.upgrade, '升 级', isMaxLevel || !canUpgrade);
-    drawAction(acts.deploy, isDeployed ? '已上阵' : '上 阵');
+
+    // Ardot Group 15（121:623）未拥有底牌：最顶层 @(48,-8.5,227,145) + 未拥有 fs60 白字黑描边 sw4
+    if (!isOwned) {
+      if (artOn) p.art('modal_notowned_badge', 48, -8.5, 227, 145);
+      p.text('未拥有', 66, -0.5, 191, 91, 60,
+        { color: '#ffffff', stroke: '#000000', strokeWidth: p.len(4) });
+    }
   }
 
 
@@ -5732,7 +5731,8 @@ export class RenderSystem {
 
   /**
    * 兵种详情底部按钮几何（渲染与 Game._handleUnitDetailTap 共用单一真相源）
-   * 2026-12-22 对齐 Ardot：已拥有 = 升级(左, 92:394 灰底) + 上阵(右, 92:389 绿底)；未拥有 = 整行「前往获取」。
+   * 2026-12-22 对齐 Ardot：已拥有 = 升级(左, 92:394 灰底) + 上阵(右, 92:389 绿底)；
+   * 未拥有 = NotOwned 按钮组 121:572 单个「前往获取」@母版(315,1702.5,458,122)。
    */
   static unitDetailActionLayout(screenWidth, screenHeight) {
     const { panelW, panelX, panelY, panelH } = RenderSystem.unitDetailPanelLayout(screenWidth, screenHeight);
@@ -5745,7 +5745,14 @@ export class RenderSystem {
       btnH: btnH, btnY: btnY,
       upgrade: { x: leftBtnX, y: btnY, w: btnW, h: btnH, r: 10 },
       deploy: { x: leftBtnX + btnW + btnGap, y: btnY, w: btnW, h: btnH, r: 10 },
-      goto: { x: leftBtnX, y: btnY, w: panelW - 40, h: btnH, r: 10 },
+      // NotOwned「前往获取」按母版比例映射到逻辑面板（非整行）
+      goto: {
+        x: panelX + 315 * panelW / 1088,
+        y: panelY + 1702.5 * panelH / 1907,
+        w: 458 * panelW / 1088,
+        h: 122 * panelH / 1907,
+        r: 10,
+      },
     };
   }
 

@@ -59,7 +59,7 @@ const ProfileManager = (await import('../src/meta/ProfileManager.js')).default;
 await ConfigLoader.init();
 
 console.log('=== 测试1: 弹窗素材清单完整 ===');
-assert(Object.keys(MODAL_ART_ENTRIES).length === 78, `共 78 张弹窗素材（实际 ${Object.keys(MODAL_ART_ENTRIES).length}）`);
+assert(Object.keys(MODAL_ART_ENTRIES).length === 81, `共 81 张弹窗素材（实际 ${Object.keys(MODAL_ART_ENTRIES).length}）`);
 const missing = Object.values(MODAL_ART_ENTRIES).filter(e => !existsSync(ROOT + 'assets/' + e.path));
 assert(missing.length === 0, `所有素材文件落盘（缺失 ${missing.length}）${missing.length ? ': ' + missing.map(e => e.path).join(',') : ''}`);
 assert(!!ART_INDEX[MODAL_ART_ENTRIES['modal_text_bg'].key], 'registerModalArt 已执行（ART_INDEX 含 modal 素材）');
@@ -111,17 +111,29 @@ console.log('=== 测试2: 兵种详情（已拥有）美术铺陈 + 运行时数
   assert(k.includes('modal/modal_prog_fill'), '进度条按运行时招募进度填充');
 }
 
-console.log('=== 测试3: 兵种详情（未拥有）走解锁消耗 + 前往获取 ===');
+console.log('=== 测试3: 兵种详情（未拥有）按 Ardot NotOwned 表达 ===');
 {
   drawn.length = 0;
   let err = null;
   try { rs._drawUnitDetailPanel({ unitDetailData: unownedUnit, profile }); } catch (e) { err = e; }
   assert(!err, `渲染无异常${err ? '(' + err.message + ')' : ''}`);
   const k = keys();
-  assert(k.filter(x => x === 'modal/modal_cost_bar').length === 2, '未拥有绘制两档解锁消耗底条');
-  assert(k.includes('modal/modal_btn_secondary'), '未拥有绘制前往获取按钮');
+  // Ardot 121:558 消耗组 / 121:600 等级组在 NotOwned 隐藏
+  assert(!k.includes('modal/modal_cost_bar'), 'NotOwned 不绘制消耗底条（Ardot 121:558 隐藏）');
+  assert(!k.includes('modal/modal_prog_bg'), 'NotOwned 不绘制招募进度条（Ardot 121:600 隐藏）');
+  assert(k.includes('modal/modal_btn_primary'), 'NotOwned 使用橙色「前往获取」按钮（Ardot 121:573）');
+  assert(!k.includes('modal/modal_btn_secondary'), 'NotOwned 不绘制双态次级按钮');
+  assert(k.includes('modal/modal_notowned_badge'), 'NotOwned 绘制顶层「未拥有」底牌（Ardot 121:623）');
+  assert(k.includes('modal/modal_notowned_level_badge'), 'NotOwned 等级徽章并入类别区（Ardot 121:604）');
   const acts = RenderSystem.unitDetailActionLayout(430, 932);
   assert(drawn.some(d => rectHit(d, acts.goto.x, acts.goto.y, acts.goto.w, acts.goto.h)), '前往获取美术对齐命中矩形');
+  const gotoW = 458 * 340 / 1088;
+  assert(near(acts.goto.w, gotoW, 0.1) && acts.goto.w < 200,
+    '「前往获取」按 Ardot 458×122 单按钮映射（非整行）');
+  const badge = drawn.find(d => d.key === 'modal/modal_notowned_badge');
+  const last = drawn[drawn.length - 1];
+  assert(badge && last && last.key === 'modal/modal_notowned_badge',
+    '「未拥有」底牌位于最顶层（Ardot Group 15 子节点末位）');
 }
 
 console.log('=== 测试4: 羁绊 / 建筑 / 替换窗口美术铺陈 ===');
@@ -242,6 +254,44 @@ console.log('=== 测试6: C_ModalUnitDetail Quality 六档变体素材完整且�
       && kk.includes('modal/' + a.arc) && kk.includes('modal/' + a.glow),
       `品质 ${q} 渲染切换整套 Ardot 素材`);
   }
+}
+
+
+console.log('=== 测试7: Owned / NotOwned 两态文本表达与内容区偏移 ===');
+{
+  const { ModalPainter } = await import('../src/system/ModalArt.js');
+  const origText = ModalPainter.prototype.text;
+  const capture = (unit) => {
+    const calls = [];
+    ModalPainter.prototype.text = function (content, mx, my, mw, mh, fontSize, opts = {}) {
+      calls.push({ content: String(content), mx, my, fontSize, opts });
+      return origText.call(this, content, mx, my, mw, mh, fontSize, opts);
+    };
+    const r = new RenderSystem(ctxProxy, 430, 932);
+    try { r._drawUnitDetailPanel({ unitDetailData: unit, profile }); } catch (e) { /* 已由测试2断言 */ }
+    ModalPainter.prototype.text = origText;
+    return calls;
+  };
+  const ownedCalls = capture(ownedUnit);
+  const notOwnedCalls = capture(unownedUnit);
+  const qNames = ['普通', '精良', '稀有', '史诗', '传说', '神话'];
+  const qNameOwned = qNames[(ownedUnit.quality || 1) - 1] || '?';
+  const qNameNotOwned = qNames[(unownedUnit.quality || 1) - 1] || '?';
+  assert(ownedCalls.some(c => c.content === qNameOwned), 'Owned 类别区显示品质名');
+  assert(!ownedCalls.some(c => c.content.indexOf('·预览') >= 0 || c.content === '未拥有'), 'Owned 无预览 / 未拥有文案');
+  assert(notOwnedCalls.some(c => c.content === qNameNotOwned + '·预览'), 'NotOwned 类别区显示「品质·预览」（Ardot 121:619）');
+  assert(notOwnedCalls.some(c => c.content === '未拥有'), 'NotOwned 绘制「未拥有」文案（Ardot 121:625）');
+  assert(!notOwnedCalls.some(c => c.content.indexOf('/') >= 0 && /^\d+\/\d+$/.test(c.content)),
+    'NotOwned 不显示招募进度数值');
+  // Ardot 属性区 Owned @587 / NotOwned @524.5（Frame 2）
+  const ownedStat = ownedCalls.find(c => c.content === '攻击');
+  const notOwnedStat = notOwnedCalls.find(c => c.content === '攻击');
+  assert(ownedStat && notOwnedStat && notOwnedStat.my < ownedStat.my,
+    'NotOwned 属性区上移（Ardot Frame 2 @y524.5 vs Owned @y587）');
+  const badgeOwned = ownedCalls.find(c => c.content.indexOf('Lv.') === 0);
+  const badgeNotOwned = notOwnedCalls.find(c => c.content.indexOf('Lv.') === 0);
+  assert(badgeOwned && badgeNotOwned && badgeNotOwned.mx > badgeOwned.mx,
+    'NotOwned 等级徽章并入类别区（x 176.5 vs Owned x 83）');
 }
 
 ArtSystem.draw = origDraw;

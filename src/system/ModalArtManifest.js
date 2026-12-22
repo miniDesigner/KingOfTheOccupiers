@@ -1,6 +1,6 @@
 /**
  * 弹窗美术素材注册（完整迁移 Ardot 弹窗设计稿 2026-12-22）。
- * 由 tools/ardot-sync 导出，78 张纯装饰底图/框/图标（无烤死文案）。
+ * 由 tools/ardot-sync 导出，81 张纯装饰底图/框/图标（无烤死文案）。
  * 在 ArtSystem 实例化后调用 registerModalArt() 注入 ART_INDEX。
  */
 import { ART_INDEX } from './ArtManifest.js';
@@ -17,12 +17,14 @@ export const MODAL_ART_ENTRIES = {
   'modal_cost_bar': { key: 'modal/modal_cost_bar', path: 'modal/modal_cost_bar.png', w: 204, h: 80, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
   'modal_icon_stardust': { key: 'modal/modal_icon_stardust', path: 'modal/modal_icon_stardust.png', w: 90, h: 90, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
   'modal_icon_gold': { key: 'modal/modal_icon_gold', path: 'modal/modal_icon_gold.png', w: 90, h: 90, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
+  'modal_notowned_badge': { key: 'modal/modal_notowned_badge', path: 'modal/modal_notowned_badge.png', w: 227, h: 145, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "NotOwned 未拥有底牌" },
   'modal_style_melee': { key: 'modal/modal_style_melee', path: 'modal/modal_style_melee.png', w: 72, h: 80, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
   'modal_style_ranged': { key: 'modal/modal_style_ranged', path: 'modal/modal_style_ranged.png', w: 72, h: 80, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
   'modal_style_defense': { key: 'modal/modal_style_defense', path: 'modal/modal_style_defense.png', w: 72, h: 80, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
   'modal_style_magic': { key: 'modal/modal_style_magic', path: 'modal/modal_style_magic.png', w: 72, h: 80, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
   'modal_icon_check': { key: 'modal/modal_icon_check', path: 'modal/modal_icon_check.png', w: 61, h: 51, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
   'modal_level_badge': { key: 'modal/modal_level_badge', path: 'modal/modal_level_badge.png', w: 133, h: 66, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
+  'modal_notowned_level_badge': { key: 'modal/modal_notowned_level_badge', path: 'modal/modal_notowned_level_badge.png', w: 133, h: 66, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "NotOwned 等级徽章" },
   'modal_prog_bg': { key: 'modal/modal_prog_bg', path: 'modal/modal_prog_bg.png', w: 678, h: 40, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
   'modal_prog_fill': { key: 'modal/modal_prog_fill', path: 'modal/modal_prog_fill.png', w: 673, h: 35, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
   'modal_ribbon_green': { key: 'modal/modal_ribbon_green', path: 'modal/modal_ribbon_green.png', w: 1250, h: 193, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
@@ -69,6 +71,7 @@ export const MODAL_ART_ENTRIES = {
   'synergy_top_glow': { key: 'modal/synergy_top_glow', path: 'modal/synergy_top_glow.png', w: 687, h: 449, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
   'modal_btn_secondary': { key: 'modal/modal_btn_secondary', path: 'modal/modal_btn_secondary.png', w: 458, h: 122, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
   'modal_btn_secondary_disabled': { key: 'modal/modal_btn_secondary_disabled', path: 'modal/modal_btn_secondary_disabled.png', w: 458, h: 122, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
+  'modal_btn_primary': { key: 'modal/modal_btn_primary', path: 'modal/modal_btn_primary.png', w: 458, h: 122, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "NotOwned 前往获取按钮" },
   'modal_stat_row': { key: 'modal/modal_stat_row', path: 'modal/modal_stat_row.png', w: 440, h: 94, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
   'modal_stat_icon_plate': { key: 'modal/modal_stat_icon_plate', path: 'modal/modal_stat_icon_plate.png', w: 82, h: 82, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
   'modal_stat_attack': { key: 'modal/modal_stat_attack', path: 'modal/modal_stat_attack.png', w: 54, h: 55, fmt: "PNG", is9: false, slice: 0, quality: "", source: "ardot-modal-2026-12-22", note: "" },
