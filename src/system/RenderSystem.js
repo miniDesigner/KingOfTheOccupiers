@@ -3098,43 +3098,52 @@ export class RenderSystem {
     const bldNames = { headquarters: '主城', arrow_tower: '箭塔', gold_mine: '金矿' };
     const bldArtKeys = ['icon_castle', 'icon_tower', 'icon_gold'];
     const bldFallback = ['🏰', '➶', '◆'];
+    // 2026-12-28 对齐 Ardot C_BuildingCard 更新（母版卡 180×255，1290 画布）：
+    //   img:building 250×250 @(-35,-35) 越出卡框、txt:name fs42 @(5,149)、
+    //   txt:level fs32 @(5,188)、img:badge 49×48 @(140,184)。
+    // 卡片实例相对横幅顶下移 8px（926 vs 918），故相对横幅顶：
+    //   建筑图 top=-27、名称中心 177、等级中心 215、角标中心 (+74.5, 216)。
+    const bldS = w / 1290;
+    const bldIconSize = 250 * bldS;
     for (let i = 0; i < 3; i++) {
       const bldType = bldKeys[i];
       const bldData = buildings[bldType] || { level: 1, maxLevel: 1 };
       const sx = bldStartX + i * (bldSlotW + bldGap);
       const bldCX = sx + bldSlotW / 2;
-      // 正式图标：素材标注 180×180，按《对战准备》设计基准宽 1206 等比换算到屏宽。
-      const _iconH = Math.max(52, Math.round(180 * w / 1206));
+      // 正式图标：Ardot img:building 250×250，向上溢出卡框 35px
       let bldArtDrawn = this._art('deploy/' + bldArtKeys[i],
-        bldCX - _iconH / 2, bldSlotY + 5, _iconH, _iconH, { alpha: 1, fit: 'contain' });
+        bldCX - bldIconSize / 2, bldSlotY - 27 * bldS, bldIconSize, bldIconSize, { alpha: 1, fit: 'contain' });
       if (!bldArtDrawn) {
         ctx.fillStyle = UI_THEME.orangeDeep;
         ctx.font = 'bold 30px "SourceHanSansSC"';
         ctx.textAlign = 'center';
-        ctx.fillText(bldFallback[i], bldCX, bldSlotY + _iconH * 0.7);
+        ctx.fillText(bldFallback[i], bldCX, bldSlotY + bldIconSize * 0.62);
       }
-      // 名称 + Lv：黄字/白字 + 深棕描边（标注 32/42 → 430 屏约 11/15）
+      // 名称 + Lv：白字/黄字 + 深棕描边（fs42 / fs32）
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.lineJoin = 'round';
-      const _nameY = bldSlotY + _iconH + 1;
-      ctx.font = `bold ${Math.max(11, Math.round(14 * w / 430))}px "SourceHanSansSC"`;
+      const _nameY = bldSlotY + 177 * bldS;
+      const _bldName = (bldData && bldData.name) || bldNames[bldType] || bldType;
+      ctx.font = `bold ${Math.max(11, Math.round(42 * bldS))}px "SourceHanSansSC"`;
       ctx.lineWidth = 3;
       ctx.strokeStyle = '#3a1d11';
-      ctx.strokeText(bldNames[bldType] || bldType, bldCX, _nameY);
+      ctx.strokeText(_bldName, bldCX, _nameY);
       ctx.fillStyle = '#ffffff';
-      ctx.fillText(bldNames[bldType] || bldType, bldCX, _nameY);
+      ctx.fillText(_bldName, bldCX, _nameY);
       const isMaxLevel = bldData.level >= bldData.maxLevel;
-      const _lvY = _nameY + 16;
-      ctx.font = `bold ${Math.max(10, Math.round(13 * w / 430))}px "SourceHanSansSC"`;
-      ctx.strokeText(`lv.${bldData.level}/${bldData.maxLevel}`, bldCX, _lvY);
+      const _lvY = bldSlotY + 215 * bldS;
+      const _lvText = `Lv.${bldData.level}/${bldData.maxLevel}`;
+      ctx.font = `bold ${Math.max(10, Math.round(32 * bldS))}px "SourceHanSansSC"`;
+      ctx.strokeText(_lvText, bldCX, _lvY);
       ctx.fillStyle = '#fff071';
-      ctx.fillText(`Lv.${bldData.level}/${bldData.maxLevel}`, bldCX, _lvY);
-      // 右上黄色感叹号角标（btn_shang），仅未满级时显示
+      ctx.fillText(_lvText, bldCX, _lvY);
+      // 等级右侧黄色感叹号角标（btn_shang），仅未满级时显示；Ardot img:badge 49×48 @(140,184)
       if (!isMaxLevel) {
-        const _badgeS = Math.round(17 * w / 430);
-        this._art('deploy/tag_up', bldCX + bldSlotW * 0.24, _lvY - _badgeS / 2, _badgeS, _badgeS,
-          { alpha: 1, fit: 'contain' });
+        const _badgeW = 49 * bldS, _badgeH = 48 * bldS;
+        this._art('deploy/tag_up',
+          bldCX + 74.5 * bldS - _badgeW / 2, bldSlotY + 216 * bldS - _badgeH / 2,
+          _badgeW, _badgeH, { alpha: 1, fit: 'contain' });
       }
       ctx.textBaseline = 'alphabetic';
     }

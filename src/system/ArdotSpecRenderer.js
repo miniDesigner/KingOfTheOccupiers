@@ -763,23 +763,39 @@ export const ArdotSpecRenderer = {
     if (bldMatch) {
       const type = bldMatch[1];
       const iconKeys = { headquarters: 'deploy/icon_castle', arrow_tower: 'deploy/icon_tower', gold_mine: 'deploy/icon_gold' };
+      // 2026-12-28 对齐 C_BuildingCard 更新：卡 180×255；img:building 250×250 @(-35,-35)（越出卡框）；
+      // txt:name fs42 @(5,149)、txt:level fs32 @(5,188)、img:badge 49×48 @(140,184)。
+      // 运行时数据：Name/Level 取 deploymentSummary.buildings[type]（等级不写死设计稿占位 Lv.1/x），
+      // 满级隐藏 img:badge（与 fallback 路径同口径）。
+      const bld = (summary.buildings || {})[type] || null;
+      const bldName = (bld && bld.name) || p.Name || '';
+      const bldLevel = bld && bld.level !== undefined
+        ? `Lv.${bld.level}/${bld.maxLevel !== undefined ? bld.maxLevel : bld.level}`
+        : (p.Level || '');
+      const isMaxLevel = !!(bld && bld.level !== undefined
+        && bld.maxLevel !== undefined && bld.level >= bld.maxLevel);
       if (b.structure && b.structure.length) {
         this.renderStructure(rs, b, spec, {
           'img:building': { key: iconKeys[type] || undefined, fit: 'contain' },
-          'txt:name': { content: p.Name || '' },
-          'txt:level': { content: p.Level || '' },
+          'txt:name': { content: bldName },
+          'txt:level': { content: bldLevel },
+          'img:badge': { visible: !isMaxLevel },
         });
         return;
       }
-      rs._art(iconKeys[type] || '', x, y, w, h * 180 / 280, { fit: 'contain' });
-      this.drawText(ctx, p.Name || '', { x, y: y + h * 178 / 280, w, h: h * 40 / 280 }, {
-        fontSize: 39, textAlignHorizontal: 'CENTER', textAlignVertical: 'CENTER',
+      // 兜底（无 structure 的旧 spec）：几何按 180×255 母版组件比例换算。
+      rs._art(iconKeys[type] || '', x - w * 35 / 180, y - h * 35 / 255,
+        w * 250 / 180, h * 250 / 255, { fit: 'contain' });
+      this.drawText(ctx, bldName, { x: x + w * 5 / 180, y: y + h * 149 / 255, w: w * 170 / 180, h: h * 40 / 255 }, {
+        fontSize: 42, textAlignHorizontal: 'CENTER', textAlignVertical: 'CENTER',
       }, { fill: '#ffffff', stroke: '#3a1d11' }, k);
-      this.drawText(ctx, p.Level || '', { x, y: y + h * 216 / 280, w, h: h * 38 / 280 }, {
-        fontSize: 36, textAlignHorizontal: 'CENTER', textAlignVertical: 'CENTER',
+      this.drawText(ctx, bldLevel, { x: x + w * 5 / 180, y: y + h * 188 / 255, w: w * 170 / 180, h: h * 38 / 255 }, {
+        fontSize: 32, textAlignHorizontal: 'CENTER', textAlignVertical: 'CENTER',
       }, { fill: '#fff071', stroke: '#3a1d11' }, k);
-      rs._art('deploy/tag_up', x + w * 140 / 180, y + h * 176 / 280, w * 49 / 180, h * 48 / 280,
-        { fit: 'contain' });
+      if (!isMaxLevel) {
+        rs._art('deploy/tag_up', x + w * 140 / 180, y + h * 184 / 255, w * 49 / 180, h * 48 / 255,
+          { fit: 'contain' });
+      }
       return;
     }
     const unitMatch = /^units\[(\d+)\]$/.exec(b.path);

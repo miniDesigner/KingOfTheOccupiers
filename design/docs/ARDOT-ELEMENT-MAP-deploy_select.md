@@ -1508,3 +1508,41 @@ Ardot 把两态从「布尔属性驱动单套结构」重构为 **每个 Quality
 - [x] 战斗风格居中并支持双战斗方式
 - [x] 未拥有态：保留「未拥有」角标、无等级徽章、无消耗/进度、单「前往获取」
 - [x] 已解锁主动技能橙色 + 「主动」标签
+
+## 35. C_BuildingCard 组件更新同步（2026-12-28）
+
+### 35.1 Ardot 事实源变化（组件 `4:36`，实例 `4:69` / `4:70` / `4:71`）
+
+| 节点 | 变化前 | Ardot 现在（12-28） |
+|---|---|---|
+| `img:building` | 180×180 @(0,0)，三张旧图标 | **250×250 @(-35,-35)**（越出 180×255 卡框，向上/左右各溢出 35），新图 hash：城堡 `b3619695…`、箭塔 `34e8af2c…`、金矿 `9e73b663…` |
+| `txt:name` | fs32 @(5,149) 170×38 | **fs42** @(5,149) 170×40，白字 `#FFFFFF` + 深棕描边 `#3A1D11` sw3 |
+| `txt:level` | fs26 @(5,188) 170×38 | **fs32** @(5,188) 170×38，黄字 `#FFF071` + `#3A1D11` sw3 |
+| `img:badge` | 角标位置随旧版 | **49×48 @(140,184)**（hash `6f550bc1…` = `deploy/tag_up`） |
+
+页面结构同步为分组：`15:3 deployment`、`15:4 synergy`、`15:5 buildings`（含 `4:68 img:buildingBanner` 1206×255 @(42,918) + 三张卡实例）、FRAME `29:1 units`。
+实例相对横幅顶下移 8（926 vs 918）：建筑图顶 = 横幅顶 −27（= 8 − 35）、名称中心 177、等级中心 215（= 8 + 188 + 19）、角标中心 (+74.5, 216)（= 8 + 184 + 24）。
+
+### 35.2 代码与素材对齐
+
+- 素材：`assets/deploy/icon_castle.png` / `icon_tower.png` / `icon_gold.png` 替换为 Ardot 新图（728×728，PNG 调色板带透明）；`assets/PLACEHOLDER-MANIFEST.csv` DP-15/16/17 尺寸更新为 728×728；`src/system/ArtManifest.js` 由 `tools/gen-art-manifest.mjs` 重新生成。
+- 哈希表：`src/system/ArdotAssetHashMap.js` 三条旧 hash → 新 hash（`b3619695…→deploy/icon_castle`、`34e8af2c…→deploy/icon_tower`、`9e73b663…→deploy/icon_gold`）。
+- spec：增量补丁快照 `.playwright-cli/artcap/sync/routeA_4_20.jsonl` 后 `FLATTEN=1 node tools/ardot-sync/export-ui-spec.mjs` 重导 `src/system/ArdotSpecData.js`（差异仅 3 个 `img:building` 几何/hash 与导出时间戳）。
+- `src/system/ArdotSpecRenderer.js` `renderBinding` 的 `buildings.<type>` 分支：
+  - 名称/等级改取运行时 `deploymentSummary.buildings[type]`（`Lv.${level}/${maxLevel}`），不再显示静态占位 `Lv.1/x`；
+  - 满级（`level >= maxLevel`）隐藏 `img:badge`；
+  - 无 structure 的旧 spec 兜底同步按 180×255 母版比例换算（250×250 @(-35,-35)、fs42/fs32、badge 49×48 @(140,184)）。
+- `src/system/RenderSystem.js` `drawDeploySelect` 兜底建筑区：以 `bldS = w / 1290` 为比例，图标 250×250 绘于 `bldSlotY − 27×bldS`，名称 fs42 @`+177×bldS`（运行时名称优先），等级 fs32 @`+215×bldS`，角标 49×48 中心 `(+74.5×bldS, +216×bldS)`（仅未满级）。
+
+### 35.3 验证
+
+- `tests/test-deploy-art-assets.mjs` 新增「测试7: C_BuildingCard 更新同步」：spec 三卡几何/字号、四条 hash 映射、新素材 728×728、运行时名称/等级、满级隐藏角标、角标相对卡中线 74.5、无 structure 兜底、fallback 源码口径，全套 **144/144** 通过。
+- 相关测试：`test-spec-safearea-layers.mjs`、`test-modal-art-migration.mjs` 全绿。
+- 全量 `node --test "tests/test-*.mjs"`：**347 通过 / 5 存量失败**（`test-deploy-longpress`、`test-lobby-deploy-adapt`、`test-p35-synergy-ui`、`test-p36-deploy-spacing-zoom`、`test-resource-bar`），与基线一致。
+- `node tests/check-imports.mjs`：67 文件全绿。
+
+- [x] 三张建筑图标替换为 Ardot 新素材（728×728）
+- [x] img:building 250×250 @(-35,-35) 越框绘制
+- [x] 名称 fs42 / 等级 fs32 对齐，运行时等级驱动
+- [x] 满级隐藏角标，兜底路径同步
+

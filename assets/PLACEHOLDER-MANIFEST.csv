@@ -341,9 +341,9 @@ DP-11,deploy/frame_red.png,界面,布阵-红卡框-神话,269×398,PNG,,,对战�
 DP-12,deploy/tag_up.png,界面,布阵-上阵小角标,49×48,PNG,,,对战准备素材包,正式素材
 DP-13,deploy/tag_deployed.png,界面,布阵-上阵条,162×68,PNG,,,对战准备素材包,正式素材
 DP-14,deploy/tag_locked.png,界面,布阵-未拥有条,162×68,PNG,,,对战准备素材包,正式素材
-DP-15,deploy/icon_castle.png,界面,布阵-主城图标,157×180,PNG,,,对战准备素材包,正式素材
-DP-16,deploy/icon_tower.png,界面,布阵-箭塔图标,160×175,PNG,,,对战准备素材包,正式素材
-DP-17,deploy/icon_gold.png,界面,布阵-金矿图标,177×157,PNG,,,对战准备素材包,正式素材
+DP-15,deploy/icon_castle.png,界面,布阵-主城图标,728×728,PNG,,,对战准备素材包,正式素材
+DP-16,deploy/icon_tower.png,界面,布阵-箭塔图标,728×728,PNG,,,对战准备素材包,正式素材
+DP-17,deploy/icon_gold.png,界面,布阵-金矿图标,728×728,PNG,,,对战准备素材包,正式素材
 DP-18,deploy/synergy_01.png,界面,布阵-羁绊1-激活,167×175,PNG,,,对战准备素材包,正式素材
 DP-22,deploy/synergy_01_off.png,界面,布阵-羁绊1-未激活,167×175,PNG,,,对战准备素材包,正式素材
 DP-19,deploy/synergy_02.png,界面,布阵-羁绊2-激活,165×176,PNG,,,对战准备素材包,正式素材
