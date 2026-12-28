@@ -123,8 +123,8 @@ console.log('=== 测试3: 兵种详情（未拥有）按 Ardot NotOwned 表达 =
   assert(!k.includes('modal/modal_prog_bg'), 'NotOwned 不绘制招募进度条（Ardot 121:600 隐藏）');
   assert(k.includes('modal/modal_btn_primary'), 'NotOwned 使用橙色「前往获取」按钮（Ardot 121:573）');
   assert(!k.includes('modal/modal_btn_secondary'), 'NotOwned 不绘制双态次级按钮');
-  assert(k.includes('modal/modal_notowned_badge'), 'NotOwned 绘制顶层「未拥有」底牌（Ardot 121:623）');
-  assert(k.includes('modal/modal_notowned_level_badge'), 'NotOwned 等级徽章并入类别区（Ardot 121:604）');
+  assert(k.includes('modal/modal_notowned_badge'), 'NotOwned 绘制顶层「未拥有」底牌（Ardot 131:154）');
+  assert(!k.includes('modal/modal_notowned_level_badge'), 'NotOwned 不绘制等级徽章（Ardot 未拥有分组无等级组）');
   const acts = RenderSystem.unitDetailActionLayout(430, 932);
   assert(drawn.some(d => rectHit(d, acts.goto.x, acts.goto.y, acts.goto.w, acts.goto.h)), '前往获取美术对齐命中矩形');
   const gotoW = 458 * 340 / 1088;
@@ -222,8 +222,14 @@ console.log('=== 测试5: 兵种详情文字样式与按钮文案对齐 Ardot ==
   assert(f78 && near(f78.opts.strokeWidth, 4 * 340 / 1088, 0.01), '名称描边 = Ardot sw4（设计px 映射）');
   assert(optsCalls.some(t => t.fontSize === 36), '技能行字号 = Ardot fs36');
   assert(optsCalls.some(t => t.opts.color === '#32496b'), '属性标签颜色 = Ardot #32496b');
-  assert(optsCalls.some(t => t.fontSize === 60 && t.opts.stroke), '品质/战斗风格字号 = Ardot fs60');
+  assert(optsCalls.some(t => t.fontSize === 60 && t.opts.stroke), '战斗风格字号 = Ardot fs60');
   assert(optsCalls.some(t => t.opts.color === '#5a677a'), '未解锁技能色 = Ardot #5a677a');
+  const { QUALITY_ACCENT } = await import('../src/system/ModalArt.js');
+  const accColor = QUALITY_ACCENT[ownedUnit.quality || 1] || '#a1d869';
+  assert(optsCalls.some(t => /^特殊：/.test(t.content) && t.opts.color === accColor),
+    '特殊文案使用品质强调色（Ardot 各 Quality 变体实测）');
+  assert(optsCalls.some(t => /^Lv\./.test(t.content) && t.opts.color === accColor),
+    'Lv 文案使用品质强调色（Ardot 121:350 / 92:395）');
 
   // 战斗方式图标必须来自 Ardot 专属素材，不是 synergy 图标
   drawn.length = 0;
@@ -257,14 +263,14 @@ console.log('=== 测试6: C_ModalUnitDetail Quality 六档变体素材完整且�
 }
 
 
-console.log('=== 测试7: Owned / NotOwned 两态文本表达与内容区偏移 ===');
+console.log('=== 测试7: C_ModalUnitDetail 最新结构（已拥有 / 未拥有分组 + 居中战斗风格） ===');
 {
   const { ModalPainter } = await import('../src/system/ModalArt.js');
   const origText = ModalPainter.prototype.text;
   const capture = (unit) => {
     const calls = [];
     ModalPainter.prototype.text = function (content, mx, my, mw, mh, fontSize, opts = {}) {
-      calls.push({ content: String(content), mx, my, fontSize, opts });
+      calls.push({ content: String(content), mx, my, mw, mh, fontSize, opts });
       return origText.call(this, content, mx, my, mw, mh, fontSize, opts);
     };
     const r = new RenderSystem(ctxProxy, 430, 932);
@@ -275,23 +281,70 @@ console.log('=== 测试7: Owned / NotOwned 两态文本表达与内容区偏移 
   const ownedCalls = capture(ownedUnit);
   const notOwnedCalls = capture(unownedUnit);
   const qNames = ['普通', '精良', '稀有', '史诗', '传说', '神话'];
-  const qNameOwned = qNames[(ownedUnit.quality || 1) - 1] || '?';
-  const qNameNotOwned = qNames[(unownedUnit.quality || 1) - 1] || '?';
-  assert(ownedCalls.some(c => c.content === qNameOwned), 'Owned 类别区显示品质名');
-  assert(!ownedCalls.some(c => c.content.indexOf('·预览') >= 0 || c.content === '未拥有'), 'Owned 无预览 / 未拥有文案');
-  assert(notOwnedCalls.some(c => c.content === qNameNotOwned + '·预览'), 'NotOwned 类别区显示「品质·预览」（Ardot 121:619）');
-  assert(notOwnedCalls.some(c => c.content === '未拥有'), 'NotOwned 绘制「未拥有」文案（Ardot 121:625）');
+  // Ardot 2026-12-28：类别 Frame 只剩「战斗风格」，品质名文字已从所有 Quality 变体移除
+  assert(!ownedCalls.some(c => qNames.includes(c.content)), 'Owned 不再绘制品质名文字（Ardot 类别区已移除）');
+  assert(!notOwnedCalls.some(c => qNames.includes(c.content) || c.content.indexOf('·预览') >= 0),
+    'NotOwned 不再绘制品质名 / 「·预览」');
+  assert(!ownedCalls.some(c => c.content === '未拥有'), 'Owned 无「未拥有」文案');
+  assert(notOwnedCalls.some(c => c.content === '未拥有'), 'NotOwned 绘制「未拥有」文案（Ardot 131:117）');
   assert(!notOwnedCalls.some(c => c.content.indexOf('/') >= 0 && /^\d+\/\d+$/.test(c.content)),
     'NotOwned 不显示招募进度数值');
+  assert(!notOwnedCalls.some(c => c.content.indexOf('Lv.') === 0),
+    'NotOwned 不显示等级文案（未拥有分组内无等级徽章）');
   // Ardot 属性区 Owned @587 / NotOwned @524.5（Frame 2）
   const ownedStat = ownedCalls.find(c => c.content === '攻击');
   const notOwnedStat = notOwnedCalls.find(c => c.content === '攻击');
   assert(ownedStat && notOwnedStat && notOwnedStat.my < ownedStat.my,
     'NotOwned 属性区上移（Ardot Frame 2 @y524.5 vs Owned @y587）');
-  const badgeOwned = ownedCalls.find(c => c.content.indexOf('Lv.') === 0);
-  const badgeNotOwned = notOwnedCalls.find(c => c.content.indexOf('Lv.') === 0);
-  assert(badgeOwned && badgeNotOwned && badgeNotOwned.mx > badgeOwned.mx,
-    'NotOwned 等级徽章并入类别区（x 176.5 vs Owned x 83）');
+
+  // 战斗风格行：Ardot 类别 Frame 水平居中（单项 222 居中 @433；双项 222+40+222=484 居中 @302）
+  const STYLE_LABEL = { melee: '近战', ranged: '远程', defense: '防御', magic: '法术' };
+  const single = capture({ ...ownedUnit, combatStyles: ['melee'] });
+  const sText = single.find(c => c.content === '近战');
+  assert(sText && near(sText.mx, 522, 1), '单项战斗风格居中（Ardot 图标 @433 / 文案 @522）');
+  const dual = capture({ ...ownedUnit, combatStyles: ['melee', 'defense'] });
+  const d1 = dual.find(c => c.content === '近战');
+  const d2 = dual.find(c => c.content === '防御');
+  assert(d1 && near(d1.mx, 391, 1) && d2 && near(d2.mx, 653, 1),
+    '双战斗风格按 gap40 居中排布（Ardot gray 类别区 @302）');
+  // 未拥有态战斗风格与已拥有态同构（类别 Frame 位于两个分组之外）
+  const uStyles = unownedUnit.combatStyles || [];
+  const uTotal = uStyles.length * 222 + Math.max(0, uStyles.length - 1) * 40;
+  const uStart = (1088 - uTotal) / 2;
+  const uFirst = notOwnedCalls.find(c => c.content === (STYLE_LABEL[uStyles[0]] || uStyles[0]));
+  assert(!!uFirst && near(uFirst.mx, uStart + 89, 1), 'NotOwned 战斗风格沿用同一居中几何');
+}
+
+console.log('=== 测试8: 已解锁主动技能表现（Ardot 131:132-133） ===');
+{
+  const { ModalPainter } = await import('../src/system/ModalArt.js');
+  const origText = ModalPainter.prototype.text;
+  const calls = [];
+  ModalPainter.prototype.text = function (content, mx, my, mw, mh, fontSize, opts = {}) {
+    calls.push({ content: String(content), mx, my, fontSize, opts });
+    return origText.call(this, content, mx, my, mw, mh, fontSize, opts);
+  };
+  const r = new RenderSystem(ctxProxy, 430, 932);
+  drawn.length = 0;
+  // 品质 ≥5 时主动技能默认解锁；等级 18 解锁其余
+  let err = null;
+  try {
+    r._drawUnitDetailPanel({ unitDetailData: { ...ownedUnit, quality: 5, level: 18 }, profile });
+  } catch (e) { err = e; }
+  ModalPainter.prototype.text = origText;
+  assert(!err, `渲染无异常${err ? '(' + err.message + ')' : ''}`);
+  const activeSkill = (ownedUnit.skills || []).find(s => s.kind === 'active');
+  assert(!!activeSkill, '测试兵种含主动技能');
+  assert(calls.some(c => c.content === activeSkill.name && c.opts.color === '#ffa668' && c.opts.stroke),
+    '已解锁主动技能名 = #ffa668 + 黑描边（Ardot 131:132）');
+  assert(calls.some(c => c.content === '主动' && c.opts.color === '#ffa668' && c.opts.align === 'right'),
+    '已解锁主动技能右侧显示「主动」标签（Ardot 131:133）');
+  const unlockedPassive = (ownedUnit.skills || []).find(s => s.kind === 'passive' && (s.unlockLevel || 1) <= 1);
+  assert(calls.some(c => c.content === unlockedPassive.name && c.opts.color === '#ffffff'),
+    '已解锁被动技能名 = 白字 + 黑描边');
+  const skillIcons = keys().filter(k => k === 'modal/modal_icon_check');
+  assert(skillIcons.length === (ownedUnit.skills || []).filter(s => s.kind === 'passive').length,
+    '对勾只给已解锁被动行（主动行改用「主动」标签）');
 }
 
 ArtSystem.draw = origDraw;

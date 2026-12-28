@@ -86,6 +86,15 @@ export const QUALITY_ART = {
   6: { bg: 'unit_bg_red',    ribbon: 'modal_ribbon_red',    arc: 'modal_title_bar_red',    glow: 'modal_top_glow_red' },
 };
 
+/**
+ * 品质 → 强调文字色（2026-12-28 对齐 Ardot C_ModalUnitDetail 各 Quality 变体）
+ * 用于等级徽章「Lv.X」与「特殊：…」两处文案，按变体实测取值：
+ * gray/green #A1D869、blue #4EC0FC、purple #C496FF、orange #FFA668、red #FF7D73
+ */
+export const QUALITY_ACCENT = {
+  1: '#a1d869', 2: '#a1d869', 3: '#4ec0fc', 4: '#c496ff', 5: '#ffa668', 6: '#ff7d73',
+};
+
 /** 兼容旧引用：品质 → 底图 key */
 export const QUALITY_BG_KEY = {
   1: QUALITY_ART[1].bg, 2: QUALITY_ART[2].bg, 3: QUALITY_ART[3].bg,

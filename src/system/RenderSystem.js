@@ -14,7 +14,7 @@ import { ArtSystem } from './ArtSystem.js';
 import { ArdotLayout } from './ArdotLayout.js';
 import { ArdotSpecRenderer } from './ArdotSpecRenderer.js';
 import { FontSystem } from './FontSystem.js';
-import { ModalPainter, QUALITY_ART, QUALITY_BG_KEY, QUALITY_CARD_KEY } from './ModalArt.js';
+import { ModalPainter, QUALITY_ART, QUALITY_ACCENT, QUALITY_BG_KEY, QUALITY_CARD_KEY } from './ModalArt.js';
 import { SCREEN_BG, RESULT_BG, ART_HOOKS, ART_PREFIXES, ART_INDEX } from './ArtManifest.js';
 import { drawArtLayer, BATTLE_TONE_BY_LAYOUT, BG_BY_SCREEN, TERRITORY_EDGE,
   APP_ASSETS, FONT_CARDS, UNIT_SMALL_KEYS_ALL,
@@ -3893,10 +3893,9 @@ export class RenderSystem {
     const { panelX, panelW, panelH, panelY } = L;
     const acts = RenderSystem.unitDetailActionLayout(w, h);
     const qColors = ['#9ca3af', '#22c55e', '#3b82f6', '#a855f7', '#f97316', '#ef4444'];
-    const qNames = ['普通', '精良', '稀有', '史诗', '传说', '神话'];
     const quality = unit.quality || 1;
     const qColor = qColors[quality - 1] || '#9ca3af';
-    const qName = qNames[quality - 1] || '?';
+    const accentColor = QUALITY_ACCENT[quality] || '#a1d869';
     const qArt = QUALITY_ART[quality] || QUALITY_ART[2];
     const artOn = this._artEnabled !== false;
 
@@ -3946,41 +3945,38 @@ export class RenderSystem {
     p.text(unit.name || '?', 377, 309, 338, 113, 78,
       { color: '#ffffff', stroke: '#000000', strokeWidth: p.len(4) });
 
-    // 2026-12-22 对齐 C_ModalUnitDetail Owned / NotOwned 两态（母版实测坐标）
-    // Owned：等级组 121:344 @(83,507)；类别 121:362 @(353,408)
-    // NotOwned：等级组 121:600 隐藏，等级徽章并入类别 121:604 @(176.5,418.5)；类别 121:618 @(176.5,408)
-    const badgeX = isOwned ? 83 : 176.5;
-    const badgeY = isOwned ? 507 : 418.5;
-    if (artOn) p.art(isOwned ? 'modal_level_badge' : 'modal_notowned_level_badge', badgeX, badgeY, 133, 66);
-    p.text(`Lv.${isOwned ? unit.level : 1}`, badgeX + 16, badgeY + 1, 104, 62, 42,
-      { color: '#a1d869', stroke: '#000000', strokeWidth: p.len(4) });
-    // Ardot 121:619 静态文案「传说·预览」→ 运行时品质名 + 「·预览」
+    // 2026-12-28 对齐 C_ModalUnitDetail 最新结构：组件按 Quality 6 变体 ×（已拥有 / 未拥有）分组。
+    // 头部只保留「名称 + 居中战斗风格行」——品质名文字（原 121:619「传说」）已从设计稿移除，
+    // 品质改由整套变体素材（底图/彩带/标题弧/顶部光晕）与强调文字色表达。
+    // 已拥有：等级徽章 121:348 @(83,507) + Lv（重点色随品质）；未拥有：无等级徽章、无 Lv 文案。
     if (isOwned) {
-      p.text(qName, 353, 407, 120, 87, 60,
-        { color: '#ffffff', stroke: '#000000', strokeWidth: p.len(4) });
-    } else {
-      p.text(`${qName}·预览`, 349.5, 408, 300, 87, 60,
-        { color: '#ffffff', stroke: '#000000', strokeWidth: p.len(4) });
+      if (artOn) p.art('modal_level_badge', 83, 507, 133, 66);
+      p.text(`Lv.${unit.level}`, 99, 508, 104, 62, 42,
+        { color: accentColor, stroke: '#000000', strokeWidth: p.len(4) });
     }
+
+    // 战斗风格行（Ardot 类别 Frame：水平居中、hug contents、gap 40，单项 222×80 = 图标72×80 + 文字@89）
+    // 运行时按 combatStyles 顺序渲染 0~2 项（17 个兵种有双战斗方式），整行按总宽居中于 1088 母版。
     const styleNames = { melee: '近战', ranged: '远程', defense: '防御', magic: '法术' };
-    const combatStyles = unit.combatStyles || [];
-    const styles = combatStyles.map(s => styleNames[s] || s).join('/');
+    const STYLE_ICON = { melee: 'modal_style_melee', ranged: 'modal_style_ranged',
+      defense: 'modal_style_defense', magic: 'modal_style_magic' };
+    const combatStyles = (unit.combatStyles || []).filter(s => styleNames[s] || s);
     if (combatStyles.length) {
-      // Ardot 92:327;92:245-248 战斗方式专属图标（非 synergy 图标），母版 (513,410.5,72,80)
-      const STYLE_ICON = { melee: 'modal_style_melee', ranged: 'modal_style_ranged',
-        defense: 'modal_style_defense', magic: 'modal_style_magic' };
-      const styleIcon = STYLE_ICON[combatStyles[0]] || 'modal_style_melee';
-      const styleX = isOwned ? 513 : 689.5;
-      const styleY = isOwned ? 410.5 : 411.5;
-      if (artOn) {
-        p.art(styleIcon, styleX, styleY, 72, 80);
-      } else {
-        const iconR = p.rect(styleX, styleY, 72, 80);
-        this._artIcon(ART_PREFIXES.synergy, combatStyles[0],
-          iconR.x + iconR.w / 2, iconR.y + iconR.h / 2, Math.min(iconR.w, iconR.h) * 0.9, 1);
-      }
-      p.text(styles, isOwned ? 602 : 778.5, styleY, isOwned ? 190 : 120, 80, 60,
-        { align: 'left', color: '#ffffff', stroke: '#000000', strokeWidth: p.len(4) });
+      const ITEM_W = 222, ITEM_GAP = 40, ROW_Y = 408;
+      const totalW = combatStyles.length * ITEM_W + (combatStyles.length - 1) * ITEM_GAP;
+      const startX = (1088 - totalW) / 2;
+      combatStyles.forEach((s, i) => {
+        const ix = startX + i * (ITEM_W + ITEM_GAP);
+        if (artOn) {
+          p.art(STYLE_ICON[s] || 'modal_style_melee', ix, ROW_Y, 72, 80);
+        } else {
+          const iconR = p.rect(ix, ROW_Y, 72, 80);
+          this._artIcon(ART_PREFIXES.synergy, s,
+            iconR.x + iconR.w / 2, iconR.y + iconR.h / 2, Math.min(iconR.w, iconR.h) * 0.9, 1);
+        }
+        p.text(styleNames[s] || s, ix + 89, ROW_Y, 120, 80, 60,
+          { align: 'left', color: '#ffffff', stroke: '#000000', strokeWidth: p.len(4) });
+      });
     }
 
     // 属性区：NotOwned 无等级组，Frame 2 @y524.5（Owned @587），整体上移 62.5
@@ -4012,7 +4008,7 @@ export class RenderSystem {
       const specialShift = isOwned ? 0 : -33;
       if (artOn) p.art('modal_skill_row_mid', 86, 907 + specialShift, 916, 84);
       p.text(`特殊：${unit.special.desc}`, 116, 915 + specialShift, 857, 66, 42,
-        { align: 'left', color: '#a1d869', stroke: '#000000', strokeWidth: p.len(4) });
+        { align: 'left', color: accentColor, stroke: '#000000', strokeWidth: p.len(4) });
     }
 
     // 技能列表（3蓝默认 + 2紫Lv.6/12 + 1橙Lv.18；品质≥5 默认解锁橙色主动）
@@ -4062,18 +4058,29 @@ export class RenderSystem {
       const sk = skills[i];
       if (!sk) continue;
       const unlocked = isSkillUnlocked(sk);
-      // Ardot 92:209-223：已解锁 fs36 白字黑描边 sw4；未解锁 fs36 #5a677a 无描边
-      const color = unlocked ? '#ffffff' : '#5a677a';
-      const rowOpts = unlocked
-        ? { align: 'left', color, stroke: '#000000', strokeWidth: p.len(4) }
-        : { align: 'left', color };
-      p.text(sk.name, 116, rowY, 216, 66, 36, rowOpts);
-      p.text(`${sk.kind === 'active' ? '主动' : '被动'}・${skLabel(sk)}`, 402, rowY, 355, 66, 36, rowOpts);
+      const isActive = sk.kind === 'active';
+      // Ardot 92:209-223 / 131:132-142：已解锁被动名 #ffffff、已解锁主动名 #ffa668（均 fs36 + 黑描边 sw4）；
+      // 说明列已解锁恒为白字；未解锁整行 #5a677a 无描边。
+      const nameColor = unlocked ? (isActive ? '#ffa668' : '#ffffff') : '#5a677a';
+      const descColor = unlocked ? '#ffffff' : '#5a677a';
+      const nameOpts = unlocked
+        ? { align: 'left', color: nameColor, stroke: '#000000', strokeWidth: p.len(4) }
+        : { align: 'left', color: nameColor };
+      const descOpts = unlocked
+        ? { align: 'left', color: descColor, stroke: '#000000', strokeWidth: p.len(4) }
+        : { align: 'left', color: descColor };
+      p.text(sk.name, 116, rowY, 216, 66, 36, nameOpts);
+      p.text(`${isActive ? '主动' : '被动'}・${skLabel(sk)}`, 402, rowY, 355, 66, 36, descOpts);
       if (!unlocked) {
         p.text(`锁 Lv.${sk.unlockLevel}`, 757, rowY, 216, 66, 36,
           { align: 'right', color: '#5a677a' });
-      } else if (i < 3 && artOn) {
-        p.art('modal_icon_check', 911.88, 1108 + i * 81 + skillShift, 61, 51);
+      } else if (isActive) {
+        // Ardot 131:133：已解锁主动技能右侧显示「主动」标签（替换被动行的对勾）
+        p.text('主动', 757, rowY, 216, 66, 36,
+          { align: 'right', color: '#ffa668', stroke: '#000000', strokeWidth: p.len(4) });
+      } else if (artOn) {
+        // 对勾垂直居中于行（Ardot 92:227-229 @y1108/1189/1270，行高 66 / 对勾高 51）
+        p.art('modal_icon_check', 911.88, rowY + 7.5, 61, 51);
       }
     }
 
@@ -4163,7 +4170,9 @@ export class RenderSystem {
       drawAction(acts.deploy, isDeployed ? '已上阵' : '上 阵');
     }
 
-    // Ardot Group 15（121:623）未拥有底牌：最顶层 @(48,-8.5,227,145) + 未拥有 fs60 白字黑描边 sw4
+    // Ardot 未拥有分组（131:114，随 Quality 变体各一份）：
+    // 底牌 131:154 @(48,-8.5,227,145) + 「未拥有」fs60 白字黑描边 sw4 @(66,-0.5,191,91)，位于最顶层。
+    // 该分组内只有底牌 / Frame 2（属性·特殊·技能）/ 单个黄底按钮，不含等级徽章与品质名。
     if (!isOwned) {
       if (artOn) p.art('modal_notowned_badge', 48, -8.5, 227, 145);
       p.text('未拥有', 66, -0.5, 191, 91, 60,
