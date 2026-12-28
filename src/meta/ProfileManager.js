@@ -77,14 +77,14 @@ function load() {
     try {
       data = wx.getStorageSync(key);
     } catch (e) {
-      console.warn('[ProfileManager] Failed to read wx storage:', e);
+      console.warn('[ProfileManager] Failed to read wx storage:', e && e.message ? e.message : String(e));
     }
   } else {
     try {
       const raw = localStorage.getItem(key);
       if (raw) data = JSON.parse(raw);
     } catch (e) {
-      console.warn('[ProfileManager] Failed to read localStorage:', e);
+      console.warn('[ProfileManager] Failed to read localStorage:', e && e.message ? e.message : String(e));
     }
   }
 
@@ -113,13 +113,13 @@ function save() {
     try {
       wx.setStorageSync(key, data);
     } catch (e) {
-      console.warn('[ProfileManager] Failed to save wx storage:', e);
+      console.warn('[ProfileManager] Failed to save wx storage:', e && e.message ? e.message : String(e));
     }
   } else {
     try {
       localStorage.setItem(key, JSON.stringify(data));
     } catch (e) {
-      console.warn('[ProfileManager] Failed to save localStorage:', e);
+      console.warn('[ProfileManager] Failed to save localStorage:', e && e.message ? e.message : String(e));
     }
   }
 

@@ -101,7 +101,8 @@ async function loadJson(fileName) {
       // eslint-disable-next-line no-undef
       return require(jsPath);
     } catch (e) {
-      console.error(`[ConfigLoader] Failed to require ${jsPath}:`, e);
+      // 只打 message：完整错误对象可能含循环引用，IDE console 钩子序列化时会无限递归
+      console.error(`[ConfigLoader] Failed to require ${jsPath}:`, e && e.message ? e.message : String(e));
       throw e;
     }
   }
@@ -116,7 +117,7 @@ async function loadJson(fileName) {
     }
     return await response.json();
   } catch (e) {
-    console.error(`[ConfigLoader] Failed to fetch ${path}:`, e);
+    console.error(`[ConfigLoader] Failed to fetch ${path}:`, e && e.message ? e.message : String(e));
     throw e;
   }
 }

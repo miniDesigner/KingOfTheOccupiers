@@ -159,7 +159,8 @@ function bootstrap() {
   globalThis.__game = game;
 
   game.start().catch((err) => {
-    console.error('[boot] 游戏启动失败:', err);
+    // 只打 message：完整错误对象可能含循环引用，IDE console 钩子序列化时会无限递归
+    console.error('[boot] 游戏启动失败:', err && err.message ? err.message : String(err));
     // 画布上绘制可见错误（真机黑屏排查第一现场）
     ctx.fillStyle = '#1a202c';
     ctx.fillRect(0, 0, screenWidth, screenHeight);
@@ -252,12 +253,12 @@ if (hasSubpackage) {
       success() { bootstrap(); },
       fail(err) {
         // 分包下载失败时仍启动游戏：资源层会静默降级到程序化绘制，不至于黑屏
-        console.warn('[boot] art subpackage load failed, fallback to procedural art:', err);
+        console.warn('[boot] art subpackage load failed, fallback to procedural art:', err && err.message ? err.message : String(err));
         bootstrap();
       },
     });
   } catch (err) {
-    console.warn('[boot] wx.loadSubpackage threw, starting without subpackage:', err);
+    console.warn('[boot] wx.loadSubpackage threw, starting without subpackage:', err && err.message ? err.message : String(err));
     bootstrap();
   }
 } else {

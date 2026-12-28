@@ -96,7 +96,8 @@ export class SessionManager {
         this._persist();
         return this._identity();
       } catch (e) {
-        console.warn('[SessionManager] code2Session failed, fallback to local identity:', e);
+        // 只打 message：避免完整错误对象含循环引用时 IDE console 钩子递归序列化爆栈
+        console.warn('[SessionManager] code2Session failed, fallback to local identity:', e && e.message ? e.message : String(e));
       }
     }
 
