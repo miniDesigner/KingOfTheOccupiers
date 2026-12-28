@@ -228,5 +228,61 @@ console.log('=== 测试7: C_BuildingCard 更新同步（2026-12-28）===');
     'fallback 名称 fs42 / 等级 fs32 同口径');
 }
 
+
+console.log('=== 测试8: 羁绊卡片进度文案取运行时等级（2026-12-28 修复静态占位）===');
+{
+  function fakeRS() {
+    const arts = [], texts = [];
+    const ctx = new Proxy({}, {
+      get(t, p) {
+        if (p === 'fillText') return (s) => texts.push(String(s));
+        if (p === 'strokeText') return () => {};
+        if (p === 'save' || p === 'restore') return () => {};
+        if (p === 'canvas') return { width: 430, height: 873 };
+        return () => {};
+      },
+      set() { return true; },
+    });
+    return {
+      ctx, screenWidth: 430, screenHeight: 873, arts, texts,
+      _art(key) { arts.push(key); return true; },
+      _roundRectPath() {},
+    };
+  }
+  const synBindings = ARDOT_SPEC.bindings.filter((b) => /^synergy\[\d\]$/.test(b.path));
+  assert(synBindings.length === 4, 'spec 含 4 张羁绊卡绑定');
+  const gs = {
+    autoSynergies: [
+      { style: 'melee', level: 1, maxLevel: 6 },
+      { style: 'ranged', level: 0, maxLevel: 6 },
+      { style: 'defense', level: 3, maxLevel: 6 },
+      { style: 'magic', level: 2, maxLevel: 6 },
+    ],
+  };
+  const expect = [['1/6', 'deploy/synergy_01'], ['0/6', 'deploy/synergy_02_off'],
+    ['3/6', 'deploy/synergy_03'], ['2/6', 'deploy/synergy_04']];
+  synBindings.forEach((b, i) => {
+    const rs = fakeRS();
+    ArdotSpecRenderer.renderBinding(rs, b, gs, ARDOT_SPEC);
+    assert(rs.texts.includes(expect[i][0]), `synergy[${i}] 进度文案 = 运行时 ${expect[i][0]}（非静态占位）`);
+    assert(rs.arts.includes(expect[i][1]), `synergy[${i}] 宝石贴图 = ${expect[i][1]}`);
+  });
+  // 静态 spec 占位值不得泄漏到界面（原值 4/6、2/6）
+  const rs0 = fakeRS();
+  ArdotSpecRenderer.renderBinding(rs0, synBindings[0], { autoSynergies: [] }, ARDOT_SPEC);
+  assert(rs0.texts.includes('0/6') && !rs0.texts.includes('4/6'), '无羁绊数据时回落 0/6，不显示 spec 静态 4/6');
+  // 旧 spec 无 structure 的兜底路径同样用运行时等级
+  const legacy = { ...synBindings[1], structure: [] };
+  const rs1 = fakeRS();
+  ArdotSpecRenderer.renderBinding(rs1, legacy, gs, ARDOT_SPEC);
+  assert(rs1.texts.includes('0/6') && !rs1.texts.includes('2/6'), '兜底路径同口径（不显示静态 2/6）');
+  // autoSynergies 顺序打乱时按 style 匹配，不错位
+  const rs2 = fakeRS();
+  const shuffled = { autoSynergies: [gs.autoSynergies[2], gs.autoSynergies[0]] };
+  ArdotSpecRenderer.renderBinding(rs2, synBindings[0], shuffled, ARDOT_SPEC);
+  assert(rs2.texts.includes('1/6'), '卡位 0（melee）按 style 命中 Lv.1，不因数组顺序错位');
+  assert(rs2.arts.includes('deploy/synergy_01'), '卡位 0 使用激活态宝石');
+}
+
 console.log(`\n========== 结果: ${passed} 通过, ${failed} 失败 ==========`);
 process.exit(failed > 0 ? 1 : 0);

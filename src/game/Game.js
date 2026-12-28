@@ -1375,12 +1375,12 @@ export class Game {
   _handleBuildingDetailTap(x, y) {
     const w = this.screenWidth;
     const h = this.screenHeight;
-    const { panelW, panelH, panelX, panelY } = RenderSystem.buildingDetailPanelLayout(w, h);
+    const L = RenderSystem.buildingDetailPanelLayout(w, h);
+    const { panelW, panelH, panelX, panelY, close } = L;
 
-    // 关闭按钮
-    const closeBtnX = panelX + panelW - 35, closeBtnY = panelY + 5, closeBtnSize = 30;
-    if (x >= closeBtnX && x <= closeBtnX + closeBtnSize &&
-        y >= closeBtnY && y <= closeBtnY + closeBtnSize) {
+    // 关闭按钮（Ardot 67:39 btn_guanbi 命中区，与美术同源）
+    if (x >= close.x && x <= close.x + close.w &&
+        y >= close.y && y <= close.y + close.h) {
       this._buildingDetailType = null;
       if (this.audioManager) this.audioManager.playButtonClick();
       return;
@@ -1392,8 +1392,8 @@ export class Game {
       return;
     }
 
-    // 升级按钮(面板底部居中，命中区由 buildingDetailPanelLayout 统一给出)
-    const { btnX, btnY, btnW, btnH } = RenderSystem.buildingDetailPanelLayout(w, h);
+    // 升级按钮(Ardot 92:640 命中区，由 buildingDetailPanelLayout 统一给出)
+    const { btnX, btnY, btnW, btnH } = L;
     if (x >= btnX && x <= btnX + btnW && y >= btnY && y <= btnY + btnH) {
       const result = DeploymentSystem.upgradeBuilding(this._buildingDetailType);
       this._invalidateDeploymentBundle(); // P35：羁绊预览需重新派生
@@ -1438,12 +1438,11 @@ export class Game {
   _handleSynergyDetailTap(x, y) {
     const w = this.screenWidth;
     const h = this.screenHeight;
-    const { panelW, panelH, panelX, panelY } = RenderSystem.synergyDetailPanelLayout(w, h);
+    const { panelW, panelH, panelX, panelY, close } = RenderSystem.synergyDetailPanelLayout(w, h);
 
-    // 关闭按钮
-    const closeBtnX = panelX + panelW - 35, closeBtnY = panelY + 5, closeBtnSize = 30;
-    if (x >= closeBtnX && x <= closeBtnX + closeBtnSize &&
-        y >= closeBtnY && y <= closeBtnY + closeBtnSize) {
+    // 关闭按钮（Ardot 67:37 btn_guanbi 命中区，与美术同源）
+    if (x >= close.x && x <= close.x + close.w &&
+        y >= close.y && y <= close.y + close.h) {
       this._synergyDetailId = null;
       if (this.audioManager) this.audioManager.playButtonClick();
       return;

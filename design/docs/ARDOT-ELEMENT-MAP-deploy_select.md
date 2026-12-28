@@ -1546,3 +1546,45 @@ Ardot 把两态从「布尔属性驱动单套结构」重构为 **每个 Quality
 - [x] 名称 fs42 / 等级 fs32 对齐，运行时等级驱动
 - [x] 满级隐藏角标，兜底路径同步
 
+## 36. 羁绊卡等级运行时化 + 羁绊 / 建筑弹窗 Ardot 复核（2026-12-28）
+
+### 36.1 审查发现（Ardot `24:3 overlay:synergyDetail` / `24:4 overlay:buildingDetail` 对照实机渲染）
+
+1. **羁绊卡等级与实际不符（用户反馈）**：`ArdotSpecRenderer` 的 `synergy[i]` 分支直接输出 spec 静态占位 `txt:progress`（Ardot 示例值 4/6、2/6、0/6、0/6），且 `SynergySystem.getAutoSynergyPanelData` 返回项缺 `maxLevel`、按数组下标取项无风格保障 → 任何上阵变化后卡片等级都不更新。
+2. **羁绊弹窗**：旧布局误把 overlay 裁剪框 990×1622 当母版压缩 1088×1659 组件；缺等级列表底托 `list_db_general` / 行底 / 当前等级紫胶囊 `img_dengjidi`；激活文案缺内联战斗风格图标位；`#5a678a` 拼写错误（Ardot 为 `#5a677a`）；当前等级 Lv 文字误用高亮色（Ardot 为白字黑描边，高亮由紫胶囊表达），当前效果色应为 `#d5beff`。
+3. **建筑弹窗**：主视觉写死主城图（箭塔/金矿也显示主城）；属性行固定 4 行导致箭塔/金矿出现「—」空行且图标与属性错配（用通用货币图）；缺升级主箭头 `icon_jiantou`、属性小箭头 `icon_jiantou_xiao`、对勾 `icon_duigou` 素材；按钮文案 `升 级` 且 x544/w272/fs68 与 Ardot `92:635`（x335/w418/fs78）不符；满级仍绘制小箭头与下一级值。
+4. **实机渲染复核（playwright 430×932）追加修正**：
+   - 激活说明 `92:439`（fs36 / lineHeight 60 / 框 115,633.5,858×105 左对齐）原单行直出，越过底板右缘 → 改为按「上阵「 + 图标(236,616,72×80) + 剩余文案」流式排版，首行宽 655，超宽按字符折行，续行回到左边界 115（与 Ardot 两行 `…（最高` / `Lv.6）` 一致）。
+   - 底部说明 `92:468` 原为单行（数据用 `；` 连接）导致整行溢出面板 → 数据改为 `\n` 两行（`羁绊由上阵兵种自动派生，无需手动选择` / `等级 = 上阵的该风格兵种数量`），行距 52 母版 px 居中。
+   - 消耗行数值 `92:630` 为双色「拥有 / 需求」：拥有数达标 `#72d779`、不足 `#ff6b6b`，`/需求` 白字（Ardot 示例 `100/206`：100 绿、/206 白）；属性与消耗文字描边加粗到与 Ardot 观感一致（sw2）。
+   - 保留一处有意偏差：Ardot 两行消耗图标均复用 `icon_baoshi` 占位；代码按币种取 `modal_icon_stardust` / `modal_icon_gold`（与旧版一致、语义正确）。
+
+### 36.2 代码变更
+
+- `src/system/SynergySystem.js`：`getAutoSynergyPanelData` 每项补 `maxLevel`（取 `deployables.json` 各羁绊 `levels` 最大键，缺省 6）；`getSynergyDetail.tip` 改两行。
+- `src/system/ArdotSpecRenderer.js`：`synergy[i]` 按 `['melee','ranged','defense','magic']` 用 `style` 匹配数据项，进度文案改运行时 `${active ? level : 0}/${maxLevel}`（structure 与兜底两路同源）。
+- `src/system/RenderSystem.js`：
+  - 新增 `_modalMasterLayout(w,h,offsetY)`：母版 1088×1659 等比缩放（`min(1,(sw-20)/(1088/3),(sh-24)/(1659/3))`）居中 + offsetY；`synergyDetailPanelLayout`（offsetY 16.5）与 `buildingDetailPanelLayout`（offsetY 25.5）返回 `panelX/Y/W/H/scale/close/btnX/btnY/btnW/btnH`。
+  - `_drawSynergyDetailPanel` / `_drawBuildingDetailPanel` 按 Ardot 子节点次序整段重排：图层序、母版坐标、全部文案/颜色/字号/描边、折行与双色数值、按建筑类型取主视觉与属性行（主城 生命/产金/防御/攻击；箭塔 生命/攻击/射程/攻速；金矿 生命/产金/建造）、满级/资源不足态。
+- `src/system/ModalArtManifest.js`：登记 7 张新素材（source `ardot-building-modal-2026-12-28`，总数 81→88）。
+- `src/game/Game.js`：`_handleSynergyDetailTap` / `_handleBuildingDetailTap` 的关闭与升级按钮命中区改用 layout 返回值（与美术同源）。
+- `src/system/RenderSystem.js` 兜底路径：建筑名优先运行时 `bldData.name`；羁绊循环按 style 匹配并显示运行时进度。
+
+### 36.3 新增素材（Ardot `download_source_media` 原图，`assets/modal/`）
+
+`building_arrow.png`(91×77, `92:612`)、`building_arrow_small.png`(29×36, `92:576`)、`building_check.png`(77×65, `92:626`)、`building_stat_hp.png`(60×53, `92:562`)、`building_stat_gold.png`(67×47, `92:587`)、`building_stat_defense.png`(55×62, `92:595`)、`building_stat_attack.png`(54×55, `92:604`)。
+
+### 36.4 验证
+
+- 实机渲染对照：本地预览 430×932（DPR2）截取布阵页 + 羁绊弹窗（勇士意志 Lv.4/6、奥术涌动）+ 主城/箭塔/金矿弹窗，与 Ardot `24:3` / `24:4` 截图逐区对照；羁绊卡进度显示运行时 4/6、2/6、2/6、0/6，两弹窗文案/图层/颜色/图标与母版一致（消耗图标按币种为有意偏差）。
+- `tests/test-modal-art-migration.mjs` 新增「测试9」并扩充折行/双色数值断言：**149/149** 通过。
+- `tests/test-deploy-art-assets.mjs` 新增「测试8: 羁绊卡片进度文案取运行时等级」：**157/157** 通过。
+- `tests/test-synergy-detail.mjs` 新增「测试10: 羁绊卡片数据带 maxLevel」：**61/61** 通过。
+- `tests/test-art-icon-override.mjs` 更新建筑消耗段断言并通过；`node tests/check-imports.mjs` 67 文件全绿。
+- 全量 `node --test "tests/test-*.mjs"`：**347 通过 / 5 存量失败**（`test-deploy-longpress`、`test-lobby-deploy-adapt`、`test-p35-synergy-ui`、`test-p36-deploy-spacing-zoom`、`test-resource-bar`），基线不变。
+
+- [x] 羁绊卡进度/等级运行时化（spec + 兜底）
+- [x] `maxLevel` 字段与 style 定位
+- [x] 羁绊弹窗母版布局 / 图层 / 紫胶囊 / 内联风格图标 / 折行 / 两行 tip / 色值修正
+- [x] 建筑弹窗母版布局 / 主视觉按类型 / 属性行按配置 / 7 张新素材 / 按钮文案几何 / 双色消耗数值 / 满级态
+- [x] 命中区与美术同源

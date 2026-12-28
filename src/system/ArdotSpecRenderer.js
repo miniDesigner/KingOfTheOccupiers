@@ -744,17 +744,24 @@ export const ArdotSpecRenderer = {
     if (synMatch) {
       const i = Number(synMatch[1]);
       const syns = gameState.autoSynergies || [];
-      const syn = syns[i];
-      const active = syn && syn.level > 0;
+      // 卡片顺序固定 melee/ranged/defense/magic：优先按 style 匹配，避免列表缺项时错位
+      const styleOrder = ['melee', 'ranged', 'defense', 'magic'];
+      const syn = syns.find((s) => s && s.style === styleOrder[i]) || syns[i];
+      const active = !!(syn && syn.level > 0);
+      // 2026-12-28 修复：进度文案必须取运行时 syn.level/maxLevel。
+      // spec 的 Progress（4/6、2/6、0/6、0/6）只是设计稿静态占位，直接使用会与真实上阵等级不符。
+      const progressText = syn
+        ? `${active ? syn.level : 0}/${syn.maxLevel || 6}`
+        : `0/6`;
       if (b.structure && b.structure.length) {
         this.renderStructure(rs, b, spec, {
           'img:gem': { key: `deploy/synergy_0${i + 1}${active ? '' : '_off'}`, fit: 'contain' },
-          'txt:progress': { content: p.Progress || '0/6' },
+          'txt:progress': { content: progressText },
         });
         return;
       }
       rs._art(`deploy/synergy_0${i + 1}${active ? '' : '_off'}`, x, y, w, h, { fit: 'contain' });
-      this.drawText(ctx, p.Progress || '0/6', { x, y, w, h }, {
+      this.drawText(ctx, progressText, { x, y, w, h }, {
         fontSize: 33, textAlignHorizontal: 'CENTER', textAlignVertical: 'CENTER',
       }, { fill: '#fff071', stroke: '#000000' }, k);
       return;

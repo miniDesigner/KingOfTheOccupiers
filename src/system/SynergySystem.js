@@ -325,16 +325,22 @@ export class SynergySystem {
     const data = this._calculateFromBundle(bundle, synergiesCfg);
     const styleNames = this.STYLE_NAMES;
 
-    const list = Object.values(data.activeSynergies).map((s) => ({
-      id: s.id,
-      name: s.name,
-      icon: s.icon,
-      style: s.style,
-      styleName: styleNames[s.style] || s.style,
-      level: s.level,
-      count: s.count,
-      bonus: s.bonus,
-    }));
+    const list = Object.values(data.activeSynergies).map((s) => {
+      // maxLevel 取自配置 levels 表（1-6 线性等级），卡片进度文案「Lv/max」与详情弹窗同源
+      const lvKeys = Object.keys(synergiesCfg[s.id]?.levels || {}).map(Number).filter(Number.isFinite);
+      const maxLevel = lvKeys.length ? Math.max(...lvKeys) : 6;
+      return {
+        id: s.id,
+        name: s.name,
+        icon: s.icon,
+        style: s.style,
+        styleName: styleNames[s.style] || s.style,
+        level: s.level,
+        maxLevel,
+        count: s.count,
+        bonus: s.bonus,
+      };
+    });
 
     // 固定 melee→ranged→defense→magic 顺序，与卡片配色/点击索引一一对应
     return this.STYLE_ORDER
@@ -406,7 +412,8 @@ export class SynergySystem {
       currentEffects: level > 0 ? (levels[level - 1]?.effects || []) : [],
       // 贡献该羁绊的上阵兵种
       sourceUnits,
-      tip: '羁绊由上阵兵种自动派生，无需手动选择；等级 = 上阵的该风格兵种数量',
+      // Ardot 92:468 为两行居中排版（换行位置固定在「无需手动选择」之后）
+      tip: '羁绊由上阵兵种自动派生，无需手动选择\n等级 = 上阵的该风格兵种数量',
     };
   }
 

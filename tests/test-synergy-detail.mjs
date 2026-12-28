@@ -255,5 +255,19 @@ console.log('=== 测试9: 与 Player.synergyBonuses 链路 ===');
   assert(player.synergyBonuses.damageReduction === 0.06, `synergyBonuses.damageReduction=0.06`);
 }
 
+console.log('=== 测试10: 羁绊卡片数据带 maxLevel（进度文案与详情同源）===');
+{
+  const panel = SynergySystem.getAutoSynergyPanelData({
+    deploymentBundle: { units: { 1: mkUnit('swordsman', ['melee']) } },
+  });
+  assert(panel.length === 4, '固定返回 4 张羁绊卡');
+  assert(panel.every((s) => s.maxLevel === 6), '每张卡带 maxLevel=6（来自配置 levels 表）');
+  const melee = panel.find((s) => s.style === 'melee');
+  assert(melee && melee.level === 1 && melee.maxLevel === 6, '勇士意志 Lv.1/6（上阵 1 个近战）');
+  const none = SynergySystem.getAutoSynergyPanelData({ deploymentBundle: { units: {} } });
+  assert(none.length === 4 && none.every((s) => s.level === 0 && s.maxLevel === 6),
+    '未上阵时 4 张卡均 level=0 / maxLevel=6');
+}
+
 console.log(`\n结果: ${passed} 通过, ${failed} 失败`);
 process.exit(failed === 0 ? 0 : 1);

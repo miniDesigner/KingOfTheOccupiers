@@ -39,8 +39,12 @@ assert.match(unitSection, /p\.text\(scaledGold, 355\.5, 1645, 132, 80, 42/, '金
 assert.doesNotMatch(unitSection, /fillText\(`✦ \$\{scaledStarDust\}`|fillText\(`◆ \$\{scaledGold\}`/,
   '兵种详情不得再直接输出文本符号');
 
-const buildingSection = renderSrc.slice(buildingCostAt, buildingCostAt + 900);
-assert.match(buildingSection, /_artIcon\(ART_PREFIXES\.currency, name/, '建筑升级花费走图标通道');
+const buildingSection = renderSrc.slice(buildingCostAt, buildingCostAt + 2600);
+// 2026-12-28：建筑弹窗改名换回 Ardot 母版坐标后，消耗行改用 90×90 正式货币图标（p.art）+ 77×65 对勾
+assert.match(buildingSection, /icon: 'modal_icon_stardust'/, '星尘消耗使用 Ardot 90×90 星尘图标');
+assert.match(buildingSection, /icon: 'modal_icon_gold'/, '金币消耗使用 Ardot 90×90 金币图标');
+assert.match(buildingSection, /p\.art\(row\.icon, 140, row\.y \+ 6\.5, 90, 90\)/, '货币图标按 Ardot @(140,y+6.5) 90×90 绘制');
+assert.match(buildingSection, /p\.art\('building_check', 869, row\.y \+ 19, 77, 65\)/, '满足状态使用 Ardot icon_duigou 77×65 对勾');
 assert.doesNotMatch(buildingSection, /fillText\(`✦ 星尘|fillText\(`◆ 金币/,
   '建筑详情不得再直接输出文本符号');
 

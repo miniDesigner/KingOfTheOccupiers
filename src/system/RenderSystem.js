@@ -3047,11 +3047,12 @@ export class RenderSystem {
     // 2026-12-11：菱形羁绊底图（激活/未激活两套）替换方块卡；命中几何仍取 ap。
     const ap = L.synergy;
     const aStartX = ap.startX; // 与 Game 点击命中同源（autoSynergyCardLayout）
+    const synergyStyleOrder = ['melee', 'ranged', 'defense', 'magic'];
     for (let i = 0; i < ap.count; i++) {
       const sx = aStartX + i * (ap.size + ap.gap);
-      const syn = autoSynergies[i];
+      const syn = autoSynergies.find((s) => s && s.style === synergyStyleOrder[i]) || autoSynergies[i];
+      const styleKey = syn?.style || synergyStyleOrder[i];
       const isActive = syn && syn.level > 0;
-      const styleKey = syn?.style || ['melee', 'ranged', 'defense', 'magic'][i];
       const styleColor = STYLE_COLORS[styleKey] || '#a855f7';
       const synCX = sx + ap.size / 2;
       const _synKey = 'deploy/synergy_0' + (i + 1) + (isActive ? '' : '_off');
@@ -3551,19 +3552,20 @@ export class RenderSystem {
     this._drawModalScrim('rgba(0,0,0,0.6)');
 
     const { panelW, panelH, panelX, panelY } = RenderSystem.synergyDetailPanelLayout(w, h);
-    const styleColor = { melee: '#ef4444', ranged: '#22c55e', defense: '#3b82f6', magic: '#a855f7' }[d.style] || '#a855f7';
 
-    // 2026-12-22 完整迁移 Ardot 羁绊弹窗彩色美术稿：母版 1088×1659。
+    // 2026-12-28 Ardot 排版复核：母版 1088×1659（C_ModalSynergyDetail 67:36），
+    // 图层顺序严格按 Ardot 子节点次序：
+    //   bg → title_bar(47,253) → top_glow(200,-133) → text_bg(45.5,454)
+    //   → icon(391,15) → ribbon(-81,335.5) → close(943,27)
     const p = new ModalPainter(ctx, { x: panelX, y: panelY, w: panelW, h: panelH }, 1088, 1659);
     const artOn = this._artEnabled !== false;
-    // 底图 / 光效 / 大图标 / 彩带 / 文字底板（纯装饰，素材缺失时程序化兜底）
     if (artOn) {
       p.art('synergy_bg', 0, 0, 1088, 1659);
+      p.art('synergy_title_bar', 47, 253, 994, 81);
       p.art('synergy_top_glow', 200, -133, 687, 449);
+      p.art('synergy_text_bg', 45.5, 454, 997, 1030);
       p.art('synergy_icon', 391, 15, 306, 321);
       p.art('synergy_ribbon', -81, 335.5, 1250, 193);
-      p.art('synergy_title_bar', 47, 253, 994, 81);
-      p.art('synergy_text_bg', 45.5, 454, 997, 1030);
     }
     // 羁绊图标贴图（运行时风格）：盖在 Ardot 大图标位；未激活压暗
     const heroR = p.rect(391, 15, 306, 321);
@@ -3589,25 +3591,86 @@ export class RenderSystem {
     p.text('如何激活', 398, 521, 290, 64, 48, { color: '#ffffff', stroke: '#000000', strokeWidth: 2 });
     p.text('等级效果', 399, 782.5, 290, 64, 48, { color: '#ffffff', stroke: '#000000', strokeWidth: 2 });
 
-    // 激活说明（运行时文案）：风格名嵌在文案中
+    // 激活说明底板（Ardot 92:433：@86,614,916×144 圆角28 #0f2562 15%）
+    {
+      const box = p.rect(86, 614, 916, 144);
+      ctx.save();
+      this._roundRectPath(box.x, box.y, box.w, box.h, p.len(28));
+      ctx.fillStyle = 'rgba(15,37,98,0.15)';
+      ctx.fill();
+      ctx.restore();
+    }
+    // 激活说明（运行时文案）：Ardot 92:439 @(115,633.5,858×105) fs36 lineHeight60 左对齐，
+    // 文案中为内联「战斗风格」图标 92:440 @(236,616,72,80) 留位，故拆成
+    // 「上阵「」+ 图标 + 「<风格>」风格兵种…」；超出首行可用宽度时按字符折行，
+    // 续行回到左边界 x=115（与 Ardot 两行排版一致：…（最高 / Lv.6））。
     const styleName = { melee: '近战', ranged: '远程', defense: '防御', magic: '法术' }[d.style] || '近战';
-    p.text(`上阵「${styleName}」风格兵种，每 1 个提升 1 级（最高 Lv.${d.maxLevel || 6}）`,
-      115, 633.5, 858, 105, 36, { align: 'left', color: '#ffffff', stroke: '#000000', strokeWidth: 2 });
+    const maxLevel = d.maxLevel || 6;
+    const fsMaster = 36;
+    const boxLeft = 115;
+    const remLeft = 318;            // 图标右缘 308 + 间距 10
+    const boxRight = boxLeft + 858; // Ardot 文本宽 858 → 973
+    p.text('上阵「', boxLeft, 633.5, 108, 105, fsMaster,
+      { align: 'left', color: '#ffffff', stroke: '#000000', strokeWidth: 2 });
+    if (artOn) p.art('modal_style_' + (d.style || 'melee'), 236, 616, 72, 80);
+    const remText = `${styleName}」风格兵种，每 1 个提升 1 级（最高 Lv.${maxLevel}）`;
+    const wrapLines = (() => {
+      ctx.save();
+      ctx.font = FontSystem.font(p.len(fsMaster), 'bold');
+      const lines = [];
+      let cur = '';
+      for (const ch of remText) {
+        const test = cur + ch;
+        const left = lines.length === 0 ? remLeft : boxLeft;
+        if (cur && ctx.measureText(test).width > p.len(boxRight - left)) {
+          lines.push(cur);
+          cur = ch;
+        } else {
+          cur = test;
+        }
+      }
+      if (cur) lines.push(cur);
+      ctx.restore();
+      return lines;
+    })();
+    const boxCenterY = 633.5 + 105 / 2;
+    wrapLines.forEach((line, i) => {
+      const cy = boxCenterY + (i - (wrapLines.length - 1) / 2) * 60;
+      const left = i === 0 ? remLeft : boxLeft;
+      p.text(line, left, cy - 30, boxRight - left, 60, fsMaster,
+        { align: 'left', color: '#ffffff', stroke: '#000000', strokeWidth: 2 });
+    });
 
-    // 等级效果列表：6 行，当前等级高亮、未达灰显（运行时）
+    // 等级效果列表（Ardot 92:465 Group）：
+    //   底托 list_db_general @86,875,916×564；行底 list_top_general @875、list_mid_general @1063/1251/1347；
+    //   当前等级紫胶囊 img_dengjidi @(157, 行顶-8, 191×76)；
+    //   文案 y=892+i×94，左侧 Lv 列 x=168 w169 居中，右侧效果列 x=518 w402 右对齐。
     const levels = d.levels || [];
+    if (artOn) {
+      p.art('synergy_list_bg', 86, 875, 916, 564);
+      p.art('synergy_list_row_top', 86, 875, 916, 94);
+      p.art('synergy_list_row_mid', 86, 1063, 916, 94);
+      p.art('synergy_list_row_mid', 86, 1251, 916, 94);
+      p.art('synergy_list_row_mid', 86, 1347, 916, 94);
+      const curIdx = levels.findIndex((lv) => lv && lv.isCurrent);
+      if (curIdx >= 0) p.art('synergy_level_badge', 157, 892 + curIdx * 94 - 8, 191, 76);
+    }
     for (let i = 0; i < 6; i++) {
       const lv = levels[i];
       const rowY = 892 + i * 94;
-      const isCur = lv && lv.isCurrent;
+      const isCur = !!(lv && lv.isCurrent);
       const dim = !lv || (!lv.active && !lv.isCurrent);
-      const color = isCur ? '#d5beff' : (dim ? '#5a678a' : '#ffffff');
-      p.text(`Lv.${i + 1}`, 168, rowY, 169, 60, 48, { color, stroke: isCur ? '#000000' : null, strokeWidth: 2 });
+      // Ardot 颜色口径：Lv 列当前/已达成白字黑描边、未达成 #5a677a 无描边；
+      // 效果列当前 #d5beff、已达成白字、未达成 #5a677a（均为黑描边仅限非未达成）。
+      const lvColor = dim ? '#5a677a' : '#ffffff';
+      const effColor = isCur ? '#d5beff' : (dim ? '#5a677a' : '#ffffff');
+      const stroke = dim ? null : '#000000';
+      p.text(`Lv.${i + 1}`, 168, rowY, 169, 60, 48, { color: lvColor, stroke, strokeWidth: 2 });
       const eff = lv ? (lv.effects || []).join('  ') : '';
-      p.text(eff, 518, rowY, 402, 60, 48, { align: 'right', color, stroke: isCur ? '#000000' : null, strokeWidth: 2 });
+      p.text(eff, 518, rowY, 402, 60, 48, { align: 'right', color: effColor, stroke, strokeWidth: 2 });
     }
 
-    // 底部说明（两行，运行时 tip）
+    // 底部说明（两行，运行时 tip）：Ardot 92:468 @(46,1501,995×108) fs36 #064c93 居中
     const tipText = d.tip || '羁绊由上阵兵种自动派生，无需手动选择\n等级 = 上阵的该风格兵种数量';
     const tipR = p.rect(46, 1501, 995, 108);
     ctx.save();
@@ -3617,7 +3680,7 @@ export class RenderSystem {
     ctx.textBaseline = 'middle';
     const tipLines = String(tipText).split('\n');
     tipLines.forEach((line, i) => ctx.fillText(line, tipR.x + tipR.w / 2,
-      tipR.y + tipR.h / 2 + (i - (tipLines.length - 1) / 2) * p.len(42)));
+      tipR.y + tipR.h / 2 + (i - (tipLines.length - 1) / 2) * p.len(52)));
     ctx.restore();
     ctx.textBaseline = 'alphabetic';
   }
@@ -3701,15 +3764,30 @@ export class RenderSystem {
     // 布局（与 Game._handleBuildingDetailTap 共享，含升级按钮命中区）
     const L = RenderSystem.buildingDetailPanelLayout(w, h);
 
-    // 2026-12-22 完整迁移 Ardot 建筑弹窗彩色美术稿：母版 1088×1659。
+    // 2026-12-28 Ardot 排版复核：母版 1088×1659（C_ModalBuildingDetail 67:38），
+    // 图层顺序严格按 Ardot 子节点次序：
+    //   bg(0,-5) → top_glow(98,-312) → icon(180,-298) → text_bg(45.5,449)
+    //   → ribbon(-81,330.5) → close(943,20) → 文字/属性/升级/消耗/按钮
     const p = new ModalPainter(ctx, { x: L.panelX, y: L.panelY, w: L.panelW, h: L.panelH }, 1088, 1659);
     const artOn = this._artEnabled !== false;
     if (artOn) {
       p.art('synergy_bg', 0, -5, 1088, 1659);          // 蓝底（复用羁绊底图）
       p.art('building_top_glow', 98, -312, 892, 557);  // 顶部光效
-      p.art('building_icon', 180, -298, 728, 728);     // 建筑主视觉
-      p.art('synergy_ribbon', -81, 330.5, 1250, 193);  // 彩带
       p.art('building_text_bg', 45.5, 449, 997, 959);  // 文字底板
+      // 建筑主视觉：按当前建筑类型取对应 728×728 正式图标（Ardot 92:555 为 icon_zhucheng 主城示例）
+      const iconRect = p.rect(180, -298, 728, 728);
+      const iconKey = {
+        headquarters: 'deploy/icon_castle',
+        arrow_tower: 'deploy/icon_tower',
+        gold_mine: 'deploy/icon_gold',
+      }[bld.type];
+      let iconDrawn = false;
+      if (iconKey) {
+        iconDrawn = ArtSystem.draw(ctx, iconKey, iconRect.x, iconRect.y, iconRect.w, iconRect.h,
+          { alpha: 1, fit: 'contain' });
+      }
+      if (!iconDrawn) p.art('building_icon', 180, -298, 728, 728);
+      p.art('synergy_ribbon', -81, 330.5, 1250, 193);  // 彩带（压在文字底板之上）
     }
     // 关闭按钮
     if (artOn) p.art('modal_btn_close_blue', 943, 20, 128, 132);
@@ -3717,63 +3795,119 @@ export class RenderSystem {
       { style: 'detail', fontSize: 15 });
 
     // 建筑名 + 等级（运行时）
-    const maxLv = bld.maxLevel || (bld.upgradeCost && bld.upgradeCost.maxLevel) || bld.level || 1;
     p.text(bld.name || bld.type, 335, 315, 418, 113, 78, { color: '#ffffff', stroke: '#000000', strokeWidth: 3 });
     p.text(`Lv.${bld.level}`, 385, 403, 318, 87, 60, { color: '#ffffff', stroke: '#000000', strokeWidth: 2 });
 
-    // 升级指示 Lv.cur → Lv.next（运行时）
+    // 升级指示 Lv.cur → Lv.next（Ardot 92:616 FRAME @(239,531,611×87)：
+    //   Lv.cur @239 w194 右对齐 fs60；箭头 icon_jiantou @499,536,91×77；Lv.next @656 w194 左对齐 fs60）
     const cost = bld.upgradeCost;
     const maxed = !cost || cost.maxed || !bld.nextStats;
-    p.text(`Lv.${bld.level}`, 239, 531, 194, 70, 52, { color: '#ffffff', stroke: '#000000', strokeWidth: 2 });
-    p.text('➜', 430, 531, 91, 70, 52, { color: '#ffc107' });
-    p.text(maxed ? 'MAX' : `Lv.${bld.level + 1}`, 520, 531, 194, 70, 52,
-      { color: '#ffffff', stroke: '#000000', strokeWidth: 2 });
+    p.text(`Lv.${bld.level}`, 239, 531, 194, 87, 60,
+      { align: 'right', color: '#ffffff', stroke: '#000000', strokeWidth: 2 });
+    let arrowDrawn = false;
+    if (artOn) arrowDrawn = p.art('building_arrow', 499, 536, 91, 77);
+    if (!arrowDrawn) p.text('➜', 499, 536, 91, 77, 56, { color: '#ffb02e' });
+    p.text(maxed ? 'MAX' : `Lv.${bld.level + 1}`, 656, 531, 194, 87, 60,
+      { align: 'left', color: '#ffffff', stroke: '#000000', strokeWidth: 2 });
 
-    // 属性行（4 行：生命/产金/防御/攻击，当前值 + 绿色升级后值，运行时）
-    const attrRows = [
-      ['生命', bld.stats?.hp, bld.nextStats?.hp],
-      ['产金', bld.stats?.goldRate != null ? `${bld.stats.goldRate}/秒` : undefined,
-        bld.nextStats?.goldRate != null ? `${bld.nextStats.goldRate}/秒` : undefined],
-      ['防御', bld.stats?.defense, bld.nextStats?.defense],
-      ['攻击', bld.stats?.attackDamage, bld.nextStats?.attackDamage],
-    ];
+    // 属性行（Ardot 92:617 FRAME @(87,672) 竖排 4 行，行距 107、行高 89）：
+    //   主城 = 生命/产金/防御/攻击（Ardot 示例）；
+    //   箭塔 = 生命/攻击/射程/攻速；金矿 = 生命/产金/建造（按各建筑实际配置项，避免出现整行「—」）
+    const ATTR_ROWS = {
+      headquarters: [
+        { label: '生命', key: 'hp', icon: 'building_stat_hp', w: 60, h: 53 },
+        { label: '产金', key: 'goldRate', suffix: '/秒', icon: 'building_stat_gold', w: 67, h: 47 },
+        { label: '防御', key: 'defense', icon: 'building_stat_defense', w: 55, h: 62 },
+        { label: '攻击', key: 'attackDamage', icon: 'building_stat_attack', w: 54, h: 55 },
+      ],
+      arrow_tower: [
+        { label: '生命', key: 'hp', icon: 'building_stat_hp', w: 60, h: 53 },
+        { label: '攻击', key: 'attackDamage', icon: 'building_stat_attack', w: 54, h: 55 },
+        { label: '射程', key: 'range', icon: 'modal_stat_range', w: 64, h: 62 },
+        { label: '攻速', key: 'attackCooldown', suffix: 's', icon: 'modal_stat_speed', w: 48, h: 59 },
+      ],
+      gold_mine: [
+        { label: '生命', key: 'hp', icon: 'building_stat_hp', w: 60, h: 53 },
+        { label: '产金', key: 'goldRate', suffix: '/秒', icon: 'building_stat_gold', w: 67, h: 47 },
+        { label: '建造', key: 'cost', icon: 'modal_stat_production', w: 57, h: 62 },
+      ],
+    };
+    const attrDefs = ATTR_ROWS[bld.type] || ATTR_ROWS.headquarters;
+    const fmtVal = (row, v) => (v == null ? '—' : `${v}${row.suffix || ''}`);
     const attrTop = 672;
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < attrDefs.length && i < 4; i++) {
+      const row = attrDefs[i];
       const rowY = attrTop + i * 107;
-      if (artOn) p.art('building_attr_row', 87, rowY - 0, 915, 89);
-      const [label, cur, next] = attrRows[i];
-      p.text(label, 172.5 - 87 + 87, rowY + 14.5, 268, 60, 48, { align: 'left', color: '#ffffff', stroke: '#000000', strokeWidth: 1 });
-      p.text(cur != null ? String(cur) : '—', 343.5, rowY + 15, 200, 60, 48, { align: 'right', color: '#ffffff' });
-      p.text(maxed ? '' : (next != null ? String(next) : ''), 701.5, rowY + 15, 202, 60, 48,
-        { align: 'right', color: '#72d77a', stroke: '#000000', strokeWidth: 1 });
+      if (artOn) {
+        p.art('building_attr_row', 87, rowY, 915, 89);
+        // 图标居中于行内 (98,44.5)（Ardot 四行图标中心均为此坐标）
+        p.art(row.icon, 87 + 98 - row.w / 2, rowY + 44.5 - row.h / 2, row.w, row.h);
+      }
+      const cur = bld.stats ? bld.stats[row.key] : undefined;
+      const next = bld.nextStats ? bld.nextStats[row.key] : undefined;
+      p.text(row.label, 259.5, rowY + 14.5, 268, 60, 48,
+        { align: 'left', color: '#ffffff', stroke: '#000000', strokeWidth: 2 });
+      p.text(fmtVal(row, cur), 430.5, rowY + 15, 200, 60, 48,
+        { align: 'right', color: '#ffffff', stroke: '#000000', strokeWidth: 2 });
+      if (!maxed) {
+        if (artOn) p.art('building_arrow_small', 694.5, rowY + 26.5, 29, 36);
+        p.text(next != null ? fmtVal(row, next) : '', 788.5, rowY + 15, 202, 60, 48,
+          { align: 'left', color: '#72d779', stroke: '#000000', strokeWidth: 2 });
+      }
     }
 
-    // 消耗行（星尘/金币，运行时货币 + 勾选状态）
-    const cur = bld.currency || { stardust: 0, gold: 0 };
+    // 消耗行（Ardot 92:634 FRAME @(86,1136) 两行、行距 121：
+    //   bg @86,y 915×103；货币图标 @140,y+6.5 90×90；标签 @259,y+22 96×60 左对齐 fs48；
+    //   数值 @478,y+22 268×60 居中 fs48；对勾 icon_duigou @869,y+19 77×65）
     // 升级花费（与 DeploymentSystem.upgradeBuilding 同源）
+    const curCurrency = bld.currency || { stardust: 0, gold: 0 };
     const costRows = [
-      ['星尘', 'stardust', cost?.starDust, cur.stardust, 1136],
-      ['金币', 'gold', cost?.gold, cur.gold, 1259],
+      { label: '星尘', need: cost?.starDust, have: curCurrency.stardust ?? 0, y: 1136, icon: 'modal_icon_stardust' },
+      { label: '金币', need: cost?.gold, have: curCurrency.gold ?? 0, y: 1257, icon: 'modal_icon_gold' },
     ];
-    for (const [label, name, need, have, rowY] of costRows) {
-      if (artOn) p.art('building_cost_row', 86, rowY, 915, 103);
-      const ok = need == null || have >= need;
-      const iconR = p.rect(120, rowY + 20, 60, 60);
-      this._artIcon(ART_PREFIXES.currency, name, iconR.x + iconR.w / 2, iconR.y + iconR.h / 2, iconR.w * 0.8, 1);
-      p.text(label, 200, rowY + 22, 96, 60, 48, { align: 'left', color: '#ffffff' });
-      p.text(need != null ? `${have}/${need}` : `${have}`, 392, rowY + 22, 268, 60, 48,
-        { align: 'right', color: ok ? '#72d77a' : '#ff6b6b' });
-      p.text(ok ? '✓' : '✕', 783, rowY + 19, 77, 65, 48, { color: ok ? '#72d77a' : '#ff6b6b' });
+    for (const row of costRows) {
+      if (artOn) {
+        p.art('building_cost_row', 86, row.y, 915, 103);
+        // 货币图标按运行时币种取星尘/金币 90×90 正式图标（Ardot 示例两行均为 icon_baoshi 占位）
+        p.art(row.icon, 140, row.y + 6.5, 90, 90);
+      }
+      const ok = row.need == null || row.have >= row.need;
+      p.text(row.label, 259, row.y + 22, 96, 60, 48,
+        { align: 'left', color: '#ffffff', stroke: '#000000', strokeWidth: 2 });
+      // Ardot 92:630 数值为「拥有/需求」双色：拥有数达标绿 #72d779、不足 #ff6b6b，
+      // 「/需求」保持白字（Ardot 示例 100/206：100 绿、/206 白），整段在 (478,268) 内居中
+      if (row.need != null) {
+        const haveStr = String(row.have);
+        const needStr = '/' + row.need;
+        ctx.save();
+        ctx.font = FontSystem.font(p.len(48), 'bold');
+        const wHave = ctx.measureText(haveStr).width / p.sx;
+        const wNeed = ctx.measureText(needStr).width / p.sx;
+        ctx.restore();
+        const startX = 478 + (268 - (wHave + wNeed)) / 2;
+        p.text(haveStr, startX, row.y + 22, wHave, 60, 48,
+          { align: 'left', color: ok ? '#72d779' : '#ff6b6b', stroke: '#000000', strokeWidth: 2 });
+        p.text(needStr, startX + wHave, row.y + 22, wNeed, 60, 48,
+          { align: 'left', color: '#ffffff', stroke: '#000000', strokeWidth: 2 });
+      } else {
+        p.text(String(row.have), 478, row.y + 22, 268, 60, 48,
+          { align: 'center', color: '#ffffff', stroke: '#000000', strokeWidth: 2 });
+      }
+      let checkDrawn = false;
+      if (artOn && ok) checkDrawn = p.art('building_check', 869, row.y + 19, 77, 65);
+      if (!checkDrawn) {
+        p.text(ok ? '✓' : '✕', 869, row.y + 19, 77, 65, 48, { color: ok ? '#72d779' : '#ff6b6b' });
+      }
     }
 
-    // 升级按钮：Ardot 黄按钮图对齐到代码命中区（L.btn），保证视觉/命中一致
+    // 升级按钮（Ardot 92:640 @(272,1432,544×167)，文案 92:635 @(335,1442,418×142) fs78）
     const canUpgrade = !maxed && !!bld.canAfford;
     if (artOn) {
       p.art('building_upgrade_btn', 272, 1432, 544, 167, { alpha: canUpgrade ? 1 : 0.55 });
-      p.text(maxed ? '已满级' : (canUpgrade ? '升 级' : '资源不足'), 544, 1442, 272, 142, 68,
+      p.text(maxed ? '已满级' : (canUpgrade ? '升级' : '资源不足'), 335, 1442, 418, 142, 78,
         { color: '#ffffff', stroke: '#000000', strokeWidth: 2 });
     } else if (canUpgrade) {
-      this._primaryButton({ x: L.btnX, y: L.btnY, w: L.btnW, h: L.btnH, r: 10 }, maxed ? '已满级' : '升 级');
+      this._primaryButton({ x: L.btnX, y: L.btnY, w: L.btnW, h: L.btnH, r: 10 }, '升级');
     }
   }
 
@@ -5657,20 +5791,37 @@ export class RenderSystem {
    * 建筑详情/升级面板布局（与 _drawBuildingDetailPanel + Game._handleBuildingDetailTap 三方共享）
    * 比兵种面板矮（建筑无技能列表）
    */
-  static buildingDetailPanelLayout(screenWidth, screenHeight) {
-    const panelW = Math.min(screenWidth - 40, 340);
-    // 2026-12-22 Ardot 同步：设计基准 430×932 下建筑面板 1020×1410 设计px
-    //   → 逻辑 340×470，中心 (215, 450)，较居中偏上 16 逻辑。
-    const scale = Math.min(screenWidth / 430, screenHeight / 932);
-    const designH = 1410 / 3; // 470 逻辑
-    const panelH = Math.min(screenHeight - 40, designH * scale);
+  /**
+   * Ardot 弹窗母版统一布局（C_ModalSynergyDetail / C_ModalBuildingDetail 共用 1088×1659）。
+   * 2026-12-28 修正：此前误用 overlay 实例裁剪框（990×1622 / 1020×1410）当面板尺寸，
+   * 导致母版被非等比压缩（宽高比 0.610 / 0.722 vs 母版 0.656）。
+   * 以母版 1088×1659 为准：430×932 基准下 362.67×553，左右各留 33.67；
+   * offsetY 为相对垂直居中的下移量（料 = 实际位置 − 居中位置，逻辑px）。
+   */
+  static _modalMasterLayout(screenWidth, screenHeight, offsetY) {
+    const baseW = 1088 / 3;
+    const baseH = 1659 / 3;
+    const scale = Math.min(1, (screenWidth - 20) / baseW, (screenHeight - 24) / baseH);
+    const panelW = baseW * scale;
+    const panelH = baseH * scale;
     const panelX = (screenWidth - panelW) / 2;
-    const panelY = (screenHeight - panelH) / 2 - 16 * scale;
-    const btnW = Math.min(180, panelW - 40);
-    const btnH = 36;
-    const btnX = panelX + (panelW - btnW) / 2;
-    const btnY = panelY + panelH - btnH - 12;
-    return { panelW, panelH, panelX, panelY, btnW, btnH, btnX, btnY };
+    let panelY = (screenHeight - panelH) / 2 + offsetY * scale;
+    panelY = Math.max(4, Math.min(panelY, screenHeight - panelH - 4));
+    return { panelW, panelH, panelX, panelY, scale };
+  }
+
+  static buildingDetailPanelLayout(screenWidth, screenHeight) {
+    // Ardot 24:4 panel:buildingDetail：母版 1088×1659 原点 @(101,645)/1290 → 基准 y=215
+    const L = RenderSystem._modalMasterLayout(screenWidth, screenHeight, 25.5);
+    const s = L.panelW / 1088; // 母版设计px → 逻辑px
+    const close = { x: L.panelX + 943 * s, y: L.panelY + 20 * s, w: 128 * s, h: 132 * s };
+    // 升级按钮 Ardot 92:640 @(272,1432,544,167)
+    const btnX = L.panelX + 272 * s;
+    const btnY = L.panelY + 1432 * s;
+    const btnW = 544 * s;
+    const btnH = 167 * s;
+    return { ...L, panelW: L.panelW, panelH: L.panelH, panelX: L.panelX, panelY: L.panelY,
+      btnW, btnH, btnX, btnY, close };
   }
 
   /**
@@ -5821,15 +5972,12 @@ export class RenderSystem {
    * 羁绊详情面板布局（渲染与点击统一使用，防止命中区与绘制偏移）
    */
   static synergyDetailPanelLayout(screenWidth, screenHeight) {
-    const panelW = Math.min(screenWidth - 20, 330);
-    // 2026-12-22 Ardot 同步：设计基准 430×932 下羁绊面板 990×1622 设计px
-    //   → 逻辑 330×540.67，中心 (215, 476.7)。用设计基准比例 + 响应式钳制，
-    //   基准屏精确对齐 Ardot，窄屏按屏高收敛不溢出。
-    const scale = Math.min(screenWidth / 430, screenHeight / 932);
-    const designH = 1622 / 3; // 540.67 逻辑
-    const panelH = Math.min(screenHeight - 40, designH * scale);
-    const panelY = (screenHeight - panelH) / 2 + 10 * scale; // Ardot 较居中偏下 10 逻辑
-    return { panelW, panelH, panelX: (screenWidth - panelW) / 2, panelY };
+    // Ardot 24:3 panel:synergyDetail：母版 1088×1659 原点 @(101,618)/1290 → 基准 y=206
+    const L = RenderSystem._modalMasterLayout(screenWidth, screenHeight, 16.5);
+    const s = L.panelW / 1088;
+    // 关闭按钮 Ardot 67:36 btn_guanbi @(943,27,128,132)
+    const close = { x: L.panelX + 943 * s, y: L.panelY + 27 * s, w: 128 * s, h: 132 * s };
+    return { panelW: L.panelW, panelH: L.panelH, panelX: L.panelX, panelY: L.panelY, close };
   }
 
   // ==================== 任务面板 ====================
