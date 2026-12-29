@@ -183,6 +183,7 @@ console.log('=== 测试4: 羁绊 / 建筑 / 替换窗口美术铺陈 ===');
   const rk = keys();
   assert(rk.includes('modal/replace_bg') && rk.includes('modal/replace_text_bg') && rk.includes('modal/replace_title_bg'), '替换窗口 Ardot 美术链路完整');
   assert(rk.filter(x => x.startsWith('modal/replace_card_')).length === 6, '替换窗口 6 张品质卡已铺');
+  assert(!rk.some(x => x.startsWith('units/')), 'Ardot 卡片已含立绘，不再叠加运行时立绘（消除两立绘重叠）');
   const P = RenderSystem.replacePickerLayout(430, 932);
   assert(P.cells.length === 6, '替换窗口命中区仍是 3×2 六格');
 }

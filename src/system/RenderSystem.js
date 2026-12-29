@@ -3952,36 +3952,31 @@ export class RenderSystem {
     if (artOn) p.art('modal_btn_close_blue', 943, 25, 128, 132);
     else this._drawCloseButton(L.close, { style: 'detail', fontSize: 15 });
 
-    // 6 个槽位卡（3列×2行，逻辑矩形来自 layout；品质色卡图 + 运行时立绘/等级）
+    // 6 个槽位卡（3列×2行，逻辑矩形来自 layout）。
+    // 2026-12-29 按 Ardot 67:40 C_ModalReplacePicker 复核（用户反馈）：
+    //   卡片 = 整张品质美术稿（92:647-652，已含立绘与 lv 文案），
+    //   Ardot 中没有序号胶囊，也没有额外的运行时立绘 / 等级条；
+    //   故素材可用时只铺这一张卡图，不再叠加任何运行时元素。
+    //   仅当素材不可用（关闭美术通道 / 空槽位）时回落程序化卡面。
     const QUALITY_COLORS = ['#9ca3af', '#22c55e', '#3b82f6', '#a855f7', '#f97316', '#ef4444'];
     for (let i = 0; i < L.cells.length; i++) {
       const c = L.cells[i];
       const sd = slots[i] || { empty: true, slot: i };
       const qColor = QUALITY_COLORS[(sd.quality || 1) - 1] || '#9ca3af';
-      // 品质色卡：用素材铺到命中格；空槽用程序化兜底
       const cardKey = sd.empty ? null : QUALITY_CARD_KEY[sd.quality || 1];
       let cardDrawn = false;
       if (artOn && cardKey) {
         cardDrawn = ArtSystem.draw(ctx, 'modal/' + cardKey, c.x, c.y, c.w, c.h, { alpha: 1, fit: 'fill' });
       }
-      if (!cardDrawn) {
-        this._cardBg({ x: c.x, y: c.y, w: c.w, h: c.h, r: 10 }, {
-          tintGradient: ['rgba(46,72,112,0.96)', 'rgba(20,36,62,0.97)'],
-          tint: 'rgba(20,36,62,0.97)',
-          border: sd.empty ? 'rgba(150,180,215,0.40)' : qColor,
-          flat: true,
-        });
-      }
-      // 序号胶囊（左上）
-      this._roundRectPath(c.x + 6, c.y + 6, 26, 16, 8);
-      ctx.fillStyle = 'rgba(6,14,30,0.78)';
-      ctx.fill();
-      ctx.fillStyle = UI_THEME.gold;
-      ctx.font = 'bold 10px "SourceHanSansSC"';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(`#${i + 1}`, c.x + 19, c.y + 14);
+      if (cardDrawn) continue;
 
+      // ---- 程序化兜底（空槽位 / 卡片素材不可用）----
+      this._cardBg({ x: c.x, y: c.y, w: c.w, h: c.h, r: 10 }, {
+        tintGradient: ['rgba(46,72,112,0.96)', 'rgba(20,36,62,0.97)'],
+        tint: 'rgba(20,36,62,0.97)',
+        border: sd.empty ? 'rgba(150,180,215,0.40)' : qColor,
+        flat: true,
+      });
       // 立绘（居中偏上，运行时）
       let artDrawn = false;
       if (!sd.empty && sd.artIndex >= 1 && sd.artIndex <= 40) {

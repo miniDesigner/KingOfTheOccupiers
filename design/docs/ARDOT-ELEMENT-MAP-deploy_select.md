@@ -1616,3 +1616,36 @@ Ardot 把两态从「布尔属性驱动单套结构」重构为 **每个 Quality
 - [x] 移除运行时风格图标叠加，仅保留 Ardot 贴图 `modal/synergy_icon`
 - [x] 激活文案「上阵「」与后续同行盒子对齐
 - [x] 等级效果同步 Ardot 更新（Lv 列 / 效果列 / 紫胶囊）
+## 38. 替换目标窗口（replacePicker）按 Ardot 67:40 复核：去除重叠立绘与序号胶囊（2026-12-29）
+
+### 38.1 Ardot 事实源
+
+`C_ModalReplacePicker 67:40`（1088×1420）子节点：
+- `panel_bg_tihuan`、`panel_wenzidb_general`(45.5,183,997×1054)、`img_biaotidi_lan`(186.5,228,715×69)、`btn_guanbi`(943,25,128×132)
+- `Group 14`：6 张整卡美术稿 `92:647-652`（269/268×398，名称 传奇/精良/普通/神话/史诗/稀有），单张图内**已包含立绘与「lv.1」文案**
+- 文案：`选择替换的目标`、`将【学徒】上阵·点选要替换的槽位`、`点选槽位完成替换·点击空白处取消`
+
+**Ardot 中没有序号胶囊（#1…#6），每张卡只有一张立绘（即卡片图本身），也没有额外等级条。**
+
+### 38.2 问题与根因
+
+`_drawReplacePicker` 在 2026-12-22 迁移 Ardot 卡片素材时保留了旧程序化时代的叠加层：
+1. 先铺 `modal/replace_card_<rarity>`（含立绘），又用 `_artUnit` 叠画运行时立绘 → **两个立绘重叠**；
+2. 自绘 `#${i+1}` 序号胶囊（Ardot 无此元素）；
+3. 自绘底部深色等级条覆盖在卡片自带的 `lv.1` 上。
+
+### 38.3 改动
+
+- `src/system/RenderSystem.js` `_drawReplacePicker`：
+  - 素材可用时只铺 `modal/replace_card_<rarity>`，随后 `continue`，不再叠加运行时立绘、等级条、序号胶囊；
+  - 仅在空闲槽位 / 素材不可用时回落程序化卡面（品质色底 + 运行时立绘 + 等级），兜底同样不含序号胶囊。
+- `tests/test-modal-art-migration.mjs` 测试4 新增断言：替换窗口不绘制 `units/*`（不叠加运行时立绘）。
+
+### 38.4 验证
+
+- 本地预览 430×932（DPR2）渲染替换窗口：每格仅卡片图自带的一张立绘，无 `#n` 胶囊、无额外等级条，与 Ardot 67:40 一致（截图 `.workbuddy/artifacts/screenshots/replace-check/current.png`）。
+- `tests/test-modal-art-migration.mjs`：**160/160** 通过；全量 `node --test "tests/test-*.mjs"`：348 通过 / 5 存量失败（基线不变）；`check-imports` 68 文件全绿。
+
+- [x] 移除运行时立绘叠加（消除两立绘重叠）
+- [x] 移除序号胶囊
+- [x] 移除卡片上多余的运行时等级条
