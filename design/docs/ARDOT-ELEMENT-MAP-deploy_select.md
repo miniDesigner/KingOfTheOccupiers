@@ -1592,7 +1592,7 @@ Ardot 把两态从「布尔属性驱动单套结构」重构为 **每个 Quality
 
 ### 37.1 问题与根因
 
-1. **大图标出现两个**：`_drawSynergyDetailPanel` 先铺 Ardot 静态占位图 `modal/synergy_icon`（`92:422 img_jiban01_da`，菱形框 + 示例小人），又在其上叠加运行时风格图标 `icons/synergy_<style>`（0.86 尺寸），两者叠画成两个图标。
+1. **大图标出现两个**：`_drawSynergyDetailPanel` 铺了 Ardot 贴图 `modal/synergy_icon`（`92:422 img_jiban01_da`，菱形框 + 人物插画），又在同一位置叠加运行时风格图标 `icons/synergy_<style>`（0.86 尺寸），两者叠画成两个图标。**处理口径（用户确认）：以 Ardot 贴图为准，移除运行时风格图标**（最初误删了 `synergy_icon`，已改正）。
 2. **「上阵「」与后续文案不对齐**：激活说明拆段后，前缀 `上阵「` 仍按 105 高文本框垂直居中（中心 686），而折行后的首行按 60 高行盒排布（中心 656），相差 30 母版 px。
 3. **等级效果 Ardot 已更新**（`C_ModalSynergyDetail 67:36` 现网读取）：
    - `img_dengjidi` 紫胶囊由 `(157,1166)` 移到 `(115,1166)`（对齐 Lv 列左缘）；
@@ -1602,16 +1602,17 @@ Ardot 把两态从「布尔属性驱动单套结构」重构为 **每个 Quality
 ### 37.2 改动
 
 - `src/system/RenderSystem.js` `_drawSynergyDetailPanel`：
-  - 不再绘制 `modal/synergy_icon`（仅保留运行时 `icons/synergy_<style>`，尺寸 0.86→0.90，落 Ardot 图标位中心）。
+  - 大图标位只绘制 Ardot 贴图 `modal/synergy_icon`（`p.art('synergy_icon', 391, 15, 306, 321)`，图层序 text_bg → icon → ribbon），移除运行时 `icons/synergy_<style>` 叠加。
   - 激活说明：先算折行，再让 `上阵「` 与首行共用同一行盒（`y=633.5, h=60`，lineHeight 60 顶对齐），续行 `+60` 顺延。
   - 等级效果：紫胶囊 `@(115, 892+i*94-8, 191×76)`；Lv 列 `@115 w192.8` 居中 fs48；效果列 `@115 w858` 右对齐 fs40；颜色口径不变（当前 `#d5beff`、未达 `#5a677a`）。
-- `tests/test-modal-art-migration.mjs` 测试9 更新/新增断言：不再绘制 `modal/synergy_icon`、大图标位仅 1 个运行时图标、前缀与首行同行盒、紫胶囊/ Lv 列 / 效果列新几何与字号。
+- `tests/test-modal-art-migration.mjs` 测试9 更新/新增断言：绘制 `modal/synergy_icon`、不叠加 `icons/synergy_<style>`、图层序 text_bg → icon → ribbon、前缀与首行同行盒、紫胶囊 / Lv 列 / 效果列新几何与字号。
 
 ### 37.3 验证
 
 - Ardot 现网节点复核：`67:36`（`C_ModalSynergyDetail`）与 `24:3`（overlay）截图对照；本地预览 430×932（DPR2）渲染勇士意志 / 奥术涌动 / 堡垒之盾，单图标、激活文案首行与「上阵「」同基线、等级效果列位置/字号与 Ardot 一致（等级效果数值仍取 `config/deployables.json` 运行时数据，Ardot 中为静态示例值）。
-- `tests/test-modal-art-migration.mjs`：**158/158** 通过；`test-deploy-art-assets`、`test-synergy-detail`、`test-art-icon-override` 通过；`check-imports` 68 文件全绿。
+- `tests/test-modal-art-migration.mjs`：**159/159** 通过；`test-deploy-art-assets`、`test-synergy-detail`、`test-art-icon-override` 通过；`check-imports` 68 文件全绿。
+- 全量 `node --test "tests/test-*.mjs"`：348 通过 / 5 存量失败（基线不变）。
 
-- [x] 移除静态占位图标，仅保留运行时风格图标
+- [x] 移除运行时风格图标叠加，仅保留 Ardot 贴图 `modal/synergy_icon`
 - [x] 激活文案「上阵「」与后续同行盒子对齐
 - [x] 等级效果同步 Ardot 更新（Lv 列 / 效果列 / 紫胶囊）

@@ -419,8 +419,11 @@ console.log('=== 测试9: 羁绊 / 建筑弹窗按 Ardot 母版复核（2026-12-
   assert(rowBg && rectHit(rowBg, ...mp(86, 875, 916, 564, LS)), '等级效果底托 list_db_general @(86,875,916×564)');
   const pill = drawn.find(d => d.key === 'modal/synergy_level_badge');
   assert(pill && rectHit(pill, ...mp(115, 1166, 191, 76, LS)), '当前等级紫胶囊 img_dengjidi @(115,1166,191×76)（Ardot 92:443 更新）');
-  assert(!syn.k.includes('modal/synergy_icon'), '不再绘制静态占位图 modal/synergy_icon（避免与运行时风格图标叠成两个图标）');
-  assert(syn.k.filter(k => k.startsWith('icons/synergy_')).length === 1, '大图标位只绘制 1 个运行时风格图标');
+  assert(syn.k.includes('modal/synergy_icon'), '大图标位绘制 Ardot 贴图 modal/synergy_icon（92:422 img_jiban01_da）');
+  assert(syn.k.filter(k => k.startsWith('icons/synergy_')).length === 0, '不再叠加运行时 icons/synergy_<style>（避免两个图标）');
+  assert(syn.k.indexOf('modal/synergy_text_bg') < syn.k.indexOf('modal/synergy_icon')
+    && syn.k.indexOf('modal/synergy_icon') < syn.k.indexOf('modal/synergy_ribbon'),
+    '图层顺序：text_bg → icon → ribbon（Ardot 67:36 子节点序）');
   const styleIcon = drawn.find(d => d.key === 'modal/modal_style_melee');
   assert(styleIcon && rectHit(styleIcon, ...mp(236, 616, 72, 80, LS)), '激活文案内联战斗风格图标 @(236,616,72×80)');
   const synText = syn.t;

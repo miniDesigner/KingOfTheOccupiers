@@ -3557,8 +3557,8 @@ export class RenderSystem {
     // 图层顺序严格按 Ardot 子节点次序：
     //   bg → title_bar(47,253) → top_glow(200,-133) → text_bg(45.5,454)
     //   → ribbon(-81,335.5) → close(943,27)
-    // 2026-12-29：Ardot 92:422 img_jiban01_da 只是静态占位图（菱形框 + 示例小人），
-    // 运行时由下方风格图标取代；两者叠画会出现两个图标，故不再绘制 modal/synergy_icon。
+    // 2026-12-29：大图标以 Ardot 92:422 img_jiban01_da 贴图为准（modal/synergy_icon），
+    // 不再叠加运行时 icons/synergy_<style>（两者叠画会出现两个图标）。
     const p = new ModalPainter(ctx, { x: panelX, y: panelY, w: panelW, h: panelH }, 1088, 1659);
     const artOn = this._artEnabled !== false;
     if (artOn) {
@@ -3566,13 +3566,9 @@ export class RenderSystem {
       p.art('synergy_title_bar', 47, 253, 994, 81);
       p.art('synergy_top_glow', 200, -133, 687, 449);
       p.art('synergy_text_bg', 45.5, 454, 997, 1030);
+      p.art('synergy_icon', 391, 15, 306, 321);
       p.art('synergy_ribbon', -81, 335.5, 1250, 193);
     }
-    // 羁绊图标贴图（运行时风格）落在 Ardot 大图标位 (391,15,306×321)；未激活压暗
-    const heroR = p.rect(391, 15, 306, 321);
-    this._artIcon(ART_PREFIXES.synergy, d.style,
-      heroR.x + heroR.w / 2, heroR.y + heroR.h / 2, Math.min(heroR.w, heroR.h) * 0.9,
-      d.active ? 1 : 0.55);
 
     // 关闭按钮：Ardot 图优先，命中几何与 Game 同源
     if (artOn) p.art('modal_btn_close_blue', 943, 27, 128, 132);
