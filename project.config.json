@@ -89,6 +89,10 @@
         "type": "folder"
       },
       {
+        "value": "design",
+        "type": "folder"
+      },
+      {
         "value": "tmp-devtools",
         "type": "folder"
       },
