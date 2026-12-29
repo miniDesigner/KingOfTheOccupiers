@@ -346,7 +346,18 @@ function schedulePush(payload) {
   if (!_enabled) return;
   _pending = payload; // 最新快照覆盖旧快照
   if (_pushTimer) clearTimeout(_pushTimer);
-  _pushTimer = setTimeout(flushPush, PUSH_DEBOUNCE_MS);
+  // 定时器回调边界兜底：flushPush 是 async，同步异常/拒绝都必须就地收口，
+  // 不能逃逸到 WAGame 定时器派发 → errorReport（长时间空闲后网络恢复时可能触发）
+  _pushTimer = setTimeout(() => {
+    try {
+      const r = flushPush();
+      if (r && typeof r.catch === 'function') {
+        r.catch((e) => console.log('[Cloud] flushPush failed:', e && e.message ? e.message : String(e)));
+      }
+    } catch (e) {
+      console.log('[Cloud] flushPush threw:', e && e.message ? e.message : String(e));
+    }
+  }, PUSH_DEBOUNCE_MS);
 }
 
 async function flushPush() {

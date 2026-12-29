@@ -330,14 +330,26 @@ function reportProfileDebounced(fields, immediate = false) {
   if (_profileTimer) return true;
   _profileTimer = setTimeout(() => {
     _profileTimer = null;
-    flushProfile();
+    // 定时器回调边界兜底：异常不得逃逸到 WAGame 定时器派发 → errorReport → IDE console 钩子爆栈
+    try { flushProfile(); } catch (e) {
+      console.log('[PlatformTracker] profile flush failed:', e && e.message ? e.message : String(e));
+    }
   }, 3000);
   if (typeof _profileTimer.unref === 'function') _profileTimer.unref();
   return true;
 }
 
-/** 立即冲刷待上报的档案字段（切后台/退出时调用） */
+/** 立即冲刷待上报的档案字段（切后台/退出时调用）。异常统一兜底，绝不影响游戏 */
 function flushProfile() {
+  try {
+    return _flushProfileInternal();
+  } catch (e) {
+    console.log('[PlatformTracker] flushProfile threw, skipped:', e && e.message ? e.message : String(e));
+    return false;
+  }
+}
+
+function _flushProfileInternal() {
   if (_profileTimer) {
     clearTimeout(_profileTimer);
     _profileTimer = null;
@@ -368,7 +380,12 @@ function stopProfileSync() {
  */
 function startHeartbeat(params = {}) {
   if (!_cfg.enabled || _degraded || !_isRealWx() || _heartbeatTimer) return false;
-  const beat = () => track('heartbeat', params);
+  const beat = () => {
+    // 心跳定时器回调边界兜底：异常不得逃逸到 WAGame 定时器派发 → errorReport（长时间空闲时才会触发）
+    try { track('heartbeat', params); } catch (e) {
+      console.log('[PlatformTracker] heartbeat failed:', e && e.message ? e.message : String(e));
+    }
+  };
   beat();
   _heartbeatTimer = setInterval(beat, Math.max(60 * 1000, _cfg.heartbeatIntervalMs || 5 * 60 * 1000));
   return true;
@@ -384,8 +401,18 @@ function stopHeartbeat() {
   return false;
 }
 
-/** 立即发送队列中的事件，返回本批条数；失败静默丢弃（埋点允许丢，不允许卡游戏） */
+/** 立即发送队列中的事件，返回本批条数；失败静默丢弃（埋点允许丢，不允许卡游戏）。异常统一兜底，绝不逃逸 */
 function flush() {
+  try {
+    return _flushInternal();
+  } catch (e) {
+    _flushing = false;
+    console.log('[PlatformTracker] flush threw, skipped:', e && e.message ? e.message : String(e));
+    return 0;
+  }
+}
+
+function _flushInternal() {
   if (!_cfg.enabled || _degraded || !_isRealWx() || _flushing || !_playerId || _queue.length === 0) return 0;
   const batch = _queue.splice(0, Math.max(1, _cfg.batchSize));
   // 入口阶段事件入队时玩家 ID 尚未就绪，发送前统一回填，
@@ -509,8 +536,13 @@ function configure(patch = {}) {
 function _bindHideHook() {
   if (_hideHookBound || !_isRealWx() || typeof wx.onHide !== 'function') return;
   wx.onHide(() => {
-    flushProfile();
-    flush();
+    // 原生回调边界兜底：异常不得逃逸回 WAGame afterCallback → errorReport（锁屏/切后台时触发）
+    try {
+      flushProfile();
+      flush();
+    } catch (e) {
+      console.log('[PlatformTracker] onHide flush failed:', e && e.message ? e.message : String(e));
+    }
   });
   _hideHookBound = true;
 }

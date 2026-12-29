@@ -7,6 +7,8 @@
  * 浏览器环境走 DOM 路径（touchstart + mousedown + wheel 桌面调试）。
  */
 
+import { guardCallback } from './ConsoleGuard.js';
+
 export class InputSystem {
   constructor(canvas, screenWidth, screenHeight) {
     this.canvas = canvas;
@@ -79,10 +81,12 @@ export class InputSystem {
   bindEvents() {
     if (this._isWx) {
       // === 微信小游戏：全局触摸 API ===
-      wx.onTouchStart(this._onTouchStart.bind(this));
-      wx.onTouchMove(this._onTouchMove.bind(this));
-      wx.onTouchEnd(this._onTouchEnd.bind(this));
-      wx.onTouchCancel(this._onTouchEnd.bind(this)); // cancel 复用 end 逻辑
+      // 原生回调边界守卫：触摸处理器内异常不得逃逸回 WAGame afterCallback → errorReport
+      const guard = (tag, fn) => guardCallback('wx.' + tag, fn);
+      wx.onTouchStart(guard('onTouchStart', this._onTouchStart.bind(this)));
+      wx.onTouchMove(guard('onTouchMove', this._onTouchMove.bind(this)));
+      wx.onTouchEnd(guard('onTouchEnd', this._onTouchEnd.bind(this)));
+      wx.onTouchCancel(guard('onTouchCancel', this._onTouchEnd.bind(this))); // cancel 复用 end 逻辑
     } else {
       // === 浏览器：DOM 事件 ===
       this.canvas.addEventListener('touchstart', this._onTouchStart.bind(this), { passive: true });

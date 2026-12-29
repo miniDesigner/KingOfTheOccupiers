@@ -31,6 +31,9 @@
  *   }
  */
 
+// 原生广告事件回调边界守卫（异常不逃逸回 WAGame afterCallback → errorReport）
+import { guardCallback } from './ConsoleGuard.js';
+
 // 微信广告 API 标志位（与 ConfigLoader.isWxEnv 一致）
 // 微信小游戏真机：typeof require === 'function' && typeof wx !== 'undefined' && wx.__tkBrowser !== true
 // 模拟器（nw.js）：与真机一致（wx 原生存在）
@@ -190,8 +193,8 @@ function showRewarded(key) {
       settle({ isEnded: false, reason: 'error', detail: err });
     };
 
-    if (typeof ad.onClose === 'function') ad.onClose(onClose);
-    if (typeof ad.onError === 'function') ad.onError(onError);
+    if (typeof ad.onClose === 'function') ad.onClose(guardCallback('rewardedAd.onClose', onClose));
+    if (typeof ad.onError === 'function') ad.onError(guardCallback('rewardedAd.onError', onError));
 
     // 展示
     if (typeof ad.show === 'function') {
@@ -282,8 +285,8 @@ function showBanner() {
         resolve({ shown: false, reason: 'error' });
         return;
       }
-      ad.onLoad && ad.onLoad(() => resolve({ shown: true, ad }));
-      ad.onError && ad.onError((err) => resolve({ shown: false, reason: 'error', detail: err }));
+      ad.onLoad && ad.onLoad(guardCallback('bannerAd.onLoad', () => resolve({ shown: true, ad })));
+      ad.onError && ad.onError(guardCallback('bannerAd.onError', (err) => resolve({ shown: false, reason: 'error', detail: err })));
     } catch (e) {
       resolve({ shown: false, reason: 'error' });
     }

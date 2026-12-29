@@ -2189,11 +2189,16 @@ export class Game {
     if (!globalThis.TK_CLOUD_ENABLED) return;
     if (this._platformProfileTimer) return;
     this._platformProfileTimer = setInterval(() => {
-      if (!globalThis.TK_CLOUD_ENABLED) return;
-      if (this.screenState === 'battle' || this._asyncState === 'searching') return;
-      this._requestPlatformProfileSync().catch((e) => {
-        console.warn('[Platform] poll profile changes failed:', e && e.message || e);
-      });
+      // 定时器回调边界兜底：异常不得逃逸到 WAGame 定时器派发 → errorReport（长时间空闲时轮询仍在跑）
+      try {
+        if (!globalThis.TK_CLOUD_ENABLED) return;
+        if (this.screenState === 'battle' || this._asyncState === 'searching') return;
+        this._requestPlatformProfileSync().catch((e) => {
+          console.log('[Platform] poll profile changes failed:', e && e.message || e);
+        });
+      } catch (e) {
+        console.log('[Platform] poll timer failed:', e && e.message ? e.message : String(e));
+      }
     }, 10000);
   }
 
@@ -3161,23 +3166,46 @@ export class Game {
     let lastTime = Date.now();
     let accumulator = 0;
     const loop = () => {
-      const now = Date.now();
-      const frameDt = Math.min(0.25, (now - lastTime) / 1000);
-      lastTime = now;
+      try {
+        const now = Date.now();
+        const frameDt = Math.min(0.25, (now - lastTime) / 1000);
+        lastTime = now;
 
-      accumulator += frameDt;
-      let steps = 0;
-      while (accumulator >= FIXED_DT && steps < 10) {
-        this.update(FIXED_DT);
-        accumulator -= FIXED_DT;
-        steps++;
+        accumulator += frameDt;
+        let steps = 0;
+        while (accumulator >= FIXED_DT && steps < 10) {
+          this.update(FIXED_DT);
+          accumulator -= FIXED_DT;
+          steps++;
+        }
+        if (steps >= 10) accumulator = 0; // 追帧螺旋保护：积压过多时丢弃
+
+        this.render(frameDt);
+      } catch (e) {
+        // 主循环边界兜底：update/render 异常不得逃逸到 WAGame 的 rAF 回调包装 → errorReport
+        // （errorReport 会调 console.error(err)，在开发者工具里会触发 IDE console 钩子递归爆栈，
+        // 且 requestAnimationFrame 续帧语句会被跳过导致画面定格）。这里只打印 message（限流）并继续下一帧。
+        this._reportLoopError(e);
+        lastTime = Date.now();
+        accumulator = 0;
       }
-      if (steps >= 10) accumulator = 0; // 追帧螺旋保护：积压过多时丢弃
-
-      this.render(frameDt);
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
+  }
+
+  /**
+   * 主循环异常记录（限流：同一 message 3 秒内只打印一次，避免每帧刷屏）。
+   * 只输出字符串，不把异常对象交给 console（IDE console 钩子递归序列化会爆栈）。
+   */
+  _reportLoopError(e) {
+    const msg = String((e && e.message) ? e.message : e).slice(0, 300);
+    try { globalThis.__lastLoopError = msg; } catch (_) { /* ignore */ }
+    const now = Date.now();
+    if (msg === this._lastLoopErrMsg && now - this._lastLoopErrAt < 3000) return;
+    this._lastLoopErrMsg = msg;
+    this._lastLoopErrAt = now;
+    try { console.log('[loop] frame error:', msg); } catch (_) { /* ignore */ }
   }
 
   /**

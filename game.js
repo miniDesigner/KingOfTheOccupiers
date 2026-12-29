@@ -13,6 +13,8 @@
  * 浏览器预览 / Node 测试不具 wx.loadSubpackage，走同步启动分支，行为不变。
  */
 
+// 控制台守卫必须第一个 import：保证在其余模块求值前完成全局安装（无副作用模块，纯函数导出）
+import { installConsoleGuard, guardCallback } from './src/system/ConsoleGuard.js';
 import { Game, BOOT_LOADING_BG } from './src/game/Game.js';
 import { ArtSystem } from './src/system/ArtSystem.js';
 import ShareSystem from './src/meta/ShareSystem.js';
@@ -22,6 +24,13 @@ import { FontSystem } from './src/system/FontSystem.js';
 import tracker from './src/net/PlatformTracker.js';
 import { CloudClient } from './src/net/CloudClient.js';
 
+// ============ 0. 控制台参数净化（最先安装） ============
+// 开发者工具注入的 console 钩子对 Error / 循环引用对象递归序列化会爆栈
+// （`reporter error: Maximum call stack size exceeded`，真实错误被吞掉只剩这一条）。
+// 安装后任何 console.* 的非原始值参数先压平成短字符串再交给原 console，
+// WAGame 内部 errorReport(err) 也不再触发钩子递归；真实错误信息照常可见。
+installConsoleGuard();
+
 // ============ 1. Canvas + 屏幕信息 ============
 const canvas = wx.createCanvas();
 const ctx = canvas.getContext('2d');
@@ -30,11 +39,23 @@ const ctx = canvas.getContext('2d');
 // 避免开发者工具 console 钩子对错误对象递归序列化爆栈；真实错误仍能第一时间看到）。
 if (typeof wx !== 'undefined' && typeof wx.onError === 'function') {
   try {
-    wx.onError((res) => {
+    wx.onError(guardCallback('wx.onError', (res) => {
       const msg = res && res.message ? res.message : String(res);
       globalThis.__lastScriptError = msg;
       console.log('[global error]', String(msg).slice(0, 300));
-    });
+    }));
+  } catch (e) { /* 老基础库不支持时忽略 */ }
+}
+// 未处理的 Promise 拒绝：注册即接管默认上报（同样避免错误对象进 errorReport → console.error 爆栈），
+// 只记录 message 到全局变量 + 普通日志，便于排查（例如云函数轮询在长时间空闲后的异常）。
+if (typeof wx !== 'undefined' && typeof wx.onUnhandledRejection === 'function') {
+  try {
+    wx.onUnhandledRejection(guardCallback('wx.onUnhandledRejection', (res) => {
+      const reason = res && res.reason;
+      const msg = reason && reason.message ? reason.message : String(reason);
+      globalThis.__lastUnhandledRejection = msg;
+      console.log('[unhandled rejection]', String(msg).slice(0, 300));
+    }));
   } catch (e) { /* 老基础库不支持时忽略 */ }
 }
 // 全局字体：源码所有 ctx.font 直接使用 "SourceHanSansSC"（主包 fonts/ 思源黑体子集），加载失败自动回退。
