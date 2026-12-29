@@ -3942,10 +3942,10 @@ export class RenderSystem {
       p.art('replace_title_bg', 186.5, 228, 715, 69);
     }
 
-    // 标题 + 副标题（运行时：待上阵兵种名）
+    // 标题 + 副标题（运行时：待上阵兵种名；括号按 Ardot 92:657 为【】）
     p.text('选择替换的目标', 306, 47, 476, 98, 68, { color: '#ffffff', stroke: '#000000', strokeWidth: 3 });
     const pendingName = pending?.name || pendingId || '';
-    p.text(`将「${pendingName}」上阵·点选要替换的槽位`, 256, 235.5, 576, 52, 36,
+    p.text(`将【${pendingName}】上阵·点选要替换的槽位`, 256, 235.5, 576, 52, 36,
       { color: '#ffffff', stroke: '#000000', strokeWidth: 2 });
 
     // 关闭按钮（命中几何与 Game 同源，用 L.close）
@@ -3953,24 +3953,56 @@ export class RenderSystem {
     else this._drawCloseButton(L.close, { style: 'detail', fontSize: 15 });
 
     // 6 个槽位卡（3列×2行，逻辑矩形来自 layout）。
-    // 2026-12-29 按 Ardot 67:40 C_ModalReplacePicker 复核（用户反馈）：
-    //   卡片 = 整张品质美术稿（92:647-652，已含立绘与 lv 文案），
-    //   Ardot 中没有序号胶囊，也没有额外的运行时立绘 / 等级条；
-    //   故素材可用时只铺这一张卡图，不再叠加任何运行时元素。
-    //   仅当素材不可用（关闭美术通道 / 空槽位）时回落程序化卡面。
+    // 2026-12-29 同步 Ardot C_ReplaceCard（200:17，COMPONENT_SET，Quality 6 变体）：
+    //   每张卡拆为三层 ——
+    //   ① img:frame 268×398 @(0,0)：按品质取 modal/replace_card_<quality> 卡框（仅卡框，无烤死立绘/等级）；
+    //   ② img:unit 216×336 @(26,27)：运行时按槽位 artIndex 画真实兵种立绘（fit cover，与图鉴卡同策略）；
+    //   ③ txt:unitLevel @(87.5,323,93×46) fs30 粗体 #fff071 黑描边 2（母版 px）：运行时 Lv.等级。
+    //   空槽位保留卡框（灰）+「空槽位」提示；美术通道关闭/卡框缺失时才回落程序化卡面。
     const QUALITY_COLORS = ['#9ca3af', '#22c55e', '#3b82f6', '#a855f7', '#f97316', '#ef4444'];
+    const CARD_W = 268, CARD_H = 398, CARD_GAP_X = 40, CARD_GAP_Y = 43;
+    const GRID_X = 102, GRID_Y = 341;
     for (let i = 0; i < L.cells.length; i++) {
       const c = L.cells[i];
       const sd = slots[i] || { empty: true, slot: i };
-      const qColor = QUALITY_COLORS[(sd.quality || 1) - 1] || '#9ca3af';
-      const cardKey = sd.empty ? null : QUALITY_CARD_KEY[sd.quality || 1];
-      let cardDrawn = false;
-      if (artOn && cardKey) {
-        cardDrawn = ArtSystem.draw(ctx, 'modal/' + cardKey, c.x, c.y, c.w, c.h, { alpha: 1, fit: 'fill' });
+      const quality = sd.quality || 1;
+      const qColor = QUALITY_COLORS[quality - 1] || '#9ca3af';
+      const cardKey = QUALITY_CARD_KEY[quality] || QUALITY_CARD_KEY[1];
+      const col = i % 3;
+      const row = Math.floor(i / 3);
+      const mx = GRID_X + col * (CARD_W + CARD_GAP_X);
+      const my = GRID_Y + row * (CARD_H + CARD_GAP_Y);
+      let frameDrawn = false;
+      if (artOn) frameDrawn = p.art(cardKey, mx, my, CARD_W, CARD_H);
+      if (frameDrawn) {
+        if (!sd.empty) {
+          // 立绘层 img:unit：母版 (26,27,216,336)
+          const ur = p.rect(mx + 26, my + 27, 216, 336);
+          let unitDrawn = false;
+          if (sd.artIndex >= 1 && sd.artIndex <= 40) {
+            unitDrawn = this._artUnit(sd.artIndex, ur.x, ur.y, ur.w, ur.h, false,
+              { alpha: 1, fit: 'cover' });
+          }
+          if (!unitDrawn) {
+            ctx.save();
+            ctx.fillStyle = qColor;
+            ctx.font = FontSystem.font(p.len(120), 'bold');
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(sd.icon || '?', ur.x + ur.w / 2, ur.y + ur.h / 2);
+            ctx.restore();
+          }
+          // 等级文字层 txt:unitLevel
+          p.text(`Lv.${sd.level || 1}`, mx + 87.5, my + 323, 93, 46, 30,
+            { color: '#fff071', stroke: '#000000', strokeWidth: p.len(2) });
+        } else {
+          p.text('空槽位', mx + 87.5, my + 323, 93, 46, 30,
+            { color: 'rgba(255,255,255,0.78)' });
+        }
+        continue;
       }
-      if (cardDrawn) continue;
 
-      // ---- 程序化兜底（空槽位 / 卡片素材不可用）----
+      // ---- 程序化兜底（美术通道关闭 / 卡框素材不可用）----
       this._cardBg({ x: c.x, y: c.y, w: c.w, h: c.h, r: 10 }, {
         tintGradient: ['rgba(46,72,112,0.96)', 'rgba(20,36,62,0.97)'],
         tint: 'rgba(20,36,62,0.97)',
@@ -5931,7 +5963,8 @@ export class RenderSystem {
     //   → 逻辑 360×454，中心 (215, 466)，较居中偏下 6 逻辑。
     //   卡片网格由 2列×3行（横条）改为 Ardot 的 3列×2行（竖卡）。
     //   布局全部按母版 C_ModalReplacePicker 1088×1420 的真实比例换算：
-    //     卡 x=101/410/718 宽269、y=345/783 高398 → 左右边距101、间距40。
+    //     2026-12-29 对齐 C_ReplaceCard 更新：卡 x=102/410/718 宽268、y=341/782 高398
+    //     → 左右边距102、列间距40、行间距43、卡片顶 y=341。
     const scale = Math.min(screenWidth / 430, screenHeight / 932);
     const panelW = Math.min(screenWidth - 24, 360);
     const designH = 1362 / 3; // 454 逻辑
@@ -5940,12 +5973,12 @@ export class RenderSystem {
     const panelY = (screenHeight - panelH) / 2 + 6 * scale;
     const sx = panelW / 1088;   // 母版宽 → 逻辑面板宽
     const sy = panelH / 1420;   // 母版高 → 逻辑面板高
-    const pad = 101 * sx;
-    const cellW = 269 * sx;
+    const pad = 102 * sx;
+    const cellW = 268 * sx;
     const cellH = 398 * sy;
     const cellGapX = 40 * sx;
-    const cellGapY = 40 * sy;
-    const headerH = 345 * sy;   // 卡片顶边相对面板顶（副标题区）
+    const cellGapY = 43 * sy;
+    const headerH = 341 * sy;   // 卡片顶边相对面板顶（副标题区）
     const gridY = panelY + headerH;
     const close = { x: panelX + 943 * sx, y: panelY + 25 * sy, w: 128 * sx, h: 96 * sy };
     const cells = [];

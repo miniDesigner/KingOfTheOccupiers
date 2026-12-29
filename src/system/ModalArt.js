@@ -101,7 +101,10 @@ export const QUALITY_BG_KEY = {
   4: QUALITY_ART[4].bg, 5: QUALITY_ART[5].bg, 6: QUALITY_ART[6].bg,
 };
 
-/** 品质 → 替换卡片图 key */
+/**
+ * 品质 → 替换卡片框图 key（2026-12-29：C_ReplaceCard 组件按 Quality 6 变体拆分，
+ * 贴图只含 img:frame 卡框；img:unit 立绘与 txt:unitLevel 等级文字由运行时注入）
+ */
 export const QUALITY_CARD_KEY = {
   1: 'replace_card_common',
   2: 'replace_card_fine',

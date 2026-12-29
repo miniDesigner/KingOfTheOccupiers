@@ -1649,3 +1649,40 @@ Ardot 把两态从「布尔属性驱动单套结构」重构为 **每个 Quality
 - [x] 移除运行时立绘叠加（消除两立绘重叠）
 - [x] 移除序号胶囊
 - [x] 移除卡片上多余的运行时等级条
+
+## 39. 替换目标窗口同步 C_ReplaceCard 组件更新（2026-12-29）
+
+### 39.1 Ardot 事实源
+
+- 组件集 `C_ReplaceCard 200:17`（COMPONENT_SET）：`Quality` 6 变体 `gray / green / blue / purple / orange / red`，每张 268×398。
+  - `img:frame` 268×398 @(0,0)：按品质取独立卡框贴图，仅含卡框与品质底色（无烤死立绘、无等级文字）
+    - gray `e6b7325f…`、green `2320a658…`、blue `a0618f1f…`、purple `9e3370b3…`、orange `898c7d3b…`、red `31e49539…`
+  - `img:unit` 216×336 @(26,27)：立绘层（设计稿为静态占位图，运行时按槽位真实兵种注入）
+  - `txt:unitLevel` `Lv.1` @(87.5,323,93×46)：fs30 `SourceHanSansSC Bold`、填充 `#fff071`、黑描边 `strokeWeight 2`、水平居中
+- `C_ModalReplacePicker 67:40`（1088×1420）：Group 14 6 张 `C_ReplaceCard` 实例按 3 列×2 行排布
+  - 列 x=102 / 410 / 718（宽 268，列间距 40），行 y=341 / 782（高 398，行间距 43）；面板顶至首行卡顶 341
+  - 其余面板素材与文案不变：`panel_bg_tihuan`、`panel_wenzidb_general`、`img_biaotidi_lan`、`btn_guanbi`、`92:656/657/658`
+  - 副标题 `92:657` 字符为 `将【学徒】上阵·点选要替换的槽位`（方括号为【】）
+
+> 注：母版中 6 个实例的 Quality 当前均设为 gray；运行时按槽位 `quality` 选对应品质卡框（1..6 → common/fine/rare/epic/legend/myth）。
+
+### 39.2 改动
+
+- 素材：6 张 `assets/modal/replace_card_*.png` 由旧「整卡（含立绘与 lv.1）」替换为新 `C_ReplaceCard` 的 2x 导出卡框（`img:frame`，缩放为 268×398）；清单 `ModalArtManifest` 尺寸统一 268×398，source 改 `ardot-replace-card-2026-12-29`。
+- `src/system/RenderSystem.js` `_drawReplacePicker`：
+  - 卡片改为三层结构：`modal/replace_card_<quality>` 卡框 → 运行时 `_artUnit(artIndex, 26,27,216,336, fit:'cover')` 立绘 → `p.text('Lv.'+level, 87.5,323,93,46, 30, #fff071 黑描边)`；
+  - 空槽位仍绘制灰色卡框 + 「空槽位」提示；美术通道关闭 / 卡框缺失才回落程序化卡面；
+  - 副标题括号改为【】对齐 `92:657`；
+  - `replacePickerLayout` 网格几何同步：`pad=102`、`cellW=268`、`headerH=341`、`cellGapY=43`（命中区与绘制同源）。
+- `src/system/ModalArt.js`：`QUALITY_CARD_KEY` 注释更正为「卡框 key」。
+- `tests/test-modal-art-migration.mjs`：测试4 改为验证 6 张卡框 + 每个已上阵槽位恰 1 张运行时正式立绘 + Lv 文案 fs30/#fff071/几何 + 副标题【】 + 新网格几何（166 项全通过）。
+
+### 39.3 验证
+
+- 本地预览 430×932 渲染替换窗口（`.workbuddy/artifacts/screenshots/replace-check/current.png` 对照 Ardot 67:40 截图）：6 格按品质显示灰/绿/蓝/紫卡框，卡内为真实兵种整身立绘（不再重叠），底部 `Lv.X` 黄字黑描边，无序号胶囊、无额外等级条。
+- `tests/test-modal-art-migration.mjs`：**166/166** 通过；全量 `node --test "tests/test-*.mjs"`：348 通过 / 5 存量失败（基线不变）；`check-imports` 68 文件全绿。
+
+- [x] 同步 C_ReplaceCard 6 品质卡框素材与几何
+- [x] 拆分并恢复运行时立绘层 img:unit（216×336 @26,27）
+- [x] 恢复运行时 Lv 等级文字层 txt:unitLevel（fs30 #fff071 黑描边）
+- [x] 副标题括号【】与网格几何（pad102 / 268×398 / 行距43）对齐 Ardot

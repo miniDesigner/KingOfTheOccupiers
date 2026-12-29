@@ -170,6 +170,14 @@ console.log('=== 测试4: 羁绊 / 建筑 / 替换窗口美术铺陈 ===');
   assert(L.panelW > 0 && L.panelH > 0, '建筑详情几何有效');
 }
 {
+  // 2026-12-29 同步 C_ReplaceCard：卡框（Ardot 变体）+ 运行时立绘 + 运行时等级文字
+  const { ModalPainter } = await import('../src/system/ModalArt.js');
+  const rTexts = [];
+  const origRText = ModalPainter.prototype.text;
+  ModalPainter.prototype.text = function (content, mx, my, mw, mh, fontSize, opts = {}) {
+    rTexts.push({ content: String(content), mx, my, mw, mh, fontSize, opts });
+    return origRText.call(this, content, mx, my, mw, mh, fontSize, opts);
+  };
   drawn.length = 0;
   let err = null;
   try {
@@ -179,13 +187,32 @@ console.log('=== 测试4: 羁绊 / 建筑 / 替换窗口美术铺陈 ===');
       deploymentSummary: DeploymentSystem.getDeploymentSummary(),
     });
   } catch (e) { err = e; }
+  ModalPainter.prototype.text = origRText;
   assert(!err, `替换窗口渲染无异常${err ? '(' + err.message + ')' : ''}`);
   const rk = keys();
   assert(rk.includes('modal/replace_bg') && rk.includes('modal/replace_text_bg') && rk.includes('modal/replace_title_bg'), '替换窗口 Ardot 美术链路完整');
-  assert(rk.filter(x => x.startsWith('modal/replace_card_')).length === 6, '替换窗口 6 张品质卡已铺');
-  assert(!rk.some(x => x.startsWith('units/')), 'Ardot 卡片已含立绘，不再叠加运行时立绘（消除两立绘重叠）');
+  assert(rk.filter(x => x.startsWith('modal/replace_card_')).length === 6, '替换窗口 6 张 C_ReplaceCard 品质卡框已铺');
+  // 派发部署摘要里已上阵槽位应逐个绘制一张运行时立绘（无叠图：每槽最多 1 张 unit 图）
+  const summary = DeploymentSystem.getDeploymentSummary();
+  const filled = (summary.units || []).filter(u => u && !u.empty);
+  const unitKeys = rk.filter(x => x.startsWith('units/'));
+  assert(filled.length > 0 && unitKeys.length === filled.length,
+    `每个已上阵槽位恰好绘制 1 张运行时立绘（${unitKeys.length}/${filled.length}，消除静态烤死立绘）`);
+  assert(unitKeys.every(k => /^units\/unit_\d{2}$/.test(k)), '替换窗使用正式整身立绘（units/unit_XX）');
+  const lvTexts = rTexts.filter(t => /^Lv\.\d+$/.test(t.content));
+  assert(lvTexts.length === filled.length, `已上阵槽位逐个注入 Lv 等级文案（${lvTexts.length}/${filled.length}）`);
+  const lv0 = lvTexts[0];
+  assert(lv0 && lv0.fontSize === 30 && lv0.opts.color === '#fff071' && lv0.opts.stroke === '#000000',
+    'Lv 文案 = Ardot txt:unitLevel fs30 #fff071 黑描边');
+  assert(lv0 && near(lv0.mx, 189.5) && near(lv0.mw, 93) && near(lv0.mh, 46),
+    '首张卡 Lv 文案 @母版 (87.5+102, 323+341, 93×46)');
+  const sub = rTexts.find(t => /^将【/.test(t.content));
+  assert(!!sub, '副标题括号按 Ardot 92:657 使用【】');
   const P = RenderSystem.replacePickerLayout(430, 932);
   assert(P.cells.length === 6, '替换窗口命中区仍是 3×2 六格');
+  assert(near(P.cells[0].x, 102 * P.sx + P.panelX, 0.05) && near(P.cells[0].y, 341 * P.sy + P.panelY, 0.05)
+    && near(P.cellW, 268 * P.sx, 0.05) && near(P.cells[3].y - P.cells[0].y, 441 * P.sy, 0.05),
+    '命中网格对齐 Ardot C_ReplaceCard 新几何（pad102 / 268×398 / 行距43）');
 }
 
 console.log('=== 测试5: 兵种详情文字样式与按钮文案对齐 Ardot ===');
