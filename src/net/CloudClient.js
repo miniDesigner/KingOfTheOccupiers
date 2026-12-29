@@ -66,13 +66,21 @@ function _raw(method, path, body) {
 
   if (isWx()) {
     return new Promise((resolve, reject) => {
+      // 原生回调里抛出的异常会逃逸到 WAGame afterCallback → errorReport → IDE console 钩子递归爆栈，
+      // 因此回调体统一 try/catch 收敛为 reject（只带 message，不把原始错误对象透出）。
       wx.request({
         url,
         method,
         data: body,
         header: headers,
-        success: res => resolve({ status: res.statusCode, data: res.data }),
-        fail: err => reject(new Error('wx.request failed: ' + ((err && err.errMsg) || 'unknown'))),
+        success: res => {
+          try { resolve({ status: res.statusCode, data: res.data }); }
+          catch (e) { reject(e instanceof Error ? e : new Error(String(e))); }
+        },
+        fail: err => {
+          try { reject(new Error('wx.request failed: ' + ((err && err.errMsg) || 'unknown'))); }
+          catch (e) { reject(e instanceof Error ? e : new Error(String(e))); }
+        },
       });
     });
   }
@@ -106,24 +114,33 @@ function _ensureCloudInit() {
 function _callCloud(name, data) {
   _ensureCloudInit();
   return new Promise((resolve, reject) => {
+    // 原生回调内 try/catch：异常不得逃逸回 WAGame afterCallback（否则触发 errorReport 递归爆栈）
     wx.cloud.callFunction({
       name,
       data: data || {},
       success: res => {
-        const r = res && res.result;
-        if (!r || r.ok === false) {
-          const err = new Error((r && r.error) || ('cloud fn ' + name + ' failed'));
-          err.status = (r && r.statusCode) || 500;
-          err.data = r;
-          reject(err);
-          return;
+        try {
+          const r = res && res.result;
+          if (!r || r.ok === false) {
+            const err = new Error((r && r.error) || ('cloud fn ' + name + ' failed'));
+            err.status = (r && r.statusCode) || 500;
+            err.data = r;
+            reject(err);
+            return;
+          }
+          resolve(r);
+        } catch (e) {
+          reject(e instanceof Error ? e : new Error(String(e)));
         }
-        resolve(r);
       },
       fail: err => {
-        const e = new Error('wx.cloud.callFunction ' + name + ' failed: ' + ((err && err.errMsg) || 'unknown'));
-        e.status = 0;
-        reject(e);
+        try {
+          const e = new Error('wx.cloud.callFunction ' + name + ' failed: ' + ((err && err.errMsg) || 'unknown'));
+          e.status = 0;
+          reject(e);
+        } catch (e2) {
+          reject(e2 instanceof Error ? e2 : new Error(String(e2)));
+        }
       },
     });
   });

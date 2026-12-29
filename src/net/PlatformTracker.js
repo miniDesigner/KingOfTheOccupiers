@@ -409,20 +409,27 @@ function flush() {
       header: { 'Content-Type': 'application/json' },
       data: JSON.stringify(payload),
       success(res) {
-        const code = res && res.statusCode;
-        // 非 2xx（400/401/5xx）视为平台不可用：立即降级，不再发后续请求，
-        // 避免开发者工具持续打印红色 `POST .../api/report 400`。
-        if (typeof code === 'number' && (code < 200 || code >= 300)) {
-          _degrade('HTTP ' + code);
-        }
+        // 原生回调体 try/catch：异常逃逸回 WAGame afterCallback 会触发 errorReport 递归爆栈
+        try {
+          const code = res && res.statusCode;
+          // 非 2xx（400/401/5xx）视为平台不可用：立即降级，不再发后续请求，
+          // 避免开发者工具持续打印红色 `POST .../api/report 400`。
+          if (typeof code === 'number' && (code < 200 || code >= 300)) {
+            _degrade('HTTP ' + code);
+          }
+        } catch (e) { _degrade('success handler threw'); }
       },
       fail(err) {
         // 网络不可达/域名未配置同样降级；只告警一次，不再重试刷屏
-        _degrade('network fail' + (err && err.errMsg ? ': ' + err.errMsg : ''));
+        try {
+          _degrade('network fail' + (err && err.errMsg ? ': ' + err.errMsg : ''));
+        } catch (e) { _degrade('fail handler threw'); }
       },
       complete() {
-        _flushing = false;
-        if (!_degraded && _queue.length >= Math.max(1, _cfg.batchSize)) flush();
+        try {
+          _flushing = false;
+          if (!_degraded && _queue.length >= Math.max(1, _cfg.batchSize)) flush();
+        } catch (e) { _flushing = false; }
       },
     });
   } catch (e) {

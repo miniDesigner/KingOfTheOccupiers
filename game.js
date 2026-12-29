@@ -25,6 +25,18 @@ import { CloudClient } from './src/net/CloudClient.js';
 // ============ 1. Canvas + 屏幕信息 ============
 const canvas = wx.createCanvas();
 const ctx = canvas.getContext('2d');
+
+// 全局脚本错误兜底记录：只保存/打印 message 字符串（普通 console.log，不走 console.error，
+// 避免开发者工具 console 钩子对错误对象递归序列化爆栈；真实错误仍能第一时间看到）。
+if (typeof wx !== 'undefined' && typeof wx.onError === 'function') {
+  try {
+    wx.onError((res) => {
+      const msg = res && res.message ? res.message : String(res);
+      globalThis.__lastScriptError = msg;
+      console.log('[global error]', String(msg).slice(0, 300));
+    });
+  } catch (e) { /* 老基础库不支持时忽略 */ }
+}
 // 全局字体：源码所有 ctx.font 直接使用 "SourceHanSansSC"（主包 fonts/ 思源黑体子集），加载失败自动回退。
 // 2026-12-19：装族名别名层——微信 PC 端 wx.loadFont 返回 "CustomFont1"（≠规范名），
 // 若不替换，243 处硬编码族名在 PC 端 Canvas 找不到 → 回退系统字体。真机返回规范名零回归。
@@ -144,6 +156,37 @@ function drawBootProgress(p) {
 }
 
 // ============ 3. 启动游戏 ============
+/**
+ * 安全启动：wx.loadSubpackage 的 success/fail 属于原生回调（WAGame afterCallback 分发），
+ * 若 bootstrap() 在这里同步抛错，异常会逃逸进 WAGame errorReport → 调 console.error →
+ * 开发者工具注入的 console 钩子递归序列化爆栈（控制台只剩
+ * "reporter error: Maximum call stack size exceeded"，真实错误被吞掉且游戏卡在进度页）。
+ * 这里把启动异常兜住：只输出 message 字符串（普通日志，避免再次触发 errorReport），
+ * 同时在画布画可见错误（真机/IDE 黑屏排查第一现场）。
+ */
+function safeBootstrap(tag) {
+  try {
+    bootstrap();
+  } catch (err) {
+    const msg = err && err.message ? err.message : String(err);
+    // 普通 console.log：不触发 WAGame errorReport，避免在原生回调里再次递归
+    console.log(`[boot] 启动失败(${tag}): ${msg}`);
+    try {
+      globalThis.__bootError = msg;
+      ctx.fillStyle = '#1a202c';
+      ctx.fillRect(0, 0, screenWidth, screenHeight);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#f87171';
+      ctx.font = 'bold 16px "SourceHanSansSC"';
+      ctx.fillText('游戏启动失败，请退出后重试', screenWidth / 2, screenHeight / 2 - 14);
+      ctx.fillStyle = '#9ca3af';
+      ctx.font = '12px "SourceHanSansSC"';
+      ctx.fillText(msg.slice(0, 60), screenWidth / 2, screenHeight / 2 + 14);
+    } catch (_) { /* 兜底绘制失败不再抛出 */ }
+  }
+}
+
 function bootstrap() {
   // ---- 运营数据埋点（v2.1 标准口径；配置见 src/net/PlatformConfig.js） ----
   // 看板口径：DAU/活跃 = login + app_launch 去重 player_id；新增 = register 去重。
@@ -183,16 +226,26 @@ function bootstrap() {
   // 转发给好友：文案由 ShareSystem 按当前存档生成
   if (typeof wx.onShareAppMessage === 'function') {
     wx.onShareAppMessage(() => {
-      tracker.track('share', { scene: 'menu_share' });
-      return ShareSystem.getShareConfig({ scene: 'lobby' });
+      try {
+        tracker.track('share', { scene: 'menu_share' });
+        return ShareSystem.getShareConfig({ scene: 'lobby' });
+      } catch (e) {
+        console.log('[boot] share config failed:', e && e.message ? e.message : String(e));
+        return { title: '占地之王' };
+      }
     });
   }
   // 分享到朋友圈（需要单独注册，否则菜单项无效）
   if (typeof wx.onShareTimeline === 'function') {
     wx.onShareTimeline(() => {
-      tracker.track('share', { scene: 'timeline' });
-      const cfg = ShareSystem.getShareConfig({ scene: 'lobby' });
-      return { title: cfg.title, query: '' };
+      try {
+        tracker.track('share', { scene: 'timeline' });
+        const cfg = ShareSystem.getShareConfig({ scene: 'lobby' });
+        return { title: cfg.title, query: '' };
+      } catch (e) {
+        console.log('[boot] timeline share config failed:', e && e.message ? e.message : String(e));
+        return { title: '占地之王', query: '' };
+      }
     });
   }
 
@@ -201,12 +254,16 @@ function bootstrap() {
   // (keyCode 27 = ESC；部分机型 Backspace 8)
   if (typeof wx.onKeyDown === 'function') {
     wx.onKeyDown((res) => {
-      if (res.keyCode === 27 || res.keyCode === 8) {
-        const r = game.tryBack();
-        if (r === 'none') {
-          // 主大厅：交还系统默认行为（退出小游戏）
-          if (typeof wx.exitMiniProgram === 'function') wx.exitMiniProgram();
+      try {
+        if (res.keyCode === 27 || res.keyCode === 8) {
+          const r = game.tryBack();
+          if (r === 'none') {
+            // 主大厅：交还系统默认行为（退出小游戏）
+            if (typeof wx.exitMiniProgram === 'function') wx.exitMiniProgram();
+          }
         }
+      } catch (e) {
+        console.log('[boot] onKeyDown failed:', e && e.message ? e.message : String(e));
       }
     });
   }
@@ -215,7 +272,11 @@ function bootstrap() {
   // 存档走 800ms 防抖；玩家可能在防抖窗口内直接杀进程或清本地数据。
   // 收到 onHide 立即发一次；仅微信云同步开启时注册，浏览器/Node 不受影响。
   if (globalThis.TK_CLOUD_ENABLED && typeof wx.onHide === 'function') {
-    wx.onHide(() => { CloudClient.flushPush(); });
+    wx.onHide(() => {
+      try { CloudClient.flushPush(); } catch (e) {
+        console.log('[boot] onHide flushPush failed:', e && e.message ? e.message : String(e));
+      }
+    });
   }
 
   // ---- 切后台时销毁微信原生用户资料按钮 ----
@@ -223,10 +284,14 @@ function bootstrap() {
   // 不在 onHide 清掉会残留到前台，出现「账号面板已关但按钮还在」。
   if (typeof wx.onHide === 'function') {
     wx.onHide(() => {
-      // 3s 合并窗口内的档案字段变化立即补发，避免切后台丢最后一次资源变动
-      if (typeof tracker.flushProfile === 'function') tracker.flushProfile();
-      if (globalThis.__game && typeof globalThis.__game._destroyWxProfileButton === 'function') {
-        globalThis.__game._destroyWxProfileButton();
+      try {
+        // 3s 合并窗口内的档案字段变化立即补发，避免切后台丢最后一次资源变动
+        if (typeof tracker.flushProfile === 'function') tracker.flushProfile();
+        if (globalThis.__game && typeof globalThis.__game._destroyWxProfileButton === 'function') {
+          globalThis.__game._destroyWxProfileButton();
+        }
+      } catch (e) {
+        console.log('[boot] onHide cleanup failed:', e && e.message ? e.message : String(e));
       }
     });
   }
@@ -250,17 +315,17 @@ if (hasSubpackage) {
         else if (res && res.totalBytes > 0) p = res.loadedBytes / res.totalBytes;
         drawBootProgress(Math.max(0, Math.min(1, p)));
       },
-      success() { bootstrap(); },
+      success() { safeBootstrap('subpackage:success'); },
       fail(err) {
         // 分包下载失败时仍启动游戏：资源层会静默降级到程序化绘制，不至于黑屏
         console.warn('[boot] art subpackage load failed, fallback to procedural art:', err && err.message ? err.message : String(err));
-        bootstrap();
+        safeBootstrap('subpackage:fail');
       },
     });
   } catch (err) {
     console.warn('[boot] wx.loadSubpackage threw, starting without subpackage:', err && err.message ? err.message : String(err));
-    bootstrap();
+    safeBootstrap('subpackage:threw');
   }
 } else {
-  bootstrap();
+  safeBootstrap('sync');
 }

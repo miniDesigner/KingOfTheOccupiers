@@ -46,10 +46,11 @@ function callWx(name, options = {}) {
       reject(new Error(name + ' unavailable'));
       return;
     }
+    // 原生回调体 try/catch：异常逃逸回 WAGame afterCallback 会触发 errorReport 递归爆栈
     wx[name]({
       ...options,
-      success: (res) => resolve(res),
-      fail: (err) => reject(err),
+      success: (res) => { try { resolve(res); } catch (e) { reject(e); } },
+      fail: (err) => { try { reject(err); } catch (e) { /* ignore */ } },
     });
   });
 }
@@ -150,25 +151,35 @@ export function createAuthorizeButton({ rect, safeAreaTop = 0, onSuccess, onFail
 
   try {
     button.onTap((res) => {
-      if (destroyed) return;
-      const raw = res && typeof res.errMsg === 'string' ? res.errMsg : '';
-      const ok = raw.indexOf(':ok') > -1;
-      if (!ok) {
-        // 取消/拒绝 / 隐私未同意 / 接口不可用 要区分开，
-        // 否则玩家一拒绝就误报「取消」，排障时拿不到微信原始错误。
-        const refused = /cancel|deny|refuse|reject/i.test(raw);
-        const code = refused ? 'cancelled' : 'failed';
-        console.warn('[WxUserProfile] authorize not ok:', raw || '(empty errMsg)');
-        if (typeof onFail === 'function') onFail({ code, message: raw || '用户取消授权', raw });
-        return;
+      // onTap 是原生 UI 回调：内部异常必须兜住，不能逃逸回 WAGame afterCallback
+      // （否则触发 errorReport → IDE console 钩子递归爆栈，真实错误被吞）
+      try {
+        if (destroyed) return;
+        const raw = res && typeof res.errMsg === 'string' ? res.errMsg : '';
+        const ok = raw.indexOf(':ok') > -1;
+        if (!ok) {
+          // 取消/拒绝 / 隐私未同意 / 接口不可用 要区分开，
+          // 否则玩家一拒绝就误报「取消」，排障时拿不到微信原始错误。
+          const refused = /cancel|deny|refuse|reject/i.test(raw);
+          const code = refused ? 'cancelled' : 'failed';
+          console.warn('[WxUserProfile] authorize not ok:', raw || '(empty errMsg)');
+          if (typeof onFail === 'function') onFail({ code, message: raw || '用户取消授权', raw });
+          return;
+        }
+        const info = normalizeUserProfile(res.userInfo);
+        if (!info) {
+          if (typeof onFail === 'function') onFail({ code: 'empty', message: '未获取到用户资料' });
+          return;
+        }
+        destroy();
+        if (typeof onSuccess === 'function') onSuccess(info);
+      } catch (e) {
+        const message = String((e && e.message) || e || 'unknown');
+        console.log('[WxUserProfile] onTap failed:', message);
+        try {
+          if (typeof onFail === 'function') onFail({ code: 'failed', message });
+        } catch (_) { /* 兜底回调失败不再抛出 */ }
       }
-      const info = normalizeUserProfile(res.userInfo);
-      if (!info) {
-        if (typeof onFail === 'function') onFail({ code: 'empty', message: '未获取到用户资料' });
-        return;
-      }
-      destroy();
-      if (typeof onSuccess === 'function') onSuccess(info);
     });
   } catch (e) {
     destroy();

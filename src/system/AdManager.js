@@ -235,10 +235,22 @@ function showInterstitial() {
         resolve(result);
       };
       ad.onLoad && ad.onLoad(() => {
-        ad.show && ad.show().then(() => settle({ shown: true }))
-                       .catch(() => settle({ shown: false, reason: 'error' }));
+        // 广告事件是原生回调：内部异常不能逃逸回 WAGame afterCallback（会触发 errorReport 递归爆栈）
+        try {
+          if (!ad.show) { settle({ shown: false, reason: 'error' }); return; }
+          const p = ad.show();
+          if (p && typeof p.then === 'function') {
+            p.then(() => settle({ shown: true })).catch(() => settle({ shown: false, reason: 'error' }));
+          } else {
+            settle({ shown: true });
+          }
+        } catch (e) {
+          settle({ shown: false, reason: 'error' });
+        }
       });
-      ad.onError && ad.onError((err) => settle({ shown: false, reason: 'error', detail: err }));
+      ad.onError && ad.onError((err) => {
+        try { settle({ shown: false, reason: 'error', detail: err }); } catch (e) { /* ignore */ }
+      });
       ad.load && ad.load();
     } catch (e) {
       resolve({ shown: false, reason: 'error' });
