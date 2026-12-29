@@ -418,12 +418,18 @@ console.log('=== 测试9: 羁绊 / 建筑弹窗按 Ardot 母版复核（2026-12-
   const rowBg = drawn.find(d => d.key === 'modal/synergy_list_bg');
   assert(rowBg && rectHit(rowBg, ...mp(86, 875, 916, 564, LS)), '等级效果底托 list_db_general @(86,875,916×564)');
   const pill = drawn.find(d => d.key === 'modal/synergy_level_badge');
-  assert(pill && rectHit(pill, ...mp(157, 1166, 191, 76, LS)), '当前等级紫胶囊 img_dengjidi @(157,1166,191×76)');
+  assert(pill && rectHit(pill, ...mp(115, 1166, 191, 76, LS)), '当前等级紫胶囊 img_dengjidi @(115,1166,191×76)（Ardot 92:443 更新）');
+  assert(!syn.k.includes('modal/synergy_icon'), '不再绘制静态占位图 modal/synergy_icon（避免与运行时风格图标叠成两个图标）');
+  assert(syn.k.filter(k => k.startsWith('icons/synergy_')).length === 1, '大图标位只绘制 1 个运行时风格图标');
   const styleIcon = drawn.find(d => d.key === 'modal/modal_style_melee');
   assert(styleIcon && rectHit(styleIcon, ...mp(236, 616, 72, 80, LS)), '激活文案内联战斗风格图标 @(236,616,72×80)');
   const synText = syn.t;
   assert(synText.some(c => c.content === '上阵「') && synText.some(c => c.content.startsWith('近战」风格兵种')),
     '激活说明拆分两段并给图标让位');
+  const prefix = synText.find(c => c.content === '上阵「');
+  const firstRem = synText.find(c => c.content.startsWith('近战」风格兵种'));
+  assert(prefix && firstRem && prefix.my === firstRem.my && prefix.mh === firstRem.mh && prefix.mh === 60,
+    '「上阵「」与首行同用 60 高行盒且 y 对齐（修正前缀按 105 盒居中导致错位）');
   const lv4 = synText.find(c => c.content === 'Lv.4');
   const eff4 = synText.find(c => c.content === '攻击力 +20%');
   const lv5 = synText.find(c => c.content === 'Lv.5');
@@ -431,6 +437,15 @@ console.log('=== 测试9: 羁绊 / 建筑弹窗按 Ardot 母版复核（2026-12-
   assert(eff4 && eff4.opts.color === '#d5beff' && eff4.opts.stroke === '#000000', '当前行效果文字 = #d5beff 黑描边');
   assert(lv5 && lv5.opts.color === '#5a677a' && !lv5.opts.stroke, '未达等级 = #5a677a 无描边（修正 #5a678a 拼写）');
   assert(!synText.some(c => c.opts.color === '#5a678a'), '不再出现错误色值 #5a678a');
+  // 2026-12-29 Ardot 等级效果更新：Lv 列 @115 w192.8 居中 fs48；效果列 @115 w858 右对齐 fs40
+  assert(lv4 && lv4.mx === 115 && near(lv4.mw, 192.8) && lv4.fontSize === 48 && lv4.opts.align === 'center',
+    'Lv 列 @x115 w192.8 居中 fs48（Ardot 92:450-455）');
+  assert(eff4 && eff4.mx === 115 && eff4.mw === 858 && eff4.fontSize === 40 && eff4.opts.align === 'right',
+    '效果列 @x115 w858 右对齐 fs40（Ardot 92:456-461）');
+  assert(synText.filter(c => /^Lv\.\d$/.test(c.content)).every(c => c.mx === 115 && c.fontSize === 48 && c.opts.align === 'center'),
+    '6 行 Lv 标签统一 @x115 居中 fs48');
+  assert(synText.filter(c => c.content.startsWith('攻击力 +') && c.fontSize === 40).length === 6,
+    '6 行效果文案统一 fs40');
 
   // 激活说明自动折行：主桩 measureText 恒返回 50 不会触发折行，这里用「每字等宽」的桩验证
   const wrapCtx = new Proxy({}, {
@@ -444,11 +459,15 @@ console.log('=== 测试9: 羁绊 / 建筑弹窗按 Ardot 母版复核（2026-12-
   });
   const rsWrap = new RenderSystem(wrapCtx, 430, 932);
   const wrapCap = runCapture(() => rsWrap._drawSynergyDetailPanel({ synergyDetailData: synData }));
-  const remParts = wrapCap.t.filter(c => c.mx === 318 || (c.mx === 115 && c.content !== '上阵「'));
+  const remParts = wrapCap.t.filter(c => (c.mx === 318 || c.mx === 115) && c.fontSize === 36 && c.content !== '上阵「');
   assert(remParts.length === 2 && remParts[0].mx === 318 && remParts[1].mx === 115,
     '激活说明超宽自动折行，续行回到左边界 x=115（Ardot 92:439 两行排版）');
   assert(remParts.map(c => c.content).join('') === '近战」风格兵种，每 1 个提升 1 级（最高 Lv.6）',
     '折行不丢字、不改文案');
+  const wrapPrefix = wrapCap.t.find(c => c.content === '上阵「');
+  assert(wrapPrefix && wrapPrefix.my === 633.5 && wrapPrefix.mh === 60 && remParts[0].my === wrapPrefix.my,
+    '折行后「上阵「」仍与首行同行盒对齐（y=633.5, h=60）');
+  assert(remParts[1].my === remParts[0].my + 60, '续行按 lineHeight 60 顺延');
 
   // ---- 建筑弹窗（主城示例，对齐 Ardot 67:38）----
   const hq = {

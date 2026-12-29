@@ -3556,7 +3556,9 @@ export class RenderSystem {
     // 2026-12-28 Ardot 排版复核：母版 1088×1659（C_ModalSynergyDetail 67:36），
     // 图层顺序严格按 Ardot 子节点次序：
     //   bg → title_bar(47,253) → top_glow(200,-133) → text_bg(45.5,454)
-    //   → icon(391,15) → ribbon(-81,335.5) → close(943,27)
+    //   → ribbon(-81,335.5) → close(943,27)
+    // 2026-12-29：Ardot 92:422 img_jiban01_da 只是静态占位图（菱形框 + 示例小人），
+    // 运行时由下方风格图标取代；两者叠画会出现两个图标，故不再绘制 modal/synergy_icon。
     const p = new ModalPainter(ctx, { x: panelX, y: panelY, w: panelW, h: panelH }, 1088, 1659);
     const artOn = this._artEnabled !== false;
     if (artOn) {
@@ -3564,13 +3566,12 @@ export class RenderSystem {
       p.art('synergy_title_bar', 47, 253, 994, 81);
       p.art('synergy_top_glow', 200, -133, 687, 449);
       p.art('synergy_text_bg', 45.5, 454, 997, 1030);
-      p.art('synergy_icon', 391, 15, 306, 321);
       p.art('synergy_ribbon', -81, 335.5, 1250, 193);
     }
-    // 羁绊图标贴图（运行时风格）：盖在 Ardot 大图标位；未激活压暗
+    // 羁绊图标贴图（运行时风格）落在 Ardot 大图标位 (391,15,306×321)；未激活压暗
     const heroR = p.rect(391, 15, 306, 321);
     this._artIcon(ART_PREFIXES.synergy, d.style,
-      heroR.x + heroR.w / 2, heroR.y + heroR.h / 2, Math.min(heroR.w, heroR.h) * 0.86,
+      heroR.x + heroR.w / 2, heroR.y + heroR.h / 2, Math.min(heroR.w, heroR.h) * 0.9,
       d.active ? 1 : 0.55);
 
     // 关闭按钮：Ardot 图优先，命中几何与 Game 同源
@@ -3600,18 +3601,19 @@ export class RenderSystem {
       ctx.fill();
       ctx.restore();
     }
-    // 激活说明（运行时文案）：Ardot 92:439 @(115,633.5,858×105) fs36 lineHeight60 左对齐，
+    // 激活说明（运行时文案）：Ardot 92:439 @(115,633.5,858×105) fs36 lineHeight60 顶对齐，
     // 文案中为内联「战斗风格」图标 92:440 @(236,616,72,80) 留位，故拆成
-    // 「上阵「」+ 图标 + 「<风格>」风格兵种…」；超出首行可用宽度时按字符折行，
-    // 续行回到左边界 x=115（与 Ardot 两行排版一致：…（最高 / Lv.6））。
+    // 「上阵「」+ 图标 + 「<风格>」风格兵种…」；首行自图标右侧 x=318 起排，超出可用宽度按字符折行，
+    // 续行回到左边界 x=115。所有行共用同一 60 高行盒（自 633.5 顶对齐起算），
+    // 「上阵「」前缀与首行同一行盒，避免两段文字垂直错位。
     const styleName = { melee: '近战', ranged: '远程', defense: '防御', magic: '法术' }[d.style] || '近战';
     const maxLevel = d.maxLevel || 6;
     const fsMaster = 36;
     const boxLeft = 115;
     const remLeft = 318;            // 图标右缘 308 + 间距 10
     const boxRight = boxLeft + 858; // Ardot 文本宽 858 → 973
-    p.text('上阵「', boxLeft, 633.5, 108, 105, fsMaster,
-      { align: 'left', color: '#ffffff', stroke: '#000000', strokeWidth: 2 });
+    const lineH = 60;
+    const firstLineY = 633.5;
     if (artOn) p.art('modal_style_' + (d.style || 'melee'), 236, 616, 72, 80);
     const remText = `${styleName}」风格兵种，每 1 个提升 1 级（最高 Lv.${maxLevel}）`;
     const wrapLines = (() => {
@@ -3633,18 +3635,19 @@ export class RenderSystem {
       ctx.restore();
       return lines;
     })();
-    const boxCenterY = 633.5 + 105 / 2;
+    p.text('上阵「', boxLeft, firstLineY, 108, lineH, fsMaster,
+      { align: 'left', color: '#ffffff', stroke: '#000000', strokeWidth: 2 });
     wrapLines.forEach((line, i) => {
-      const cy = boxCenterY + (i - (wrapLines.length - 1) / 2) * 60;
       const left = i === 0 ? remLeft : boxLeft;
-      p.text(line, left, cy - 30, boxRight - left, 60, fsMaster,
+      p.text(line, left, firstLineY + i * lineH, boxRight - left, lineH, fsMaster,
         { align: 'left', color: '#ffffff', stroke: '#000000', strokeWidth: 2 });
     });
 
-    // 等级效果列表（Ardot 92:465 Group）：
+    // 等级效果列表（Ardot 92:465 Group，2026-12-29 更新）：
     //   底托 list_db_general @86,875,916×564；行底 list_top_general @875、list_mid_general @1063/1251/1347；
-    //   当前等级紫胶囊 img_dengjidi @(157, 行顶-8, 191×76)；
-    //   文案 y=892+i×94，左侧 Lv 列 x=168 w169 居中，右侧效果列 x=518 w402 右对齐。
+    //   当前等级紫胶囊 img_dengjidi @(115, 行顶-8, 191×76)；
+    //   文案 y=892+i×94：左侧 Lv 列 @115 w192.8 居中 fs48（92:450-455），
+    //   右侧效果列 @115 w858 右对齐 fs40（92:456-461）。
     const levels = d.levels || [];
     if (artOn) {
       p.art('synergy_list_bg', 86, 875, 916, 564);
@@ -3653,7 +3656,7 @@ export class RenderSystem {
       p.art('synergy_list_row_mid', 86, 1251, 916, 94);
       p.art('synergy_list_row_mid', 86, 1347, 916, 94);
       const curIdx = levels.findIndex((lv) => lv && lv.isCurrent);
-      if (curIdx >= 0) p.art('synergy_level_badge', 157, 892 + curIdx * 94 - 8, 191, 76);
+      if (curIdx >= 0) p.art('synergy_level_badge', 115, 892 + curIdx * 94 - 8, 191, 76);
     }
     for (let i = 0; i < 6; i++) {
       const lv = levels[i];
@@ -3665,9 +3668,11 @@ export class RenderSystem {
       const lvColor = dim ? '#5a677a' : '#ffffff';
       const effColor = isCur ? '#d5beff' : (dim ? '#5a677a' : '#ffffff');
       const stroke = dim ? null : '#000000';
-      p.text(`Lv.${i + 1}`, 168, rowY, 169, 60, 48, { color: lvColor, stroke, strokeWidth: 2 });
+      p.text(`Lv.${i + 1}`, 115, rowY, 192.8, 60, 48,
+        { align: 'center', color: lvColor, stroke, strokeWidth: 2 });
       const eff = lv ? (lv.effects || []).join('  ') : '';
-      p.text(eff, 518, rowY, 402, 60, 48, { align: 'right', color: effColor, stroke, strokeWidth: 2 });
+      p.text(eff, 115, rowY, 858, 60, 40,
+        { align: 'right', color: effColor, stroke, strokeWidth: 2 });
     }
 
     // 底部说明（两行，运行时 tip）：Ardot 92:468 @(46,1501,995×108) fs36 #064c93 居中

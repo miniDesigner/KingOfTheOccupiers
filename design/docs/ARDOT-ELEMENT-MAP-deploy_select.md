@@ -1588,3 +1588,30 @@ Ardot 把两态从「布尔属性驱动单套结构」重构为 **每个 Quality
 - [x] 羁绊弹窗母版布局 / 图层 / 紫胶囊 / 内联风格图标 / 折行 / 两行 tip / 色值修正
 - [x] 建筑弹窗母版布局 / 主视觉按类型 / 属性行按配置 / 7 张新素材 / 按钮文案几何 / 双色消耗数值 / 满级态
 - [x] 命中区与美术同源
+## 37. 羁绊详情弹窗二次复核：单图标 / 激活文案对齐 / 等级效果 Ardot 更新（2026-12-29）
+
+### 37.1 问题与根因
+
+1. **大图标出现两个**：`_drawSynergyDetailPanel` 先铺 Ardot 静态占位图 `modal/synergy_icon`（`92:422 img_jiban01_da`，菱形框 + 示例小人），又在其上叠加运行时风格图标 `icons/synergy_<style>`（0.86 尺寸），两者叠画成两个图标。
+2. **「上阵「」与后续文案不对齐**：激活说明拆段后，前缀 `上阵「` 仍按 105 高文本框垂直居中（中心 686），而折行后的首行按 60 高行盒排布（中心 656），相差 30 母版 px。
+3. **等级效果 Ardot 已更新**（`C_ModalSynergyDetail 67:36` 现网读取）：
+   - `img_dengjidi` 紫胶囊由 `(157,1166)` 移到 `(115,1166)`（对齐 Lv 列左缘）；
+   - `Group 13` 中 Lv 标签 `92:450-455`：`x=115 w=192.8`，`textAlignHorizontal=CENTER`，fs48（旧代码 `x=168 w=169` 居中，整列偏右约 41px）；
+   - 效果文案 `92:456-461`：`x=115 w=858`，`textAlignHorizontal=RIGHT`，**fs40**（旧代码 `x=518 w=402 fs48`，右缘 920 且字号偏大）。
+
+### 37.2 改动
+
+- `src/system/RenderSystem.js` `_drawSynergyDetailPanel`：
+  - 不再绘制 `modal/synergy_icon`（仅保留运行时 `icons/synergy_<style>`，尺寸 0.86→0.90，落 Ardot 图标位中心）。
+  - 激活说明：先算折行，再让 `上阵「` 与首行共用同一行盒（`y=633.5, h=60`，lineHeight 60 顶对齐），续行 `+60` 顺延。
+  - 等级效果：紫胶囊 `@(115, 892+i*94-8, 191×76)`；Lv 列 `@115 w192.8` 居中 fs48；效果列 `@115 w858` 右对齐 fs40；颜色口径不变（当前 `#d5beff`、未达 `#5a677a`）。
+- `tests/test-modal-art-migration.mjs` 测试9 更新/新增断言：不再绘制 `modal/synergy_icon`、大图标位仅 1 个运行时图标、前缀与首行同行盒、紫胶囊/ Lv 列 / 效果列新几何与字号。
+
+### 37.3 验证
+
+- Ardot 现网节点复核：`67:36`（`C_ModalSynergyDetail`）与 `24:3`（overlay）截图对照；本地预览 430×932（DPR2）渲染勇士意志 / 奥术涌动 / 堡垒之盾，单图标、激活文案首行与「上阵「」同基线、等级效果列位置/字号与 Ardot 一致（等级效果数值仍取 `config/deployables.json` 运行时数据，Ardot 中为静态示例值）。
+- `tests/test-modal-art-migration.mjs`：**158/158** 通过；`test-deploy-art-assets`、`test-synergy-detail`、`test-art-icon-override` 通过；`check-imports` 68 文件全绿。
+
+- [x] 移除静态占位图标，仅保留运行时风格图标
+- [x] 激活文案「上阵「」与后续同行盒子对齐
+- [x] 等级效果同步 Ardot 更新（Lv 列 / 效果列 / 紫胶囊）
