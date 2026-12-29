@@ -151,9 +151,17 @@
 | 背景 bg/ | 18 | 1500×2115 | JPG/PNG | 见 2.3 场景色；分层（远景/中景暗纹/前景光斑）。**大厅 `lobby_bg` 遵循 5.1 舞台底规范** |
 | 地块 tiles/ | 12 | 312×312 | PNG | 六边形，明度区分状态 |
 | 建筑 buildings/ | 9 | 312×312 | PNG | 等级递增细节，圆润厚实 |
-| 字体 fonts/（主包） | 1 | — | `.ttf` | 标题与数字共用 `fonts/title.ttf`（族名 `SourceHanSansSC`）；2026-12-10 删除同内容的 `number.ttf`，`.ttf.png` 占位卡已清理 |
+| 字体 fonts/（主包） | 1 | — | `.ttf` | 标题与数字共用 `fonts/title.ttf`（族名 `SourceHanSansSC`，Bold 700，1769 字符 / 2184 字形）；2026-12-10 删除同内容的 `number.ttf`，`.ttf.png` 占位卡已清理 |
 
 > 数量统计截至 2026-11-17，来源：`assets/PLACEHOLDER-MANIFEST.csv` 331 项（含表头 332 行）。字体行为 2026-12-29 现行口径（主包单文件 `fonts/title.ttf`；清单现为 315 项，见 `README.md`）。
+
+#### 5.0.1 全项目统一字体规范（2026-12-29 定稿）
+
+- **唯一标准字体**：`fonts/title.ttf`（主包，绝不进 `assets/` 分包——微信分包资源隔离会导致 `wx.loadFont` 404）。规范源文件同步存放于 tdrive「新项目流程规范文档/title.ttf」，**所有新项目统一复制该文件到主包 `fonts/title.ttf`，禁止各项目另选字体**。
+- **族名与字重**：内部 nameID 1/4/6/17 一律为 `SourceHanSansSC`，`usWeightClass=700`（由 `SourceHanSansSC-Bold.otf` 实例化并按文案子集化）；`title` / `number` 两个加载 key 共用同一文件。
+- **字符子集**：当前 1,769 个 Unicode 码位 / 2,184 个字形（ASCII 95 + CJK 汉字 1,653 + CJK 标点 11 + 全角 10），完整覆盖本工程 1,515 个 CJK/全角文案字符。
+- **新增文案补字**：若新文案引入子集外字符，须从同源 `SourceHanSansSC-Bold.otf` 提取 CFF 轮廓，经 `Cu2QuPen(max_err=1.0, reverse_direction=True)` 转 TrueType `glyf`，并同步补 `cmap`/`hmtx`/`vmtx`/`maxp`（族名保持不变），不得放任其静默回退系统字体。2026-12-29 已补齐 `粤摩司` 等 14 字（备案号与主办单位文案）。
+- **跨端加载**：`config/game.json` `useCustomFont: true` → `FontSystem.load()`；入口与预览调用 `FontSystem.installFontAlias(ctx)` 统一处理微信 PC 端 `CustomFont1` 族名别名；加载失败静默回退系统 sans-serif。详见 `src/system/FontSystem.js` 与《06-Ardot对接规范》§6.5。
 
 ### 5.1 大厅背景（`bg/lobby_bg`）构图规范 —— 舞台底，不是插画
 

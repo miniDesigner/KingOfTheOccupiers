@@ -291,6 +291,7 @@ kingoftheoccupiers/
 | 存档 | localStorage（浏览器）/ wx.setStorageSync（微信）|
 | 依赖 | 零 npm 运行时依赖（测试用 `node:test`）|
 | 美术风格 | Q 版厚涂卡通（风格标杆=幼龙）· 界面主调「晴空乐园」（天蓝/云白/明黄/活力橙），规范见 `docs/art/ART-STYLE.md` |
+| 字体 | 主包 `fonts/title.ttf`（SourceHanSansSC Bold 项目字符子集，1769 字符 / 2184 字形；`title`/`number` 共用，全项目统一标准字体）|
 | 素材清单 | `assets/PLACEHOLDER-MANIFEST.csv`（315 项；2026-12-09 清理 30 项零引用资源由 354 项收敛，2026-12-29 再清理 38 项废弃/重复素材）|
 
 ## 待办
