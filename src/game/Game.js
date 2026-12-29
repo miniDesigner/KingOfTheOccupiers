@@ -1397,11 +1397,9 @@ export class Game {
     if (x >= btnX && x <= btnX + btnW && y >= btnY && y <= btnY + btnH) {
       const result = DeploymentSystem.upgradeBuilding(this._buildingDetailType);
       this._invalidateDeploymentBundle(); // P35：羁绊预览需重新派生
+      // 2026-12-29 用户要求：建筑升级的成功/失败不再弹 Toast（升级结果由弹窗数据刷新体现）
       if (result.success) {
         if (this.audioManager) this.audioManager.playButtonClick();
-        this.showToast(`升级成功 Lv.${result.newLevel}`, 1.5);
-      } else {
-        this.showToast(result.reason || '升级失败', 1.8);
       }
       return;
     }
@@ -1529,13 +1527,12 @@ export class Game {
         && y >= btnY && y <= btnY + btnH) {
       const result = DeploymentSystem.upgradeUnit(this._unitDetailId);
       this._invalidateDeploymentBundle(); // P35：羁绊预览需重新派生
+      // 2026-12-29 用户要求：兵种升级的成功/失败不再弹 Toast（升级结果由弹窗数据刷新体现）
       if (result.success) {
         this.audioManager.playSynergy();
         this.animManager.flashScreen('#ffd700', 0.2);
-        this.showToast(`升级成功！现在等级 ${result.newLevel}`, 2.0);
       } else {
         this.audioManager.playButtonClick();
-        this.showToast(result.reason || '升级失败', 1.5);
       }
       return;
     }
@@ -1572,15 +1569,11 @@ export class Game {
       if (x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h) {
         const result = DeploymentSystem.setDeployedUnit(i, unitId);
         this._invalidateDeploymentBundle(); // P35：羁绊预览需重新派生
+        // 2026-12-29 用户要求：替换成功/失败不再弹 Toast（成功即关闭窗口，结果由布阵界面体现）
         if (result.success) {
           this._replacePickerUnitId = null;
-          if (this.audioManager) this.audioManager.playButtonClick();
-          const replaced = DeploymentSystem.getAllUnitCardList().find(u => u.id === unitId);
-          this.showToast(`已将「${replaced?.name || unitId}」替换到 #${i + 1} 槽位`, 1.6);
-        } else {
-          if (this.audioManager) this.audioManager.playButtonClick();
-          this.showToast(result.reason || '上阵失败', 1.5);
         }
+        if (this.audioManager) this.audioManager.playButtonClick();
         return;
       }
     }
@@ -1658,21 +1651,19 @@ export class Game {
       if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) {
         const profile = ProfileManager.get();
         if (!profile.settings) profile.settings = { sfx: true, bgm: true, haptic: true };
+        // 2026-12-29 用户要求：设置开关切换不再弹 Toast（开关状态由设置面板 UI 直接体现）
         if (i === 0) {
           const next = this.audioManager.setSfxEnabled(!this.audioManager.sfxEnabled);
           profile.settings.sfx = next;
           ProfileManager.save();
-          this.showToast(next ? '🔔 音效已开启' : '🔕 音效已关闭', 1.2);
         } else if (i === 1) {
           const next = this.audioManager.setBgmEnabled(!this.audioManager.bgmEnabled);
           profile.settings.bgm = next;
           ProfileManager.save();
-          this.showToast(next ? '🎵 背景音乐已开启' : '🚫 背景音乐已关闭', 1.2);
         } else if (i === 2) {
           this.audioManager.hapticEnabled = !this.audioManager.hapticEnabled;
           profile.settings.haptic = this.audioManager.hapticEnabled;
           ProfileManager.save();
-          this.showToast(this.audioManager.hapticEnabled ? '📳 震动已开启' : '📴 震动已关闭', 1.2);
         } else if (i === 3) {
           // 左半 = 公告，右半 = 邮箱（命中矩形与绘制共用 settingsSplitRowRect）
           const left = Game.settingsSplitRowRect('left', w, h);
@@ -1685,8 +1676,7 @@ export class Game {
           }
         } else if (i === 4) {
           this.audioManager.playButtonClick();
-          const on = ComplianceSystem.toggleMinorMode();
-          this.showToast(on ? '青少年模式已开启（30分钟/日，限定时段）' : '青少年模式已关闭', 2.2);
+          ComplianceSystem.toggleMinorMode();
         }
         return;
       }
@@ -2622,8 +2612,8 @@ export class Game {
     // 单抽
     if (screenX >= singleX && screenX <= singleX + btnW &&
         screenY >= btnY && screenY <= btnY + btnH) {
+      // 2026-12-29 用户要求：抽卡（单抽/十连/广告抽）不再弹 Toast
       if (info.gold < info.singleCost) {
-        this.showToast(`金币不足，需要${info.singleCost}`, 1.5);
         this.audioManager.playButtonClick();
         return;
       }
@@ -2634,8 +2624,6 @@ export class Game {
         this._gachaRevealIdx = 0;
         this.audioManager.playSynergy();
         this.animManager.flashScreen('#ffd700', 0.3);
-      } else {
-        this.showToast(result.reason || '抽卡失败', 1.5);
       }
       return;
     }
@@ -2644,7 +2632,6 @@ export class Game {
     if (screenX >= multiX && screenX <= multiX + btnW &&
         screenY >= btnY && screenY <= btnY + btnH) {
       if (info.gold < info.multiCost) {
-        this.showToast(`金币不足，需要${info.multiCost}`, 1.5);
         this.audioManager.playButtonClick();
         return;
       }
@@ -2655,8 +2642,6 @@ export class Game {
         this._gachaRevealIdx = 0;
         this.audioManager.playSynergy();
         this.animManager.flashScreen('#ffd700', 0.3);
-      } else {
-        this.showToast(result.reason || '抽卡失败', 1.5);
       }
       return;
     }
@@ -2676,19 +2661,17 @@ export class Game {
    * 流程：AdManager 检查可用性 → 展示激励视频 → onClose.isEnded=true 发奖励（免费单抽）
    */
   async _handleGachaAdFreeDraw(info) {
+    // 2026-12-29 用户要求：广告抽的各类失败/加载提示不再弹 Toast
     if (!info || !info.adsFreeDrawAvailable) {
-      this.showToast('今日免费次数已用完，明天再来', 1.5);
       this.audioManager.playButtonClick();
       return;
     }
     if (!AdManager.canShowRewarded('gachaFreeDraw')) {
-      this.showToast('广告暂不可用', 1.5);
       this.audioManager.playButtonClick();
       return;
     }
 
     this.audioManager.playButtonClick();
-    this.showToast('正在加载广告...', 1.0);
 
     const res = await AdManager.showRewarded('gachaFreeDraw');
     if (res && res.isEnded) {
@@ -2706,15 +2689,7 @@ export class Game {
         this._gachaRevealIdx = 0;
         this.audioManager.playSynergy();
         this.animManager.flashScreen('#ffd700', 0.3);
-      } else {
-        this.showToast(result.reason || '抽卡失败', 1.5);
       }
-    } else if (res && res.reason === 'closed') {
-      this.showToast('需看完视频才能领取奖励', 1.5);
-    } else if (res && res.reason === 'unavailable') {
-      this.showToast('广告暂不可用，请稍后再试', 1.5);
-    } else {
-      this.showToast('广告播放失败', 1.5);
     }
   }
 
