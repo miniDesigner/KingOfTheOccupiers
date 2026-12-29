@@ -31,9 +31,6 @@ PROTECT = {
     'assets/icons/synergy_ranged.png',
     'assets/icons/synergy_defense.png',
     'assets/icons/synergy_magic.png',
-    'assets/icons/building_up_barracks.png',
-    'assets/icons/building_up_mine.png',
-    'assets/icons/building_up_tower.png',
 }
 
 

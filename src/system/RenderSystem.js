@@ -103,8 +103,7 @@ const WATERMARK_PREFIXES = ['effects/', 'ui/', 'tiles/', 'buildings/'];
 // bg/ 前缀不能一刀切：lobby/battle/result/battle_tone/loading_art 是正式夜景图，
 // 只有下列氛围叠层是带水印占位图（拼版逐一确认）。
 const WATERMARK_BG_KEYS = new Set([
-  'bg/lobby_fg', 'bg/gacha_circle', 'bg/bp_banner', 'bg/match_panel',
-  'bg/panel_bg', 'bg/subpage_bg',
+  'bg/lobby_fg', 'bg/gacha_circle', 'bg/bp_banner', 'bg/panel_bg',
 ]);
 // 未替换水印图的精确拦截集合：原 hud_top/bottom/hp/synergy、tutorial_card 占位图
 // 已于 2026-11-30 随资源一并删除，集合清空但保留结构；后续若同名正式图回归再按 key 放行。
@@ -1502,7 +1501,7 @@ export class RenderSystem {
     const scale = typeof this._artLayerAlpha === 'number' ? this._artLayerAlpha : 1;
     if (scale <= 0) return ok;
 
-    // 1) 界面专属氛围底图（lobby_fg / gacha_circle / bp_banner / match_panel / panel_bg）
+    // 1) 界面专属氛围底图（lobby_fg / gacha_circle / bp_banner / panel_bg）
     const sceneBg = BG_BY_SCREEN[this._curScreen];
     if (sceneBg && ART_INDEX[sceneBg]) {
       this._art(sceneBg, 0, full.y, w, full.h, { fit: 'cover', alpha: 0.12 * scale });
@@ -1511,9 +1510,10 @@ export class RenderSystem {
     // 2) 战斗态：按本局 layoutId 选 5 套地图色调（bg + tiles 各一张）+ 领土边界纹理
     if (this._curScreen === 'playing') {
       const tone = BATTLE_TONE_BY_LAYOUT[this._layoutId];
-      if (tone) {
-        if (ART_INDEX[tone[0]]) this._art(tone[0], 0, full.y, w, full.h, { fit: 'cover', alpha: 0.10 * scale });
-        if (ART_INDEX[tone[1]]) this._art(tone[1], 0, full.y, w, full.h, { fit: 'cover', alpha: 0.08 * scale });
+      if (tone && tone[0] && ART_INDEX[tone[0]]) {
+        // 2026-12-29 清理：tiles/territory_tone_* 与 bg/battle_tone_* 为同图重复副本
+        // （且 tiles/ 前缀被水印拦截原本也不绘制），已删除，只保留 bg 版单层叠加。
+        this._art(tone[0], 0, full.y, w, full.h, { fit: 'cover', alpha: 0.10 * scale });
       }
       if (ART_INDEX[TERRITORY_EDGE]) {
         this._art(TERRITORY_EDGE, 0, h * 0.24, w, 48, { alpha: 0.10 * scale });
@@ -1828,7 +1828,7 @@ export class RenderSystem {
       this._ardotWrapped = true;
     }
     this._curGameStatus = (gameState && gameState.gameStatus) || 'playing';
-    // 本局棋盘布局 id（供 bg/battle_tone_* 与 tiles/territory_tone_* 5 套色调选图）
+    // 本局棋盘布局 id（供 bg/battle_tone_* 5 套色调选图）
     this._layoutId = (gameState && gameState.layoutId) || 'plains';
     // 顶栏重绘缓存每帧清零：模态遮罩之后按本帧实际绘制结果重画，跨界面不串台
     this._lastHeader = null;
@@ -3782,12 +3782,12 @@ export class RenderSystem {
         arrow_tower: 'deploy/icon_tower',
         gold_mine: 'deploy/icon_gold',
       }[bld.type];
-      let iconDrawn = false;
       if (iconKey) {
-        iconDrawn = ArtSystem.draw(ctx, iconKey, iconRect.x, iconRect.y, iconRect.w, iconRect.h,
+        ArtSystem.draw(ctx, iconKey, iconRect.x, iconRect.y, iconRect.w, iconRect.h,
           { alpha: 1, fit: 'contain' });
       }
-      if (!iconDrawn) p.art('building_icon', 180, -298, 728, 728);
+      // 2026-12-29：原 building_icon 兜底与 deploy/icon_castle 字节相同（重复资源已删），
+      // 图标不可用时由下方程序化主视觉兜底。
       p.art('synergy_ribbon', -81, 330.5, 1250, 193);  // 彩带（压在文字底板之上）
     }
     // 关闭按钮

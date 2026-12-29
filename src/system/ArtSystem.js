@@ -20,7 +20,7 @@
 import { ART_INDEX, ART_BY_CODE, ART_COUNT } from './ArtManifest.js';
 import { registerModalArt } from './ModalArtManifest.js';
 
-// 弹窗美术素材（43 张纯装饰底图/框/图标）注入 ART_INDEX。
+// 弹窗美术素材（85 张纯装饰底图/框/图标，按归属分 building/synergy/replace/unit/common 子目录）注入 ART_INDEX。
 // 必须在任何 draw() 之前完成；registerModalArt 是幂等的（重复注入同样的 key）。
 registerModalArt();
 

@@ -39,9 +39,7 @@ const BIND_ACHIEVEMENT = [
 ];
 
 const BIND_APP = [
-  ['assets/icon_432', 'icon', 0.18],
-  ['assets/share_card', 'icon', 0.18],
-  ['assets/splash', 'icon', 0.18],
+  ['app/icon_432', 'icon', 0.18],
 ];
 
 const BIND_BATTLE_PASS = [
@@ -55,7 +53,6 @@ const BIND_BG = [
   ['bg/bp_banner', 'full', 0.14],
   ['bg/gacha_circle', 'full', 0.14],
   ['bg/lobby_fg', 'full', 0.14],
-  ['bg/match_panel', 'full', 0.14],
   ['bg/panel_bg', 'full', 0.14],
 ];
 
@@ -111,9 +108,6 @@ const BIND_GACHA = [
   ['effects/quality_glow_q4', 'center', 0.18],
   ['effects/quality_glow_q5', 'center', 0.18],
   ['effects/quality_glow_q6', 'center', 0.18],
-  ['ui/gacha_collection', 'row', 0.16],
-  ['ui/gacha_pity', 'row', 0.16],
-  ['ui/gacha_rate', 'row', 0.16],
 ];
 
 // 榜单行/空榜占位资源已于 2026-11-30 清理；榜单由 RenderSystem 程序化绘制，保留空数组兼容 emit。
@@ -154,11 +148,6 @@ const BIND_PLAYING_BG = [
   ['bg/battle_tone_tri_lanes', 'full', 0.14],
   ['bg/battle_tone_twin_canyon', 'full', 0.14],
   ['tiles/territory_edge', 'grid', 0.16],
-  ['tiles/territory_tone_citadel', 'grid', 0.16],
-  ['tiles/territory_tone_plains', 'grid', 0.16],
-  ['tiles/territory_tone_river_ford', 'grid', 0.16],
-  ['tiles/territory_tone_tri_lanes', 'grid', 0.16],
-  ['tiles/territory_tone_twin_canyon', 'grid', 0.16],
 ];
 
 const BIND_QUEST = [
@@ -188,17 +177,17 @@ const BIND_TECH_PANEL = [
 
 /** 背景 / 地图氛围类：按界面与 layoutId 选择，供 RenderSystem._drawBackdrop() 取用 */
 export const BATTLE_TONE_BY_LAYOUT = {
-  'plains': ['bg/battle_tone_plains', 'tiles/territory_tone_plains'],
-  'twin_canyon': ['bg/battle_tone_twin_canyon', 'tiles/territory_tone_twin_canyon'],
-  'tri_lanes': ['bg/battle_tone_tri_lanes', 'tiles/territory_tone_tri_lanes'],
-  'river_ford': ['bg/battle_tone_river_ford', 'tiles/territory_tone_river_ford'],
-  'citadel': ['bg/battle_tone_citadel', 'tiles/territory_tone_citadel'],
+  'plains': ['bg/battle_tone_plains'],
+  'twin_canyon': ['bg/battle_tone_twin_canyon'],
+  'tri_lanes': ['bg/battle_tone_tri_lanes'],
+  'river_ford': ['bg/battle_tone_river_ford'],
+  'citadel': ['bg/battle_tone_citadel'],
 };
 export const BG_BY_SCREEN = {
   'lobby': 'bg/lobby_fg',
   'gacha': 'bg/gacha_circle',
   'battle_pass': 'bg/bp_banner',
-  'deploy_select': 'bg/match_panel',
+  'deploy_select': 'bg/panel_bg',
   'tech_panel': 'bg/panel_bg',
   'shop': 'bg/panel_bg',
   'quest': 'bg/panel_bg',
@@ -207,11 +196,9 @@ export const BG_BY_SCREEN = {
 };
 export const TERRITORY_EDGE = 'tiles/territory_edge';
 
-/** 应用级资源：不走 Canvas 渲染，由 game.json / 分享链路 / 打包脚本引用 */
+/** 应用级资源：icon_432（assets/app/ 归位）；启动图走主包 boot/loading.jpg，分享卡走主包 share/ 三张分图 */
 export const APP_ASSETS = {
-  icon: 'assets/icon_432',
-  splash: 'assets/splash',
-  shareCard: 'assets/share_card',
+  icon: 'app/icon_432',
 };
 
 /** 字体说明卡已清理（2026-11-24）：真实字体在主包 fonts/title.ttf（2026-12-10 number 去重合并），说明卡 PNG 零引用。保留空数组兼容旧 import。 */
@@ -246,13 +233,13 @@ export function pick_ambient() { return 'effects/ambient'; }
 
 // 各图标族完整语义名（含已接入项），供界面按语义贴图；全部为字面量
 export const ICON_NAMES = {
-  lobby: ['quest', 'achieve', 'pass', 'battle'],
-  hud: ['setting', 'battle', 'enemy_hq', 'layout', 'synergy', 'timer'],
-  state: ['lock', 'skill', 'stardust', 'ad', 'close', 'upgrade', 'delete', 'done'],
+  lobby: ['quest', 'achieve', 'pass'],
+  hud: ['setting', 'battle'],
+  state: ['skill', 'stardust', 'ad', 'close'],
   quest: ['weekly', 'season', 'claimall', 'locked', 'pay', 'reward_coin', 'reward_item', 'daily'],
   setting: ['vibrate', 'music', 'notify'],
   account: ['add', 'delete', 'logout', 'switch'],
-  achieve: ['winstreak', 'collect', 'rank', 'level', 'unit', 'synergy', 'season', 'firstwin'],
+  achieve: ['winstreak', 'collect', 'rank', 'level', 'unit', 'synergy', 'season'],
   medal: ['gold', 'silver', 'bronze'],
   tutorial: ['arrow', 'hand'],
 };

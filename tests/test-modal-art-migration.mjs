@@ -59,7 +59,7 @@ const ProfileManager = (await import('../src/meta/ProfileManager.js')).default;
 await ConfigLoader.init();
 
 console.log('=== 测试1: 弹窗素材清单完整 ===');
-assert(Object.keys(MODAL_ART_ENTRIES).length === 88, `共 88 张弹窗素材（实际 ${Object.keys(MODAL_ART_ENTRIES).length}）`);
+assert(Object.keys(MODAL_ART_ENTRIES).length === 85, `共 85 张弹窗素材（2026-12-29 清 3 项，实际 ${Object.keys(MODAL_ART_ENTRIES).length}）`);
 const missing = Object.values(MODAL_ART_ENTRIES).filter(e => !existsSync(ROOT + 'assets/' + e.path));
 assert(missing.length === 0, `所有素材文件落盘（缺失 ${missing.length}）${missing.length ? ': ' + missing.map(e => e.path).join(',') : ''}`);
 assert(!!ART_INDEX[MODAL_ART_ENTRIES['modal_text_bg'].key], 'registerModalArt 已执行（ART_INDEX 含 modal 素材）');
@@ -274,7 +274,10 @@ console.log('=== 测试6: C_ModalUnitDetail Quality 六档变体素材完整且�
   for (let q = 1; q <= 6; q++) {
     const a = QUALITY_ART[q];
     const parts = ['bg', 'ribbon', 'arc', 'glow'];
-    const missingFile = parts.filter(k => !existsSync(ROOT + 'assets/modal/' + a[k] + '.png'));
+    const missingFile = parts.filter(k => {
+      const e = MODAL_ART_ENTRIES[a[k]];
+      return !e || !existsSync(ROOT + 'assets/' + e.path);
+    });
     assert(missingFile.length === 0, `品质 ${q} 四张素材落盘（缺 ${missingFile.join(',')}）`);
     const missingReg = parts.filter(k => !ART_INDEX['modal/' + a[k]]);
     assert(missingReg.length === 0, `品质 ${q} 四张素材已注册（缺 ${missingReg.join(',')}）`);

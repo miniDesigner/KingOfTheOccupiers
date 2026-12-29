@@ -1,7 +1,5 @@
 编号,目标路径（相对 assets/）,品类,状态 / 名称,尺寸（@3x 出图）,格式,九宫格,品质/段位色,数据来源,备注,后续替换说明
-AP-01,assets/icon_432.png,应用,应用图标 432,432×432,PNG,,,占地之王-逐界面素材清单.csv,应用图标多尺寸 1 套；仓库现有 2 个 144×144 文件未引用、未覆盖,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-AP-02,assets/splash.png,应用,启动图,1500×2115,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-AP-02,assets/share_card.png,应用,战绩分享图（已弃用）,1500×2115,PNG,,,占地之王-逐界面素材清单.csv,2026-12-10 破图修复：分包资源主包取不到且非5:4；分享卡已迁主包 share/ 三张按入口分图,保留兼容不再作为分享用图
+AP-01,app/icon_432.png,应用,应用图标 432,432×432,PNG,,,占地之王-逐界面素材清单.csv,应用图标多尺寸 1 套；仓库现有 2 个 144×144 文件未引用、未覆盖,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 AP-03,../share/card_lobby.png,应用,大厅分享卡（主包）,800×640,PNG,,,tools/gen-share-cards.py,5:4 微信分享规格；主包路径避免分包隔离；深蓝渐变+金色标题,用同尺寸正式美术同名覆盖即可无需改代码
 AP-04,../share/card_victory.png,应用,胜利分享卡（主包）,800×640,PNG,,,tools/gen-share-cards.py,同上；胜利入口专属文案,用同尺寸正式美术同名覆盖即可无需改代码
 AP-05,../share/card_defeat.png,应用,失败分享卡（主包）,800×640,PNG,,,tools/gen-share-cards.py,同上；失败入口专属文案,用同尺寸正式美术同名覆盖即可无需改代码
@@ -18,10 +16,8 @@ BG-04,bg/result_win.jpg,背景,结算胜利主视觉,1500×2115,JPG,,,占地之�
 BG-05,bg/result_lose.jpg,背景,结算失败主视觉,1500×2115,JPG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 BG-06,bg/loading_logo.png,背景,品牌 Logo,900×1080,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 BG-06,bg/loading_art.jpg,背景,竖屏插画,900×1080,JPG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-BG-07,bg/match_panel.png,背景,异步匹配面板底图,1500×2115,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 BG-08,bg/panel_bg.9.png,背景,通用深色面板背景,1500×2115,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 BG-09,bg/bp_banner.jpg,背景,通行证主视觉横幅,1500×480,JPG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-BG-10,bg/subpage_bg.jpg,背景,子界面通用背景,1500×2115,JPG,,,占地之王-逐界面素材清单.csv,可与 BG-08 合并交付,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 BL-01,buildings/barracks_1.png,建筑,Lv1 兵营,312×312,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 BL-01,buildings/barracks_2.png,建筑,Lv2 兵营,312×312,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 BL-01,buildings/barracks_3.png,建筑,Lv3 兵营,312×312,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
@@ -35,11 +31,6 @@ TL-01,tiles/hex_bright.png,地块,明格,312×312,PNG,,,占地之王-逐界面�
 TL-01,tiles/hex_flippable.png,地块,相邻可翻格,312×312,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 TL-02,tiles/mountain.png,地块,山脉障碍,312×312,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 TL-03,tiles/territory_edge.png,地块,边界纹理,312×312,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-TL-03,tiles/territory_tone_plains.jpg,地块,氛围 plains,750×1058,JPG,,,占地之王-逐界面素材清单.csv,2026-11-21 上传瘦身：原 1500×2115 PNG 转 750×1058 JPG q85；原图备份 .workbuddy/art-staging/tone-png-backup/,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-TL-03,tiles/territory_tone_twin_canyon.jpg,地块,氛围 twin_canyon,750×1058,JPG,,,占地之王-逐界面素材清单.csv,2026-11-21 上传瘦身：原 1500×2115 PNG 转 750×1058 JPG q85；原图备份 .workbuddy/art-staging/tone-png-backup/,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-TL-03,tiles/territory_tone_tri_lanes.jpg,地块,氛围 tri_lanes,750×1058,JPG,,,占地之王-逐界面素材清单.csv,2026-11-21 上传瘦身：原 1500×2115 PNG 转 750×1058 JPG q85；原图备份 .workbuddy/art-staging/tone-png-backup/,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-TL-03,tiles/territory_tone_river_ford.jpg,地块,氛围 river_ford,750×1058,JPG,,,占地之王-逐界面素材清单.csv,2026-11-21 上传瘦身：原 1500×2115 PNG 转 750×1058 JPG q85；原图备份 .workbuddy/art-staging/tone-png-backup/,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-TL-03,tiles/territory_tone_citadel.jpg,地块,氛围 citadel,750×1058,JPG,,,占地之王-逐界面素材清单.csv,2026-11-21 上传瘦身：原 1500×2115 PNG 转 750×1058 JPG q85；原图备份 .workbuddy/art-staging/tone-png-backup/,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 FX-02,effects/quality_glow_q1.png,特效,品质光晕 白 Q1,384×384,PNG,,#9ca3af,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 FX-02,effects/quality_glow_q2.png,特效,品质光晕 绿 Q2,384×384,PNG,,#22c55e,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 FX-02,effects/quality_glow_q3.png,特效,品质光晕 蓝 Q3,384×384,PNG,,#3b82f6,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
@@ -69,21 +60,12 @@ IC-03,icons/lobby_share.png,图标,分享,144×144,PNG,,,占地之王-逐界面�
 IC-03,icons/lobby_quest.png,图标,任务,144×144,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 IC-03,icons/lobby_achieve.png,图标,成就,144×144,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 IC-03,icons/lobby_pass.png,图标,通行证,144×144,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-IC-03,icons/lobby_battle.png,图标,开战,144×144,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 IC-04,icons/hud_setting.png,图标,设置,132×132,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 IC-04,icons/hud_battle.png,图标,战斗,132×132,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-IC-04,icons/hud_enemy_hq.png,图标,敌方大本营,132×132,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-IC-04,icons/hud_layout.png,图标,布局标签,132×132,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-IC-04,icons/hud_synergy.png,图标,羁绊,132×132,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-IC-04,icons/hud_timer.png,图标,计时,132×132,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-IC-05,icons/state_lock.png,图标,锁定,132×132,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 IC-05,icons/state_skill.png,图标,主动技,132×132,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 IC-05,icons/state_stardust.png,图标,星尘,132×132,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 IC-05,icons/state_ad.png,图标,广告,132×132,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 IC-05,icons/state_close.png,图标,关闭,132×132,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-IC-05,icons/state_done.png,图标,已完成,132×132,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-IC-05,icons/state_upgrade.png,图标,可升级,132×132,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-IC-05,icons/state_delete.png,图标,删除,132×132,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 IC-06,icons/quest_daily.png,图标,每日,132×132,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 IC-06,icons/quest_weekly.png,图标,每周,132×132,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 IC-06,icons/quest_season.png,图标,赛季,132×132,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
@@ -96,9 +78,6 @@ IC-09,icons/synergy_melee.png,图标,近战羁绊,132×132,PNG,,,占地之王-�
 IC-09,icons/synergy_ranged.png,图标,远程羁绊,132×132,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 IC-09,icons/synergy_magic.png,图标,法术羁绊,132×132,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 IC-09,icons/synergy_defense.png,图标,防御羁绊,132×132,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-IC-10,icons/building_up_barracks.png,图标,兵营强化,132×132,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-IC-10,icons/building_up_tower.png,图标,箭塔强化,132×132,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-IC-10,icons/building_up_mine.png,图标,金矿强化,132×132,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 IC-11,icons/setting_notify.png,图标,通知,132×132,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 IC-11,icons/setting_music.png,图标,音乐,132×132,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 IC-11,icons/setting_vibrate.png,图标,振动,132×132,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
@@ -111,12 +90,7 @@ IC-13,icons/tutorial_hand.png,图标,手指指示,108×108,PNG,,,占地之王-�
 IC-14,icons/medal_gold.png,图标,金牌,168×168,PNG,,#fbbf24,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 IC-14,icons/medal_silver.png,图标,银牌,168×168,PNG,,#94a3b8,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 IC-14,icons/medal_bronze.png,图标,铜牌,168×168,PNG,,#b45309,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-IC-15,icons/shop_cat_coin.png,图标,金币品类,192×192,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-IC-15,icons/shop_cat_gem.png,图标,钻石品类,192×192,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-IC-15,icons/shop_cat_unit.png,图标,兵种品类,192×192,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 IC-15,icons/shop_cat_item.png,图标,道具品类,192×192,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-IC-15,icons/shop_cat_ad.png,图标,广告品类,192×192,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-IC-16,icons/achieve_firstwin.png,图标,首胜徽章,168×168,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 IC-16,icons/achieve_winstreak.png,图标,连胜徽章,168×168,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 IC-16,icons/achieve_collect.png,图标,收集徽章,168×168,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 IC-16,icons/achieve_rank.png,图标,段位徽章,168×168,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
@@ -132,14 +106,6 @@ RG-01,icons/rank_05.png,图标,段位 钻石,324×324,PNG,,#60a5fa,占地之王-
 RG-01,icons/rank_06.png,图标,段位 大师,324×324,PNG,,#a78bfa,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 RG-01,icons/rank_07.png,图标,段位 宗师,324×324,PNG,,#fb923c,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 RG-01,icons/rank_08.png,图标,段位 王者,324×324,PNG,,#ef4444,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-RG-02,icons/rank_badge_01.png,图标,段位徽章 青铜,256×256,PNG,,#b45309,段位城堡正面徽章裁切,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-RG-02,icons/rank_badge_02.png,图标,段位徽章 白银,256×256,PNG,,#94a3b8,段位城堡正面徽章裁切,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-RG-02,icons/rank_badge_03.png,图标,段位徽章 黄金,256×256,PNG,,#fbbf24,段位城堡正面徽章裁切,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-RG-02,icons/rank_badge_04.png,图标,段位徽章 铂金,256×256,PNG,,#22d3ee,段位城堡正面徽章裁切,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-RG-02,icons/rank_badge_05.png,图标,段位徽章 钻石,256×256,PNG,,#60a5fa,段位城堡正面徽章裁切,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-RG-02,icons/rank_badge_06.png,图标,段位徽章 大师,256×256,PNG,,#a78bfa,段位城堡正面徽章裁切,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-RG-02,icons/rank_badge_07.png,图标,段位徽章 宗师,256×256,PNG,,#fb923c,段位城堡正面徽章裁切,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-RG-02,icons/rank_badge_08.png,图标,段位徽章 王者,256×256,PNG,,#ef4444,段位城堡正面徽章裁切,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UI-01,ui/btn_hover.9.png,界面,按钮·悬停聚焦,264×120,PNG,是,,占地之王-逐界面素材清单.csv,另有 6 组主题配色（开战/返回/分享/任务/成就/通行证），后续在 5 态基础上叠加,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UI-04,ui/bar_track.9.png,界面,进度条·底槽,840×36,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UI-04,ui/bar_fill.9.png,界面,进度条·填充,840×36,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
@@ -169,9 +135,6 @@ UI-16,ui/bp_cell_premium.9.png,界面,奖励格·需高级,216×216,PNG,是,,占
 UI-19,ui/tutorial_dots.png,界面,步骤指示器 4 点,900×360,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UI-21,ui/unit_detail.9.png,界面,兵种详情专属底板,900×1395,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UI-22,ui/building_detail.9.png,界面,建筑详情对比区,900×1200,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-UI-25,ui/gacha_rate.9.png,界面,概率条,840×36,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-UI-25,ui/gacha_pity.9.png,界面,保底进度条,840×36,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
-UI-25,ui/gacha_collection.9.png,界面,已收集图鉴底板,840×36,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UI-26,ui/list_item.9.png,界面,列表项底板,900×132,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UI-28,ui/avatar_frame.png,界面,头像框,192×192,PNG,,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
 UI-29,ui/loading_tip.9.png,界面,加载提示底板,900×132,PNG,是,,占地之王-逐界面素材清单.csv,,用同尺寸正式素材同名覆盖；字体项需改为真实 .ttf 并删除 .ttf.png
@@ -316,7 +279,6 @@ LO-14,ui/lobby_name_bar.png,界面,大厅-名称条,383×115,PNG,,,大厅美术�
 LO-15,ui/lobby_power_bar.png,界面,大厅-战力条,420×117,PNG,,,大厅美术资产,正式素材
 LO-16,ui/lobby_trophy.png,界面,大厅-奖杯,99×91,PNG,,,大厅美术资产,正式素材
 LO-17,ui/lobby_power_icon.png,界面,大厅-战力图标,26×28,PNG,,,大厅美术资产,正式素材
-LO-18,ui/lobby_setting_base.png,界面,大厅-设置底,192×139,PNG,,,大厅美术资产,正式素材
 LO-19,ui/lobby_arrow.png,界面,大厅-箭头,21×11,PNG,,,大厅美术资产,正式素材
 LO-20,ui/lobby_nav_selected.png,界面,大厅-导航选中底图,333×316,PNG,,,大厅美术资产,正式素材
 LO-21,ui/lobby_text_gray.png,界面,大厅-文字条底-普通(灰),136×40,PNG,,,大厅美术资产,正式素材

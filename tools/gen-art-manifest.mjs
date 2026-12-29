@@ -135,7 +135,6 @@ const ART_PREFIXES = {
   unitSmall: 'units/unit_small_',
   currency: 'icons/currency_',
   rank: 'icons/rank_',
-  rankBadge: 'icons/rank_badge_',
   nav: 'icons/nav_',
   lobby: 'icons/lobby_',
   hud: 'icons/hud_',
@@ -145,7 +144,6 @@ const ART_PREFIXES = {
   setting: 'icons/setting_',
   account: 'icons/account_',
   synergy: 'icons/synergy_',
-  buildingUp: 'icons/building_up_',
   shopCat: 'icons/shop_cat_',
   medal: 'icons/medal_',
 };

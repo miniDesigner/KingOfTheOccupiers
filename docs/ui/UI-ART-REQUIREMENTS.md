@@ -4,6 +4,8 @@
 > **判断依据**：素材编号、文件名和尺寸以素材清单为准；每个界面用到哪些图片，以游戏里实际显示的效果为准。
 > **2026-12-09 清理**：下列 30 项经静态引用审计（`tools/diag-asset-usage.mjs`）确认无任何运行时绘制/播放路径，已从 `assets/` 与清单移除——`bg/gacha_bg`；`effects/firework`；`tiles/hex_dark`、`hex_empty`、`river`；`ui/panel`、`card`、`card_empty`、`slot_empty`、`slot_drag`、`btn_normal/pressed/disabled/selected`、`quality_q1~q6`；`icons/quality_mark_q1~q6`、`tech_branch_{military,economy,tech,buff}`。清单 354→324 项。保留项：`ui/lobby_castle`（底栏暂未引用但测试明确守护）、`units/unit_walk_*`（装饰层静态证据）、`icons/tutorial_arrow/hand`（`iconKey('tutorial',…)` 动态调用）。下表为原始需求记录，标注"已移除"的编号不再出图。
 
+> **2026-12-29 二轮治理**：在 `tools/diag-asset-usage.mjs` 静态审计基础上叠加哈希/缩略图去重与 ArtLayer/设计稿交叉核对，共删除 41 个文件（清单数据行 38 条，353→315 项；另 3 张仅登记在 `ModalArtManifest` 的弹窗图）：与主包 `share/` 三张分图重复的 `share_card`、废弃启动图 `splash`、水印占位且被拦截的 `bg/match_panel`、`bg/subpage_bg`、迁移后无主的大厅设置底 `ui/lobby_setting_base`、5 张与 `bg/battle_tone_*` 近似且永不绘制的 `tiles/territory_tone_*`、408B 同内容的 `ui/gacha_{collection,pity,rate}.9`、无引用图标 25 张（`achieve_firstwin`、`hud_{enemy_hq,layout,synergy,timer}`、`state_{delete,done,lock,upgrade}`、`lobby_battle`、`rank_badge_01~08`、`building_up_{barracks,mine,tower}`、`shop_cat_{ad,coin,gem,unit}`）、与 `deploy/icon_castle` 同图重复的 `modal/building_icon`、空引用的 `modal/unit_art_berserker`、`modal/modal_notowned_level_badge`。同时按归属重整目录：`icon_432` 归入 `assets/app/`；`assets/modal/` 拆为 `building/`(12)`synergy/`(10)`replace/`(9)`unit/`(6)`common/`(48)，运行时 key 仍为 `modal/<basename>`；`boot/loading.jpg` 由 `bg/loading_art.jpg` 同源复制。下表为原始需求记录，标注"已移除"的编号不再出图。
+
 ---
 
 ## 0. 结论先行

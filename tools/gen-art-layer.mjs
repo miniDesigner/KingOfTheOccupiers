@@ -27,10 +27,10 @@ const neverSet = new Set(NEVER);
 
 // ---------------------------------------------------------------- 界面归属
 // 把每个 key 分配到它语义上应出现的界面。分类按「最长前缀 / 具体名」逐条判定。
-const APP_KEYS = ['assets/icon_432', 'assets/splash', 'assets/share_card'];
+const APP_KEYS = ['app/icon_432'];
 const FONT_KEYS = []; // 字体说明卡 2026-11-24 已清理
 const BG_TONE = /^bg\/battle_tone_/;
-const BG_MISC = new Set(['bg/lobby_fg', 'bg/gacha_circle', 'bg/match_panel',
+const BG_MISC = new Set(['bg/lobby_fg', 'bg/gacha_circle',
   'bg/panel_bg', 'bg/bp_banner']);
 const TILE_TONE = /^tiles\//;
 
@@ -82,7 +82,7 @@ function slotOf(key, idx) {
   if (/^icons\//.test(key)) return ['icon', 0.26];
   if (/^ui\/fade_|^ui\/panel|^ui\/card/.test(key)) return ['full', 0.10];
   if (/^ui\/(unit_detail|building_detail|tutorial_dots)/.test(key)) return ['card', 0.14];
-  if (/^ui\/(tab_|bar_|slider_|switch_|bp_cell_|tech_|shop_card_|list_item|gacha_rate|gacha_pity|gacha_collection)/.test(key)) return ['row', 0.16];
+  if (/^ui\/(tab_|bar_|slider_|switch_|bp_cell_|tech_|shop_card_|list_item)/.test(key)) return ['row', 0.16];
   if (/^ui\/(badge|avatar_frame|loading_tip|btn_hover)/.test(key)) return ['icon', 0.22];
   return ['icon', 0.18];
 }
@@ -127,14 +127,14 @@ const bgKeys = NEVER.filter(k => /^(bg|tiles)\//.test(k));
 L.push(`/** 背景 / 地图氛围类：按界面与 layoutId 选择，供 RenderSystem._drawBackdrop() 取用 */`);
 L.push(`export const BATTLE_TONE_BY_LAYOUT = {`);
 for (const id of ['plains', 'twin_canyon', 'tri_lanes', 'river_ford', 'citadel']) {
-  L.push(`  '${id}': ['bg/battle_tone_${id}', 'tiles/territory_tone_${id}'],`);
+  L.push(`  '${id}': ['bg/battle_tone_${id}'],`);
 }
 L.push(`};`);
 L.push(`export const BG_BY_SCREEN = {`);
 L.push(`  'lobby': 'bg/lobby_fg',`);
 L.push(`  'gacha': 'bg/gacha_circle',`);
 L.push(`  'battle_pass': 'bg/bp_banner',`);
-L.push(`  'deploy_select': 'bg/match_panel',`);
+L.push(`  'deploy_select': 'bg/panel_bg',`);
 L.push(`  'tech_panel': 'bg/panel_bg',`);
 L.push(`  'shop': 'bg/panel_bg',`);
 L.push(`  'quest': 'bg/panel_bg',`);
@@ -143,11 +143,9 @@ L.push(`  'leaderboard': 'bg/panel_bg',`);
 L.push(`};`);
 L.push(`export const TERRITORY_EDGE = 'tiles/territory_edge';`);
 L.push(``);
-L.push(`/** 应用级资源：不走 Canvas 渲染，由 game.json / 分享链路 / 打包脚本引用 */`);
+L.push(`/** 应用级资源：icon_432（assets/app/ 归位）；启动图走主包 boot/loading.jpg，分享卡走主包 share/ 三张分图 */`);
 L.push(`export const APP_ASSETS = {`);
-L.push(`  icon: 'assets/icon_432',`);
-L.push(`  splash: 'assets/splash',`);
-L.push(`  shareCard: 'assets/share_card',`);
+L.push(`  icon: 'app/icon_432',`);
 L.push(`};`);
 L.push(``);
 L.push(`/** 字体说明卡已清理（2026-11-24）：真实字体在主包 fonts/title.ttf 与 number.ttf，说明卡 PNG 零引用。保留空数组兼容旧 import。 */`);
@@ -193,13 +191,13 @@ L.push(``);
 
 // 图标族全名枚举（把各族剩余名字全部以字面量登记并按语义返回）
 const iconFamilies = {
-  lobby: ['quest', 'achieve', 'pass', 'battle'],
-  hud: ['setting', 'battle', 'enemy_hq', 'layout', 'synergy', 'timer'],
-  state: ['lock', 'skill', 'stardust', 'ad', 'close', 'upgrade', 'delete', 'done'],
+  lobby: ['quest', 'achieve', 'pass'],
+  hud: ['setting', 'battle'],
+  state: ['skill', 'stardust', 'ad', 'close'],
   quest: ['weekly', 'season', 'claimall', 'locked', 'pay', 'reward_coin', 'reward_item', 'daily'],
   setting: ['vibrate', 'music', 'notify'],
   account: ['add', 'delete', 'logout', 'switch'],
-  achieve: ['winstreak', 'collect', 'rank', 'level', 'unit', 'synergy', 'season', 'firstwin'],
+  achieve: ['winstreak', 'collect', 'rank', 'level', 'unit', 'synergy', 'season'],
   medal: ['gold', 'silver', 'bronze'],
   tutorial: ['arrow', 'hand'],
 };

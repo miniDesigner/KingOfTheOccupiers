@@ -1,6 +1,6 @@
 /**
  * 自动生成，请勿手改。由 tools/gen-art-manifest.mjs 从
- * assets/PLACEHOLDER-MANIFEST.csv 生成，共 353 条。
+ * assets/PLACEHOLDER-MANIFEST.csv 生成，共 315 条。
  *
  * 全量贴图映射：ART_ENTRIES / ART_INDEX / ART_BY_CODE / ART_BINDINGS
  * 界面背景：SCREEN_BG / RESULT_BG / LOADING_BG
@@ -8,15 +8,15 @@
  *
  * 占位图被正式素材「同名覆盖」时本文件无需改动。
  */
-export const ART_COUNT = 353;
+export const ART_COUNT = 315;
 
 export const ART_ENTRIES = [
   {
-    "key": "assets/icon_432",
+    "key": "app/icon_432",
     "code": "AP-01",
-    "path": "assets/icon_432.png",
+    "path": "app/icon_432.png",
     "label": "应用图标 432",
-    "cat": "assets",
+    "cat": "app",
     "w": 432,
     "h": 432,
     "fmt": "PNG",
@@ -25,36 +25,6 @@ export const ART_ENTRIES = [
     "quality": "",
     "source": "占地之王-逐界面素材清单.csv",
     "note": "应用图标多尺寸 1 套；仓库现有 2 个 144×144 文件未引用、未覆盖"
-  },
-  {
-    "key": "assets/splash",
-    "code": "AP-02",
-    "path": "assets/splash.png",
-    "label": "启动图",
-    "cat": "assets",
-    "w": 1500,
-    "h": 2115,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "assets/share_card",
-    "code": "AP-02",
-    "path": "assets/share_card.png",
-    "label": "战绩分享图（已弃用）",
-    "cat": "assets",
-    "w": 1500,
-    "h": 2115,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": "2026-12-10 破图修复：分包资源主包取不到且非5:4；分享卡已迁主包 share/ 三张按入口分图"
   },
   {
     "key": "../share/card_lobby",
@@ -297,21 +267,6 @@ export const ART_ENTRIES = [
     "note": ""
   },
   {
-    "key": "bg/match_panel",
-    "code": "BG-07",
-    "path": "bg/match_panel.png",
-    "label": "异步匹配面板底图",
-    "cat": "bg",
-    "w": 1500,
-    "h": 2115,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
     "key": "bg/panel_bg",
     "code": "BG-08",
     "path": "bg/panel_bg.9.png",
@@ -340,21 +295,6 @@ export const ART_ENTRIES = [
     "quality": "",
     "source": "占地之王-逐界面素材清单.csv",
     "note": ""
-  },
-  {
-    "key": "bg/subpage_bg",
-    "code": "BG-10",
-    "path": "bg/subpage_bg.jpg",
-    "label": "子界面通用背景",
-    "cat": "bg",
-    "w": 1500,
-    "h": 2115,
-    "fmt": "JPG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": "可与 BG-08 合并交付"
   },
   {
     "key": "buildings/barracks_1",
@@ -550,81 +490,6 @@ export const ART_ENTRIES = [
     "quality": "",
     "source": "占地之王-逐界面素材清单.csv",
     "note": ""
-  },
-  {
-    "key": "tiles/territory_tone_plains",
-    "code": "TL-03",
-    "path": "tiles/territory_tone_plains.jpg",
-    "label": "氛围 plains",
-    "cat": "tiles",
-    "w": 750,
-    "h": 1058,
-    "fmt": "JPG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": "2026-11-21 上传瘦身：原 1500×2115 PNG 转 750×1058 JPG q85；原图备份 .workbuddy/art-staging/tone-png-backup/"
-  },
-  {
-    "key": "tiles/territory_tone_twin_canyon",
-    "code": "TL-03",
-    "path": "tiles/territory_tone_twin_canyon.jpg",
-    "label": "氛围 twin_canyon",
-    "cat": "tiles",
-    "w": 750,
-    "h": 1058,
-    "fmt": "JPG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": "2026-11-21 上传瘦身：原 1500×2115 PNG 转 750×1058 JPG q85；原图备份 .workbuddy/art-staging/tone-png-backup/"
-  },
-  {
-    "key": "tiles/territory_tone_tri_lanes",
-    "code": "TL-03",
-    "path": "tiles/territory_tone_tri_lanes.jpg",
-    "label": "氛围 tri_lanes",
-    "cat": "tiles",
-    "w": 750,
-    "h": 1058,
-    "fmt": "JPG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": "2026-11-21 上传瘦身：原 1500×2115 PNG 转 750×1058 JPG q85；原图备份 .workbuddy/art-staging/tone-png-backup/"
-  },
-  {
-    "key": "tiles/territory_tone_river_ford",
-    "code": "TL-03",
-    "path": "tiles/territory_tone_river_ford.jpg",
-    "label": "氛围 river_ford",
-    "cat": "tiles",
-    "w": 750,
-    "h": 1058,
-    "fmt": "JPG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": "2026-11-21 上传瘦身：原 1500×2115 PNG 转 750×1058 JPG q85；原图备份 .workbuddy/art-staging/tone-png-backup/"
-  },
-  {
-    "key": "tiles/territory_tone_citadel",
-    "code": "TL-03",
-    "path": "tiles/territory_tone_citadel.jpg",
-    "label": "氛围 citadel",
-    "cat": "tiles",
-    "w": 750,
-    "h": 1058,
-    "fmt": "JPG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": "2026-11-21 上传瘦身：原 1500×2115 PNG 转 750×1058 JPG q85；原图备份 .workbuddy/art-staging/tone-png-backup/"
   },
   {
     "key": "effects/quality_glow_q1",
@@ -1062,21 +927,6 @@ export const ART_ENTRIES = [
     "note": ""
   },
   {
-    "key": "icons/lobby_battle",
-    "code": "IC-03",
-    "path": "icons/lobby_battle.png",
-    "label": "开战",
-    "cat": "icons",
-    "w": 144,
-    "h": 144,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
     "key": "icons/hud_setting",
     "code": "IC-04",
     "path": "icons/hud_setting.png",
@@ -1096,81 +946,6 @@ export const ART_ENTRIES = [
     "code": "IC-04",
     "path": "icons/hud_battle.png",
     "label": "战斗",
-    "cat": "icons",
-    "w": 132,
-    "h": 132,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "icons/hud_enemy_hq",
-    "code": "IC-04",
-    "path": "icons/hud_enemy_hq.png",
-    "label": "敌方大本营",
-    "cat": "icons",
-    "w": 132,
-    "h": 132,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "icons/hud_layout",
-    "code": "IC-04",
-    "path": "icons/hud_layout.png",
-    "label": "布局标签",
-    "cat": "icons",
-    "w": 132,
-    "h": 132,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "icons/hud_synergy",
-    "code": "IC-04",
-    "path": "icons/hud_synergy.png",
-    "label": "羁绊",
-    "cat": "icons",
-    "w": 132,
-    "h": 132,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "icons/hud_timer",
-    "code": "IC-04",
-    "path": "icons/hud_timer.png",
-    "label": "计时",
-    "cat": "icons",
-    "w": 132,
-    "h": 132,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "icons/state_lock",
-    "code": "IC-05",
-    "path": "icons/state_lock.png",
-    "label": "锁定",
     "cat": "icons",
     "w": 132,
     "h": 132,
@@ -1231,51 +1006,6 @@ export const ART_ENTRIES = [
     "code": "IC-05",
     "path": "icons/state_close.png",
     "label": "关闭",
-    "cat": "icons",
-    "w": 132,
-    "h": 132,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "icons/state_done",
-    "code": "IC-05",
-    "path": "icons/state_done.png",
-    "label": "已完成",
-    "cat": "icons",
-    "w": 132,
-    "h": 132,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "icons/state_upgrade",
-    "code": "IC-05",
-    "path": "icons/state_upgrade.png",
-    "label": "可升级",
-    "cat": "icons",
-    "w": 132,
-    "h": 132,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "icons/state_delete",
-    "code": "IC-05",
-    "path": "icons/state_delete.png",
-    "label": "删除",
     "cat": "icons",
     "w": 132,
     "h": 132,
@@ -1467,51 +1197,6 @@ export const ART_ENTRIES = [
     "note": ""
   },
   {
-    "key": "icons/building_up_barracks",
-    "code": "IC-10",
-    "path": "icons/building_up_barracks.png",
-    "label": "兵营强化",
-    "cat": "icons",
-    "w": 132,
-    "h": 132,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "icons/building_up_tower",
-    "code": "IC-10",
-    "path": "icons/building_up_tower.png",
-    "label": "箭塔强化",
-    "cat": "icons",
-    "w": 132,
-    "h": 132,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "icons/building_up_mine",
-    "code": "IC-10",
-    "path": "icons/building_up_mine.png",
-    "label": "金矿强化",
-    "cat": "icons",
-    "w": 132,
-    "h": 132,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
     "key": "icons/setting_notify",
     "code": "IC-11",
     "path": "icons/setting_notify.png",
@@ -1692,51 +1377,6 @@ export const ART_ENTRIES = [
     "note": ""
   },
   {
-    "key": "icons/shop_cat_coin",
-    "code": "IC-15",
-    "path": "icons/shop_cat_coin.png",
-    "label": "金币品类",
-    "cat": "icons",
-    "w": 192,
-    "h": 192,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "icons/shop_cat_gem",
-    "code": "IC-15",
-    "path": "icons/shop_cat_gem.png",
-    "label": "钻石品类",
-    "cat": "icons",
-    "w": 192,
-    "h": 192,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "icons/shop_cat_unit",
-    "code": "IC-15",
-    "path": "icons/shop_cat_unit.png",
-    "label": "兵种品类",
-    "cat": "icons",
-    "w": 192,
-    "h": 192,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
     "key": "icons/shop_cat_item",
     "code": "IC-15",
     "path": "icons/shop_cat_item.png",
@@ -1744,36 +1384,6 @@ export const ART_ENTRIES = [
     "cat": "icons",
     "w": 192,
     "h": 192,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "icons/shop_cat_ad",
-    "code": "IC-15",
-    "path": "icons/shop_cat_ad.png",
-    "label": "广告品类",
-    "cat": "icons",
-    "w": 192,
-    "h": 192,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "icons/achieve_firstwin",
-    "code": "IC-16",
-    "path": "icons/achieve_firstwin.png",
-    "label": "首胜徽章",
-    "cat": "icons",
-    "w": 168,
-    "h": 168,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2004,126 +1614,6 @@ export const ART_ENTRIES = [
     "slice": 0,
     "quality": "#ef4444",
     "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "icons/rank_badge_01",
-    "code": "RG-02",
-    "path": "icons/rank_badge_01.png",
-    "label": "段位徽章 青铜",
-    "cat": "icons",
-    "w": 256,
-    "h": 256,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#b45309",
-    "source": "段位城堡正面徽章裁切",
-    "note": ""
-  },
-  {
-    "key": "icons/rank_badge_02",
-    "code": "RG-02",
-    "path": "icons/rank_badge_02.png",
-    "label": "段位徽章 白银",
-    "cat": "icons",
-    "w": 256,
-    "h": 256,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#94a3b8",
-    "source": "段位城堡正面徽章裁切",
-    "note": ""
-  },
-  {
-    "key": "icons/rank_badge_03",
-    "code": "RG-02",
-    "path": "icons/rank_badge_03.png",
-    "label": "段位徽章 黄金",
-    "cat": "icons",
-    "w": 256,
-    "h": 256,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#fbbf24",
-    "source": "段位城堡正面徽章裁切",
-    "note": ""
-  },
-  {
-    "key": "icons/rank_badge_04",
-    "code": "RG-02",
-    "path": "icons/rank_badge_04.png",
-    "label": "段位徽章 铂金",
-    "cat": "icons",
-    "w": 256,
-    "h": 256,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#22d3ee",
-    "source": "段位城堡正面徽章裁切",
-    "note": ""
-  },
-  {
-    "key": "icons/rank_badge_05",
-    "code": "RG-02",
-    "path": "icons/rank_badge_05.png",
-    "label": "段位徽章 钻石",
-    "cat": "icons",
-    "w": 256,
-    "h": 256,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#60a5fa",
-    "source": "段位城堡正面徽章裁切",
-    "note": ""
-  },
-  {
-    "key": "icons/rank_badge_06",
-    "code": "RG-02",
-    "path": "icons/rank_badge_06.png",
-    "label": "段位徽章 大师",
-    "cat": "icons",
-    "w": 256,
-    "h": 256,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#a78bfa",
-    "source": "段位城堡正面徽章裁切",
-    "note": ""
-  },
-  {
-    "key": "icons/rank_badge_07",
-    "code": "RG-02",
-    "path": "icons/rank_badge_07.png",
-    "label": "段位徽章 宗师",
-    "cat": "icons",
-    "w": 256,
-    "h": 256,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#fb923c",
-    "source": "段位城堡正面徽章裁切",
-    "note": ""
-  },
-  {
-    "key": "icons/rank_badge_08",
-    "code": "RG-02",
-    "path": "icons/rank_badge_08.png",
-    "label": "段位徽章 王者",
-    "cat": "icons",
-    "w": 256,
-    "h": 256,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "#ef4444",
-    "source": "段位城堡正面徽章裁切",
     "note": ""
   },
   {
@@ -2557,51 +2047,6 @@ export const ART_ENTRIES = [
     "fmt": "PNG",
     "is9": true,
     "slice": 144,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "ui/gacha_rate",
-    "code": "UI-25",
-    "path": "ui/gacha_rate.9.png",
-    "label": "概率条",
-    "cat": "ui",
-    "w": 840,
-    "h": 36,
-    "fmt": "PNG",
-    "is9": true,
-    "slice": 5,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "ui/gacha_pity",
-    "code": "UI-25",
-    "path": "ui/gacha_pity.9.png",
-    "label": "保底进度条",
-    "cat": "ui",
-    "w": 840,
-    "h": 36,
-    "fmt": "PNG",
-    "is9": true,
-    "slice": 5,
-    "quality": "",
-    "source": "占地之王-逐界面素材清单.csv",
-    "note": ""
-  },
-  {
-    "key": "ui/gacha_collection",
-    "code": "UI-25",
-    "path": "ui/gacha_collection.9.png",
-    "label": "已收集图鉴底板",
-    "cat": "ui",
-    "w": 840,
-    "h": 36,
-    "fmt": "PNG",
-    "is9": true,
-    "slice": 5,
     "quality": "",
     "source": "占地之王-逐界面素材清单.csv",
     "note": ""
@@ -4767,21 +4212,6 @@ export const ART_ENTRIES = [
     "note": "正式素材"
   },
   {
-    "key": "ui/lobby_setting_base",
-    "code": "LO-18",
-    "path": "ui/lobby_setting_base.png",
-    "label": "大厅-设置底",
-    "cat": "ui",
-    "w": 192,
-    "h": 139,
-    "fmt": "PNG",
-    "is9": false,
-    "slice": 0,
-    "quality": "",
-    "source": "大厅美术资产",
-    "note": "正式素材"
-  },
-  {
     "key": "ui/lobby_arrow",
     "code": "LO-19",
     "path": "ui/lobby_arrow.png",
@@ -5312,11 +4742,7 @@ export const ART_INDEX = Object.fromEntries(ART_ENTRIES.map(e => [e.key, e]));
 
 export const ART_BY_CODE = {
   "AP-01": [
-    "assets/icon_432"
-  ],
-  "AP-02": [
-    "assets/splash",
-    "assets/share_card"
+    "app/icon_432"
   ],
   "AP-03": [
     "../share/card_lobby"
@@ -5352,17 +4778,11 @@ export const ART_BY_CODE = {
     "bg/loading_logo",
     "bg/loading_art"
   ],
-  "BG-07": [
-    "bg/match_panel"
-  ],
   "BG-08": [
     "bg/panel_bg"
   ],
   "BG-09": [
     "bg/bp_banner"
-  ],
-  "BG-10": [
-    "bg/subpage_bg"
   ],
   "BL-01": [
     "buildings/barracks_1",
@@ -5387,12 +4807,7 @@ export const ART_BY_CODE = {
     "tiles/mountain"
   ],
   "TL-03": [
-    "tiles/territory_edge",
-    "tiles/territory_tone_plains",
-    "tiles/territory_tone_twin_canyon",
-    "tiles/territory_tone_tri_lanes",
-    "tiles/territory_tone_river_ford",
-    "tiles/territory_tone_citadel"
+    "tiles/territory_edge"
   ],
   "FX-02": [
     "effects/quality_glow_q1",
@@ -5439,26 +4854,17 @@ export const ART_BY_CODE = {
     "icons/lobby_share",
     "icons/lobby_quest",
     "icons/lobby_achieve",
-    "icons/lobby_pass",
-    "icons/lobby_battle"
+    "icons/lobby_pass"
   ],
   "IC-04": [
     "icons/hud_setting",
-    "icons/hud_battle",
-    "icons/hud_enemy_hq",
-    "icons/hud_layout",
-    "icons/hud_synergy",
-    "icons/hud_timer"
+    "icons/hud_battle"
   ],
   "IC-05": [
-    "icons/state_lock",
     "icons/state_skill",
     "icons/state_stardust",
     "icons/state_ad",
-    "icons/state_close",
-    "icons/state_done",
-    "icons/state_upgrade",
-    "icons/state_delete"
+    "icons/state_close"
   ],
   "IC-06": [
     "icons/quest_daily",
@@ -5475,11 +4881,6 @@ export const ART_BY_CODE = {
     "icons/synergy_ranged",
     "icons/synergy_magic",
     "icons/synergy_defense"
-  ],
-  "IC-10": [
-    "icons/building_up_barracks",
-    "icons/building_up_tower",
-    "icons/building_up_mine"
   ],
   "IC-11": [
     "icons/setting_notify",
@@ -5502,14 +4903,9 @@ export const ART_BY_CODE = {
     "icons/medal_bronze"
   ],
   "IC-15": [
-    "icons/shop_cat_coin",
-    "icons/shop_cat_gem",
-    "icons/shop_cat_unit",
-    "icons/shop_cat_item",
-    "icons/shop_cat_ad"
+    "icons/shop_cat_item"
   ],
   "IC-16": [
-    "icons/achieve_firstwin",
     "icons/achieve_winstreak",
     "icons/achieve_collect",
     "icons/achieve_rank",
@@ -5527,16 +4923,6 @@ export const ART_BY_CODE = {
     "icons/rank_06",
     "icons/rank_07",
     "icons/rank_08"
-  ],
-  "RG-02": [
-    "icons/rank_badge_01",
-    "icons/rank_badge_02",
-    "icons/rank_badge_03",
-    "icons/rank_badge_04",
-    "icons/rank_badge_05",
-    "icons/rank_badge_06",
-    "icons/rank_badge_07",
-    "icons/rank_badge_08"
   ],
   "UI-01": [
     "ui/btn_hover"
@@ -5592,11 +4978,6 @@ export const ART_BY_CODE = {
   ],
   "UI-22": [
     "ui/building_detail"
-  ],
-  "UI-25": [
-    "ui/gacha_rate",
-    "ui/gacha_pity",
-    "ui/gacha_collection"
   ],
   "UI-26": [
     "ui/list_item"
@@ -5870,9 +5251,6 @@ export const ART_BY_CODE = {
   "LO-17": [
     "ui/lobby_power_icon"
   ],
-  "LO-18": [
-    "ui/lobby_setting_base"
-  ],
   "LO-19": [
     "ui/lobby_arrow"
   ],
@@ -5982,16 +5360,9 @@ export const ART_BY_CODE = {
 
 export const ART_BINDINGS = {
   "AP-01": {
-    "hook": "app",
+    "hook": "ui",
     "keys": [
-      "assets/icon_432"
-    ]
-  },
-  "AP-02": {
-    "hook": "app",
-    "keys": [
-      "assets/splash",
-      "assets/share_card"
+      "app/icon_432"
     ]
   },
   "AP-03": {
@@ -6055,12 +5426,6 @@ export const ART_BINDINGS = {
       "bg/loading_art"
     ]
   },
-  "BG-07": {
-    "hook": "backdrop",
-    "keys": [
-      "bg/match_panel"
-    ]
-  },
   "BG-08": {
     "hook": "backdrop",
     "keys": [
@@ -6071,12 +5436,6 @@ export const ART_BINDINGS = {
     "hook": "backdrop",
     "keys": [
       "bg/bp_banner"
-    ]
-  },
-  "BG-10": {
-    "hook": "backdrop",
-    "keys": [
-      "bg/subpage_bg"
     ]
   },
   "BL-01": {
@@ -6564,32 +5923,23 @@ export const ART_BINDINGS = {
       "icons/lobby_share",
       "icons/lobby_quest",
       "icons/lobby_achieve",
-      "icons/lobby_pass",
-      "icons/lobby_battle"
+      "icons/lobby_pass"
     ]
   },
   "IC-04": {
     "hook": "icon",
     "keys": [
       "icons/hud_setting",
-      "icons/hud_battle",
-      "icons/hud_enemy_hq",
-      "icons/hud_layout",
-      "icons/hud_synergy",
-      "icons/hud_timer"
+      "icons/hud_battle"
     ]
   },
   "IC-05": {
     "hook": "icon",
     "keys": [
-      "icons/state_lock",
       "icons/state_skill",
       "icons/state_stardust",
       "icons/state_ad",
-      "icons/state_close",
-      "icons/state_done",
-      "icons/state_upgrade",
-      "icons/state_delete"
+      "icons/state_close"
     ]
   },
   "IC-06": {
@@ -6612,14 +5962,6 @@ export const ART_BINDINGS = {
       "icons/synergy_ranged",
       "icons/synergy_magic",
       "icons/synergy_defense"
-    ]
-  },
-  "IC-10": {
-    "hook": "icon",
-    "keys": [
-      "icons/building_up_barracks",
-      "icons/building_up_tower",
-      "icons/building_up_mine"
     ]
   },
   "IC-11": {
@@ -6657,17 +5999,12 @@ export const ART_BINDINGS = {
   "IC-15": {
     "hook": "icon",
     "keys": [
-      "icons/shop_cat_coin",
-      "icons/shop_cat_gem",
-      "icons/shop_cat_unit",
-      "icons/shop_cat_item",
-      "icons/shop_cat_ad"
+      "icons/shop_cat_item"
     ]
   },
   "IC-16": {
     "hook": "icon",
     "keys": [
-      "icons/achieve_firstwin",
       "icons/achieve_winstreak",
       "icons/achieve_collect",
       "icons/achieve_rank",
@@ -6779,12 +6116,6 @@ export const ART_BINDINGS = {
       "ui/lobby_power_icon"
     ]
   },
-  "LO-18": {
-    "hook": "widget",
-    "keys": [
-      "ui/lobby_setting_base"
-    ]
-  },
   "LO-19": {
     "hook": "widget",
     "keys": [
@@ -6858,19 +6189,6 @@ export const ART_BINDINGS = {
       "icons/rank_08"
     ]
   },
-  "RG-02": {
-    "hook": "icon",
-    "keys": [
-      "icons/rank_badge_01",
-      "icons/rank_badge_02",
-      "icons/rank_badge_03",
-      "icons/rank_badge_04",
-      "icons/rank_badge_05",
-      "icons/rank_badge_06",
-      "icons/rank_badge_07",
-      "icons/rank_badge_08"
-    ]
-  },
   "TL-01": {
     "hook": "tile",
     "keys": [
@@ -6887,12 +6205,7 @@ export const ART_BINDINGS = {
   "TL-03": {
     "hook": "tile",
     "keys": [
-      "tiles/territory_edge",
-      "tiles/territory_tone_plains",
-      "tiles/territory_tone_twin_canyon",
-      "tiles/territory_tone_tri_lanes",
-      "tiles/territory_tone_river_ford",
-      "tiles/territory_tone_citadel"
+      "tiles/territory_edge"
     ]
   },
   "UI-01": {
@@ -6987,14 +6300,6 @@ export const ART_BINDINGS = {
     "hook": "widget",
     "keys": [
       "ui/building_detail"
-    ]
-  },
-  "UI-25": {
-    "hook": "widget",
-    "keys": [
-      "ui/gacha_rate",
-      "ui/gacha_pity",
-      "ui/gacha_collection"
     ]
   },
   "UI-26": {
@@ -7171,7 +6476,6 @@ export const ART_PREFIXES = {
   "unitSmall": "units/unit_small_",
   "currency": "icons/currency_",
   "rank": "icons/rank_",
-  "rankBadge": "icons/rank_badge_",
   "nav": "icons/nav_",
   "lobby": "icons/lobby_",
   "hud": "icons/hud_",
@@ -7181,7 +6485,6 @@ export const ART_PREFIXES = {
   "setting": "icons/setting_",
   "account": "icons/account_",
   "synergy": "icons/synergy_",
-  "buildingUp": "icons/building_up_",
   "shopCat": "icons/shop_cat_",
   "medal": "icons/medal_"
 };

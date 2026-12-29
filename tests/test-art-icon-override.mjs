@@ -1,5 +1,6 @@
-// 测试: 羁绊/建筑强化 7 张重绘图标已覆盖到正式 assets/icons/
+// 测试: 羁绊 4 张重绘图标已覆盖到正式 assets/icons/
 // 校验 PNG 签名与 132×132 尺寸（与 PLACEHOLDER-MANIFEST.csv 声明一致）
+// 2026-12-29 资源整顿：building_up_* 3 张已由 Ardot building_upgrade_btn 贴图替代且无引用，连同文件删除
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -8,7 +9,6 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const renderSrc = readFileSync(`${ROOT}src/system/RenderSystem.js`, 'utf8');
 const FILES = [
   'synergy_melee', 'synergy_ranged', 'synergy_defense', 'synergy_magic',
-  'building_up_barracks', 'building_up_mine', 'building_up_tower',
 ];
 
 for (const name of FILES) {
@@ -22,7 +22,7 @@ for (const name of FILES) {
   assert.equal(height, 132, `${name}.png 高 132`);
   assert(buf.length > 8000, `${name}.png 是正式重绘文件（非小占位），${buf.length} bytes`);
 }
-console.log(`✅ ${FILES.length} 张羁绊/建筑强化图标已覆盖且尺寸为 132×132`);
+console.log(`✅ ${FILES.length} 张羁绊重绘图标已覆盖且尺寸为 132×132`);
 
 // 2026-12-04：资源图标已就位，但升级消耗仍有两处走 ✦/◆ 文本符号，未接图标通道。
 const unitCostAt = renderSrc.indexOf('// === 升级消耗 ===');

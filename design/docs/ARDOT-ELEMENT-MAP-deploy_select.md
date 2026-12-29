@@ -1686,3 +1686,56 @@ Ardot 把两态从「布尔属性驱动单套结构」重构为 **每个 Quality
 - [x] 拆分并恢复运行时立绘层 img:unit（216×336 @26,27）
 - [x] 恢复运行时 Lv 等级文字层 txt:unitLevel（fs30 #fff071 黑描边）
 - [x] 副标题括号【】与网格几何（pad102 / 268×398 / 行距43）对齐 Ardot
+
+---
+
+## 40. 美术资源二轮治理：删除 41 项废弃/重复素材、按归属重整目录与包体复核（2026-12-29）
+
+### 40.1 审计口径
+
+1. `tools/diag-asset-usage.mjs` 静态扫描 + 全仓字面量 / 动态前缀（`iconKey`、`_art`、`BATTLE_TONE_BY_LAYOUT`、`BG_BY_SCREEN`、`APP_ASSETS`、`ICON_NAMES`、`UNIT_SMALL_KEYS_ALL`）/ `ArdotSpec` 交叉核对；
+2. 文件哈希去重（字节完全一致）与缩略图相似度（同源重存、近似色调层）；
+3. 逐项确认「运行时是否可能被绘制」：被 `ArtSystem._art` 前缀拦截（`effects/ ui/ tiles/ buildings/` 水印拦截）且无其它通道的按死资源处理；
+4. 保留经测试/装饰层/动态前缀间接引用的资源（`ui/lobby_castle`、`units/unit_walk_*`、`icons/tutorial_arrow/hand`、`effects/quality_glow_q1~q6` 等）。
+
+### 40.2 删除清单（41 个文件；清单数据行 38 条，353→315 项）
+
+| 类别 | 数量 | 文件 | 依据 |
+| --- | --- | --- | --- |
+| 主包重复 | 2 | `assets/assets/share_card.png`、`assets/assets/splash.png` | 分享卡已迁主包 `share/` 三张分图；启动图由 `boot/loading.jpg` 承担 |
+| 水印拦截底图 | 2 | `bg/match_panel.png`、`bg/subpage_bg.jpg` | 占位水印图，绘制通道已不引用 |
+| 大厅设置旧底 | 1 | `ui/lobby_setting_base.png` | 设置入口迁入账号窗口后无主 |
+| 色调重复层 | 5 | `tiles/territory_tone_{plains,twin_canyon,tri_lanes,river_ford,citadel}.jpg` | 与 `bg/battle_tone_*` 像素最大差 16，且 `tiles/` 前缀被水印拦截永不绘制 |
+| 三张同内容占位 | 3 | `ui/gacha_{collection,pity,rate}.9.png` | 字节完全相同（408B），绑定为空 |
+| 无引用图标 | 25 | `icons/`：`achieve_firstwin`、`hud_{enemy_hq,layout,synergy,timer}`、`state_{delete,done,lock,upgrade}`、`lobby_battle`、`rank_badge_01~08`、`building_up_{barracks,mine,tower}`、`shop_cat_{ad,coin,gem,unit}` | 无任何绘制通道；`rankBadge`/`buildingUp` 前缀族整体下线 |
+| 弹窗冗余 | 3 | `modal/building_icon.png`（与 `deploy/icon_castle.png` 字节相同）、`modal/unit_art_berserker.png`、`modal/modal_notowned_level_badge.png` | 仅登记在 `ModalArtManifest`，无绘制引用；建筑详情主视觉由程序化兜底 |
+
+### 40.3 目录重整（`git mv`，保留历史）
+
+- `assets/assets/icon_432.png` → `assets/app/icon_432.png`（key `app/icon_432`，`app/` 为应用级资源）；
+- `assets/modal/` 85 张按归属拆为 5 个子目录：`building/`(12)、`synergy/`(10)、`replace/`(9)、`unit/`(6)、`common/`(48)；**运行时 key 仍为 `modal/<basename>`**，只改 `MODAL_ART_ENTRIES[key].path`；
+- `cp assets/bg/loading_art.jpg boot/loading.jpg`（主包加载页与分包正式图同源，保证分包下载前即显示插画）；
+- 删除空目录 `assets/assets/`、`assets/fonts/`。
+
+### 40.4 代码与清单同步
+
+- `assets/PLACEHOLDER-MANIFEST.csv`：删 38 条数据行、`assets/icon_432.png` → `app/icon_432.png`（316 行 = 表头 + 315）；
+- `tools/gen-art-manifest.mjs`：`ART_PREFIXES` 移除 `rankBadge`、`buildingUp`，重跑生成 `ArtManifest.js`（315 条 / 150 编号 / 17 前缀）；
+- `src/system/ModalArtManifest.js`：85 条 path 改为 `modal/<子目录>/<name>.png`，删 3 条冗余登记；
+- `src/system/ArtLayer.js`：`BIND_APP` 加 `app/icon_432`；`BIND_BG`/`BIND_GACHA`/`BIND_PLAYING_BG` 去对应已删项；`BATTLE_TONE_BY_LAYOUT` 每项改为单图 `['bg/battle_tone_<id>']`；`BG_BY_SCREEN['deploy_select']='bg/panel_bg'`；`ICON_NAMES` 同步删 9 个图标族成员；
+- `src/system/RenderSystem.js`：`WATERMARK_BG_KEYS` 去 `match_panel`/`subpage_bg`；`_drawBackdrop` 色调块改为单图叠加；`_drawBuildingDetailPanel` 移除 `building_icon` 兜底绘制；
+- `src/game/Game.js`、`src/system/ArtSystem.js`：仅注释同步（preload 只保留 `icon_432`；弹窗 85 张/子目录）；
+- 生成器与脚本：`tools/gen-art-layer.mjs` 同步上述表；`tools/derive-tone.py` 重写为只产出 5 张 `bg/battle_tone_*.jpg`；`tools/optimize-assets.py` PROTECT 收敛为 4 张 `synergy_*`；
+- 测试：`tests/test-modal-art-migration.mjs` 88→85 条、品质素材落盘改为按 `path` 校验（166/166）；`tests/test-art-icon-override.mjs` FILES 仅保留 4 张 `synergy_*`。
+
+### 40.5 验证与包体
+
+- 清单与磁盘一一对应：`ART_INDEX` 400 条唯一路径 = 397 张 `assets/` 图片 + 3 张 `../share/` 主包图，无悬空路径；
+- `node --test "tests/test-*.mjs"`：**348 通过 / 5 存量失败**（与基线一致）；`tests/check-imports.mjs` 68 文件全绿；
+- 本地预览 430×932 全界面 + 弹窗巡检：`ArtSystem` requested 244 / ready 244 / failed 0 / cached 244，无 4xx/5xx、无 pageerror；`missing=2` 仅来自预览页未调用 `registerBoot('boot/loading', …)`（正式入口 `game.js` 已注册，非回归）；实拍复查 `building_hq`/`building_tower`/`synergy_detail`/`replace_picker` 渲染正常无破图；
+- 上传包体（按 `project.config.json` `packOptions.ignore` 统计）：主包 **2.75MB**（94 个文件，< 4MB 上限）、`assets` 分包 **11.47MB**（416 个文件）、合计 **14.22MB**（< 30MB 上限），较治理前余量进一步扩大。
+
+- [x] 删除 41 项废弃 / 重复素材并同步清单、索引与生成器
+- [x] `app/` 归位与 `modal/` 五子目录拆分（key 不变、仅改 path）
+- [x] 预览全界面巡检无破图、测试基线与导入检查全绿
+- [x] 复核上传包体：主包 2.75MB + 分包 11.47MB = 14.22MB
