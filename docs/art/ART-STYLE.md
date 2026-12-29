@@ -151,9 +151,9 @@
 | 背景 bg/ | 18 | 1500×2115 | JPG/PNG | 见 2.3 场景色；分层（远景/中景暗纹/前景光斑）。**大厅 `lobby_bg` 遵循 5.1 舞台底规范** |
 | 地块 tiles/ | 12 | 312×312 | PNG | 六边形，明度区分状态 |
 | 建筑 buildings/ | 9 | 312×312 | PNG | 等级递增细节，圆润厚实 |
-| 字体 fonts/ | 2 | — | `.ttf` | 标题/数字真字体；删除 `.ttf.png` 占位卡 |
+| 字体 fonts/（主包） | 1 | — | `.ttf` | 标题与数字共用 `fonts/title.ttf`（族名 `SourceHanSansSC`）；2026-12-10 删除同内容的 `number.ttf`，`.ttf.png` 占位卡已清理 |
 
-> 数量统计截至 2026-11-17，来源：`assets/PLACEHOLDER-MANIFEST.csv` 331 项（含表头 332 行）。
+> 数量统计截至 2026-11-17，来源：`assets/PLACEHOLDER-MANIFEST.csv` 331 项（含表头 332 行）。字体行为 2026-12-29 现行口径（主包单文件 `fonts/title.ttf`；清单现为 315 项，见 `README.md`）。
 
 ### 5.1 大厅背景（`bg/lobby_bg`）构图规范 —— 舞台底，不是插画
 

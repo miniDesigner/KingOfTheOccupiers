@@ -1,7 +1,8 @@
 /**
  * 字体资源层（FontSystem）
  *
- * 职责：加载 assets/fonts/ 下的真实 .ttf 占位字体，供渲染层在标题 / 数值处使用。
+ * 职责：加载主包 fonts/title.ttf（族名 SourceHanSansSC，思源黑体项目字符子集），
+ *       供渲染层全部文字使用；title / number 两个 key 共用这同一份 .ttf 文件。
  *
  * 三环境行为：
  *  - 微信小游戏：wx.loadFont('fonts/title.ttf') → 返回字体族名
