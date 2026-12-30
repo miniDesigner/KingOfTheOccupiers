@@ -12,7 +12,7 @@ import DeploymentSystem, { UPGRADE_COST_GROWTH, MAX_UNIT_LEVEL, getUnitArtIndex 
 import { clampSafeArea } from './SafeArea.js';
 import { ArtSystem } from './ArtSystem.js';
 import { ArdotLayout } from './ArdotLayout.js';
-import { ArdotSpecRenderer } from './ArdotSpecRenderer.js';
+import { ArdotSpecRenderer, UNIT_CARD_ART_SCALE } from './ArdotSpecRenderer.js';
 import { FontSystem } from './FontSystem.js';
 import { ModalPainter, QUALITY_ART, QUALITY_ACCENT, QUALITY_BG_KEY, QUALITY_CARD_KEY } from './ModalArt.js';
 import { SCREEN_BG, RESULT_BG, ART_HOOKS, ART_PREFIXES, ART_INDEX } from './ArtManifest.js';
@@ -2995,9 +2995,11 @@ export class RenderSystem {
           ctx.save();
           this._roundRectPath(sx, uslot.y, uslot.w, uslot.h, 8);
           ctx.clip();
-          // 与大厅同口径：立绘高 = 卡高×0.9，宽按 174:216 等比，顶部对齐
-          const artH = uslot.h * 0.9, artW = artH * 174 / 216;
-          slotArtDrawn = this._artUnit(_uid, sx + uslot.w / 2 - artW / 2, uslot.y,
+          // 2026-12-30：与大厅同口径，立绘以当前矩形（卡高×0.9、174:216）中心等比缩至 85%
+          const baseH = uslot.h * 0.9;
+          const artH = baseH * UNIT_CARD_ART_SCALE, artW = artH * 174 / 216;
+          const artY = uslot.y + (baseH - artH) / 2;
+          slotArtDrawn = this._artUnit(_uid, sx + uslot.w / 2 - artW / 2, artY,
             artW, artH, false, { alpha: 0.98, fit: 'cover' });
           ctx.restore();
         }
@@ -4979,8 +4981,10 @@ export class RenderSystem {
             ctx.save();
             this._roundRectPath(ax, y, slotW, slotH, 8);
             ctx.clip();
-            const artH = slotH * 0.9, artW = artH * 174 / 216;
-            drawn = this._artUnit(artIdx, ax + slotW / 2 - artW / 2, y , artW, artH, false,
+            const baseH = slotH * 0.9;
+            const artH = baseH * UNIT_CARD_ART_SCALE, artW = artH * 174 / 216;
+            const artY = y + (baseH - artH) / 2;
+            drawn = this._artUnit(artIdx, ax + slotW / 2 - artW / 2, artY, artW, artH, false,
               { alpha: 0.98, fit: 'cover' });
             ctx.restore();
           }

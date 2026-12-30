@@ -5,6 +5,10 @@ import ArdotSpecData from './ArdotSpecData.js';
 import ArdotChromeSpecData from './ArdotChromeSpecData.js';
 import ARDOT_ASSET_BY_HASH from './ArdotAssetHashMap.js';
 
+// 2026-12-30：大厅上阵卡 / 布阵槽位卡内兵种立绘统一按当前尺寸等比缩至 85%，
+// 以原立绘矩形中心为缩放原点（四周均匀留白），卡框与等级底不变。
+export const UNIT_CARD_ART_SCALE = 0.85;
+
 const QUALITY_KEYS = ['gray', 'green', 'blue', 'purple', 'orange', 'red'];
 const QUALITY_COLORS = ['#9ca3af', '#22c55e', '#3b82f6', '#a855f7', '#f97316', '#ef4444'];
 const STYLE_COLORS = { melee: '#ef4444', ranged: '#22c55e', defense: '#3b82f6', magic: '#a855f7' };
@@ -553,6 +557,14 @@ export const ArdotSpecRenderer = {
           // 适配方案来自 Ardot 素材自身（imageFit），运行时 override 可显式覆盖；
           // 不再写死 'fill'，FIT/CROP/TILE 在设计稿改动后重新导出即可生效。
           const fit = this.fitOfNode(node, ov);
+          // 2026-12-30：override 显式指定 scale 时，以图片节点矩形中心为原点等比缩放
+          // （用于兵种卡立绘 85% 居中缩放）；未指定则几何严格来自 Ardot spec，零回归。
+          if (ov.scale && ov.scale !== 1) {
+            const nw = w * ov.scale, nh = h * ov.scale;
+            x += (w - nw) / 2;
+            y += (h - nh) / 2;
+            w = nw; h = nh;
+          }
           // 图片透明度严格来自 Ardot：节点 opacity × 图片 fill opacity。
           // 仅当运行时 override 显式指定 alpha 时才覆盖（如未拥有兵种立绘的业务级压暗）。
           const imgAlpha = ov.alpha !== undefined
@@ -686,7 +698,7 @@ export const ArdotSpecRenderer = {
         if (!slot.empty) {
           overrides['img:unit'] = {
             key: `units/unit_${String(uid).padStart(2, '0')}`,
-            fit: 'cover', clip: true,
+            fit: 'cover', clip: true, scale: UNIT_CARD_ART_SCALE,
           };
           overrides['bg:levelBand'] = { key: `ui/lobby_text_${QUALITY_KEYS[q - 1]}`, fit: 'fill', alpha: 1 };
           // 2026-12-19 同步修复①：等级文字由运行时 slot.level 生成（与图鉴卡 unit.level 同口径）。
@@ -716,10 +728,12 @@ export const ArdotSpecRenderer = {
       }
       if (!slot.empty) {
         const uid = getUnitArtIndex(slot.unitId || slot.id) || slot.artIndex || i + 1;
-        const artH = h * 0.9, artW = artH * 174 / 216;
+        const baseH = h * 0.9;
+        const artH = baseH * UNIT_CARD_ART_SCALE, artW = artH * 174 / 216;
+        const artY = y + (baseH - artH) / 2;
         ctx.save();
         rs._roundRectPath(x, y, w, h, 8); ctx.clip();
-        rs._artUnit(uid, x + (w - artW) / 2, y, artW, artH, false, { alpha: 1, fit: 'cover' });
+        rs._artUnit(uid, x + (w - artW) / 2, artY, artW, artH, false, { alpha: 1, fit: 'cover' });
         ctx.restore();
         const bandW = w * 136 / 157, bandH = bandW * 40 / 136;
         const bx = x + (w - bandW) / 2, by = y + h - bandH - 6;
