@@ -696,9 +696,11 @@ export const ArdotSpecRenderer = {
         // Ardot 组件里 bg:card / bg:levelBand 是 SOLID 占位，运行时按品质覆盖为真实图片。
         overrides['bg:card'] = { key: `ui/lobby_slot_${QUALITY_KEYS[q - 1]}`, fit: 'fill' };
         if (!slot.empty) {
+          // 85% 居中缩放已固化到 Ardot spec 节点（147.9×183.6 / x=4.05,y=12.2），
+          // 这里不再叠加 scale，避免重导出后二次缩放（0.85²）。
           overrides['img:unit'] = {
             key: `units/unit_${String(uid).padStart(2, '0')}`,
-            fit: 'cover', clip: true, scale: UNIT_CARD_ART_SCALE,
+            fit: 'cover', clip: true,
           };
           overrides['bg:levelBand'] = { key: `ui/lobby_text_${QUALITY_KEYS[q - 1]}`, fit: 'fill', alpha: 1 };
           // 2026-12-19 同步修复①：等级文字由运行时 slot.level 生成（与图鉴卡 unit.level 同口径）。
