@@ -94,3 +94,30 @@ test('字符串兵种id正确映射到立绘序号，不再全部回落01', () =
     '旧的"非数字一律回落01"判断已移除');
   assert(rsSrc.includes('getUnitArtIndex }'), '映射函数已在渲染系统导入');
 });
+
+test('行军朝向取「正在前往的路标」，不再拿恒为 0 的 targetPixelX 兜底', () => {
+  const march = bodyOf(rsSrc, 'drawMarchGroups(marchGroups, map, gameState) {');
+  assert(march.includes('group.waypoints && group.waypoints[group.waypointIndex]'),
+    '朝向必须取当前追踪的路标（MarchSystem 只写 waypoints/waypointIndex）');
+  assert(march.includes('st.headingX') && march.includes('st.headingY'),
+    '到达/静止时沿用上一帧朝向，避免跳回默认方向');
+  assert(!march.includes('group.targetPixelX') || march.indexOf('const wp') < march.indexOf('group.targetPixelX'),
+    'targetPixelX 只能作为最后兜底，不能作为首选方向源');
+  assert(/const dlen = Math\.hypot\(ddx, ddy\) \|\| 1;/.test(march), '方向向量归一化仍保留');
+});
+
+test('幼龙 8 方向各一张独立图集，运行时不再水平镜像', async () => {
+  const anim = await import(new URL('../src/system/AnimAtlasSystem.js', import.meta.url).href);
+  const keys = new Set();
+  for (const d of anim.DIRS) {
+    const fr = anim.unitAnimFrame(38, d, 'move', 0);
+    assert(fr, `${d} 有帧描述`);
+    assert(!fr.flipX, `${d} 不做 flipX 镜像`);
+    keys.add(fr.key);
+  }
+  assert.equal(keys.size, 8, '8 个方向必须是 8 个不同图集 key');
+  assert.equal(Object.keys(anim.MIRROR_FROM).length, 0, 'MIRROR_FROM 已清空');
+  for (const k of keys) {
+    assert(existsSync(ROOT + `assets/${k}.png`), `图集文件存在: ${k}`);
+  }
+});

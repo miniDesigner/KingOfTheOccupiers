@@ -1,0 +1,177 @@
+{
+  "dir": "frames",
+  "fps": 12.0,
+  "groups": [
+    {
+      "group": "anim_barracks_core_v-",
+      "frames": 9,
+      "size": "96x96",
+      "first": 1,
+      "last": 9
+    },
+    {
+      "group": "anim_tile_flip_v-",
+      "frames": 6,
+      "size": "96x96",
+      "first": 1,
+      "last": 6
+    },
+    {
+      "group": "anim_unit38_E_core_v-",
+      "frames": 10,
+      "size": "64x64",
+      "first": 1,
+      "last": 10
+    },
+    {
+      "group": "anim_unit38_NE_core_v-",
+      "frames": 10,
+      "size": "64x64",
+      "first": 1,
+      "last": 10
+    },
+    {
+      "group": "anim_unit38_N_core_v-",
+      "frames": 10,
+      "size": "64x64",
+      "first": 1,
+      "last": 10
+    },
+    {
+      "group": "anim_unit38_SE_core_v-",
+      "frames": 10,
+      "size": "64x64",
+      "first": 1,
+      "last": 10
+    },
+    {
+      "group": "anim_unit38_S_core_v-",
+      "frames": 10,
+      "size": "64x64",
+      "first": 1,
+      "last": 10
+    }
+  ],
+  "results": [
+    {
+      "level": "WARN",
+      "code": "FRAME_UNPARSED",
+      "message": "3 个文件不符合「前缀_对象_状态_帧号」命名，未纳入帧序号检查：['anim_unit38_NW_hit_preview.png', 'anim_unit38_SW_hit_preview.png', 'anim_unit38_W_hit_preview.png']"
+    },
+    {
+      "level": "PASS",
+      "code": "FRAME_SEQ_OK",
+      "message": "anim_barracks_core（版本 -） 帧号连续：1–9 共 9 帧"
+    },
+    {
+      "level": "PASS",
+      "code": "FRAME_SIZE_OK",
+      "message": "anim_barracks_core（版本 -） 帧尺寸统一：96x96"
+    },
+    {
+      "level": "WARN",
+      "code": "FRAME_NOT_POW2",
+      "message": "anim_barracks_core（版本 -） 尺寸非 2 的幂：96x96（部分平台无法压缩）"
+    },
+    {
+      "level": "INFO",
+      "code": "FRAME_DURATION",
+      "message": "anim_barracks_core（版本 -） 时长 0.75 秒（9 帧 / 12 fps）"
+    },
+    {
+      "level": "PASS",
+      "code": "FRAME_SEQ_OK",
+      "message": "anim_tile_flip（版本 -） 帧号连续：1–6 共 6 帧"
+    },
+    {
+      "level": "PASS",
+      "code": "FRAME_SIZE_OK",
+      "message": "anim_tile_flip（版本 -） 帧尺寸统一：96x96"
+    },
+    {
+      "level": "WARN",
+      "code": "FRAME_NOT_POW2",
+      "message": "anim_tile_flip（版本 -） 尺寸非 2 的幂：96x96（部分平台无法压缩）"
+    },
+    {
+      "level": "INFO",
+      "code": "FRAME_DURATION",
+      "message": "anim_tile_flip（版本 -） 时长 0.50 秒（6 帧 / 12 fps）"
+    },
+    {
+      "level": "PASS",
+      "code": "FRAME_SEQ_OK",
+      "message": "anim_unit38_E_core（版本 -） 帧号连续：1–10 共 10 帧"
+    },
+    {
+      "level": "PASS",
+      "code": "FRAME_SIZE_OK",
+      "message": "anim_unit38_E_core（版本 -） 帧尺寸统一：64x64"
+    },
+    {
+      "level": "INFO",
+      "code": "FRAME_DURATION",
+      "message": "anim_unit38_E_core（版本 -） 时长 0.83 秒（10 帧 / 12 fps）"
+    },
+    {
+      "level": "PASS",
+      "code": "FRAME_SEQ_OK",
+      "message": "anim_unit38_NE_core（版本 -） 帧号连续：1–10 共 10 帧"
+    },
+    {
+      "level": "PASS",
+      "code": "FRAME_SIZE_OK",
+      "message": "anim_unit38_NE_core（版本 -） 帧尺寸统一：64x64"
+    },
+    {
+      "level": "INFO",
+      "code": "FRAME_DURATION",
+      "message": "anim_unit38_NE_core（版本 -） 时长 0.83 秒（10 帧 / 12 fps）"
+    },
+    {
+      "level": "PASS",
+      "code": "FRAME_SEQ_OK",
+      "message": "anim_unit38_N_core（版本 -） 帧号连续：1–10 共 10 帧"
+    },
+    {
+      "level": "PASS",
+      "code": "FRAME_SIZE_OK",
+      "message": "anim_unit38_N_core（版本 -） 帧尺寸统一：64x64"
+    },
+    {
+      "level": "INFO",
+      "code": "FRAME_DURATION",
+      "message": "anim_unit38_N_core（版本 -） 时长 0.83 秒（10 帧 / 12 fps）"
+    },
+    {
+      "level": "PASS",
+      "code": "FRAME_SEQ_OK",
+      "message": "anim_unit38_SE_core（版本 -） 帧号连续：1–10 共 10 帧"
+    },
+    {
+      "level": "PASS",
+      "code": "FRAME_SIZE_OK",
+      "message": "anim_unit38_SE_core（版本 -） 帧尺寸统一：64x64"
+    },
+    {
+      "level": "INFO",
+      "code": "FRAME_DURATION",
+      "message": "anim_unit38_SE_core（版本 -） 时长 0.83 秒（10 帧 / 12 fps）"
+    },
+    {
+      "level": "PASS",
+      "code": "FRAME_SEQ_OK",
+      "message": "anim_unit38_S_core（版本 -） 帧号连续：1–10 共 10 帧"
+    },
+    {
+      "level": "PASS",
+      "code": "FRAME_SIZE_OK",
+      "message": "anim_unit38_S_core（版本 -） 帧尺寸统一：64x64"
+    },
+    {
+      "level": "INFO",
+      "code": "FRAME_DURATION",
+      "message": "anim_unit38_S_core（版本 -） 时长 0.83 秒（10 帧 / 12 fps）"
+    }
+  ]
+}

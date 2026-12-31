@@ -216,6 +216,12 @@ class ArtSystemClass {
       const _base = (typeof ctx.globalAlpha === 'number' && isFinite(ctx.globalAlpha))
         ? ctx.globalAlpha : 1;
       ctx.globalAlpha = Math.max(0, Math.min(1, _base * _a));
+      // 镜像方向（8 方向中的 NW/W/SW）：以目标矩形中心水平翻转，配合光向回翻的图集帧
+      if (opts.flipX) {
+        ctx.translate(x + w, y);
+        ctx.scale(-1, 1);
+        ctx.translate(-x, -y);
+      }
       if (e.is9) this._draw9(ctx, img, e, x, y, w, h);
       else if (opts.fit === 'cover' || opts.fit === 'contain') {
         this._drawFit(ctx, img, e, x, y, w, h, opts.fit, opts.crop);

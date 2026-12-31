@@ -1,0 +1,21 @@
+{
+  "name": "tile_core_v1",
+  "fps": 12,
+  "frameCount": 6,
+  "frameSize": [
+    96,
+    96
+  ],
+  "atlasSize": [
+    384,
+    384
+  ],
+  "layout": "4x4, left-to-right, top-to-bottom",
+  "anchor": "hex center + bottom shadow y=86",
+  "events": {
+    "face_swap_frame": 3,
+    "duration_ms": 500
+  },
+  "source": "AI 辅助生成关键姿势 + 人工精修派生；详见 基准批-AI辅助生成提示词包.md",
+  "notes": ""
+}

@@ -1,0 +1,31 @@
+{
+  "name": "barracks_v2",
+  "fps": 12,
+  "frameCount": 9,
+  "frameSize": [
+    96,
+    96
+  ],
+  "atlasSize": [
+    384,
+    384
+  ],
+  "layout": "4x4, left-to-right, top-to-bottom",
+  "anchor": [
+    48,
+    88
+  ],
+  "events": {
+    "hit_01": 1,
+    "destroy_start": 4,
+    "destroy_hold_last": true
+  },
+  "dir": null,
+  "groundContactY": 88,
+  "defaultZ": 0.0,
+  "depthBias": 0.0,
+  "mirrorFrom": null,
+  "perspective": "45deg top-down 3/4",
+  "source": "AI 辅助生成关键姿势 + 人工精修派生；详见 基准批-v2/基准批-AI辅助生成提示词包.md",
+  "notes": "hit 01-03 + destroy 04-09；45° 俯视屋顶顶面可见，不叠兵种徽标"
+}

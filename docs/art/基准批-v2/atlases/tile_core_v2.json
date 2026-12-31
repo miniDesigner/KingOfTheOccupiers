@@ -1,0 +1,29 @@
+{
+  "name": "tile_core_v2",
+  "fps": 12,
+  "frameCount": 6,
+  "frameSize": [
+    96,
+    96
+  ],
+  "atlasSize": [
+    384,
+    384
+  ],
+  "layout": "4x4, left-to-right, top-to-bottom",
+  "anchor": [
+    48,
+    86
+  ],
+  "events": {
+    "swap_frame": 3
+  },
+  "dir": null,
+  "groundContactY": 86,
+  "defaultZ": 12.0,
+  "depthBias": 0.5,
+  "mirrorFrom": null,
+  "perspective": "45deg top-down 3/4",
+  "source": "AI 辅助生成关键姿势 + 人工精修派生；详见 基准批-v2/基准批-AI辅助生成提示词包.md",
+  "notes": "tile_flip 6f；第 3 帧换面，45° 俯视顶压扁，顶左上来光"
+}

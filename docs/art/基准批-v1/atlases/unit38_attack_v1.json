@@ -1,0 +1,23 @@
+{
+  "name": "unit38_attack_v1",
+  "fps": 12,
+  "frameCount": 6,
+  "frameSize": [
+    64,
+    64
+  ],
+  "atlasSize": [
+    256,
+    256
+  ],
+  "layout": "4x4, left-to-right, top-to-bottom",
+  "anchor": "foot/belly baseline y=60",
+  "events": {
+    "fx_frame": 1,
+    "hit_frame": 3,
+    "sfx_frame": 3,
+    "cancel_from": 4
+  },
+  "source": "AI 辅助生成关键姿势 + 人工精修派生；详见 基准批-AI辅助生成提示词包.md",
+  "notes": ""
+}

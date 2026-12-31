@@ -1,6 +1,6 @@
 /**
  * 自动生成，请勿手改。由 tools/gen-art-manifest.mjs 从
- * assets/PLACEHOLDER-MANIFEST.csv 生成，共 315 条。
+ * assets/PLACEHOLDER-MANIFEST.csv 生成，共 325 条。
  *
  * 全量贴图映射：ART_ENTRIES / ART_INDEX / ART_BY_CODE / ART_BINDINGS
  * 界面背景：SCREEN_BG / RESULT_BG / LOADING_BG
@@ -8,7 +8,7 @@
  *
  * 占位图被正式素材「同名覆盖」时本文件无需改动。
  */
-export const ART_COUNT = 315;
+export const ART_COUNT = 325;
 
 export const ART_ENTRIES = [
   {
@@ -2117,8 +2117,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_01.png",
     "label": "剑士",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2132,8 +2132,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_02.png",
     "label": "弓箭手",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2147,8 +2147,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_03.png",
     "label": "枪兵",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2162,8 +2162,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_04.png",
     "label": "斥候",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2177,8 +2177,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_05.png",
     "label": "民兵",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2192,8 +2192,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_06.png",
     "label": "投石兵",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2207,8 +2207,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_07.png",
     "label": "学徒",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2222,8 +2222,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_08.png",
     "label": "盾兵",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2237,8 +2237,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_09.png",
     "label": "骑士",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2252,8 +2252,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_10.png",
     "label": "狂战士",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2267,8 +2267,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_11.png",
     "label": "骷髅兵",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2282,8 +2282,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_12.png",
     "label": "战士",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2297,8 +2297,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_13.png",
     "label": "猎人",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2312,8 +2312,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_14.png",
     "label": "牧师",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2327,8 +2327,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_15.png",
     "label": "卫兵",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2342,8 +2342,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_16.png",
     "label": "海盗",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2357,8 +2357,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_17.png",
     "label": "弩手",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2372,8 +2372,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_18.png",
     "label": "游侠",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2387,8 +2387,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_19.png",
     "label": "长枪兵",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2402,8 +2402,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_20.png",
     "label": "神射手",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2417,8 +2417,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_21.png",
     "label": "冰法师",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2432,8 +2432,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_22.png",
     "label": "圣堂武士",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2447,8 +2447,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_23.png",
     "label": "战车",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2462,8 +2462,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_24.png",
     "label": "驯兽师",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2477,8 +2477,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_25.png",
     "label": "法师",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2492,8 +2492,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_26.png",
     "label": "圣骑士",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2507,8 +2507,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_27.png",
     "label": "刽子手",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2522,8 +2522,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_28.png",
     "label": "战斗法师",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2537,8 +2537,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_29.png",
     "label": "大法师",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2552,8 +2552,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_30.png",
     "label": "十字军",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2567,8 +2567,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_31.png",
     "label": "死灵法师",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2582,8 +2582,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_32.png",
     "label": "吸血鬼",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2597,8 +2597,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_33.png",
     "label": "蒸汽坦克",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2612,8 +2612,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_34.png",
     "label": "死亡骑士",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2627,8 +2627,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_35.png",
     "label": "风暴法师",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2642,8 +2642,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_36.png",
     "label": "战象",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2657,8 +2657,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_37.png",
     "label": "凤凰",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2672,8 +2672,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_38.png",
     "label": "幼龙",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2687,8 +2687,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_39.png",
     "label": "战争泰坦",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -2702,8 +2702,8 @@ export const ART_ENTRIES = [
     "path": "units/unit_40.png",
     "label": "古龙",
     "cat": "units",
-    "w": 970,
-    "h": 1170,
+    "w": 870,
+    "h": 1000,
     "fmt": "PNG",
     "is9": false,
     "slice": 0,
@@ -4735,6 +4735,156 @@ export const ART_ENTRIES = [
     "quality": "",
     "source": "对战准备素材包",
     "note": "正式素材"
+  },
+  {
+    "key": "units/anim/unit38_N_core_v2",
+    "code": "AN-01",
+    "path": "units/anim/unit38_N_core_v2.png",
+    "label": "幼龙·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v3/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，逐帧独立绘制，4×4图集，单帧64×64，2px透明缓冲"
+  },
+  {
+    "key": "units/anim/unit38_NE_core_v2",
+    "code": "AN-02",
+    "path": "units/anim/unit38_NE_core_v2.png",
+    "label": "幼龙·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v3/atlases",
+    "note": "同上，NE 唯一方向"
+  },
+  {
+    "key": "units/anim/unit38_E_core_v2",
+    "code": "AN-03",
+    "path": "units/anim/unit38_E_core_v2.png",
+    "label": "幼龙·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v3/atlases",
+    "note": "同上，E 唯一方向（纯侧面朝右）"
+  },
+  {
+    "key": "units/anim/unit38_SE_core_v2",
+    "code": "AN-04",
+    "path": "units/anim/unit38_SE_core_v2.png",
+    "label": "幼龙·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v3/atlases",
+    "note": "同上，SE 默认朝向"
+  },
+  {
+    "key": "units/anim/unit38_S_core_v2",
+    "code": "AN-05",
+    "path": "units/anim/unit38_S_core_v2.png",
+    "label": "幼龙·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v3/atlases",
+    "note": "同上，S 唯一方向"
+  },
+  {
+    "key": "units/anim/unit38_SW_core_v2",
+    "code": "AN-08",
+    "path": "units/anim/unit38_SW_core_v2.png",
+    "label": "幼龙·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v3/atlases",
+    "note": "同上，SW 独立出图（面向左下，顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit38_W_core_v2",
+    "code": "AN-09",
+    "path": "units/anim/unit38_W_core_v2.png",
+    "label": "幼龙·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v3/atlases",
+    "note": "同上，W 独立出图（纯侧面朝左，顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit38_NW_core_v2",
+    "code": "AN-10",
+    "path": "units/anim/unit38_NW_core_v2.png",
+    "label": "幼龙·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v3/atlases",
+    "note": "同上，NW 独立出图（背向斜左上，顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/tile_core_v2",
+    "code": "AN-06",
+    "path": "units/anim/tile_core_v2.png",
+    "label": "通用石砖翻开·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v2/atlases",
+    "note": "6帧@12fps，4×4图集，单帧96×96，第3帧换面"
+  },
+  {
+    "key": "units/anim/barracks_v2",
+    "code": "AN-07",
+    "path": "units/anim/barracks_v2.png",
+    "label": "兵营受击/摧毁·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v2/atlases",
+    "note": "受击3f+摧毁6f，4×4图集，单帧96×96"
   }
 ];
 
@@ -5355,10 +5505,100 @@ export const ART_BY_CODE = {
   ],
   "DP-25": [
     "deploy/synergy_04_off"
+  ],
+  "AN-01": [
+    "units/anim/unit38_N_core_v2"
+  ],
+  "AN-02": [
+    "units/anim/unit38_NE_core_v2"
+  ],
+  "AN-03": [
+    "units/anim/unit38_E_core_v2"
+  ],
+  "AN-04": [
+    "units/anim/unit38_SE_core_v2"
+  ],
+  "AN-05": [
+    "units/anim/unit38_S_core_v2"
+  ],
+  "AN-08": [
+    "units/anim/unit38_SW_core_v2"
+  ],
+  "AN-09": [
+    "units/anim/unit38_W_core_v2"
+  ],
+  "AN-10": [
+    "units/anim/unit38_NW_core_v2"
+  ],
+  "AN-06": [
+    "units/anim/tile_core_v2"
+  ],
+  "AN-07": [
+    "units/anim/barracks_v2"
   ]
 };
 
 export const ART_BINDINGS = {
+  "AN-01": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit38_N_core_v2"
+    ]
+  },
+  "AN-02": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit38_NE_core_v2"
+    ]
+  },
+  "AN-03": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit38_E_core_v2"
+    ]
+  },
+  "AN-04": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit38_SE_core_v2"
+    ]
+  },
+  "AN-05": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit38_S_core_v2"
+    ]
+  },
+  "AN-06": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/tile_core_v2"
+    ]
+  },
+  "AN-07": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/barracks_v2"
+    ]
+  },
+  "AN-08": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit38_SW_core_v2"
+    ]
+  },
+  "AN-09": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit38_W_core_v2"
+    ]
+  },
+  "AN-10": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit38_NW_core_v2"
+    ]
+  },
   "AP-01": {
     "hook": "ui",
     "keys": [

@@ -1,0 +1,27 @@
+{
+  "name": "barracks_v1",
+  "fps": 12,
+  "frameCount": 9,
+  "frameSize": [
+    96,
+    96
+  ],
+  "atlasSize": [
+    384,
+    384
+  ],
+  "layout": "4x4, left-to-right, top-to-bottom",
+  "anchor": "stone base y=89",
+  "events": {
+    "hit": {
+      "hit_frame": 1,
+      "duration_ms": 250
+    },
+    "destroy": {
+      "hold_last": true,
+      "duration_ms": 500
+    }
+  },
+  "source": "AI 辅助生成关键姿势 + 人工精修派生；详见 基准批-AI辅助生成提示词包.md",
+  "notes": ""
+}

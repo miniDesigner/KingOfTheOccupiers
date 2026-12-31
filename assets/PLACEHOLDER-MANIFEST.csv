@@ -314,3 +314,13 @@ DP-20,deploy/synergy_03.png,界面,布阵-羁绊3-激活,165×176,PNG,,,对战�
 DP-24,deploy/synergy_03_off.png,界面,布阵-羁绊3-未激活,165×176,PNG,,,对战准备素材包,正式素材
 DP-21,deploy/synergy_04.png,界面,布阵-羁绊4-激活,165×176,PNG,,,对战准备素材包,正式素材
 DP-25,deploy/synergy_04_off.png,界面,布阵-羁绊4-未激活,165×176,PNG,,,对战准备素材包,正式素材
+AN-01,units/anim/unit38_N_core_v2.png,兵种,幼龙·8方向帧动画-N,256×256,PNG,,#ef4444,基准批-v3/atlases,45°俯视 12帧(attack6f+move6f)，逐帧独立绘制，4×4图集，单帧64×64，2px透明缓冲
+AN-02,units/anim/unit38_NE_core_v2.png,兵种,幼龙·8方向帧动画-NE,256×256,PNG,,#ef4444,基准批-v3/atlases,同上，NE 唯一方向
+AN-03,units/anim/unit38_E_core_v2.png,兵种,幼龙·8方向帧动画-E,256×256,PNG,,#ef4444,基准批-v3/atlases,同上，E 唯一方向（纯侧面朝右）
+AN-04,units/anim/unit38_SE_core_v2.png,兵种,幼龙·8方向帧动画-SE,256×256,PNG,,#ef4444,基准批-v3/atlases,同上，SE 默认朝向
+AN-05,units/anim/unit38_S_core_v2.png,兵种,幼龙·8方向帧动画-S,256×256,PNG,,#ef4444,基准批-v3/atlases,同上，S 唯一方向
+AN-08,units/anim/unit38_SW_core_v2.png,兵种,幼龙·8方向帧动画-SW,256×256,PNG,,#ef4444,基准批-v3/atlases,同上，SW 独立出图（面向左下，顶左上来光，不镜像）
+AN-09,units/anim/unit38_W_core_v2.png,兵种,幼龙·8方向帧动画-W,256×256,PNG,,#ef4444,基准批-v3/atlases,同上，W 独立出图（纯侧面朝左，顶左上来光，不镜像）
+AN-10,units/anim/unit38_NW_core_v2.png,兵种,幼龙·8方向帧动画-NW,256×256,PNG,,#ef4444,基准批-v3/atlases,同上，NW 独立出图（背向斜左上，顶左上来光，不镜像）
+AN-06,units/anim/tile_core_v2.png,地块,通用石砖翻开·帧动画,384×384,PNG,,,基准批-v2/atlases,6帧@12fps，4×4图集，单帧96×96，第3帧换面
+AN-07,units/anim/barracks_v2.png,建筑,兵营受击/摧毁·帧动画,384×384,PNG,,,基准批-v2/atlases,受击3f+摧毁6f，4×4图集，单帧96×96

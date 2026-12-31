@@ -26,6 +26,7 @@ import { drawArtLayer, BATTLE_TONE_BY_LAYOUT, BG_BY_SCREEN, TERRITORY_EDGE,
   pick_unitDetail, pick_buildingDetail,
   pick_tutorialDots, pick_btnHover,
   iconKey, ICON_NAMES } from './ArtLayer.js';
+import { dirOf, unitAnimFrame, tileFlipFrame, barracksAnimFrame } from './AnimAtlasSystem.js';
 import { rowItemWidth, rowStartX, adaptiveFontSize, techNodeWidth, techTabWidth, TECH_NODE_H, TECH_NODE_PAD, ladderBarWidth, resourceBarLayout, LAYOUT_DESIGN_MAX, LAYOUT_MIN, lobbyDeployCardH, lobbyFuncBtnRect, lobbyPlayerCardRect, lobbySeasonCombo, lobbyDeployCardY, lobbyDeployLabelY, lobbyDeployCardW, lobbyDeploySlotGap, lobbyDeployPanelW, lobbyDeployPanelH, lobbyDeployPanelTop, LOBBY_DEPLOY_CARD_ART,
   lobbyBattleBtnW, lobbyBattleBtnH, lobbyNavBgTop, lobbyFit, lobbyNavMetrics,
   NAV_BADGE_ARDOT_SPEC,
@@ -200,7 +201,7 @@ const QUALITY_COLORS = ['#9ca3af', '#22c55e', '#3b82f6', '#a855f7', '#f97316', '
 // 通用帧与 40 个兵种不是同族素材，叠上去就是拼凑感。动作由渲染层对真实角色图做变换实现。
 const UNIT_ACTOR_SIZE = 46;       // 世界坐标下的角色贴图边长（≈0.9 格，直径不超格心距）
 const UNIT_SPAWN_MS = 420;        // 出生：缩放弹入 + 淡入 + 阵营色扩散环
-const UNIT_ATTACK_MS = 520;       // 攻击：前冲 → 回位的一个完整节奏
+const UNIT_ATTACK_MS = 500;       // 攻击：12fps × 6 帧帧动画的一个完整节奏
 const UNIT_DEATH_MS = 560;        // 死亡：下沉 + 淡出 + 轻微旋转
 const UNIT_ANIM_TERMINAL = new Set(['destroyed', 'disbanded', 'arrived']);
 
@@ -281,6 +282,8 @@ export class RenderSystem {
     //   _unitActors: group.id → { bornAt, stateAt, state, shot }；_deathGhosts: 已离场队伍的消散快照
     this._unitActors = new Map();
     this._deathGhosts = [];
+    // 建筑受击/摧毁帧动画队列（世界坐标；由 CombatSystem 触发，仅 barracks 基座有图集）
+    this._buildingAnims = [];
 
     // AnimationManager 引用(由 Game 设置)
     this.animManager = null;
@@ -1991,6 +1994,9 @@ export class RenderSystem {
     // 绘制行军队伍
     this.drawMarchGroups(marchGroups, map, gameState);
 
+    // 绘制建筑受击/摧毁帧动画
+    this._drawBuildingAnims(Date.now());
+
     // 绘制旧版战斗特效(向后兼容)
     this.drawEffects(dt || 0.016);
 
@@ -2338,15 +2344,11 @@ export class RenderSystem {
     ctx.translate(x, y - lift);
     ctx.scale(settle, Math.max(0.05, rawScale) * settle);
 
-    // 翻格过渡帧：正面亮格 / 背面可翻格贴图，跟随同一 scaleY 变换
-    // 正式立体石砖需按主体占比放大（同 _artHex），否则翻格瞬间石砖缩水。
-    const flipKey = showFront ? 'tiles/hex_bright' : 'tiles/hex_flippable';
-    if (SOLID_BOARD_KEYS.has(flipKey)) {
-      const pp = solidBoardPlacement(0, 0);
-      this._art(flipKey, pp.ox, pp.oy, pp.drawW, pp.drawH, { alpha: 0.22 });
-    } else {
-      this._art(flipKey, -HEX_SIZE, -HEX_SIZE, HEX_SIZE * 2, HEX_SIZE * 2, { alpha: 0.22 });
-    }
+    // 翻格过渡帧：45° 俯视立体石砖 6 帧（第 3 帧换面，与 progress>=0.5 换面时机一致），
+    // 跟随同一 scaleY 变换；叠在几何层之下，保留阵营染色与建筑剪影揭晓。
+    const flipAnim = tileFlipFrame(progress);
+    this._art(flipAnim.key, -HEX_SIZE, -HEX_SIZE, HEX_SIZE * 2, HEX_SIZE * 2,
+      { alpha: 0.28, fit: 'contain', crop: flipAnim.crop });
 
     this.drawHexShape(0, 0, HEX_SIZE);
 
@@ -2424,13 +2426,50 @@ export class RenderSystem {
   resetUnitActors() {
     this._unitActors.clear();
     this._deathGhosts.length = 0;
+    this._buildingAnims.length = 0;
+  }
+
+  /**
+   * 触发建筑受击/摧毁帧动画（由 CombatSystem 调用，世界坐标；仅 barracks 基座有图集）。
+   * 队列上限 8，避免多队同时攻城时堆积。
+   */
+  triggerBuildingAnim(x, y, buildingType, state) {
+    if (buildingType !== 'barracks' || !x || !y) return;
+    const now = Date.now();
+    this._buildingAnims = this._buildingAnims.filter(a => now - a.bornAt < 720);
+    if (this._buildingAnims.length >= 8) this._buildingAnims.shift();
+    this._buildingAnims.push({ x, y, state: state === 'destroy' ? 'destroy' : 'hit', bornAt: now });
+  }
+
+  /** 绘制建筑受击/摧毁帧动画（2.5D 世界空间，按 y 排序） */
+  _drawBuildingAnims(now) {
+    if (!this._buildingAnims || !this._buildingAnims.length) return;
+    const { ctx } = this;
+    const kept = [];
+    for (const a of this._buildingAnims) {
+      const elapsed = now - a.bornAt;
+      const limit = a.state === 'destroy' ? 720 : 300;
+      if (elapsed >= limit) continue;
+      kept.push(a);
+      const anim = barracksAnimFrame(a.state, elapsed);
+      const size = 72;
+      const p = elapsed / limit;
+      ctx.save();
+      if (a.state === 'destroy') {
+        ctx.globalAlpha = Math.max(0, 1 - Math.max(0, (p - 0.6) / 0.4));
+      }
+      this._art(anim.key, a.x - size / 2, a.y - size * 0.75, size, size,
+        { alpha: 1, fit: 'contain', crop: anim.crop });
+      ctx.restore();
+    }
+    this._buildingAnims = kept;
   }
 
   /** 取（或初始化）队伍的动画状态；状态切换时重置该态计时 */
   _unitActorState(group, now) {
     let st = this._unitActors.get(group.id);
     if (!st) {
-      st = { bornAt: now, stateAt: now, state: group.state, shot: null };
+      st = { bornAt: now, stateAt: now, state: group.state, shot: null, headingX: 0, headingY: 0 };
       this._unitActors.set(group.id, st);
     }
     if (st.state !== group.state) {
@@ -2460,7 +2499,14 @@ export class RenderSystem {
     const id = typeof shot.unitId === 'number'
       ? shot.unitId
       : (getUnitArtIndex(shot.unitId) || 1);
+    const anim = shot.anim;
     const s = UNIT_ACTOR_SIZE;
+    // v2 帧动画图集（当前仅 unit_38 幼龙）：按 4×4 单元格裁剪 + 镜像方向翻转；
+    // 无图集时回退静态 unit_small_XX，保证 40 兵种全部正常显示。
+    if (anim) {
+      return this._art(anim.key, -s / 2, -s / 2, s, s,
+        { alpha, fit: 'contain', crop: anim.crop, flipX: anim.flipX });
+    }
     return this._art(pick_unitSmall(id), -s / 2, -s / 2, s, s, { alpha });
   }
 
@@ -2515,7 +2561,11 @@ export class RenderSystem {
     const now = Date.now();
     const seen = new Set();
 
-    for (const group of marchGroups) {
+    // 2.5D 深度排序：按 y 从小到大绘制，前方（y 大）队伍自然遮挡后方；
+    // 同屏常规 ≤30 队，O(n log n) 开销可忽略，不改 MarchGroup 数据与点击命中。
+    const sortedGroups = marchGroups.slice().sort((a, b) => (a.pixelY || 0) - (b.pixelY || 0));
+
+    for (const group of sortedGroups) {
       // 先登记再裁剪：屏外队伍不生成死亡虚影，屏内队伍离场才生成
       seen.add(group.id);
       if (!group.isAlive() && group.state !== 'fighting_building' && group.state !== 'fighting_warrior') continue;
@@ -2529,6 +2579,7 @@ export class RenderSystem {
       const quality = group._quality || 1;
       const qColor = QUALITY_COLORS[quality - 1] || '#9ca3af';
       st.shot = this._unitActorShot(group, playerColor, qColor);
+      st.shot.anim = null; // 帧动画描述由下方按 8 方向/状态填充，不写回 MarchGroup
 
       const attackRange = group.getAttackRange ? group.getAttackRange() : 1;
       const isRanged = attackRange > 1;
@@ -2544,20 +2595,52 @@ export class RenderSystem {
       const isSpawn = spawnP < 1;
       const attackP = ((now - st.stateAt) % UNIT_ATTACK_MS) / UNIT_ATTACK_MS;
 
-      // 朝向：优先交战目标，其次行军目标；用于攻击前冲与移动倾斜
+      // 朝向：优先交战目标，其次「正在前往的路标」，最后兜底 targetPixelX/Y。
+      // 注意：真实行军只写 waypoints / waypointIndex（MarchSystem 逐段推进），
+      // targetPixelX/Y 仅调试注入时才有值。旧代码直接拿 targetPixelX=0 当目标，
+      // 导致所有行军队伍都朝世界原点 (0,0) 取方向——「向上移动」时播成了左上 NW 的图集。
       const ft = group.fightTarget;
-      const tx = ft && Number.isFinite(ft.pixelX) ? ft.pixelX : group.targetPixelX;
-      const ty = ft && Number.isFinite(ft.pixelY) ? ft.pixelY : group.targetPixelY;
-      const ddx = (Number.isFinite(tx) ? tx : x) - x;
-      const ddy = (Number.isFinite(ty) ? ty : y) - y;
+      let ddx = 0, ddy = 0;
+      if (ft && Number.isFinite(ft.pixelX) && Number.isFinite(ft.pixelY)) {
+        ddx = ft.pixelX - x;
+        ddy = ft.pixelY - y;
+      } else {
+        const wp = group.waypoints && group.waypoints[group.waypointIndex];
+        if (wp && Number.isFinite(wp.x) && Number.isFinite(wp.y)) {
+          ddx = wp.x - x;
+          ddy = wp.y - y;
+        } else if (Number.isFinite(group.targetPixelX) && Number.isFinite(group.targetPixelY)) {
+          ddx = group.targetPixelX - x;
+          ddy = group.targetPixelY - y;
+        }
+      }
+      if (Math.hypot(ddx, ddy) < 0.5) {
+        // 已到达/静止：沿用上一帧朝向，避免朝向瞬间跳回默认方向
+        ddx = st.headingX || 0;
+        ddy = st.headingY || 0;
+      } else {
+        st.headingX = ddx;
+        st.headingY = ddy;
+      }
       const dlen = Math.hypot(ddx, ddy) || 1;
       const dirX = ddx / dlen, dirY = ddy / dlen;
 
-      // === 落地投影：让角色立在底盘上，而不是贴纸飘着 ===
+      // === 2.5D 8 方向帧动画（当前仅 unit_38 幼龙有图集）===
+      const _unitId = typeof st.shot.unitId === 'number'
+        ? st.shot.unitId : (getUnitArtIndex(st.shot.unitId) || 1);
+      const anim = unitAnimFrame(_unitId, dirOf(ddx, ddy), fighting ? 'attack' : 'move',
+        fighting ? ((now - st.stateAt) % UNIT_ATTACK_MS) : (now - st.stateAt));
+      st.shot.anim = anim;
+      const z = anim ? anim.defaultZ : 0; // 高度轴：sy = y - z，落地影仍贴 y
+
+      // === 落地投影：随离地高度 z 收缩，让角色立在底盘上而不是贴纸飘着 ===
+      const shadowScale = 1 - z / 80;
       ctx.save();
       ctx.fillStyle = 'rgba(10,18,32,0.32)';
       ctx.beginPath();
-      ctx.ellipse(x, y + baseRadius * 0.62, UNIT_ACTOR_SIZE * 0.32, UNIT_ACTOR_SIZE * 0.09, 0, 0, Math.PI * 2);
+      ctx.ellipse(x, y + baseRadius * 0.62,
+        UNIT_ACTOR_SIZE * 0.32 * shadowScale, UNIT_ACTOR_SIZE * 0.09 * shadowScale,
+        0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
@@ -2591,7 +2674,13 @@ export class RenderSystem {
         const e = 1 + 2.2 * Math.pow(spawnP - 1, 3) + 1.2 * Math.pow(spawnP - 1, 2);
         scale = 0.55 + 0.45 * Math.max(0, Math.min(1.08, e));
         alpha = Math.min(1, spawnP * 2.6);
-        oy = (1 - spawnP) * 8;
+        oy = (1 - spawnP) * 8 - z;
+      } else if (anim) {
+        // 帧动画（基准批 v3）：攻击前扑、振翅起伏、尾巴摆动全部画在帧里，
+        // 这里不再叠加前冲/缩放/旋转等程序化变形，只留 2.5D 高度轴。
+        ox = 0;
+        oy = -z;
+        scale = 1;
       } else if (fighting) {
         // 攻击：前 22% 前冲 + 放大，后 78% 回位；节奏每 520ms 一轮
         const lunge = attackP < 0.22 ? Math.sin((attackP / 0.22) * Math.PI) : 0;
@@ -2622,7 +2711,7 @@ export class RenderSystem {
       // === 队伍血条（新增）：比例口径 warriors / max(_initialWarriors, 当前) ===
       const hpMax = Math.max(1, group._initialWarriors || group.warriors || 1);
       const hpRatio = Math.max(0, Math.min(1, (group.warriors || 0) / hpMax));
-      this.drawUnitHPBar(x, y - UNIT_ACTOR_SIZE - 4, hpRatio, baseRadius * 2 + 8, qColor);
+      this.drawUnitHPBar(x, y - z - UNIT_ACTOR_SIZE - 4, hpRatio, baseRadius * 2 + 8, qColor);
 
       // 2026-12-11：移除立绘下方的生命数量文字；耐久信息仍由上方队伍血条表达。
       // === 战斗状态标记 ===
@@ -2632,7 +2721,7 @@ export class RenderSystem {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = '#f87171';
-        ctx.fillText('⚔', x + baseRadius + 8, y - UNIT_ACTOR_SIZE - 1);
+        ctx.fillText('⚔', x + baseRadius + 8, y - z - UNIT_ACTOR_SIZE - 1);
         ctx.restore();
       }
     }

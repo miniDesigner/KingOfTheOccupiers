@@ -273,6 +273,11 @@ export class CombatSystem {
       this.addExplosion(pixel.x, pixel.y, '#ff6b6b');
       this.addDamageText(pixel.x, pixel.y - 10, attackPower, '#ff4444');
 
+      // 建筑崩塌帧动画（barracks 基座 6f，2.5D 世界空间）
+      if (this.renderSystem) {
+        this.renderSystem.triggerBuildingAnim(pixel.x, pixel.y, building.type, 'destroy');
+      }
+
       // AnimationManager 建筑崩塌动画
       if (this.animManager) {
         const buildingColor = building.variantColor || building.color || '#888';
@@ -317,6 +322,11 @@ export class CombatSystem {
       // 建筑受到伤害(考虑减伤)
       const buildingReduction = 0;
       building.takeDamage(attackPower, buildingReduction);
+
+      // 建筑受击帧动画（barracks 基座 3f）
+      if (this.renderSystem) {
+        this.renderSystem.triggerBuildingAnim(pixel.x, pixel.y, building.type, 'hit');
+      }
 
       // 特效
       this.addDamageText(pixel.x, pixel.y - 10, attackPower, '#ffaa00');
