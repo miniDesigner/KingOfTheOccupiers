@@ -92,18 +92,35 @@ export class HexMap {
     const neighbors = this.getNeighbors(q, r)
       .filter(t => !t.isObstacle && !t.isFlipped && t.isFlipping <= 0);
     const isLevelOne = (t) => t.presetBuilding && t.presetBuilding.level === 1;
+    const isBarracksLv1 = (t) => t.presetBuilding && t.presetBuilding.type === 'barracks' && t.presetBuilding.level === 1;
 
     let need = minCount - neighbors.filter(isLevelOne).length;
-    if (need <= 0) return;
+
+    // M2（2026-12-31）：开局保底至少 1 个一级兵营（首队 ≤3s 的前提；配合 M1 建成即出队）
+    // 已有 Lv1 兵营 → 不动；一级数量已达标但无兵营 → 把 1 个非兵营 Lv1 改建为兵营 Lv1（数量不变）；
+    // 还需要补一级地块 → 第一个补足格固定为兵营 Lv1，其余仍按分布权重随机。
+    let forceBarracksLv1 = !neighbors.some(isBarracksLv1);
+    if (need <= 0) {
+      if (forceBarracksLv1) {
+        const swap = neighbors.find(t => isLevelOne(t) && t.presetBuilding.type !== 'barracks');
+        if (swap) swap.setPresetBuilding('barracks', 1);
+      }
+      return;
+    }
 
     const candidates = neighbors.filter(t => !isLevelOne(t));
     for (const tile of candidates) {
       if (need <= 0) break;
-      const key = weightedRandom(pool);
-      const match = key.match(/(\d+)$/);
-      const level = match ? parseInt(match[1]) : 1;
-      const type = key.replace(/_(lv)?\d+$/, '');
-      tile.setPresetBuilding(type, level);
+      if (forceBarracksLv1) {
+        tile.setPresetBuilding('barracks', 1);
+        forceBarracksLv1 = false;
+      } else {
+        const key = weightedRandom(pool);
+        const match = key.match(/(\d+)$/);
+        const level = match ? parseInt(match[1]) : 1;
+        const type = key.replace(/_(lv)?\d+$/, '');
+        tile.setPresetBuilding(type, level);
+      }
       need--;
     }
   }

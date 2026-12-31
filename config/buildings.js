@@ -23,7 +23,7 @@ module.exports = {
   },
   "barracks": {
     "1": {
-      "cost": 20,
+      "cost": 17,
       "hp": 20,
       "warriorRate": 0.4,
       "attackBonus": 0,
@@ -33,7 +33,7 @@ module.exports = {
       "name": "兵营Lv1"
     },
     "2": {
-      "cost": 35,
+      "cost": 30,
       "hp": 35,
       "warriorRate": 0.8,
       "attackBonus": 0.1,
@@ -43,7 +43,7 @@ module.exports = {
       "name": "兵营Lv2"
     },
     "3": {
-      "cost": 55,
+      "cost": 47,
       "hp": 55,
       "warriorRate": 1.6,
       "attackBonus": 0.25,
@@ -53,7 +53,7 @@ module.exports = {
       "name": "兵营Lv3"
     },
     "4": {
-      "cost": 85,
+      "cost": 72,
       "hp": 80,
       "warriorRate": 2.4,
       "attackBonus": 0.5,
@@ -65,7 +65,7 @@ module.exports = {
   },
   "arrow_tower": {
     "1": {
-      "cost": 18,
+      "cost": 15,
       "hp": 30,
       "warriorRate": 0,
       "attackBonus": 0,
@@ -79,22 +79,22 @@ module.exports = {
   },
   "gold_mine": {
     "1": {
-      "cost": 10,
+      "cost": 9,
       "hp": 15,
       "warriorRate": 0,
       "attackBonus": 0,
       "defense": 0,
-      "goldRate": 0.4,
+      "goldRate": 0.6,
       "color": "#fbbf24",
       "name": "金矿Lv1"
     },
     "2": {
-      "cost": 14,
+      "cost": 12,
       "hp": 15,
       "warriorRate": 0,
       "attackBonus": 0,
       "defense": 0,
-      "goldRate": 0.8,
+      "goldRate": 1.2,
       "color": "#fbbf24",
       "name": "金矿Lv2"
     }
@@ -104,7 +104,7 @@ module.exports = {
       "cost": 0,
       "hp": 100,
       "warriorRate": 0,
-      "goldRate": 0.4,
+      "goldRate": 0.8,
       "attackBonus": 0,
       "defense": 10,
       "range": 2,

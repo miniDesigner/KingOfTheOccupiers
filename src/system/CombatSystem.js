@@ -9,7 +9,7 @@
 import { BuildSystem } from './BuildSystem.js';
 import { PathfindingSystem } from './PathfindingSystem.js';
 import { hexToPixel } from '../world/HexMath.js';
-import { KILL_GOLD_PER_WARRIOR, KILL_GOLD_LEVEL_STEP } from '../config.js';
+import { KILL_GOLD_PER_WARRIOR, KILL_GOLD_LEVEL_STEP, getBuildingDamageScale } from '../config.js';
 import { battleRandom } from '../utils/rng.js';
 
 export class CombatSystem {
@@ -213,7 +213,10 @@ export class CombatSystem {
       defense -= pierceDefense;
     }
 
-    return { damage: power, isCrit };
+    // 2026-12-31 节奏改造：攻城伤害总系数（「保持血量量级」路线下的 190s 时长主旋钮）。
+    // 不放大建筑 HP 数值，改为压缩对建筑伤害：等价延长攻城耗时，且不影响兵种 vs 兵种结算。
+    const scale = getBuildingDamageScale();
+    return { damage: power * scale, isCrit };
   }
 
   // ========== vs建筑战斗 ==========
@@ -268,6 +271,8 @@ export class CombatSystem {
     if (attackPower > defense) {
       // 建筑被摧毁
       const isHQ = building.isHeadquarters();
+      // 攻城成功：清空连续失败计数（M3）
+      group._siegeFailStreak = 0;
 
       // 摧毁特效(旧系统)
       this.addExplosion(pixel.x, pixel.y, '#ff6b6b');
@@ -336,17 +341,28 @@ export class CombatSystem {
       this.addDamageText(pixel.x, pixel.y - 10, attackPower, '#ffaa00');
 
       // 远程兵种攻城：攻击失败不会全灭，损失部分战士后继续攻击
+      // 2026-12-31 M3：修正「1 兵无限磨血」——失败至少损失 1 名战士，且剩余 ≤1 人或
+      // 连续失败 2 次即溃散（destroyed），不再原地无限削血放大结算事件密度。
       const isRanged = group.isRanged ? group.isRanged() : false;
       if (isRanged) {
-        // 远程攻击：损失30%战士，存活继续攻击
-        const losses = Math.floor(group.warriors * 0.3);
-        group.warriors = Math.max(1, group.warriors - losses);
-        group.state = 'marching'; // 回到行军状态，下一帧重新检测并远程攻击
+        const losses = Math.max(1, Math.floor(group.warriors * 0.3));
+        group.warriors = Math.max(0, group.warriors - losses);
+        group._siegeFailStreak = (group._siegeFailStreak || 0) + 1;
         this.addArrowEffect(group.pixelX, group.pixelY, pixel.x, pixel.y);
         if (losses > 0) {
           this.addDamageText(group.pixelX, group.pixelY - 10, losses, '#ff8844');
         }
-        this.addExplosion(group.pixelX, group.pixelY, '#666');
+        const routed = group.warriors <= 1 || group._siegeFailStreak >= 2;
+        if (routed) {
+          this.addExplosion(group.pixelX, group.pixelY, '#666');
+          group.warriors = 0;
+          group.state = 'destroyed';
+          group._siegeFailStreak = 0;
+          // 尝试复活(亡灵3阶) —— 与近战溃败走同一路径
+          this._tryRevive(group, group.pixelX, group.pixelY);
+        } else {
+          group.state = 'marching'; // 回到行军状态，下一帧重新检测并远程攻击
+        }
       } else {
         // 近战兵种：进攻失败，队伍全灭
         this.addExplosion(group.pixelX, group.pixelY, '#666');

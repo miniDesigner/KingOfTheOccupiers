@@ -12,7 +12,7 @@
  */
 
 import ConfigLoader from '../data/ConfigLoader.js';
-import { getUnitStats, getBuildingStats, MAX_UNIT_LEVEL, GROWTH_SCALE_AI } from './DeploymentSystem.js';
+import { getUnitStats, getBuildingStats, MAX_UNIT_LEVEL, GROWTH_SCALE, GROWTH_SCALE_AI } from './DeploymentSystem.js';
 import { getTier } from './LadderSystem.js';
 import { battleRandom } from '../utils/rng.js';
 
@@ -161,6 +161,42 @@ const TIER_AI_SETTINGS = [
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
+// ==================== M4 段位唯一强度带（2026-12-31） ====================
+// 根因：同段位按概率抽 easy/normal/hard/nightmare 四档，四档强度由「兵种等级 3/6/10/14 ×
+// 品质上限 2/3/5/6 × 主城等级 1/2/3/4 × 决策间隔 3.8~1.95」叠乘 → 同段位胜率摆动 25~42pp。
+// 方案：段位 → 唯一「AI 养成档」（equivLevel / maxQuality / hqLevel / 行为间隔基准），
+//       强度不再随难度变化；难度只做行为档（决策间隔倍率、评估噪声、评估策略）。
+//       AI 兵种成长改用与玩家同源 GROWTH_SCALE(0.30) + 玩家技能轴，等级才等于「养成进度」。
+// 数值真相源：config/game.json → ai.tierLadder / ai.behaviorFactors（本文件 DEFAULT 仅兜底）。
+const DEFAULT_TIER_LADDER = [
+  { key: 'bronze',      equivLevel: 2,  maxQuality: 2, hqLevel: 1, interval: 2.80 },
+  { key: 'silver',      equivLevel: 3,  maxQuality: 2, hqLevel: 1, interval: 2.68 },
+  { key: 'gold',        equivLevel: 5,  maxQuality: 3, hqLevel: 2, interval: 2.55 },
+  { key: 'platinum',    equivLevel: 6,  maxQuality: 3, hqLevel: 2, interval: 2.43 },
+  { key: 'diamond',     equivLevel: 7,  maxQuality: 4, hqLevel: 3, interval: 2.30 },
+  { key: 'master',      equivLevel: 9,  maxQuality: 4, hqLevel: 3, interval: 2.18 },
+  { key: 'grandmaster', equivLevel: 10, maxQuality: 5, hqLevel: 4, interval: 2.05 },
+  { key: 'king',        equivLevel: 11, maxQuality: 6, hqLevel: 4, interval: 1.93 },
+];
+const DEFAULT_BEHAVIOR_FACTORS = { easy: 1.0, normal: 1.0, hard: 0.99, nightmare: 0.975 };
+
+/** 读取 ai 配置段（配置未初始化时返回 null，保证无配置上下文调用不崩） */
+function getAiConfigSafe() {
+  const game = ConfigLoader.getSafe('game');
+  return (game && game.ai) || null;
+}
+
+/** 段位 AI 养成档表（配置优先，缺省/长度不足回落内置表） */
+export function getAiTierLadder() {
+  const l = getAiConfigSafe()?.tierLadder;
+  return Array.isArray(l) && l.length >= 8 ? l : DEFAULT_TIER_LADDER;
+}
+
+/** 难度行为倍率表（决策间隔 = 段位基准间隔 × 难度行为倍率） */
+export function getAiBehaviorFactors() {
+  return getAiConfigSafe()?.behaviorFactors || DEFAULT_BEHAVIOR_FACTORS;
+}
+
 /**
  * 依据段位生成本局电脑（AI）难度
  * 2026-09-09 改造：AI 强度不再叠加初始金币/技能档位/战力比修正，
@@ -181,10 +217,30 @@ export function getTierAiSettings(trophies, rand = battleRandom) {
     if (rand() < acc) { difficulty = diff; break; }
   }
 
+  // M4（2026-12-31）：难度只决定行为档；强度由段位唯一决定（同段位内不随难度变化）
+  const ladder = getAiTierLadder();
+  const row = ladder[tier.index] || ladder[0];
+  const factors = getAiBehaviorFactors();
+  const factor = typeof factors[difficulty] === 'number' ? factors[difficulty] : 1;
+  const interval = Math.round(row.interval * factor * 1000) / 1000;
+
   return {
     tierIndex: tier.index,
     tierKey: settings.key,
     difficulty,
+    strength: {
+      tierIndex: tier.index,
+      tierKey: settings.key,
+      equivLevel: row.equivLevel,
+      maxQuality: row.maxQuality,
+      hqLevel: row.hqLevel,
+      interval: row.interval,
+    },
+    behavior: {
+      difficulty,
+      factor,
+      interval,
+    },
   };
 }
 
@@ -217,8 +273,10 @@ const DIFFICULTY_HQ_LEVEL = { easy: 1, normal: 2, hard: 3, nightmare: 4 };
 export const AI_UNLOCK_LEVEL_MAP = { 4: 6, 8: 12, 12: 18 };
 /** 槽位等级离散度：4 个槽位围绕基准上下浮动（兵营随机选兵时等级有差异） */
 const SLOT_LEVEL_OFFSETS = [0, 1, -1, 2];
-/** AI 上阵槽位数（对应兵营等级 1~4；大本营固定用 units[1]） */
+/** AI 上阵槽位数（旧模式：兵营等级 1~4；大本营固定用 units[1]） */
 const AI_DEPLOY_SLOTS = 4;
+/** 段位模式槽位数（M4）：与玩家默认上阵 6 兵对齐，避免 6 vs 4 的系统性劣势让高段 AI 永远差一口气 */
+const TIER_DEPLOY_SLOTS = 6;
 
 /**
  * 依据难度随机生成 AI 兵种配置包（养成模拟：AI 强度完全来自品质上限 + 等级基准）
@@ -232,48 +290,120 @@ const AI_DEPLOY_SLOTS = 4;
  * @param {function} [rand=Math.random] - 随机源（可注入，测试确定性）
  * @returns {{units: Object<string, object>, synergies: [], buildingUpgrades: {}}}
  */
-export function generateAiDeployment(difficulty = 'normal', fixedUnits = null, rand = battleRandom) {
+export function generateAiDeployment(difficulty = 'normal', fixedUnits = null, rand = battleRandom, opts = {}) {
   const config = ConfigLoader.getSafe('deployables');
   const units = {};
-  const hqLevel = DIFFICULTY_HQ_LEVEL[difficulty] ?? DIFFICULTY_HQ_LEVEL.normal;
+  // M4：传 opts.tierIndex（0~7）→ 段位唯一强度档（同源成长 + 约束抽兵）；
+  //     不传 → 旧难度映射（兼容旧调用/旧存档/旧测试），行为与 2026-12-01 版本一致。
+  const tierIndex = Number.isInteger(opts && opts.tierIndex)
+    ? clamp(opts.tierIndex, 0, 7)
+    : null;
+  const tierMode = tierIndex !== null;
+  const tierRow = tierMode ? getAiTierLadder()[tierIndex] : null;
+
+  const hqLevel = tierMode
+    ? (tierRow.hqLevel ?? 1)
+    : (DIFFICULTY_HQ_LEVEL[difficulty] ?? DIFFICULTY_HQ_LEVEL.normal);
   const hqStats = getBuildingStats('headquarters', hqLevel);
   const hqBundle = hqStats ? { headquarters: hqStats } : {};
   if (!config || !config.units) return { units, synergies: [], buildingUpgrades: hqBundle };
 
-  const maxQ = DIFFICULTY_MAX_QUALITY[difficulty] ?? DIFFICULTY_MAX_QUALITY.normal;
-  const baseLevel = DIFFICULTY_BASE_LEVEL[difficulty] ?? DIFFICULTY_BASE_LEVEL.normal;
-  // 等级主轴 = 难度基准（养成模拟：AI 兵种等级即其等效养成进度，不再叠加技能档位/战力比）
+  const maxQ = tierMode
+    ? (tierRow.maxQuality ?? 2)
+    : (DIFFICULTY_MAX_QUALITY[difficulty] ?? DIFFICULTY_MAX_QUALITY.normal);
+  const baseLevel = tierMode
+    ? (tierRow.equivLevel ?? 2)
+    : (DIFFICULTY_BASE_LEVEL[difficulty] ?? DIFFICULTY_BASE_LEVEL.normal);
+  // 等级主轴 = 段位等效等级 / 难度基准（AI 兵种等级即其等效养成进度）
   const lvlAxis = clamp(baseLevel, 1, MAX_UNIT_LEVEL);
+  // 成长同源：段位模式与玩家共用 GROWTH_SCALE(0.30) 与玩家技能轴；旧模式保留 AI 专有系数
+  const growthScale = tierMode ? GROWTH_SCALE : GROWTH_SCALE_AI;
+  const unlockMap = tierMode ? null : AI_UNLOCK_LEVEL_MAP;
 
-  // 选兵：固定配置优先，否则按难度品质上限过滤 + 洗牌随机
-  let pool;
-  if (fixedUnits && fixedUnits.length >= AI_DEPLOY_SLOTS) {
+  // 选兵：固定配置优先
+  const isFixed = !!(fixedUnits && fixedUnits.length >= AI_DEPLOY_SLOTS);
+  let pool = [];
+  if (isFixed) {
     pool = fixedUnits.filter((id) => config.units[id]);
   } else {
-    pool = [];
     for (const [unitId, cfg] of Object.entries(config.units)) {
       if (unitId.startsWith('_') || typeof cfg !== 'object') continue; // 跳过文档字段
       if ((cfg.quality || 1) <= maxQ) pool.push(unitId);
     }
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.floor(rand() * (i + 1));
-      [pool[i], pool[j]] = [pool[j], pool[i]];
-    }
   }
   if (pool.length === 0) return { units, synergies: [], buildingUpgrades: hqBundle };
 
-  // 抽取 4 个槽位（key = 兵营等级 1~4），等级按槽位微浮动
-  for (let i = 0; i < AI_DEPLOY_SLOTS; i++) {
-    const unitId = pool[i % pool.length];
-    const lvl = clamp(lvlAxis + SLOT_LEVEL_OFFSETS[i], 1, MAX_UNIT_LEVEL);
-    // 2026-12-01 作用域修正：AI 侧用 GROWTH_SCALE_AI=0.07，不再与玩家共享 0.30，
-    // 修复新手 Lv1 零收益、AI Lv3~16 吃满导致的 fresh 胜率 fail。
-    const stats = getUnitStats(unitId, lvl, GROWTH_SCALE_AI, AI_UNLOCK_LEVEL_MAP);
+  // 槽位数：玩家默认上阵 6 兵 → 段位模式 AI 同样 6 槽（旧模式保持 4 槽兼容）
+  const slots = isFixed ? Math.min(TIER_DEPLOY_SLOTS, pool.length) : (tierMode ? TIER_DEPLOY_SLOTS : AI_DEPLOY_SLOTS);
+
+  const slotStats = (unitId, i) => {
+    const lvl = clamp(lvlAxis + SLOT_LEVEL_OFFSETS[i % SLOT_LEVEL_OFFSETS.length], 1, MAX_UNIT_LEVEL);
+    return getUnitStats(unitId, lvl, growthScale, unlockMap);
+  };
+  const unitScore = (st) => (st ? st.attackCoeff * st.hpCoeff : 0);
+
+  // ===== 段位模式：约束抽兵（M4）=====
+  // 约束 1：至少 1 近战、至多 ⌈slots/2⌉ 远程（压住「全远程」随机极值）
+  // 约束 2：阵容综合战力 Σ(atk×hp) 落入目标带 [0.94T, 1.06T]，T = slots × 该档池均分，超带重抽（最多 6 次，仍超取最接近）
+  let chosenIds = null;
+  if (tierMode && !isFixed) {
+    const isRanged = (id) => ((config.units[id]?.attackRange ?? 1) > 1);
+    const maxRanged = Math.ceil(slots / 2);
+    // 目标带中心 T：池内兵种在基准等级下的平均单兵战力 × slots
+    let sumBase = 0;
+    for (const id of pool) sumBase += unitScore(slotStats(id, 0));
+    const target = (sumBase / pool.length) * slots;
+    const shuffle = (arr) => {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    };
+    const pickIds = (shuffled) => {
+      const out = [];
+      for (let i = 0; i < slots; i++) out.push(shuffled[i % shuffled.length]);
+      return out;
+    };
+    const lineupPower = (ids) => ids.reduce((acc, id, i) => acc + unitScore(slotStats(id, i)), 0);
+    let bestValid = null, bestAny = null;
+    for (let attempt = 0; attempt < 6; attempt++) {
+      const ids = pickIds(shuffle([...pool]));
+      const ranged = ids.filter(isRanged).length;
+      const valid = ids.length - ranged >= 1 && ranged <= maxRanged;
+      const power = lineupPower(ids);
+      const diff = Math.abs(power - target);
+      if (!bestAny || diff < bestAny.diff) bestAny = { ids, diff, valid };
+      if (valid && (!bestValid || diff < bestValid.diff)) bestValid = { ids, diff, valid };
+      if (valid && diff <= 0.06 * target) {
+        bestValid = { ids, diff, valid, hit: true };
+        break;
+      }
+    }
+    // 优先取带内合法阵容；6 次都超带时取「最接近的合法阵容」，池结构导致无合法解才退回最接近
+    chosenIds = (bestValid || bestAny).ids;
+  } else if (isFixed) {
+    chosenIds = [];
+    for (let i = 0; i < slots; i++) chosenIds.push(pool[i % pool.length]);
+  } else {
+    // 旧模式：洗牌取前 4（保持与历史一致的随机序列）
+    const shuffled = [...pool];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    chosenIds = [];
+    for (let i = 0; i < slots; i++) chosenIds.push(shuffled[i % shuffled.length]);
+  }
+
+  // 写入槽位（key = 兵营等级 1..slots），等级按槽位微浮动
+  for (let i = 0; i < slots; i++) {
+    const stats = slotStats(chosenIds[i], i);
     if (stats) units[i + 1] = stats;
   }
 
   // 羁绊走种族模式的 style 分支（按 combatStyles 自动触发战斗方式羁绊），不配 deployedSynergies
-  // buildingUpgrades 含按难度蓝图注入的 headquarters 主城强化（顶部 hqBundle）
+  // buildingUpgrades 含按段位/难度蓝图注入的 headquarters 主城强化（顶部 hqBundle）
   return { units, synergies: [], buildingUpgrades: hqBundle };
 }
 
@@ -283,6 +413,8 @@ export default {
   getLobbyPowerInfo,
   getTierAiSettings,
   generateAiDeployment,
+  getAiTierLadder,
+  getAiBehaviorFactors,
   AI_UNLOCK_LEVEL_MAP,
   TIER_POWER_REFERENCE,
 };

@@ -60,18 +60,18 @@ module.exports = {
     "tileBackBorder": "#4a5568"
   },
   "economy": {
-    "initialGold": 20,
-    "_doc_initialGold": "对局初始金币（玩家与AI共用同一值，保证对称）。2026-12-11 起为真实生效配置：src/data/levels.js 的 baseGold 直接读本字段，改此处即对局生效。历史：2026-12-04 曾 200→0（靠大本营0.4/s+基础被动0.4/s积累），2026-12-11 调为20。",
-    "baseGoldRate": 0.4,
+    "initialGold": 36,
+    "_doc_initialGold": "对局初始金币（玩家与AI共用同一值，保证对称）。2026-12-11 起为真实生效配置：src/data/levels.js 的 baseGold 直接读本字段，改此处即对局生效。历史：2026-12-04 曾 200→0（靠大本营0.4/s+基础被动0.4/s积累），2026-12-11 调为20；2026-12-31 节奏改造：20→36（开局可翻 Lv1(17)/Lv2(30) 兵营，首队≤2s）。",
+    "baseGoldRate": 1,
     "killGoldPerWarrior": 0.8,
     "_doc_killGoldPerWarrior": "击杀敌人兵种赏金：每击杀1名敌方战士获得的金币(基础值，随敌方兵种等级提升)",
     "killGoldLevelStep": 0.2,
     "_doc_killGoldLevelStep": "赏金等级加成：敌方兵种每高1级，单兵赏金额外增加的金币数",
-    "_doc_baseGoldRate": "基础金币产出(每秒)。实现为 BASE_GOLD_RATE + Σ(各产金建筑 goldRate) 相加，再乘局外养成倍率，并非相乘。2026-11 玩法改造：1→2（快节奏）；2026-11 节奏回收：2→1（小图产出过密，回到改造前）；2026-11-26 整体调慢 60%：1→0.4（×0.4）。注意：利息加成以本值为基数，本值下调会放大利息权重的相对占比（见数值诊断报告 P1-3）。"
+    "_doc_baseGoldRate": "基础金币产出(每秒)。实现为 BASE_GOLD_RATE + Σ(各产金建筑 goldRate) 相加，再乘局外养成倍率，并非相乘。2026-11 玩法改造：1→2（快节奏）；2026-11 节奏回收：2→1（小图产出过密，回到改造前）；2026-11-26 整体调慢 60%：1→0.4（×0.4）。注意：利息加成以本值为基数，本值下调会放大利息权重的相对占比（见数值诊断报告 P1-3）。2026-12-31 节奏改造：0.4→1.0（起手 1.0+主城 0.8 = 1.8/s），配合翻格成本×0.85 把翻格间隔压到 2.8~3.1s。"
   },
   "march": {
-    "speed": 0.34,
-    "_doc_speed": "行军速度(格/秒)。2026-09-09：1→0.6；2026-11 玩法改造：0.6→0.85（地图缩为 11×7，行军距离-60%，提速补偿）。2026-11 节奏回收时曾保持 0.85 不动并警告「请勿按放慢节奏直觉下调此值」——2026-11-26 该决策已被明确推翻：整体节奏调慢 60%，0.85→0.34（×0.4），行军耗时 ×2.5，与出兵间隔 ×2.5、战斗结算 ×2.5、金币 ×0.4 配套。副作用：单局拉长 1.5~2.5 倍、开局前 30 秒可操作内容变少，属已知且接受的代价。",
+    "speed": 0.65,
+    "_doc_speed": "行军速度(格/秒)。2026-09-09：1→0.6；2026-11 玩法改造：0.6→0.85（地图缩为 11×7，行军距离-60%，提速补偿）。2026-11 节奏回收时曾保持 0.85 不动并警告「请勿按放慢节奏直觉下调此值」——2026-11-26 该决策已被明确推翻：整体节奏调慢 60%，0.85→0.34（×0.4），行军耗时 ×2.5，与出兵间隔 ×2.5、战斗结算 ×2.5、金币 ×0.4 配套。副作用：单局拉长 1.5~2.5 倍、开局前 30 秒可操作内容变少，属已知且接受的代价。2026-12-31 节奏改造：0.34→0.65（1.54s/格，8 格 12.3s），与单局 190s 硬上限配套。",
     "groupThreshold": 9,
     "_doc_groupThreshold": "兵营战士累积到此数量自动编队出发。2026-11 玩法改造：8→6（更快成军）；2026-11 节奏回收：6→9（队伍更少更大、交战次数下降；每队战力更高使攻城更快分胜负，单局不拉长）",
     "hqBufferMax": 12,
@@ -121,9 +121,81 @@ module.exports = {
       "_doc_particleCount": "每个烟花的粒子数量"
     }
   },
+  "battle": {
+    "maxDuration": 190,
+    "_doc_maxDuration": "单局硬上限(秒)。2026-12-31 确认：每局最长 190s，时间到双方大本营仍存活时按「占地格数」结算（多者胜；格数相同比建筑总等级，再比大本营剩余血量比例，仍相同判本地玩家负）；大本营被摧毁则提前结束。由 src/game/Game.js checkWinCondition + src/config.js getBattleMaxDuration 读取。"
+  },
   "ai": {
     "decisionInterval": 3,
-    "_doc_decisionInterval": "AI决策间隔(秒)【死配置·未生效：生效值在 src/entity/AIPlayer.js 的 AI_DIFFICULTY 难度表（非 src/meta/），本处仅口径占位，数值写死在源码。当前真值 easy/normal/hard/nightmare = 3.8/2.6/2.2/1.95 秒，与本处的 3 无关】"
+    "_doc_decisionInterval": "AI决策间隔(秒)【死配置·未生效：生效值见同段 tierLadder[].interval × behaviorFactors[难度]（src/entity/AIPlayer.js 读取，配置缺省时回落源码表）】",
+    "firstDecisionSec": 1.5,
+    "_doc_firstDecisionSec": "AI 首次决策时间(秒)。M5（2026-12-31）：开局不再等满一个决策间隔，min(决策间隔, 本值) 后即首次出手，与玩家开局出手对称（实测 AI 首队 2.2~3.5s）。",
+    "behaviorFactors": {
+      "easy": 1,
+      "normal": 1,
+      "hard": 0.99,
+      "nightmare": 0.975
+    },
+    "_doc_behaviorFactors": "难度行为档 → 决策间隔倍率（M4）：难度只改行为节奏/评估噪声，不改 AI 强度（强度由 tierLadder 唯一决定）。2026-12-31 模拟标定：决策间隔是极强杠杆（同段位 3.05s→2.38s 胜率从 88% 掉到 25%，摆动 63pp），为满足「同段位胜率摆动 ≤8pp」倍率收窄到 1.00~0.975（实测摆动 3pp，均为评估随机扰动/羁绊追求/阻断倾向的行为差）。",
+    "tierLadder": [
+      {
+        "key": "bronze",
+        "equivLevel": 2,
+        "maxQuality": 2,
+        "hqLevel": 1,
+        "interval": 2.8
+      },
+      {
+        "key": "silver",
+        "equivLevel": 3,
+        "maxQuality": 2,
+        "hqLevel": 1,
+        "interval": 2.68
+      },
+      {
+        "key": "gold",
+        "equivLevel": 5,
+        "maxQuality": 3,
+        "hqLevel": 2,
+        "interval": 2.55
+      },
+      {
+        "key": "platinum",
+        "equivLevel": 6,
+        "maxQuality": 3,
+        "hqLevel": 2,
+        "interval": 2.43
+      },
+      {
+        "key": "diamond",
+        "equivLevel": 7,
+        "maxQuality": 4,
+        "hqLevel": 3,
+        "interval": 2.3
+      },
+      {
+        "key": "master",
+        "equivLevel": 9,
+        "maxQuality": 4,
+        "hqLevel": 3,
+        "interval": 2.1
+      },
+      {
+        "key": "grandmaster",
+        "equivLevel": 12,
+        "maxQuality": 6,
+        "hqLevel": 4,
+        "interval": 1.75
+      },
+      {
+        "key": "king",
+        "equivLevel": 12,
+        "maxQuality": 6,
+        "hqLevel": 4,
+        "interval": 1.55
+      }
+    ],
+    "_doc_tierLadder": "段位(青铜→王者) → AI 唯一养成档（M4，2026-12-31）：equivLevel 兵种等效等级（与玩家同源成长 GROWTH_SCALE=0.30、同技能解锁轴、6 槽对齐玩家默认上阵）、maxQuality 品质上限、hqLevel 主城强化等级、interval 决策间隔基准(秒)。同段位内强度不再随难度变化。2026-12-31 模拟器标定（tests/sim-balance-phase6.mjs，5 图×20 局，脚本化玩家 1.8s）：fresh(Lv1,2173) vs 青铜 48%；mid(Lv8,2878) vs 大师 50%；late(Lv12,3338) vs 王者 52%；跨段位胜率单调下降、时长 P50 = 190s（占地裁定为主）。"
   },
   "unitAttackCoefficient": 1,
   "_doc_unitAttackCoefficient": "全局兵种攻击力系数，影响所有战士的基础攻击力",

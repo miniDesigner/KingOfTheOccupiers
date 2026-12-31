@@ -36,7 +36,7 @@ module.exports = {
       "attackRange": 1,
       "recruitRequired": 3,
       "barracksDurability": 20,
-      "productionTime": 3.73
+      "productionTime": 3.17
     },
     "archer": {
       "name": "弓箭手",
@@ -67,7 +67,7 @@ module.exports = {
       "attackRange": 2,
       "recruitRequired": 3,
       "barracksDurability": 14,
-      "productionTime": 3.38
+      "productionTime": 2.87
     },
     "spearman": {
       "name": "枪兵",
@@ -98,7 +98,7 @@ module.exports = {
       "attackRange": 1,
       "recruitRequired": 3,
       "barracksDurability": 22,
-      "productionTime": 3.73
+      "productionTime": 3.17
     },
     "scout": {
       "name": "斥候",
@@ -129,7 +129,7 @@ module.exports = {
       "attackRange": 2,
       "recruitRequired": 3,
       "barracksDurability": 12,
-      "productionTime": 3.38
+      "productionTime": 2.87
     },
     "militia": {
       "name": "民兵",
@@ -160,7 +160,7 @@ module.exports = {
       "attackRange": 1,
       "recruitRequired": 3,
       "barracksDurability": 24,
-      "productionTime": 3.73
+      "productionTime": 3.17
     },
     "slinger": {
       "name": "投石兵",
@@ -195,7 +195,7 @@ module.exports = {
       "attackRange": 2,
       "recruitRequired": 3,
       "barracksDurability": 14,
-      "productionTime": 3.38
+      "productionTime": 2.87
     },
     "apprentice": {
       "name": "学徒",
@@ -226,7 +226,7 @@ module.exports = {
       "attackRange": 2,
       "recruitRequired": 3,
       "barracksDurability": 12,
-      "productionTime": 3.73
+      "productionTime": 3.17
     },
     "shieldbearer": {
       "name": "盾兵",
@@ -262,7 +262,7 @@ module.exports = {
       "attackRange": 1,
       "recruitRequired": 3,
       "barracksDurability": 30,
-      "productionTime": 4.39
+      "productionTime": 3.73
     },
     "knight": {
       "name": "骑士",
@@ -298,7 +298,7 @@ module.exports = {
       "attackRange": 1,
       "recruitRequired": 5,
       "barracksDurability": 28,
-      "productionTime": 5.21
+      "productionTime": 4.43
     },
     "berserker": {
       "name": "狂战士",
@@ -333,7 +333,7 @@ module.exports = {
       "attackRange": 1,
       "recruitRequired": 5,
       "barracksDurability": 16,
-      "productionTime": 4.46
+      "productionTime": 3.79
     },
     "skeleton": {
       "name": "骷髅兵",
@@ -368,7 +368,7 @@ module.exports = {
       "attackRange": 1,
       "recruitRequired": 5,
       "barracksDurability": 17,
-      "productionTime": 4.03
+      "productionTime": 3.43
     },
     "warrior": {
       "name": "战士",
@@ -399,7 +399,7 @@ module.exports = {
       "attackRange": 1,
       "recruitRequired": 5,
       "barracksDurability": 22,
-      "productionTime": 4.46
+      "productionTime": 3.79
     },
     "hunter": {
       "name": "猎人",
@@ -435,7 +435,7 @@ module.exports = {
       "attackRange": 2,
       "recruitRequired": 5,
       "barracksDurability": 16,
-      "productionTime": 4.03
+      "productionTime": 3.43
     },
     "priest": {
       "name": "牧师",
@@ -470,7 +470,7 @@ module.exports = {
       "attackRange": 2,
       "recruitRequired": 5,
       "barracksDurability": 16,
-      "productionTime": 4.46
+      "productionTime": 3.79
     },
     "guardsman": {
       "name": "卫兵",
@@ -506,7 +506,7 @@ module.exports = {
       "attackRange": 1,
       "recruitRequired": 5,
       "barracksDurability": 30,
-      "productionTime": 5.21
+      "productionTime": 4.43
     },
     "pirate": {
       "name": "海盗",
@@ -541,7 +541,7 @@ module.exports = {
       "attackRange": 1,
       "recruitRequired": 5,
       "barracksDurability": 18,
-      "productionTime": 4.46
+      "productionTime": 3.79
     },
     "crossbowman": {
       "name": "弩手",
@@ -576,7 +576,7 @@ module.exports = {
       "attackRange": 2,
       "recruitRequired": 8,
       "barracksDurability": 16,
-      "productionTime": 4.55
+      "productionTime": 3.87
     },
     "ranger": {
       "name": "游侠",
@@ -612,7 +612,7 @@ module.exports = {
       "attackRange": 2,
       "recruitRequired": 8,
       "barracksDurability": 16,
-      "productionTime": 4.55
+      "productionTime": 3.87
     },
     "pikeman": {
       "name": "长枪兵",
@@ -648,7 +648,7 @@ module.exports = {
       "attackRange": 1,
       "recruitRequired": 8,
       "barracksDurability": 26,
-      "productionTime": 5.81
+      "productionTime": 4.94
     },
     "marksman": {
       "name": "神射手",
@@ -683,7 +683,7 @@ module.exports = {
       "attackRange": 2,
       "recruitRequired": 8,
       "barracksDurability": 14,
-      "productionTime": 4.55
+      "productionTime": 3.87
     },
     "ice_mage": {
       "name": "冰法师",
@@ -718,7 +718,7 @@ module.exports = {
       "attackRange": 2,
       "recruitRequired": 8,
       "barracksDurability": 14,
-      "productionTime": 5
+      "productionTime": 4.25
     },
     "templar": {
       "name": "圣堂武士",
@@ -754,7 +754,7 @@ module.exports = {
       "attackRange": 1,
       "recruitRequired": 8,
       "barracksDurability": 26,
-      "productionTime": 5.81
+      "productionTime": 4.94
     },
     "chariot": {
       "name": "战车",
@@ -790,7 +790,7 @@ module.exports = {
       "attackRange": 1,
       "recruitRequired": 8,
       "barracksDurability": 30,
-      "productionTime": 5.81
+      "productionTime": 4.94
     },
     "beast_tamer": {
       "name": "驯兽师",
@@ -826,7 +826,7 @@ module.exports = {
       "attackRange": 2,
       "recruitRequired": 8,
       "barracksDurability": 20,
-      "productionTime": 5
+      "productionTime": 4.25
     },
     "mage": {
       "name": "法师",
@@ -861,7 +861,7 @@ module.exports = {
       "attackRange": 2,
       "recruitRequired": 12,
       "barracksDurability": 12,
-      "productionTime": 5.56
+      "productionTime": 4.73
     },
     "paladin": {
       "name": "圣骑士",
@@ -897,7 +897,7 @@ module.exports = {
       "attackRange": 1,
       "recruitRequired": 12,
       "barracksDurability": 24,
-      "productionTime": 6.58
+      "productionTime": 5.59
     },
     "executioner": {
       "name": "刽子手",
@@ -933,7 +933,7 @@ module.exports = {
       "attackRange": 1,
       "recruitRequired": 12,
       "barracksDurability": 18,
-      "productionTime": 5.56
+      "productionTime": 4.73
     },
     "battle_mage": {
       "name": "战斗法师",
@@ -969,7 +969,7 @@ module.exports = {
       "attackRange": 2,
       "recruitRequired": 12,
       "barracksDurability": 20,
-      "productionTime": 5.56
+      "productionTime": 4.73
     },
     "archmage": {
       "name": "大法师",
@@ -1004,7 +1004,7 @@ module.exports = {
       "attackRange": 2,
       "recruitRequired": 12,
       "barracksDurability": 12,
-      "productionTime": 5.56
+      "productionTime": 4.73
     },
     "crusader": {
       "name": "十字军",
@@ -1040,7 +1040,7 @@ module.exports = {
       "attackRange": 1,
       "recruitRequired": 12,
       "barracksDurability": 28,
-      "productionTime": 6.58
+      "productionTime": 5.59
     },
     "necromancer": {
       "name": "死灵法师",
@@ -1075,7 +1075,7 @@ module.exports = {
       "attackRange": 2,
       "recruitRequired": 12,
       "barracksDurability": 16,
-      "productionTime": 5.56
+      "productionTime": 4.73
     },
     "vampire": {
       "name": "吸血鬼",
@@ -1110,7 +1110,7 @@ module.exports = {
       "attackRange": 1,
       "recruitRequired": 18,
       "barracksDurability": 20,
-      "productionTime": 7.35
+      "productionTime": 6.25
     },
     "steam_tank": {
       "name": "蒸汽坦克",
@@ -1146,7 +1146,7 @@ module.exports = {
       "attackRange": 1,
       "recruitRequired": 18,
       "barracksDurability": 40,
-      "productionTime": 8.62
+      "productionTime": 7.33
     },
     "death_knight": {
       "name": "死亡骑士",
@@ -1182,7 +1182,7 @@ module.exports = {
       "attackRange": 1,
       "recruitRequired": 18,
       "barracksDurability": 36,
-      "productionTime": 8.62
+      "productionTime": 7.33
     },
     "storm_mage": {
       "name": "风暴法师",
@@ -1217,7 +1217,7 @@ module.exports = {
       "attackRange": 2,
       "recruitRequired": 18,
       "barracksDurability": 14,
-      "productionTime": 7.35
+      "productionTime": 6.25
     },
     "war_elephant": {
       "name": "战象",
@@ -1253,7 +1253,7 @@ module.exports = {
       "attackRange": 1,
       "recruitRequired": 18,
       "barracksDurability": 44,
-      "productionTime": 8.62
+      "productionTime": 7.33
     },
     "phoenix": {
       "name": "凤凰",
@@ -1289,7 +1289,7 @@ module.exports = {
       "attackRange": 3,
       "recruitRequired": 18,
       "barracksDurability": 16,
-      "productionTime": 6.76
+      "productionTime": 5.75
     },
     "dragonling": {
       "name": "幼龙",
@@ -1325,7 +1325,7 @@ module.exports = {
       "attackRange": 2,
       "recruitRequired": 25,
       "barracksDurability": 22,
-      "productionTime": 8.93
+      "productionTime": 7.59
     },
     "war_titan": {
       "name": "战争泰坦",
@@ -1361,7 +1361,7 @@ module.exports = {
       "attackRange": 1,
       "recruitRequired": 25,
       "barracksDurability": 40,
-      "productionTime": 10.42
+      "productionTime": 8.86
     },
     "archdragon": {
       "name": "古龙",
@@ -1397,7 +1397,7 @@ module.exports = {
       "attackRange": 2,
       "recruitRequired": 25,
       "barracksDurability": 26,
-      "productionTime": 8.93
+      "productionTime": 7.59
     }
   },
   "synergies": {
@@ -1566,17 +1566,17 @@ module.exports = {
       "levels": {
         "1": {
           "hp": 15,
-          "goldRate": 0.4,
+          "goldRate": 0.6,
           "cost": 15
         },
         "2": {
           "hp": 20,
-          "goldRate": 0.8,
+          "goldRate": 1.2,
           "cost": 20
         },
         "3": {
           "hp": 30,
-          "goldRate": 1.2,
+          "goldRate": 1.8,
           "cost": 30
         }
       },
@@ -1594,7 +1594,7 @@ module.exports = {
       "levels": {
         "1": {
           "hp": 100,
-          "goldRate": 0.4,
+          "goldRate": 0.8,
           "defense": 10,
           "range": 2,
           "attackDamage": 5,
@@ -1603,7 +1603,7 @@ module.exports = {
         },
         "2": {
           "hp": 140,
-          "goldRate": 0.55,
+          "goldRate": 1.1,
           "defense": 14,
           "range": 2,
           "attackDamage": 7,
@@ -1612,7 +1612,7 @@ module.exports = {
         },
         "3": {
           "hp": 190,
-          "goldRate": 0.75,
+          "goldRate": 1.5,
           "defense": 19,
           "range": 2,
           "attackDamage": 9,
@@ -1621,7 +1621,7 @@ module.exports = {
         },
         "4": {
           "hp": 250,
-          "goldRate": 1,
+          "goldRate": 2,
           "defense": 25,
           "range": 2,
           "attackDamage": 12,

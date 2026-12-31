@@ -40,7 +40,7 @@ import { drawHealthAdvice } from '../system/HealthAdvice.js';
 import { drawIcpFiling } from '../system/IcpFiling.js';
 
 import { FLIP_ANIMATION_DURATION, PLAYER_COLORS, getFlipCost,
-  getHexSize, syncConfigToStatics } from '../config.js';
+  getHexSize, syncConfigToStatics, getBattleMaxDuration } from '../config.js';
 import { getRandomBattleConfig } from '../data/levels.js';
 import { syncRaces, RACES } from '../data/races.js';
 import ConfigLoader from '../data/ConfigLoader.js';
@@ -285,6 +285,11 @@ export class Game {
     const _trophies = _profile ? (_profile.trophies || 0) : 0;
     const config = getRandomBattleConfig(_trophies);
     this.currentBattleConfig = config;
+    // M4（2026-12-31）：段位唯一强度档 —— 玩家局按自己奖杯所属段位；快照局按对手奖杯段位
+    const _tierIndex = LadderSystem.getTier(_trophies).index;
+    const _oppTierIndex = (isSnapshot && session && session.snapshot && typeof session.snapshot.trophies === 'number')
+      ? LadderSystem.getTier(session.snapshot.trophies).index
+      : _tierIndex;
 
     // 技能系统：AI 兵种一致化后，敌方兵种技能由等级自然驱动（getUnitStats→getUnitSkillList），
     // 不再用独立技能档位；setEnemyDifficulty 仅保留难度（种族模式旧链路兼容用）
@@ -297,6 +302,7 @@ export class Game {
     this.gameStatus = 'playing';
     this.screenState = 'playing';
     this.elapsedTime = 0;
+    this._battleEndReason = '';
     this.marchGroups = [];
     this.flippingTiles = [];
     this.paused = false;
@@ -366,15 +372,16 @@ export class Game {
       } else if (typeof remoteCfg.warriorRateMult === 'number') {
         sp.warriorRateMult = remoteCfg.warriorRateMult;
       }
-      // 快照对手阵容：按其难度档生成玩家同款 deploymentBundle（养成模拟，无技能档位/战力比修正）
-      sp.deploymentBundle = PowerSystem.generateAiDeployment(sp.aiLevel);
+      // 快照对手阵容：按其奖杯段位生成玩家同款 deploymentBundle（M4：段位唯一强度档 + 同源成长）
+      sp.deploymentBundle = PowerSystem.generateAiDeployment(sp.aiLevel, null, undefined, { tierIndex: _oppTierIndex });
       this.players.push(sp);
       // 对手奖杯分：Elo 结算输入（呈现层 + 结算层，不参与战斗演算）
       this._opponentTrophies = typeof snap.trophies === 'number' ? snap.trophies : null;
     } else {
       // 创建敌方AI
       for (const enemyConfig of config.enemies) {
-        const ai = new AIPlayer(enemyConfig.id, enemyConfig.name, enemyConfig.color, enemyConfig.ai);
+        // M4：难度只决定行为档（决策间隔倍率/评估噪声），强度由玩家段位唯一决定
+        const ai = new AIPlayer(enemyConfig.id, enemyConfig.name, enemyConfig.color, enemyConfig.ai, { tierIndex: _tierIndex });
         ai.gold = enemyConfig.initialGold;
         ai.race = enemyConfig.race;
         ai.raceLineup = [enemyConfig.race];
@@ -382,8 +389,8 @@ export class Game {
         if (typeof enemyConfig.warriorRateMult === 'number') {
           ai.warriorRateMult = enemyConfig.warriorRateMult;
         }
-        // AI 兵种一致化：按难度生成玩家同款 deploymentBundle（养成模拟：品质上限+等级基准随难度）
-        ai.deploymentBundle = PowerSystem.generateAiDeployment(enemyConfig.ai);
+        // AI 兵种一致化：M4 段位唯一强度档（等效等级/品质上限/主城等级）+ 与玩家同源成长 + 约束抽兵
+        ai.deploymentBundle = PowerSystem.generateAiDeployment(enemyConfig.ai, null, undefined, { tierIndex: _tierIndex });
         this.players.push(ai);
       }
     }
@@ -3368,26 +3375,62 @@ export class Game {
   }
 
   /**
-   * 胜负判定（大本营存活）
+   * 胜负判定（大本营存活；M6：单局 190s 硬上限，时间到按占地裁定）
    */
   checkWinCondition() {
     const humanPlayer = this.players.find(p => p.id === this.localPlayerId);
     const enemies = this.players.filter(p => p.id !== this.localPlayerId);
 
     if (!humanPlayer.isAlive()) {
-      this._finishBattle(false);
+      this._finishBattle(false, 'hq');
     } else if (enemies.every(e => !e.isAlive())) {
-      this._finishBattle(true);
+      this._finishBattle(true, 'hq');
+    } else if (this.elapsedTime >= getBattleMaxDuration()) {
+      // M6（2026-12-31）：时间到 → 占地格数多者胜；平局依次比建筑总等级、大本营剩余血量比例，仍相同判本地玩家负
+      const isWin = this._decideByTerritory(humanPlayer, enemies[0]);
+      this._finishBattle(isWin, 'timeout');
     }
+  }
+
+  /**
+   * 占地规模评分（M6 超时裁定语）：格数 → 建筑总等级 → 大本营剩余血量比例
+   * @param {Player} player
+   * @returns {{tiles:number, buildingLevels:number, hqHpRatio:number}}
+   */
+  _getTerritoryScore(player) {
+    if (!player) return { tiles: 0, buildingLevels: 0, hqHpRatio: 0 };
+    const tiles = this.map.getTilesByOwner(player.id);
+    let buildingLevels = 0;
+    for (const t of tiles) {
+      if (t.building) buildingLevels += (t.building.level || 1);
+    }
+    const hq = player.base && player.base.building;
+    const hqHpRatio = hq && hq.maxHp > 0 ? hq.currentHp / hq.maxHp : 0;
+    return { tiles: tiles.length, buildingLevels, hqHpRatio };
+  }
+
+  /**
+   * 超时占地裁定：返回本地玩家是否胜出
+   * 判定顺序：占地格数 → 建筑总等级 → 大本营剩余血量比例 → 仍相同判负（本地视角）
+   */
+  _decideByTerritory(human, enemy) {
+    const a = this._getTerritoryScore(human);
+    const b = this._getTerritoryScore(enemy);
+    if (a.tiles !== b.tiles) return a.tiles > b.tiles;
+    if (a.buildingLevels !== b.buildingLevels) return a.buildingLevels > b.buildingLevels;
+    if (a.hqHpRatio !== b.hqHpRatio) return a.hqHpRatio > b.hqHpRatio;
+    return false;
   }
 
   /**
    * 统一对局结算入口（大本营摧毁 / 超时裁定共用）
    * @param {boolean} isWin 本地视角是否胜出
+   * @param {'hq'|'timeout'} [reason='hq'] 结束原因（hq=大本营被摧毁，timeout=190s 到点占地裁定）
    */
-  _finishBattle(isWin) {
+  _finishBattle(isWin, reason = 'hq') {
     if (this.gameStatus !== 'playing') return;
     this.gameStatus = isWin ? 'won' : 'lost';
+    this._battleEndReason = reason;
 
     // 当前只有 ai / snapshot 两种模式；快照 PvP 必须原样上报，服务端才会走 Elo 天梯结算
     const mode = this.battleMode === 'snapshot' ? 'snapshot' : 'ai';
@@ -3665,6 +3708,9 @@ export class Game {
       marchGroups: this.marchGroups,
       gameStatus: this.gameStatus,
       elapsedTime: this.elapsedTime,
+      // M6：单局硬上限（秒）与结束原因（hq=大本营摧毁 / timeout=到点占地裁定），供 HUD 倒计时与结算文案
+      battleMaxDuration: getBattleMaxDuration(),
+      battleEndReason: this._battleEndReason || '',
       // 本局棋盘布局（上下对战：玩家在下方向上进攻）
       layoutName: this.currentBattleConfig ? (this.currentBattleConfig.layoutName || '') : '',
       // 布局 id：供美术层按 plains / twin_canyon / tri_lanes / river_ford / citadel 选 5 套色调

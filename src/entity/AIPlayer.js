@@ -5,7 +5,7 @@
  */
 
 import { Player } from './Player.js';
-import { AI_DECISION_INTERVAL, getFlipCost } from '../config.js';
+import { AI_DECISION_INTERVAL, getFlipCost, getRandomTileCost, getAiTierLadder, getAiBehaviorFactors, getAiFirstDecisionSec } from '../config.js';
 import { getRace, getRaceSynergyBonus } from '../data/races.js';
 import { hexDistance } from '../world/HexMath.js';
 import { battleRandom } from '../utils/rng.js';
@@ -28,20 +28,50 @@ import { battleRandom } from '../utils/rng.js';
 // 静态推演（L2，非实测）显示：每次决策期间被动产金仅 0.78~1.52 金（翻格门槛 5 金），
 // 存在高频空转嫌疑。须先埋点「决策次数 vs 实际翻格次数」确认主瓶颈，再单变量释放验证，禁止直接加码。
 const AI_DIFFICULTY = {
-  easy:      { interval: 3.8,   synergyPursuit: 0,  evaluatePreset: false, blockEnemy: false, randomFactor: 0.6,  warriorRateMult: 1.0 },
-  normal:    { interval: 2.6,   synergyPursuit: 1,  evaluatePreset: true,  blockEnemy: false, randomFactor: 0.3,  warriorRateMult: 1.0 },
-  hard:      { interval: 2.2,   synergyPursuit: 2,  evaluatePreset: true,  blockEnemy: true,  randomFactor: 0.15, warriorRateMult: 1.0 },
-  nightmare: { interval: 1.95,  synergyPursuit: 3,  evaluatePreset: true,  blockEnemy: true,  randomFactor: 0.05, warriorRateMult: 1.0 },
+  // M4（2026-12-31）：难度只做行为档，且跨度收窄 —— 旧 easy 会 60% 随机翻格（同段位胜率摆动 51pp），
+  // 现四档共用同一评估路径（都读预设建筑价值、都追羁绊），难度差异只保留：
+  //   ① 决策间隔倍率（config ai.behaviorFactors 1.09~0.85）
+  //   ② 随机扰动比重（35%/30%/25%/20%）
+  //   ③ 羁绊追求档 1/1/2/2、阻断倾向 关/关/开/开
+  easy:      { interval: 3.8,   synergyPursuit: 1,  evaluatePreset: true,  blockEnemy: false, randomFactor: 0.35, warriorRateMult: 1.0 },
+  normal:    { interval: 2.6,   synergyPursuit: 1,  evaluatePreset: true,  blockEnemy: false, randomFactor: 0.30, warriorRateMult: 1.0 },
+  hard:      { interval: 2.2,   synergyPursuit: 2,  evaluatePreset: true,  blockEnemy: true,  randomFactor: 0.25, warriorRateMult: 1.0 },
+  nightmare: { interval: 1.95,  synergyPursuit: 2,  evaluatePreset: true,  blockEnemy: true,  randomFactor: 0.20, warriorRateMult: 1.0 },
 };
 
 export class AIPlayer extends Player {
-  constructor(id, name, color, aiLevel = 'easy') {
+  /**
+   * @param {string} aiLevel - easy/normal/hard/nightmare（M4 起仅决定行为档）
+   * @param {{tierIndex?: number}} [opts] - 段位索引(0~7)。传则决策间隔按
+   *   「tierLadder[tierIndex].interval × behaviorFactors[难度]」取；不传保留旧表（兼容旧调用）
+   */
+  constructor(id, name, color, aiLevel = 'easy', opts = {}) {
     super(id, name, color, true, aiLevel);
     this.aiLevel = aiLevel;
     const config = AI_DIFFICULTY[aiLevel] || AI_DIFFICULTY.easy;
     this.decisionInterval = config.interval;
+
+    // M4（2026-12-31）：段位行为间隔（配置驱动）+ 难度行为倍率；无段位时保持旧表
+    const tierIndex = Number.isInteger(opts && opts.tierIndex) ? opts.tierIndex : null;
+    if (tierIndex !== null) {
+      let ladder = null, factors = null;
+      try { ladder = getAiTierLadder(); factors = getAiBehaviorFactors(); } catch (_) { /* 配置未就绪 */ }
+      const row = ladder && ladder[Math.max(0, Math.min(ladder.length - 1, tierIndex))];
+      if (row && typeof row.interval === 'number') {
+        const factor = factors && typeof factors[aiLevel] === 'number' ? factors[aiLevel] : 1;
+        this.decisionInterval = Math.max(0.8, Math.round(row.interval * factor * 1000) / 1000);
+      }
+    }
+    this.tierIndex = tierIndex;
+
     this.warriorRateMult = config.warriorRateMult ?? 1;
-    this.decisionTimer = 0;
+
+    // M5（2026-12-31）：首次决策提前 —— 计时从「间隔 − 首次延迟」起算，
+    // 开局 min(决策间隔, firstDecisionSec) 后即首次出手，之后恢复完整间隔。
+    let firstDelay = 1.5;
+    try { firstDelay = getAiFirstDecisionSec(); } catch (_) { /* 配置未就绪 */ }
+    this.firstDecisionSec = Math.min(this.decisionInterval, Math.max(0, Number(firstDelay) || 0));
+    this.decisionTimer = this.decisionInterval - this.firstDecisionSec;
   }
 
   /**
@@ -59,8 +89,8 @@ export class AIPlayer extends Player {
     const candidates = hexMap.getAdjacentUnflippedTiles(this.id);
     if (candidates.length === 0) return false;
 
-    // 金币不足时只能翻随机格(5金币)
-    if (this.gold < 5) return false;
+    // 金币不足时只能翻随机格(配置 randomTileCost，原硬编码 5)
+    if (this.gold < getRandomTileCost()) return false;
 
     // 过滤出能负担的格子
     const affordable = candidates.filter(t => {
@@ -72,21 +102,13 @@ export class AIPlayer extends Player {
     // 存储gameState供评估函数使用
     this._currentGameState = gameState;
 
-    // === Easy: 随机选择 ===
-    if (this.aiLevel === 'easy') {
-      // 简单AI: 60%随机, 40%按基础评分
-      if (battleRandom() < config.randomFactor) {
-        const target = affordable[Math.floor(battleRandom() * affordable.length)];
-        flipCallback(target, this);
-        return true;
-      }
-      // 基础评分(不分析预设建筑价值)
-      affordable.sort((a, b) => this.scoreTileBasic(b) - this.scoreTileBasic(a));
-      flipCallback(affordable[0], this);
+    // M4：四档难度共用同一评估路径，仅随机扰动比重不同（不再有 easy 专属的「60% 随机翻格」分支）
+    if (battleRandom() < config.randomFactor) {
+      const target = affordable[Math.floor(battleRandom() * affordable.length)];
+      flipCallback(target, this);
       return true;
     }
 
-    // === Normal / Hard / Nightmare: 评估函数决策 ===
     const enemies = gameState.players.filter(p => p.id !== this.id && p.isAlive());
 
     // 计算每个候选格子的综合评分
@@ -95,15 +117,9 @@ export class AIPlayer extends Player {
       score: this.evaluateAction(tile, hexMap, enemies, config),
     }));
 
-    // 按分数降序排列
+    // 按分数降序排列 → 取最优
     scored.sort((a, b) => b.score - a.score);
-
-    // nightmare难度有概率选择第二好的选项(模拟人类不完美决策)
-    if (this.aiLevel === 'nightmare' && scored.length > 1 && battleRandom() < 0.1) {
-      flipCallback(scored[1].tile, this);
-    } else {
-      flipCallback(scored[0].tile, this);
-    }
+    flipCallback(scored[0].tile, this);
     return true;
   }
 

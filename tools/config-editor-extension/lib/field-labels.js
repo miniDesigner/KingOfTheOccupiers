@@ -49,7 +49,11 @@ const LABELS = {
   dailyRefreshHour: '每日刷新时间', refreshInterval: '刷新间隔',
   threshold: '阈值', thresholds: '阈值列表', groupThreshold: '编队阈值',
   groupThresholdReduction: '编队阈值减免', hqBufferMax: '主城缓冲上限',
-  unitAttackCoefficient: '单位攻击系数', warriorAttackBase: '战士基础攻击',
+  unitAttackCoefficient: '单位攻击系数',
+  // —— 对局规则 / AI 段位档（2026-12-31 M4/M5/M6）——
+  battle: '对局规则', maxDuration: '单局时长上限', buildingDamageScale: '攻城伤害系数',
+  firstDecisionSec: 'AI首次决策提前', behaviorFactors: '难度行为倍率', tierLadder: '段位AI养成档',
+  key: '标识', equivLevel: 'AI等效等级', hqLevel: 'AI主城等级', warriorAttackBase: '战士基础攻击',
   buildingDefenseReduction: '建筑防御减伤', buildingHpBonus: '建筑生命加成',
   warriorRate: '战士产出', decisionInterval: '决策间隔',
   // —— 地图 / 战斗 ——

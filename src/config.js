@@ -60,6 +60,8 @@ export function getMarchSpeed() { return _game().march.speed; }
 
 // ========== 战斗参数 ==========
 export function getCombatDuration() { return _combat().duration; }
+/** 攻城伤害总系数（2026-12-31 节奏改造：不放大建筑 HP，压缩对建筑伤害以控单局时长） */
+export function getBuildingDamageScale() { return _combat().buildingDamageScale ?? 1; }
 
 // ========== 动画时长 ==========
 export function getFlipAnimationDuration() { return _game().animation.flipDuration; }
@@ -100,6 +102,16 @@ export function getQualityName(quality) {
 // ========== AI ==========
 export function getAIDecisionInterval() { return _game().ai.decisionInterval; }
 
+// ========== 对局规则（2026-12-31 M6：单局硬上限 + 占地结算） ==========
+/** 单局最长时长(秒)。时间到双方大本营仍存活时按占地格数结算（Game.checkWinCondition） */
+export function getBattleMaxDuration() { return _game().battle?.maxDuration ?? 190; }
+/** AI 首次决策提前秒数（M5）：开局 min(决策间隔, 本值) 后即首次出手 */
+export function getAiFirstDecisionSec() { return _game().ai?.firstDecisionSec ?? 1.5; }
+/** 难度行为倍率表（M4）：难度只改决策间隔节奏，不改强度 */
+export function getAiBehaviorFactors() { return _game().ai?.behaviorFactors || null; }
+/** 段位 AI 养成档表（M4）：同段位唯一强度 */
+export function getAiTierLadder() { return Array.isArray(_game().ai?.tierLadder) ? _game().ai.tierLadder : null; }
+
 // ========== 地图配置 ==========
 export function getMapConfig() { return _game().map; }
 
@@ -128,6 +140,7 @@ export let RACE_SYNERGY;
 export let STYLE_SYNERGY;
 export let UNIT_ATTACK_COEFFICIENT;
 export let AI_DECISION_INTERVAL;
+export let BATTLE_MAX_DURATION;
 export let MAP_CONFIG;
 
 /**
@@ -162,6 +175,7 @@ export function syncConfigToStatics() {
   STYLE_SYNERGY = synergy.styleSynergy;
   UNIT_ATTACK_COEFFICIENT = game.unitAttackCoefficient;
   AI_DECISION_INTERVAL = game.ai.decisionInterval;
+  BATTLE_MAX_DURATION = game.battle?.maxDuration ?? 190;
   MAP_CONFIG = game.map;
 }
 

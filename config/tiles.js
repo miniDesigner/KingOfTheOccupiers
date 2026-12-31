@@ -27,6 +27,6 @@ module.exports = {
     "gold_mine_lv1": 0.1,
     "barracks_lv2": 0.02
   },
-  "randomTileCost": 5,
+  "randomTileCost": 4,
   "_doc_randomTileCost": "翻转随机格的金币消耗(固定值)"
 };

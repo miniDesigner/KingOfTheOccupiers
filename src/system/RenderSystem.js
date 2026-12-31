@@ -3120,9 +3120,12 @@ export class RenderSystem {
       titleText = prefix + name + '…';
     }
     ctx.fillText(titleText, w / 2, 13);
-    const minutes = Math.floor(gameState.elapsedTime / 60);
-    const seconds = Math.floor(gameState.elapsedTime % 60);
-    const timeStr = minutes + ':' + (seconds < 10 ? '0' : '') + seconds;
+    // M6（2026-12-31）：有单局硬上限时显示倒计时（剩余 mm:ss），无上限时沿用正计时
+    const maxDur = Number(gameState.battleMaxDuration) || 0;
+    const shownTime = maxDur > 0 ? Math.max(0, maxDur - gameState.elapsedTime) : gameState.elapsedTime;
+    const minutes = Math.floor(shownTime / 60);
+    const seconds = Math.floor(shownTime % 60);
+    const timeStr = (maxDur > 0 ? '剩余' : '') + minutes + ':' + (seconds < 10 ? '0' : '') + seconds;
     ctx.fillStyle = '#a0aec0';
     ctx.font = '11px "SourceHanSansSC"';
     const layoutTag = gameState.layoutName ? ' ⬆' + gameState.layoutName : ' ⬆向上进攻';
