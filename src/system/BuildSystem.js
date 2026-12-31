@@ -78,6 +78,14 @@ export class BuildSystem {
     // 创建建筑（玩家建筑使用上阵数据包，敌方使用种族配置）
     const building = new Building(buildingType, buildingLevel, player.race, player.id, player.deploymentBundle || null);
     tile.building = building;
+
+    // 2026-12-31 出兵节奏改造：兵营建造完成立刻出第一队（满编）
+    // 新建兵营的战士缓冲直接置为当前编队阈值，下一次 EconomySystem.update 立即编成一支队伍出发，
+    // 不再白等 9 × productionTime（剑士约 33.6s）。玩家 / AI 走同一入口，规则对称。
+    if (building.isBarracks() && building.producesWarriors()) {
+      const thresholdReduction = player.groupThresholdReduction || 0;
+      building.warriorBuffer = Math.max(3, building.groupThreshold - thresholdReduction);
+    }
   }
 
   /**
