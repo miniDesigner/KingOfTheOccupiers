@@ -26,7 +26,10 @@ import { drawArtLayer, BATTLE_TONE_BY_LAYOUT, BG_BY_SCREEN, TERRITORY_EDGE,
   pick_unitDetail, pick_buildingDetail,
   pick_tutorialDots, pick_btnHover,
   iconKey, ICON_NAMES } from './ArtLayer.js';
-import { dirOf, unitAnimFrame, tileFlipFrame, barracksAnimFrame } from './AnimAtlasSystem.js';
+import {
+  dirOf, unitAnimFrame, tileFlipFrame, tileCaptureFrame, tileIdleFrame,
+  buildingCoreFrame, buildingFxFrame,
+} from './AnimAtlasSystem.js';
 import { rowItemWidth, rowStartX, adaptiveFontSize, techNodeWidth, techTabWidth, TECH_NODE_H, TECH_NODE_PAD, ladderBarWidth, resourceBarLayout, LAYOUT_DESIGN_MAX, LAYOUT_MIN, lobbyDeployCardH, lobbyFuncBtnRect, lobbyPlayerCardRect, lobbySeasonCombo, lobbyDeployCardY, lobbyDeployLabelY, lobbyDeployCardW, lobbyDeploySlotGap, lobbyDeployPanelW, lobbyDeployPanelH, lobbyDeployPanelTop, LOBBY_DEPLOY_CARD_ART,
   lobbyBattleBtnW, lobbyBattleBtnH, lobbyNavBgTop, lobbyFit, lobbyNavMetrics,
   NAV_BADGE_ARDOT_SPEC,
@@ -129,13 +132,57 @@ const SOLID_BOARD_FACE_W_RATIO = 0.776;
 const SOLID_BOARD_FACE_H_RATIO = 0.635;
 const SOLID_BOARD_FACE_CY_RATIO = 0.343;
 const SOLID_BOARD_FACE_OVERSCAN = 1.02; // 轻微过扫，消除六边形描边抗锯齿缝
+// 立体石砖「底座」轮廓（基准批 v4.4：翻格厚度 = 静止石砖真实轮廓，不再是平移等厚六边形）：
+//   hex_bright 312² 贴图顶面中心 (156,107)：底座左右下角在 (35,244)/(277,244) → 下移 137px；
+//   底座底尖在 (156,290) → 下移 183px（= 顶面底尖 99 + 侧壁 84）。按 drawH/312 换算到屏幕
+//   = 51.9px（两侧）/ 69.3px（中列）。两侧 51.9px 才是静止石砖的观感厚度。
+// ⚠ 只存「贴图像素」常量与纯比例；换算到屏幕像素必须在函数内做——HEX_SIZE 是 syncConfigToStatics()
+//   运行时才赋值的 export let，模块顶层算出来的会是 undefined → NaN（v4.3 的厚度带因此从未画出）。
+const SOLID_BOARD_SIDE_SPRITE_PX = 84;   // 顶面底尖 206 → 砖底 290
+const SOLID_BOARD_SPRITE_PX = 312;       // 贴图固有尺寸（hex_bright 312²）
+const SOLID_BOARD_BASE_CORNER_PX = 137;  // 中心 → 底座左右下角
+const SOLID_BOARD_BASE_TIP_PX = 183;     // 中心 → 底座底尖
+/** 立体石砖屏幕尺寸（运行时按当前 HEX_SIZE 计算） */
+function solidBoardMetrics() {
+  const drawW = (Math.sqrt(3) * HEX_SIZE / SOLID_BOARD_FACE_W_RATIO) * SOLID_BOARD_FACE_OVERSCAN;
+  const drawH = (2 * HEX_SIZE * HEX_FLATTEN / SOLID_BOARD_FACE_H_RATIO) * SOLID_BOARD_FACE_OVERSCAN;
+  return {
+    drawW,
+    drawH,
+    sideH: drawH * (SOLID_BOARD_SIDE_SPRITE_PX / SOLID_BOARD_SPRITE_PX),
+    baseCornerY: drawH * (SOLID_BOARD_BASE_CORNER_PX / SOLID_BOARD_SPRITE_PX),
+    baseTipY: drawH * (SOLID_BOARD_BASE_TIP_PX / SOLID_BOARD_SPRITE_PX),
+  };
+}
 /** 立体石砖绘制矩形：顶面精确填满格子，侧面/投影溢出格子下方（文明7式叠压） */
 function solidBoardPlacement(x, y) {
-  const cellW = Math.sqrt(3) * HEX_SIZE;
-  const cellH = 2 * HEX_SIZE * HEX_FLATTEN;
-  const drawW = (cellW / SOLID_BOARD_FACE_W_RATIO) * SOLID_BOARD_FACE_OVERSCAN;
-  const drawH = (cellH / SOLID_BOARD_FACE_H_RATIO) * SOLID_BOARD_FACE_OVERSCAN;
+  const { drawW, drawH } = solidBoardMetrics();
   return { drawW, drawH, ox: x - drawW / 2, oy: y - drawH * SOLID_BOARD_FACE_CY_RATIO };
+}
+/**
+ * 2D 凸包（Andrew 单调链，剔除共线点）：v4.6 翻格用「顶面 6 点 + 底面 6 点」12 个投影顶点
+ * 收出石板外轮廓，避免手写侧壁多边形在透视/侧立时算错哪几条边朝镜头。
+ * @param {{x:number,y:number}[]} points
+ * @returns {{x:number,y:number}[]}
+ */
+export function convexHull(points) {
+  const pts = points.slice().sort((a, b) => (a.x - b.x) || (a.y - b.y));
+  if (pts.length <= 2) return pts;
+  const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const lower = [];
+  for (const p of pts) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
+    lower.push(p);
+  }
+  const upper = [];
+  for (let i = pts.length - 1; i >= 0; i--) {
+    const p = pts[i];
+    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
+    upper.push(p);
+  }
+  lower.pop();
+  upper.pop();
+  return lower.concat(upper);
 }
 function isWatermarkArtKey(key) {
   if (typeof key !== 'string') return false;
@@ -282,8 +329,15 @@ export class RenderSystem {
     //   _unitActors: group.id → { bornAt, stateAt, state, shot }；_deathGhosts: 已离场队伍的消散快照
     this._unitActors = new Map();
     this._deathGhosts = [];
-    // 建筑受击/摧毁帧动画队列（世界坐标；由 CombatSystem 触发，仅 barracks 基座有图集）
+    // 建筑受击/摧毁/开火帧动画队列（世界坐标；由 CombatSystem / TowerSystem 触发，
+    // 基准批-v4 起每个建筑静态 key 都有 bld_<key>_core_v2 图集）
     this._buildingAnims = [];
+    // 建筑揭晓时间（渲染层私有 WeakMap）：翻格后建筑首次出现才播 build 6 帧，开局已有建筑不播
+    this._tileRevealAt = new WeakMap();
+    // 地块归属变化时间（渲染层私有 WeakMap）：owner 变化时播 capture 4 帧扫光
+    this._tileOwnerAnim = new WeakMap();
+    // 开局保护帧数：resetUnitActors 后的前 N 帧内首次见到的建筑视为「开局已有」
+    this._animWarmup = 30;
 
     // AnimationManager 引用(由 Game 设置)
     this.animManager = null;
@@ -1551,21 +1605,32 @@ export class RenderSystem {
    * 无 unitId 时回落 Lv1~4 通用骨架图。
    * @param {string} unitId 兵种 id（字符串，如 swordsman），可选
    */
-  _artBuilding(type, level, isEnemy, x, y, size, unitId) {
-    let key;
+  /**
+   * 建筑静态图 key：按 type/level 精确构造，不做模糊匹配。
+   * 兵营若有 unitId（玩家上阵抽中 / 敌方补映射），优先显示该兵种专属兵营图；
+   * 无 unitId 时回落 Lv1~4 通用骨架图。
+   * @param {string} unitId 兵种 id（字符串，如 swordsman），可选
+   */
+  buildingArtKey(type, level, isEnemy, unitId) {
     if (type === 'barracks') {
       const artIdx = unitId ? (getUnitArtIndex(unitId) || 0) : 0;
       if (artIdx >= 1 && artIdx <= 40) {
-        key = ART_PREFIXES.barracksUnit + String(artIdx).padStart(2, '0');
-      } else {
-        key = ART_PREFIXES.barracks + String(Math.max(1, Math.min(4, level || 1)));
+        return ART_PREFIXES.barracksUnit + String(artIdx).padStart(2, '0');
       }
+      return ART_PREFIXES.barracks + String(Math.max(1, Math.min(4, level || 1)));
     }
-    else if (type === 'arrow_tower') key = ART_HOOKS.tower;
-    else if (type === 'gold_mine') key = ART_HOOKS.mine;
-    else if (type === 'headquarters') key = isEnemy ? ART_HOOKS.hqEnemy : ART_HOOKS.hqAlly;
-    else return false;
-    if (!ART_INDEX[key]) return false;
+    if (type === 'arrow_tower') return ART_HOOKS.tower;
+    if (type === 'gold_mine') return ART_HOOKS.mine;
+    if (type === 'headquarters') return isEnemy ? ART_HOOKS.hqEnemy : ART_HOOKS.hqAlly;
+    return null;
+  }
+
+  /**
+   * 建筑贴图：按 type/level 精确构造 key（帧动画按同一 key 派生 bld_<base>_core_v2）。
+   */
+  _artBuilding(type, level, isEnemy, x, y, size, unitId) {
+    const key = this.buildingArtKey(type, level, isEnemy, unitId);
+    if (!key || !ART_INDEX[key]) return false;
     return this._art(key, x - size / 2, y - size / 2, size, size, { alpha: 0.92 });
   }
 
@@ -1959,6 +2024,8 @@ export class RenderSystem {
     }
 
     // === 游戏中渲染 ===
+    // 开局保护计数：前 30 帧内首次见到的建筑视为开局已有，不播 build 揭晓动画
+    if (this._animWarmup > 0) this._animWarmup--;
     const { map, players, marchGroups } = gameState;
 
     // 清屏：底色同样铺满物理全屏，安全区不露底（背景不受安全区影响）
@@ -2228,6 +2295,11 @@ export class RenderSystem {
       ctx.font = '10px "SourceHanSansSC"';
       ctx.fillText(cost + '金', x, y + 12);
     }
+
+    // 可翻格待机：六边形边缘微光呼吸（tile_idle 4 帧循环，整体低 alpha ≤0.14，不抢建筑/费用信息）
+    const idle = tileIdleFrame(Date.now());
+    this._art(idle.key, x - HEX_SIZE, y - HEX_SIZE, HEX_SIZE * 2, HEX_SIZE * 2,
+      { alpha: 0.14, fit: 'contain', crop: idle.crop });
   }
 
   /**
@@ -2236,6 +2308,16 @@ export class RenderSystem {
   drawFlippedTile(tile, x, y, map, gameState) {
     const { ctx } = this;
     const color = this._tileOwnerColor(tile.owner, gameState);
+    // 易主扫光触发：渲染层对比 tile.owner 变化（首次见到只登记不播，不改玩法数据）
+    const now = Date.now();
+    let ownerRec = this._tileOwnerAnim.get(tile);
+    if (!ownerRec) {
+      ownerRec = { owner: tile.owner, at: 0 };
+      this._tileOwnerAnim.set(tile, ownerRec);
+    } else if (ownerRec.owner !== tile.owner) {
+      ownerRec.owner = tile.owner;
+      ownerRec.at = now;
+    }
 
     // 格子底色
     this.drawHexShape(x, y, HEX_SIZE);
@@ -2273,11 +2355,17 @@ export class RenderSystem {
       ctx.textBaseline = 'middle';
       // 先落投影再贴图：投影接触点在建筑底部
       this._drawBuildingGroundShadow(x, ART_CY + ART_SIZE * 0.42, ART_SIZE);
-      // 贴图优先：BL-01/02 建筑图标
+      // 贴图优先：BL-01/02 建筑图标；翻格后建筑首次出现时先播 build 6 帧（基准批-v4）
       const _bldUnitId = building.unitData && building.unitData.unitId;
-      if (!this._artBuilding(building.type, building.level, false, x, ART_CY, ART_SIZE, _bldUnitId)) {
+      const _bldKey = this.buildingArtKey(building.type, building.level, false, _bldUnitId);
+      if (!this._drawBuildingRevealAnim(tile, _bldKey, x, ART_CY, ART_SIZE)
+          && !this._artBuilding(building.type, building.level, false, x, ART_CY, ART_SIZE, _bldUnitId)) {
         ctx.fillText(icon, x, ART_CY);
       }
+
+      // 产出微光（基准批 v4.2）：不再在此常驻绘制。金矿每产出一波金币由 EconomySystem 记一次
+      // 事件、Game 调 triggerBuildingAnim(..., 'produce') 播一次 8 帧微光（播完即散），
+      // 兵营/大本营不再常亮底座（用户反馈「不要所有建筑正在产出都有」）。
 
       // 2026-12-04：移除建筑下方 Lv 文字。兵营属性兵种化后地块 lv 只作 maxQuality 门槛，
       // 金矿属性也来自局外强化，建筑上的等级数字已无玩法含义且会显示 Lv0。
@@ -2306,72 +2394,168 @@ export class RenderSystem {
       ctx.textBaseline = 'middle';
       ctx.fillText('~', x, y);
     }
+
+    // 易主扫光：4 帧透明底光效，叠在格子与建筑之上（不遮挡血条/进度条之上的信息）
+    if (ownerRec.at > 0) {
+      const capElapsed = now - ownerRec.at;
+      if (capElapsed >= 0 && capElapsed < 334) {
+        const cap = tileCaptureFrame(capElapsed);
+        this._art(cap.key, x - HEX_SIZE, y - HEX_SIZE, HEX_SIZE * 2, HEX_SIZE * 2,
+          { alpha: 0.85, fit: 'contain', crop: cap.crop });
+      }
+    }
   }
 
   /**
-   * 绘制翻转动画中的格子
-   * 表现分层：翻转轴压缩(缓动) + 砖体抬升/落地影 + 轴心高光带 + 落定回弹与光环。
-   * 只改绘制层，不动 tile.isFlipping 的线性数据语义（随机格 0.5 roll 时机不变）。
+   * 绘制翻转动画中的格子（基准批 v4.6：真 3D 石板绕「水平中轴」翻转）
+   *
+   * 模型：把格子当成一块有厚度的六边形石板（真实厚度 slabH = 贴图实测侧壁 sideH / cosα），
+   * 绕穿过砖体中心的屏幕水平轴翻 180°，相机俯角 α = asin(HEX_FLATTEN) = 45°（棋盘六边形
+   * 的压扁率就是这台相机的投影）。世界坐标 X 右 / Y 朝镜头（屏幕下）/ Z 上，绕 X 轴转 -θ
+   * （远侧/顶边抬起、朝镜头翻过来；v4.7 按用户反馈「翻转方向反了」把旋转方向反过来）后：
+   *   屏幕 y = -Y·q - (Z-slabH/2)·c - (slabH/2)·cosα   （+sideH 对齐静止石砖）
+   *   其中 q = -sin(θ+α)、c = cos(θ+α)
+   *   → 砖面纵向投影系数 = |sin(θ+α)| / sinα：
+   *       θ=0        1.0    （=静止石砖，轮廓/贴图完全重合）
+   *       θ=45°      1.414  （顶面正对镜头：满高，砖面朝镜头掀起来）
+   *       θ=90°      1.0    （砖体竖直立起：顶面朝向镜头）
+   *       θ=135°     0      （砖面正侧对镜头：只剩一条满厚侧壁 slabH，此刻换面）
+   *       θ=180°     1.0    （落平，翻开面朝上，与 drawFlippedTile 无跳变）
+   *   旧版（v4.5）只按 |cosθ| 纵向压扁：面始终正对镜头、从不侧立也从不正对，读不出旋转角度。
+   *   透视 m = camD/(camD + depth·sinθ)：两端归 1（与静止六边形无跳变），中段才有近大远小 trapezoid。
+   * 立体感来源：
+   *   ① 顶面/底面 12 个投影顶点的凸包 = 石板外轮廓，内部填侧壁渐变（横向石砖明暗 + 立起纵向受光）；
+   *   ② 只画当前朝向镜头的那一面（θ<180°-α 顶面=背面石砖，之后底面=翻开面），「面→侧壁→新面」由几何自然给出；
+   *   ③ 可见面内容（石砖贴图/阵营色/剪影/揭晓扫光）画在「随投影系数纵向伸缩」的坐标系里，裁到面轮廓；
+   *   ④ 中段抬升 sinθ·0.5·HEX、放大 1.12、阴影缩小。
+   * 时间轴（v4.6）：正弦缓动 p = (1-cos(π·progress))/2，f(0.5)=0.5 —— 随机格 roll 时机（isFlipping≥0.5）
+   *   与换面时机不变。旧 cubic 缓动 0~30% 进度内只转 18°、整段翻转挤在约 1/3 的帧里（帧数不够表现过程）。
+   * 只改绘制层，不动 tile.isFlipping 的线性数据语义。
    */
   drawFlippingTile(tile, x, y, map, gameState) {
     const { ctx } = this;
     const progress = tile.isFlipping;
 
-    // 对称缓动：起步/落定慢、中段快，避免匀速翻转的机械感；f(0.5)=0.5 保持换面时机不变
-    const p = progress < 0.5
-      ? 4 * progress * progress * progress
-      : 1 - Math.pow(-2 * progress + 2, 3) / 2;
-    // Y 轴压缩：p=0/1 满高，p=0.5 压到薄片；保留 0.1 厚度下限，让换面瞬间仍有实体侧边而非消失成线
-    const rawScale = Math.max(0.1, Math.abs(Math.cos(p * Math.PI)));
-    // 抬升弧线：翻转中砖体离地最高，落地归零
-    const lift = Math.sin(p * Math.PI) * HEX_SIZE * 0.16;
-    const showFront = progress >= 0.5;
-    // 落定回弹：末段轻微放大后收回（归一到 1）
-    const settleT = Math.max(0, (progress - 0.86) / 0.14);
-    const settle = 1 + Math.sin(settleT * Math.PI) * 0.06;
+    // ① 时间轴：正弦缓动（起步/落定慢、中段匀）→ 0.75s/60fps 的 45 帧里约 2/3 的帧都在中间角度
+    const p = 0.5 * (1 - Math.cos(Math.PI * progress));
+    const theta = p * Math.PI;
 
-    // 落地影：抬升时缩小变淡，落定恢复——给翻转一个"离地/落地"的体积关系
-    const shadowScale = 1 - Math.sin(p * Math.PI) * 0.32;
+    // ② 几何：全部在函数内由 solidBoardMetrics() / HEX_SIZE 现算（模块顶层算会 NaN）
+    const board = solidBoardMetrics();
+    const sinA = HEX_FLATTEN;                        // 相机俯角正弦（= 棋盘六边形 y 压扁率）
+    const cosA = Math.sqrt(Math.max(1e-4, 1 - sinA * sinA));
+    const alpha = Math.atan2(sinA, cosA);
+    const slabH = board.sideH / cosA;                // 石板真实厚度：静止投影 = 贴图实测侧壁
+    const c = Math.cos(theta + alpha);
+    const q = -Math.sin(theta + alpha);              // 绕 X 轴转 -θ：q<0 顶面朝镜头（背面）；q>0 底面朝镜头（翻开面）
+    const front = q > 0;
+    const kFace = Math.abs(q) / sinA;                // 可见面纵向投影系数（静止 = 1）
+    const perspAmt = Math.sin(theta);                // 透视强度：两端 0、中段最大
+    const camD = HEX_SIZE * 5;
+    const liftEnv = Math.sin(theta);                 // 抬升/放大包络：0→1→0
+    const lift = liftEnv * HEX_SIZE * 0.5;
+    const zoom = 1 + liftEnv * 0.12;
+    const settleT = Math.max(0, (progress - 0.86) / 0.14);
+    const settle = 1 + Math.sin(settleT * Math.PI) * 0.045;   // 落定回弹
+    const k = zoom * settle;
+
+    // 投影：世界 (X,Y,Z) → 屏幕（相对格子中心；+sideH 让 θ=0 的顶面正好落在静止位置）
+    const proj = (X, Y, Z) => {
+      const sy = -Y * q - (Z - slabH / 2) * c - (slabH / 2) * cosA + board.sideH;
+      const depth = -Y * c + (Z - slabH / 2) * q;
+      const m = camD / (camD + depth * perspAmt);
+      return { x: X * m, y: sy * m };
+    };
+    const world = [];
+    for (let i = 0; i < 6; i++) {
+      const ang = Math.PI / 3 * i + Math.PI / 6;
+      world.push({ X: HEX_SIZE * Math.cos(ang), Y: HEX_SIZE * Math.sin(ang) });
+    }
+    const topCap = world.map(v => proj(v.X, v.Y, slabH));
+    const botCap = world.map(v => proj(v.X, v.Y, 0));
+    const hull = convexHull(topCap.concat(botCap));
+    const cap = front ? botCap : topCap;
+    const capC = proj(0, 0, front ? 0 : slabH);
+    const tracePath = (pts) => {
+      ctx.beginPath();
+      for (let i = 0; i < pts.length; i++) {
+        if (i === 0) ctx.moveTo(pts[i].x, pts[i].y);
+        else ctx.lineTo(pts[i].x, pts[i].y);
+      }
+      ctx.closePath();
+    };
+
+    // ③ 接地阴影：离地越高越小越淡
     ctx.save();
-    ctx.globalAlpha = 0.3 * shadowScale;
+    ctx.globalAlpha = 0.34 * (1 - liftEnv * 0.55);
     ctx.fillStyle = '#000';
     ctx.beginPath();
-    ctx.ellipse(x, y + HEX_SIZE * 0.44, HEX_SIZE * 0.78 * shadowScale, HEX_SIZE * 0.2 * shadowScale, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, y + HEX_SIZE * 0.46,
+      HEX_SIZE * 0.78 * (1 - liftEnv * 0.34), HEX_SIZE * 0.2 * (1 - liftEnv * 0.34),
+      0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
     ctx.save();
     ctx.translate(x, y - lift);
-    ctx.scale(settle, Math.max(0.05, rawScale) * settle);
+    ctx.scale(k, k);
 
-    // 翻格过渡帧：45° 俯视立体石砖 6 帧（第 3 帧换面，与 progress>=0.5 换面时机一致），
-    // 跟随同一 scaleY 变换；叠在几何层之下，保留阵营染色与建筑剪影揭晓。
-    const flipAnim = tileFlipFrame(progress);
-    this._art(flipAnim.key, -HEX_SIZE, -HEX_SIZE, HEX_SIZE * 2, HEX_SIZE * 2,
-      { alpha: 0.28, fit: 'contain', crop: flipAnim.crop });
-
-    this.drawHexShape(0, 0, HEX_SIZE);
-
-    if (showFront) {
-      // 翻转后半段：显示正面
-      const color = this._tileOwnerColor(tile.owner, gameState);
-      ctx.fillStyle = this.lightenColor(color, 0.15);
+    // ④ 侧壁（12 顶点凸包 - 可见面 = 朝镜头的侧面）：横向石砖明暗 + 立起纵向受光（上亮下沉）
+    tracePath(hull);
+    {
+      const side = ctx.createLinearGradient(-HEX_SIZE, 0, HEX_SIZE, 0);
+      side.addColorStop(0, '#4b5b65');
+      side.addColorStop(0.32, '#556570');
+      side.addColorStop(0.6, '#4b5b65');
+      side.addColorStop(0.78, '#39454f');
+      side.addColorStop(1, '#2b3740');
+      ctx.fillStyle = side;
       ctx.fill();
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2;
+      if (liftEnv > 0.02) {
+        let minY = Infinity, maxY = -Infinity;
+        for (const pt of hull) {
+          if (pt.y < minY) minY = pt.y;
+          if (pt.y > maxY) maxY = pt.y;
+        }
+        const vert = ctx.createLinearGradient(0, minY, 0, Math.max(minY + 1, maxY));
+        vert.addColorStop(0, `rgba(206,230,255,${(0.34 * liftEnv).toFixed(3)})`);
+        vert.addColorStop(0.42, 'rgba(206,230,255,0)');
+        vert.addColorStop(1, `rgba(4,9,16,${(0.46 * liftEnv).toFixed(3)})`);
+        ctx.fillStyle = vert;
+        ctx.fill();
+      }
+      ctx.strokeStyle = 'rgba(10,16,26,0.6)';
+      ctx.lineWidth = 1;
       ctx.stroke();
-      // 翻转后半段同步叠阵营染色，翻开瞬间蓝/红即清晰
-      this._drawTileOwnerTint(0, 0, color);
+    }
 
-      // 翻转后半段（正面）：与未翻格同一套剪影语言，翻完在 drawFlippedTile 换成精细大图。
-      // 随机格中途 roll 出结果时用结果剪影提前揭晓，未出结果保持问号。
+    // ⑤ 可见面：先按投影后的多边形铺底色，再在「随投影系数伸缩」的坐标系里画砖面内容（裁到面轮廓）
+    const color = this._tileOwnerColor(tile.owner, gameState);
+    tracePath(cap);
+    ctx.fillStyle = front ? this.lightenColor(color, 0.15) : TILE_BACK_COLOR;
+    ctx.fill();
+    ctx.save();
+    tracePath(cap);
+    ctx.clip();
+    ctx.translate(capC.x, capC.y);
+    ctx.scale(1, Math.max(0.03, kFace));
+
+    if (!front) {
+      // 背面（未翻开面）：暗石砖，保留与相邻可翻格同族的石砖质感
+      this._artHex(ART_HOOKS.hexBright, 0, 0, 0.62);
+    } else {
+      // 正面（翻开面）：与 drawFlippedTile 的底色顺序一致，落定无跳变
+      this._artHex(ART_HOOKS.hexBright, 0, 0);
+      this._drawTileOwnerTint(0, 0, color);
+      // 建筑剪影：仅翻出正面时绘制
       if (tile.presetBuilding) {
         let silType = '?';
         let silColor = '#fbbf24';
-        if (tile.presetBuilding.type !== 'random' && tile.presetBuilding.type !== 'empty') {
-          silType = tile.presetBuilding.type;
+        const pb = tile.presetBuilding;
+        if (pb.type !== 'random' && pb.type !== 'empty') {
+          silType = pb.type;
           const cfg = BUILDING_CONFIG[silType];
-          const lc = cfg ? (cfg[tile.presetBuilding.level || 1] || cfg[1]) : null;
+          const lc = cfg ? (cfg[pb.level || 1] || cfg[1]) : null;
           silColor = lc ? this.lightenColor(lc.color, 0.42) : '#cbd5e1';
         } else if (tile.isRandomResult && tile.isRandomResult.type !== 'empty') {
           silType = tile.isRandomResult.type;
@@ -2379,13 +2563,16 @@ export class RenderSystem {
           const lc = cfg ? (cfg[tile.isRandomResult.level || 1] || cfg[1]) : null;
           silColor = lc ? this.lightenColor(lc.color, 0.42) : '#cbd5e1';
         }
+        // 随机格 roll（progress=0.5）之前正面已露出 → 先显示问号剪影，避免结果在翻转中途突然冒出。
         // 64px：约为精细大图(72)的 0.89 倍，中心上移按同比例，减小翻完瞬间的尺寸/位置跳变
         this._drawBuildingSilhouette(silType, 0, -7, 64, silColor);
       }
+    }
 
-      // 揭晓高光：随翻转展开从轴心向外掠过的一道亮带，收尾时淡出
-      const sweep = (progress - 0.5) / 0.5; // 0→1（后半段）
-      const sweepAlpha = Math.sin(sweep * Math.PI) * 0.28;
+    // 揭晓高光：从 roll 时刻起向外掠过的一道亮带，收尾淡出
+    if (front) {
+      const sweep = (progress - 0.5) / 0.5;
+      const sweepAlpha = sweep > 0 ? Math.sin(Math.min(1, sweep) * Math.PI) * 0.3 : 0;
       if (sweepAlpha > 0.01) {
         ctx.save();
         this.drawHexShape(0, 0, HEX_SIZE);
@@ -2399,67 +2586,131 @@ export class RenderSystem {
         ctx.fillRect(-HEX_SIZE, -HEX_SIZE, HEX_SIZE * 2, HEX_SIZE * 2);
         ctx.restore();
       }
-    } else {
-      // 翻转前半段：显示背面
-      ctx.fillStyle = TILE_BACK_COLOR;
+    }
+    ctx.restore();   // 退出砖面内容（clip + 投影系数坐标系）
+
+    // 可见面描边（画在投影后的真实轮廓上，与透视/侧倾严格贴合）
+    tracePath(cap);
+    ctx.strokeStyle = front ? color : TILE_BACK_BORDER;
+    ctx.lineWidth = front ? 2 : 1;
+    ctx.stroke();
+
+    // ⑥ 受光：越侧立越暗（kFace 小）；正对镜头（kFace > 1）提亮；棱边高光随侧立/正对亮起
+    const edgeAmt = Math.max(0, 1 - kFace);
+    if (edgeAmt > 0.01) {
+      tracePath(cap);
+      ctx.fillStyle = `rgba(9,14,24,${(0.38 * edgeAmt).toFixed(3)})`;
       ctx.fill();
-      ctx.strokeStyle = TILE_BACK_BORDER;
-      ctx.lineWidth = 1;
+    }
+    const faceOn = Math.max(0, Math.min(1, (kFace - 1) / (1 / sinA - 1)));
+    const rim = Math.min(1, Math.max(0.5 * edgeAmt, 0.42 * faceOn));
+    if (rim > 0.02) {
+      tracePath(cap);
+      ctx.strokeStyle = `rgba(255,244,214,${rim.toFixed(3)})`;
+      ctx.lineWidth = 1.6;
       ctx.stroke();
-      // 背面轴心暗带：翻起时中部压暗，模拟背光面转动的体积感
-      const bandAlpha = Math.sin(progress * 2 * Math.PI) * 0.22;
-      if (bandAlpha > 0.01) {
-        ctx.save();
-        this.drawHexShape(0, 0, HEX_SIZE);
-        ctx.clip();
-        ctx.globalAlpha = bandAlpha;
-        ctx.fillStyle = '#0b1220';
-        ctx.fillRect(-HEX_SIZE, -HEX_SIZE * 0.2, HEX_SIZE * 2, HEX_SIZE * 0.4);
-        ctx.restore();
-      }
     }
 
     ctx.restore();
   }
 
-  /** 每局开局清空角色动画状态，避免上一局残留队伍被误判为死亡出虚影 */
+  /** 每局开局清空角色动画状态，避免上一局残留队伍被误判为死亡出虚影；同步清建筑/地块动画缓存 */
   resetUnitActors() {
     this._unitActors.clear();
     this._deathGhosts.length = 0;
     this._buildingAnims.length = 0;
+    this._tileRevealAt = new WeakMap();
+    this._tileOwnerAnim = new WeakMap();
+    // 开局 warmup：前 30 帧内首次见到的建筑视为「开局已有」，不播 build 动画
+    this._animWarmup = 30;
   }
 
   /**
-   * 触发建筑受击/摧毁帧动画（由 CombatSystem 调用，世界坐标；仅 barracks 基座有图集）。
-   * 队列上限 8，避免多队同时攻城时堆积。
+   * 建筑揭晓 build 动画（6 帧 / 500ms）：翻格后建筑首次被绘制时播放。
+   * 开局已有建筑（warmup 窗口内首次见到）记为 0 不播；返回 true 表示已用帧图绘制。
    */
-  triggerBuildingAnim(x, y, buildingType, state) {
-    if (buildingType !== 'barracks' || !x || !y) return;
-    const now = Date.now();
-    this._buildingAnims = this._buildingAnims.filter(a => now - a.bornAt < 720);
-    if (this._buildingAnims.length >= 8) this._buildingAnims.shift();
-    this._buildingAnims.push({ x, y, state: state === 'destroy' ? 'destroy' : 'hit', bornAt: now });
+  _drawBuildingRevealAnim(tile, artKey, x, y, size) {
+    if (!artKey || !tile) return false;
+    let at = this._tileRevealAt.get(tile);
+    if (at === undefined) {
+      at = this._animWarmup > 0 ? 0 : Date.now();
+      this._tileRevealAt.set(tile, at);
+    }
+    if (!at) return false;
+    const elapsed = Date.now() - at;
+    if (elapsed < 0 || elapsed >= 500) return false;
+    const anim = buildingCoreFrame(artKey, 'build', elapsed);
+    if (!anim || !anim.key) return false;
+    return this._art(anim.key, x - size / 2, y - size / 2, size, size,
+      { alpha: 0.95, fit: 'contain', crop: anim.crop });
   }
 
-  /** 绘制建筑受击/摧毁帧动画（2.5D 世界空间，按 y 排序） */
+  /**
+   * 触发建筑帧动画（由 CombatSystem / TowerSystem / Game 调用，世界坐标）：
+   * hit 受击 3f / destroy 摧毁 6f（按静态建筑 key 取 bld_<base>_core_v2）；
+   * fire 箭塔开火 8f / produce 金矿产出波微光 8f（building_fx）。
+   * 队列上限 8，避免多队同时攻城时堆积。
+   * @param {string} artKey 建筑静态图 key（如 'buildings/tower'）；缺省时 fire 回退箭塔图集，hit/destroy 不播
+   */
+  triggerBuildingAnim(x, y, buildingType, state, artKey) {
+    if (!x || !y) return;
+    const st = state === 'destroy' ? 'destroy'
+      : (state === 'fire' ? 'fire' : (state === 'produce' ? 'produce' : 'hit'));
+    const now = Date.now();
+    const limitOf = (s) => (s === 'destroy' ? 720
+      : (s === 'fire' || s === 'produce' ? 666 : 300));
+    this._buildingAnims = this._buildingAnims.filter(a => now - a.bornAt < limitOf(a.state));
+    if (this._buildingAnims.length >= 8) this._buildingAnims.shift();
+    const key = artKey || (st === 'fire' ? ART_HOOKS.tower : null);
+    this._buildingAnims.push({ x, y, type: buildingType, state: st, artKey: key, bornAt: now });
+  }
+
+  /** 绘制建筑受击/摧毁/开火/产出波帧动画（2.5D 世界空间，按 y 排序，叠在队伍之后） */
   _drawBuildingAnims(now) {
     if (!this._buildingAnims || !this._buildingAnims.length) return;
     const { ctx } = this;
     const kept = [];
     for (const a of this._buildingAnims) {
       const elapsed = now - a.bornAt;
-      const limit = a.state === 'destroy' ? 720 : 300;
+      const isDestroy = a.state === 'destroy';
+      const isFire = a.state === 'fire';
+      const isProduce = a.state === 'produce';
+      const limit = isDestroy ? 720 : (isFire || isProduce ? 666 : 300);
       if (elapsed >= limit) continue;
       kept.push(a);
-      const anim = barracksAnimFrame(a.state, elapsed);
       const size = 72;
       const p = elapsed / limit;
       ctx.save();
-      if (a.state === 'destroy') {
+      if (isDestroy) {
         ctx.globalAlpha = Math.max(0, 1 - Math.max(0, (p - 0.6) / 0.4));
       }
-      this._art(anim.key, a.x - size / 2, a.y - size * 0.75, size, size,
-        { alpha: 1, fit: 'contain', crop: anim.crop });
+      if (isFire) {
+        // 开火爆光（v4.2 缩小）：1.5×HEX_SIZE≈78px，冲击环≈74px 略大于 72px 塔身，
+        // 旧版 2.3×≈120px 溢到邻格（用户反馈「过大了」）。爆心仍是箭塔塔尖。
+        const fx = buildingFxFrame('fire', elapsed);
+        const fs = HEX_SIZE * 1.5;
+        const fy = a.y - HEX_SIZE * 0.98;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        this._art(fx.key, a.x - fs / 2, fy - fs / 2, fs, fs,
+          { alpha: 1, fit: 'contain', crop: fx.crop });
+        ctx.restore();
+      } else if (isProduce) {
+        // 金矿产出波微光（v4.2）：每产 1 金币一次，8 帧 666ms 播完即散；落点=金矿底座(y+14)，
+        // 前后各做 80ms 淡入 / 180ms 淡出，避免硬切。lighter 叠加保证在金色建筑上可见。
+        const pf = buildingFxFrame('produce', elapsed);
+        const ps = HEX_SIZE * 1.8;
+        const env = Math.min(1, elapsed / 80) * Math.max(0, Math.min(1, (limit - elapsed) / 180));
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        this._art(pf.key, a.x - ps / 2, a.y + 14 - ps / 2, ps, ps,
+          { alpha: 0.95 * env, fit: 'contain', crop: pf.crop });
+        ctx.restore();
+      } else if (a.artKey) {
+        const anim = buildingCoreFrame(a.artKey, a.state, elapsed);
+        this._art(anim.key, a.x - size / 2, a.y - size * 0.75, size, size,
+          { alpha: 1, fit: 'contain', crop: anim.crop });
+      }
       ctx.restore();
     }
     this._buildingAnims = kept;
@@ -2501,7 +2752,7 @@ export class RenderSystem {
       : (getUnitArtIndex(shot.unitId) || 1);
     const anim = shot.anim;
     const s = UNIT_ACTOR_SIZE;
-    // v2 帧动画图集（当前仅 unit_38 幼龙）：按 4×4 单元格裁剪 + 镜像方向翻转；
+    // 帧动画图集（unit_38 幼龙 / unit_01 剑士…，见 ANIM_UNIT_IDS）：按 4×4 单元格裁剪 + 方向翻转；
     // 无图集时回退静态 unit_small_XX，保证 40 兵种全部正常显示。
     if (anim) {
       return this._art(anim.key, -s / 2, -s / 2, s, s,
@@ -2625,7 +2876,7 @@ export class RenderSystem {
       const dlen = Math.hypot(ddx, ddy) || 1;
       const dirX = ddx / dlen, dirY = ddy / dlen;
 
-      // === 2.5D 8 方向帧动画（当前仅 unit_38 幼龙有图集）===
+      // === 2.5D 8 方向帧动画（有图集的兵种见 AnimAtlasSystem.ANIM_UNIT_IDS：v3 幼龙 38、v5 剑士 01…）===
       const _unitId = typeof st.shot.unitId === 'number'
         ? st.shot.unitId : (getUnitArtIndex(st.shot.unitId) || 1);
       const anim = unitAnimFrame(_unitId, dirOf(ddx, ddy), fighting ? 'attack' : 'move',

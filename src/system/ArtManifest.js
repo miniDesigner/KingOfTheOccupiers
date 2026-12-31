@@ -1,6 +1,6 @@
 /**
  * 自动生成，请勿手改。由 tools/gen-art-manifest.mjs 从
- * assets/PLACEHOLDER-MANIFEST.csv 生成，共 325 条。
+ * assets/PLACEHOLDER-MANIFEST.csv 生成，共 381 条。
  *
  * 全量贴图映射：ART_ENTRIES / ART_INDEX / ART_BY_CODE / ART_BINDINGS
  * 界面背景：SCREEN_BG / RESULT_BG / LOADING_BG
@@ -8,7 +8,7 @@
  *
  * 占位图被正式素材「同名覆盖」时本文件无需改动。
  */
-export const ART_COUNT = 325;
+export const ART_COUNT = 381;
 
 export const ART_ENTRIES = [
   {
@@ -4860,7 +4860,7 @@ export const ART_ENTRIES = [
     "key": "units/anim/tile_core_v2",
     "code": "AN-06",
     "path": "units/anim/tile_core_v2.png",
-    "label": "通用石砖翻开·帧动画",
+    "label": "通用石砖翻开·易主·待机帧动画",
     "cat": "units",
     "w": 384,
     "h": 384,
@@ -4868,14 +4868,14 @@ export const ART_ENTRIES = [
     "is9": false,
     "slice": 0,
     "quality": "",
-    "source": "基准批-v2/atlases",
-    "note": "6帧@12fps，4×4图集，单帧96×96，第3帧换面"
+    "source": "基准批-v4/atlases",
+    "note": "v4.1：运行时翻格改为 3D 石砖几何翻转（厚侧壁+压扁砖面+受光），图集 flip 0-5 仅保留兼容查表；14帧@12fps：flip 0-5（第3帧换面）+ capture 6-9（易主扫光）+ idle 10-13（可翻格微光），4×4图集，单帧96×96"
   },
   {
-    "key": "units/anim/barracks_v2",
+    "key": "units/anim/building_fx_v2",
     "code": "AN-07",
-    "path": "units/anim/barracks_v2.png",
-    "label": "兵营受击/摧毁·帧动画",
+    "path": "units/anim/building_fx_v2.png",
+    "label": "箭塔开火·产出微光·帧动画",
     "cat": "units",
     "w": 384,
     "h": 384,
@@ -4883,8 +4883,848 @@ export const ART_ENTRIES = [
     "is9": false,
     "slice": 0,
     "quality": "",
-    "source": "基准批-v2/atlases",
-    "note": "受击3f+摧毁6f，4×4图集，单帧96×96"
+    "source": "基准批-v4/atlases",
+    "note": "16帧@12fps：fire 0-7（箭塔开火爆光 8f/666ms clamp，爆心=帧中心）+ produce 8-15（金矿产出波微光 8f/666ms 一次性，锚点=帧中心，渲染 lighter 叠加）"
+  },
+  {
+    "key": "units/anim/bld_barracks_1_core_v2",
+    "code": "AN-11",
+    "path": "units/anim/bld_barracks_1_core_v2.png",
+    "label": "兵营Lv1基座·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_2_core_v2",
+    "code": "AN-12",
+    "path": "units/anim/bld_barracks_2_core_v2.png",
+    "label": "兵营Lv2基座·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_3_core_v2",
+    "code": "AN-13",
+    "path": "units/anim/bld_barracks_3_core_v2.png",
+    "label": "兵营Lv3基座·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_4_core_v2",
+    "code": "AN-14",
+    "path": "units/anim/bld_barracks_4_core_v2.png",
+    "label": "兵营Lv4基座·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_01_core_v2",
+    "code": "AN-15",
+    "path": "units/anim/bld_barracks_unit_01_core_v2.png",
+    "label": "兵营基座·兵种01·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_02_core_v2",
+    "code": "AN-16",
+    "path": "units/anim/bld_barracks_unit_02_core_v2.png",
+    "label": "兵营基座·兵种02·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_03_core_v2",
+    "code": "AN-17",
+    "path": "units/anim/bld_barracks_unit_03_core_v2.png",
+    "label": "兵营基座·兵种03·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_04_core_v2",
+    "code": "AN-18",
+    "path": "units/anim/bld_barracks_unit_04_core_v2.png",
+    "label": "兵营基座·兵种04·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_05_core_v2",
+    "code": "AN-19",
+    "path": "units/anim/bld_barracks_unit_05_core_v2.png",
+    "label": "兵营基座·兵种05·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_06_core_v2",
+    "code": "AN-20",
+    "path": "units/anim/bld_barracks_unit_06_core_v2.png",
+    "label": "兵营基座·兵种06·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_07_core_v2",
+    "code": "AN-21",
+    "path": "units/anim/bld_barracks_unit_07_core_v2.png",
+    "label": "兵营基座·兵种07·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_08_core_v2",
+    "code": "AN-22",
+    "path": "units/anim/bld_barracks_unit_08_core_v2.png",
+    "label": "兵营基座·兵种08·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_09_core_v2",
+    "code": "AN-23",
+    "path": "units/anim/bld_barracks_unit_09_core_v2.png",
+    "label": "兵营基座·兵种09·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_10_core_v2",
+    "code": "AN-24",
+    "path": "units/anim/bld_barracks_unit_10_core_v2.png",
+    "label": "兵营基座·兵种10·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_11_core_v2",
+    "code": "AN-25",
+    "path": "units/anim/bld_barracks_unit_11_core_v2.png",
+    "label": "兵营基座·兵种11·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_12_core_v2",
+    "code": "AN-26",
+    "path": "units/anim/bld_barracks_unit_12_core_v2.png",
+    "label": "兵营基座·兵种12·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_13_core_v2",
+    "code": "AN-27",
+    "path": "units/anim/bld_barracks_unit_13_core_v2.png",
+    "label": "兵营基座·兵种13·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_14_core_v2",
+    "code": "AN-28",
+    "path": "units/anim/bld_barracks_unit_14_core_v2.png",
+    "label": "兵营基座·兵种14·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_15_core_v2",
+    "code": "AN-29",
+    "path": "units/anim/bld_barracks_unit_15_core_v2.png",
+    "label": "兵营基座·兵种15·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_16_core_v2",
+    "code": "AN-30",
+    "path": "units/anim/bld_barracks_unit_16_core_v2.png",
+    "label": "兵营基座·兵种16·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_17_core_v2",
+    "code": "AN-31",
+    "path": "units/anim/bld_barracks_unit_17_core_v2.png",
+    "label": "兵营基座·兵种17·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_18_core_v2",
+    "code": "AN-32",
+    "path": "units/anim/bld_barracks_unit_18_core_v2.png",
+    "label": "兵营基座·兵种18·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_19_core_v2",
+    "code": "AN-33",
+    "path": "units/anim/bld_barracks_unit_19_core_v2.png",
+    "label": "兵营基座·兵种19·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_20_core_v2",
+    "code": "AN-34",
+    "path": "units/anim/bld_barracks_unit_20_core_v2.png",
+    "label": "兵营基座·兵种20·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_21_core_v2",
+    "code": "AN-35",
+    "path": "units/anim/bld_barracks_unit_21_core_v2.png",
+    "label": "兵营基座·兵种21·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_22_core_v2",
+    "code": "AN-36",
+    "path": "units/anim/bld_barracks_unit_22_core_v2.png",
+    "label": "兵营基座·兵种22·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_23_core_v2",
+    "code": "AN-37",
+    "path": "units/anim/bld_barracks_unit_23_core_v2.png",
+    "label": "兵营基座·兵种23·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_24_core_v2",
+    "code": "AN-38",
+    "path": "units/anim/bld_barracks_unit_24_core_v2.png",
+    "label": "兵营基座·兵种24·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_25_core_v2",
+    "code": "AN-39",
+    "path": "units/anim/bld_barracks_unit_25_core_v2.png",
+    "label": "兵营基座·兵种25·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_26_core_v2",
+    "code": "AN-40",
+    "path": "units/anim/bld_barracks_unit_26_core_v2.png",
+    "label": "兵营基座·兵种26·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_27_core_v2",
+    "code": "AN-41",
+    "path": "units/anim/bld_barracks_unit_27_core_v2.png",
+    "label": "兵营基座·兵种27·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_28_core_v2",
+    "code": "AN-42",
+    "path": "units/anim/bld_barracks_unit_28_core_v2.png",
+    "label": "兵营基座·兵种28·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_29_core_v2",
+    "code": "AN-43",
+    "path": "units/anim/bld_barracks_unit_29_core_v2.png",
+    "label": "兵营基座·兵种29·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_30_core_v2",
+    "code": "AN-44",
+    "path": "units/anim/bld_barracks_unit_30_core_v2.png",
+    "label": "兵营基座·兵种30·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_31_core_v2",
+    "code": "AN-45",
+    "path": "units/anim/bld_barracks_unit_31_core_v2.png",
+    "label": "兵营基座·兵种31·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_32_core_v2",
+    "code": "AN-46",
+    "path": "units/anim/bld_barracks_unit_32_core_v2.png",
+    "label": "兵营基座·兵种32·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_33_core_v2",
+    "code": "AN-47",
+    "path": "units/anim/bld_barracks_unit_33_core_v2.png",
+    "label": "兵营基座·兵种33·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_34_core_v2",
+    "code": "AN-48",
+    "path": "units/anim/bld_barracks_unit_34_core_v2.png",
+    "label": "兵营基座·兵种34·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_35_core_v2",
+    "code": "AN-49",
+    "path": "units/anim/bld_barracks_unit_35_core_v2.png",
+    "label": "兵营基座·兵种35·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_36_core_v2",
+    "code": "AN-50",
+    "path": "units/anim/bld_barracks_unit_36_core_v2.png",
+    "label": "兵营基座·兵种36·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_37_core_v2",
+    "code": "AN-51",
+    "path": "units/anim/bld_barracks_unit_37_core_v2.png",
+    "label": "兵营基座·兵种37·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_38_core_v2",
+    "code": "AN-52",
+    "path": "units/anim/bld_barracks_unit_38_core_v2.png",
+    "label": "兵营基座·兵种38·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_39_core_v2",
+    "code": "AN-53",
+    "path": "units/anim/bld_barracks_unit_39_core_v2.png",
+    "label": "兵营基座·兵种39·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_barracks_unit_40_core_v2",
+    "code": "AN-54",
+    "path": "units/anim/bld_barracks_unit_40_core_v2.png",
+    "label": "兵营基座·兵种40·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_tower_core_v2",
+    "code": "AN-55",
+    "path": "units/anim/bld_tower_core_v2.png",
+    "label": "箭塔基座·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_mine_core_v2",
+    "code": "AN-56",
+    "path": "units/anim/bld_mine_core_v2.png",
+    "label": "金矿基座·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_hq_ally_core_v2",
+    "code": "AN-57",
+    "path": "units/anim/bld_hq_ally_core_v2.png",
+    "label": "大本营(蓝方)基座·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/bld_hq_enemy_core_v2",
+    "code": "AN-58",
+    "path": "units/anim/bld_hq_enemy_core_v2.png",
+    "label": "大本营(红方)基座·帧动画",
+    "cat": "units",
+    "w": 384,
+    "h": 384,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "",
+    "source": "基准批-v4/atlases",
+    "note": "build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96"
+  },
+  {
+    "key": "units/anim/unit01_N_core_v2",
+    "code": "AN-59",
+    "path": "units/anim/unit01_N_core_v2.png",
+    "label": "剑士·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，逐帧独立绘制，4×4图集，单帧64×64，2px透明缓冲；同上，N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit01_NE_core_v2",
+    "code": "AN-60",
+    "path": "units/anim/unit01_NE_core_v2.png",
+    "label": "剑士·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，逐帧独立绘制，4×4图集，单帧64×64，2px透明缓冲；同上，NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit01_E_core_v2",
+    "code": "AN-61",
+    "path": "units/anim/unit01_E_core_v2.png",
+    "label": "剑士·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，逐帧独立绘制，4×4图集，单帧64×64，2px透明缓冲；同上，E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit01_SE_core_v2",
+    "code": "AN-62",
+    "path": "units/anim/unit01_SE_core_v2.png",
+    "label": "剑士·8方向帧动画-SE（默认朝向）",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，逐帧独立绘制，4×4图集，单帧64×64，2px透明缓冲；同上，SE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit01_S_core_v2",
+    "code": "AN-63",
+    "path": "units/anim/unit01_S_core_v2.png",
+    "label": "剑士·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，逐帧独立绘制，4×4图集，单帧64×64，2px透明缓冲；同上，S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit01_SW_core_v2",
+    "code": "AN-64",
+    "path": "units/anim/unit01_SW_core_v2.png",
+    "label": "剑士·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，逐帧独立绘制，4×4图集，单帧64×64，2px透明缓冲；同上，SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit01_W_core_v2",
+    "code": "AN-65",
+    "path": "units/anim/unit01_W_core_v2.png",
+    "label": "剑士·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，逐帧独立绘制，4×4图集，单帧64×64，2px透明缓冲；同上，W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit01_NW_core_v2",
+    "code": "AN-66",
+    "path": "units/anim/unit01_NW_core_v2.png",
+    "label": "剑士·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，逐帧独立绘制，4×4图集，单帧64×64，2px透明缓冲；同上，NW 独立出图（顶左上来光，不镜像）"
   }
 ];
 
@@ -5534,7 +6374,175 @@ export const ART_BY_CODE = {
     "units/anim/tile_core_v2"
   ],
   "AN-07": [
-    "units/anim/barracks_v2"
+    "units/anim/building_fx_v2"
+  ],
+  "AN-11": [
+    "units/anim/bld_barracks_1_core_v2"
+  ],
+  "AN-12": [
+    "units/anim/bld_barracks_2_core_v2"
+  ],
+  "AN-13": [
+    "units/anim/bld_barracks_3_core_v2"
+  ],
+  "AN-14": [
+    "units/anim/bld_barracks_4_core_v2"
+  ],
+  "AN-15": [
+    "units/anim/bld_barracks_unit_01_core_v2"
+  ],
+  "AN-16": [
+    "units/anim/bld_barracks_unit_02_core_v2"
+  ],
+  "AN-17": [
+    "units/anim/bld_barracks_unit_03_core_v2"
+  ],
+  "AN-18": [
+    "units/anim/bld_barracks_unit_04_core_v2"
+  ],
+  "AN-19": [
+    "units/anim/bld_barracks_unit_05_core_v2"
+  ],
+  "AN-20": [
+    "units/anim/bld_barracks_unit_06_core_v2"
+  ],
+  "AN-21": [
+    "units/anim/bld_barracks_unit_07_core_v2"
+  ],
+  "AN-22": [
+    "units/anim/bld_barracks_unit_08_core_v2"
+  ],
+  "AN-23": [
+    "units/anim/bld_barracks_unit_09_core_v2"
+  ],
+  "AN-24": [
+    "units/anim/bld_barracks_unit_10_core_v2"
+  ],
+  "AN-25": [
+    "units/anim/bld_barracks_unit_11_core_v2"
+  ],
+  "AN-26": [
+    "units/anim/bld_barracks_unit_12_core_v2"
+  ],
+  "AN-27": [
+    "units/anim/bld_barracks_unit_13_core_v2"
+  ],
+  "AN-28": [
+    "units/anim/bld_barracks_unit_14_core_v2"
+  ],
+  "AN-29": [
+    "units/anim/bld_barracks_unit_15_core_v2"
+  ],
+  "AN-30": [
+    "units/anim/bld_barracks_unit_16_core_v2"
+  ],
+  "AN-31": [
+    "units/anim/bld_barracks_unit_17_core_v2"
+  ],
+  "AN-32": [
+    "units/anim/bld_barracks_unit_18_core_v2"
+  ],
+  "AN-33": [
+    "units/anim/bld_barracks_unit_19_core_v2"
+  ],
+  "AN-34": [
+    "units/anim/bld_barracks_unit_20_core_v2"
+  ],
+  "AN-35": [
+    "units/anim/bld_barracks_unit_21_core_v2"
+  ],
+  "AN-36": [
+    "units/anim/bld_barracks_unit_22_core_v2"
+  ],
+  "AN-37": [
+    "units/anim/bld_barracks_unit_23_core_v2"
+  ],
+  "AN-38": [
+    "units/anim/bld_barracks_unit_24_core_v2"
+  ],
+  "AN-39": [
+    "units/anim/bld_barracks_unit_25_core_v2"
+  ],
+  "AN-40": [
+    "units/anim/bld_barracks_unit_26_core_v2"
+  ],
+  "AN-41": [
+    "units/anim/bld_barracks_unit_27_core_v2"
+  ],
+  "AN-42": [
+    "units/anim/bld_barracks_unit_28_core_v2"
+  ],
+  "AN-43": [
+    "units/anim/bld_barracks_unit_29_core_v2"
+  ],
+  "AN-44": [
+    "units/anim/bld_barracks_unit_30_core_v2"
+  ],
+  "AN-45": [
+    "units/anim/bld_barracks_unit_31_core_v2"
+  ],
+  "AN-46": [
+    "units/anim/bld_barracks_unit_32_core_v2"
+  ],
+  "AN-47": [
+    "units/anim/bld_barracks_unit_33_core_v2"
+  ],
+  "AN-48": [
+    "units/anim/bld_barracks_unit_34_core_v2"
+  ],
+  "AN-49": [
+    "units/anim/bld_barracks_unit_35_core_v2"
+  ],
+  "AN-50": [
+    "units/anim/bld_barracks_unit_36_core_v2"
+  ],
+  "AN-51": [
+    "units/anim/bld_barracks_unit_37_core_v2"
+  ],
+  "AN-52": [
+    "units/anim/bld_barracks_unit_38_core_v2"
+  ],
+  "AN-53": [
+    "units/anim/bld_barracks_unit_39_core_v2"
+  ],
+  "AN-54": [
+    "units/anim/bld_barracks_unit_40_core_v2"
+  ],
+  "AN-55": [
+    "units/anim/bld_tower_core_v2"
+  ],
+  "AN-56": [
+    "units/anim/bld_mine_core_v2"
+  ],
+  "AN-57": [
+    "units/anim/bld_hq_ally_core_v2"
+  ],
+  "AN-58": [
+    "units/anim/bld_hq_enemy_core_v2"
+  ],
+  "AN-59": [
+    "units/anim/unit01_N_core_v2"
+  ],
+  "AN-60": [
+    "units/anim/unit01_NE_core_v2"
+  ],
+  "AN-61": [
+    "units/anim/unit01_E_core_v2"
+  ],
+  "AN-62": [
+    "units/anim/unit01_SE_core_v2"
+  ],
+  "AN-63": [
+    "units/anim/unit01_S_core_v2"
+  ],
+  "AN-64": [
+    "units/anim/unit01_SW_core_v2"
+  ],
+  "AN-65": [
+    "units/anim/unit01_W_core_v2"
+  ],
+  "AN-66": [
+    "units/anim/unit01_NW_core_v2"
   ]
 };
 
@@ -5578,7 +6586,7 @@ export const ART_BINDINGS = {
   "AN-07": {
     "hook": "unit",
     "keys": [
-      "units/anim/barracks_v2"
+      "units/anim/building_fx_v2"
     ]
   },
   "AN-08": {
@@ -5597,6 +6605,342 @@ export const ART_BINDINGS = {
     "hook": "unit",
     "keys": [
       "units/anim/unit38_NW_core_v2"
+    ]
+  },
+  "AN-11": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_1_core_v2"
+    ]
+  },
+  "AN-12": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_2_core_v2"
+    ]
+  },
+  "AN-13": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_3_core_v2"
+    ]
+  },
+  "AN-14": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_4_core_v2"
+    ]
+  },
+  "AN-15": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_01_core_v2"
+    ]
+  },
+  "AN-16": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_02_core_v2"
+    ]
+  },
+  "AN-17": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_03_core_v2"
+    ]
+  },
+  "AN-18": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_04_core_v2"
+    ]
+  },
+  "AN-19": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_05_core_v2"
+    ]
+  },
+  "AN-20": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_06_core_v2"
+    ]
+  },
+  "AN-21": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_07_core_v2"
+    ]
+  },
+  "AN-22": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_08_core_v2"
+    ]
+  },
+  "AN-23": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_09_core_v2"
+    ]
+  },
+  "AN-24": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_10_core_v2"
+    ]
+  },
+  "AN-25": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_11_core_v2"
+    ]
+  },
+  "AN-26": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_12_core_v2"
+    ]
+  },
+  "AN-27": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_13_core_v2"
+    ]
+  },
+  "AN-28": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_14_core_v2"
+    ]
+  },
+  "AN-29": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_15_core_v2"
+    ]
+  },
+  "AN-30": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_16_core_v2"
+    ]
+  },
+  "AN-31": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_17_core_v2"
+    ]
+  },
+  "AN-32": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_18_core_v2"
+    ]
+  },
+  "AN-33": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_19_core_v2"
+    ]
+  },
+  "AN-34": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_20_core_v2"
+    ]
+  },
+  "AN-35": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_21_core_v2"
+    ]
+  },
+  "AN-36": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_22_core_v2"
+    ]
+  },
+  "AN-37": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_23_core_v2"
+    ]
+  },
+  "AN-38": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_24_core_v2"
+    ]
+  },
+  "AN-39": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_25_core_v2"
+    ]
+  },
+  "AN-40": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_26_core_v2"
+    ]
+  },
+  "AN-41": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_27_core_v2"
+    ]
+  },
+  "AN-42": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_28_core_v2"
+    ]
+  },
+  "AN-43": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_29_core_v2"
+    ]
+  },
+  "AN-44": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_30_core_v2"
+    ]
+  },
+  "AN-45": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_31_core_v2"
+    ]
+  },
+  "AN-46": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_32_core_v2"
+    ]
+  },
+  "AN-47": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_33_core_v2"
+    ]
+  },
+  "AN-48": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_34_core_v2"
+    ]
+  },
+  "AN-49": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_35_core_v2"
+    ]
+  },
+  "AN-50": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_36_core_v2"
+    ]
+  },
+  "AN-51": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_37_core_v2"
+    ]
+  },
+  "AN-52": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_38_core_v2"
+    ]
+  },
+  "AN-53": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_39_core_v2"
+    ]
+  },
+  "AN-54": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_barracks_unit_40_core_v2"
+    ]
+  },
+  "AN-55": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_tower_core_v2"
+    ]
+  },
+  "AN-56": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_mine_core_v2"
+    ]
+  },
+  "AN-57": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_hq_ally_core_v2"
+    ]
+  },
+  "AN-58": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/bld_hq_enemy_core_v2"
+    ]
+  },
+  "AN-59": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit01_N_core_v2"
+    ]
+  },
+  "AN-60": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit01_NE_core_v2"
+    ]
+  },
+  "AN-61": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit01_E_core_v2"
+    ]
+  },
+  "AN-62": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit01_SE_core_v2"
+    ]
+  },
+  "AN-63": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit01_S_core_v2"
+    ]
+  },
+  "AN-64": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit01_SW_core_v2"
+    ]
+  },
+  "AN-65": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit01_W_core_v2"
+    ]
+  },
+  "AN-66": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit01_NW_core_v2"
     ]
   },
   "AP-01": {

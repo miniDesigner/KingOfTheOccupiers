@@ -76,6 +76,12 @@ export class TowerSystem {
               towerPixel.x, towerPixel.y,
               target.pixelX, target.pixelY
             );
+            // 箭塔开火帧动画：building_fx fire 4 帧（塔口爆光，叠在塔顶）
+            if (combatSystem.renderSystem) {
+              combatSystem.renderSystem.triggerBuildingAnim(
+                towerPixel.x, towerPixel.y, 'arrow_tower', 'fire', 'buildings/tower'
+              );
+            }
             combatSystem.addDamageText(target.pixelX, target.pixelY - 12, damage, '#10b981');
           }
 

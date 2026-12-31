@@ -1,0 +1,55 @@
+{
+  "unitId": 1,
+  "unit": "swordsman",
+  "label": "剑士",
+  "dirs": {
+    "N": {
+      "move": "unit01_N_move_sheet_v5.png",
+      "attack": "unit01_N_attack_sheet_v5b.png",
+      "scale": 0.09033,
+      "bytes": 17515
+    },
+    "NE": {
+      "move": "unit01_NE_move_sheet_v5d.png",
+      "attack": "unit01_NE_attack_sheet_v5.png",
+      "scale": 0.09227,
+      "bytes": 18647
+    },
+    "E": {
+      "move": "unit01_E_move_sheet_v5.png",
+      "attack": "unit01_E_attack_sheet_v5.png",
+      "scale": 0.090466,
+      "bytes": 17484
+    },
+    "SE": {
+      "move": "unit01_SE_move_sheet_v5c.png",
+      "attack": "unit01_SE_attack_sheet_v5.png",
+      "scale": 0.089258,
+      "bytes": 17914
+    },
+    "S": {
+      "move": "unit01_S_move_sheet_v5.png",
+      "attack": "unit01_S_attack_sheet_v5.png",
+      "scale": 0.087953,
+      "bytes": 18062
+    },
+    "SW": {
+      "move": "unit01_SW_move_sheet_v5.png",
+      "attack": "unit01_SW_attack_sheet_v5.png",
+      "scale": 0.088994,
+      "bytes": 18056
+    },
+    "W": {
+      "move": "unit01_W_move_sheet_v5.png",
+      "attack": "unit01_W_attack_sheet_v5.png",
+      "scale": 0.088863,
+      "bytes": 18332
+    },
+    "NW": {
+      "move": "unit01_NW_move_sheet_v5.png",
+      "attack": "unit01_NW_attack_sheet_v5.png",
+      "scale": 0.091429,
+      "bytes": 18432
+    }
+  }
+}

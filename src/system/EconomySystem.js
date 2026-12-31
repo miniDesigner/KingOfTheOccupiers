@@ -9,6 +9,19 @@ export class EconomySystem {
   // 战斗中兵种招募计数（仅追踪玩家1的产出，用于局外升级条件）
   static battleRecruits = {};
 
+  /**
+   * 本帧「金矿产出波」事件队列（基准批 v4.2）：金矿每产 1 金币推入 { tile, building }，
+   * 由 Game 主循环 update 后取走并触发 RenderSystem 的 produce 微光（播完即散，不再常驻）。
+   */
+  static goldPulses = [];
+
+  /** 取走并清空本帧金矿产出波事件（Game 每帧调用一次） */
+  static takeGoldPulses() {
+    const out = this.goldPulses;
+    this.goldPulses = [];
+    return out;
+  }
+
   /** 重置战斗招募日志（每局开始时调用） */
   static resetRecruitLog() { this.battleRecruits = {}; }
 
@@ -34,7 +47,13 @@ export class EconomySystem {
         if (!tile.building || !tile.building.producesGold()) continue;
         const building = tile.building;
         building.goldBuffer += building.goldRate * dt;
-        if (building.goldBuffer >= 1) building.goldBuffer -= 1;
+        if (building.goldBuffer >= 1) {
+          building.goldBuffer -= 1;
+          // 金矿每产出一波金币记一次事件（只金矿，兵营/大本营不触发微光）
+          if (building.type === 'gold_mine' && this.goldPulses.length < 32) {
+            this.goldPulses.push({ tile, building });
+          }
+        }
       }
 
       // 战士产出与编组

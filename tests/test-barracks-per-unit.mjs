@@ -55,12 +55,15 @@ test('水印守卫对兵种专属兵营前缀放行', () => {
 });
 
 test('_artBuilding 按 unitId 选专属图，无 unitId 回落等级骨架', () => {
-  const fn = bodyOf(rsSrc, '_artBuilding(type, level, isEnemy, x, y, size, unitId) {');
+  // 2026-12-31 基准批-v4：key 计算抽到 buildingArtKey（帧动画按同一 key 取 bld_<base>_core_v2），_artBuilding 委托它
+  const fn = bodyOf(rsSrc, 'buildingArtKey(type, level, isEnemy, unitId) {');
   assert(fn.includes('getUnitArtIndex(unitId)'), '走统一兵种映射（与立绘同口径）');
   assert(fn.includes('ART_PREFIXES.barracksUnit'), '专属图 key 用 barracksUnit 前缀');
   assert(fn.includes('artIdx >= 1 && artIdx <= 40'), '映射 1~40 才选专属图');
   assert(fn.includes("padStart(2, '0')"), '序号两位补零（01~40）');
   assert(fn.includes('ART_PREFIXES.barracks +'), '未命中时回落 Lv1~4 通用兵营图');
+  const artFn = bodyOf(rsSrc, '_artBuilding(type, level, isEnemy, x, y, size, unitId) {');
+  assert(artFn.includes('this.buildingArtKey('), '_artBuilding 与 buildingArtKey 同源');
 });
 
 test('绘制调用点传入 building.unitData.unitId', () => {

@@ -1,0 +1,40 @@
+{
+  "name": "bld_barracks_unit_12_core_v2",
+  "kind": "building",
+  "fps": 12,
+  "frameCount": 15,
+  "frameSize": [
+    96,
+    96
+  ],
+  "atlasSize": [
+    384,
+    384
+  ],
+  "layout": "4x4, left-to-right, top-to-bottom",
+  "anchor": [
+    48,
+    90
+  ],
+  "events": {
+    "build": [
+      0,
+      5
+    ],
+    "hit": [
+      6,
+      8
+    ],
+    "destroy": [
+      9,
+      14
+    ]
+  },
+  "dir": null,
+  "defaultZ": 0.0,
+  "depthBias": 0.0,
+  "mirrorFrom": null,
+  "perspective": "45deg top-down 3/4",
+  "source": "程序化派生（母版 assets/buildings|tiles 静态图），无 AI 生图；见 docs/art/基准批-v4/build_tile_building_anim.py",
+  "notes": "barracks_unit_12 建筑基座 build 0-5 + hit 6-8 + destroy 9-14；96² 帧画布与静态图同占比，72px 直接覆盖"
+}

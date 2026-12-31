@@ -273,9 +273,11 @@ export class CombatSystem {
       this.addExplosion(pixel.x, pixel.y, '#ff6b6b');
       this.addDamageText(pixel.x, pixel.y - 10, attackPower, '#ff4444');
 
-      // 建筑崩塌帧动画（barracks 基座 6f，2.5D 世界空间）
+      // 建筑摧毁帧动画（6f，按静态建筑 key 取对应基座图集，基准批-v4）
       if (this.renderSystem) {
-        this.renderSystem.triggerBuildingAnim(pixel.x, pixel.y, building.type, 'destroy');
+        this.renderSystem.triggerBuildingAnim(pixel.x, pixel.y, building.type, 'destroy',
+          this.renderSystem.buildingArtKey(building.type, building.level, false,
+            building.unitData && building.unitData.unitId));
       }
 
       // AnimationManager 建筑崩塌动画
@@ -323,9 +325,11 @@ export class CombatSystem {
       const buildingReduction = 0;
       building.takeDamage(attackPower, buildingReduction);
 
-      // 建筑受击帧动画（barracks 基座 3f）
+      // 建筑受击帧动画（3f，按静态建筑 key 取对应基座图集）
       if (this.renderSystem) {
-        this.renderSystem.triggerBuildingAnim(pixel.x, pixel.y, building.type, 'hit');
+        this.renderSystem.triggerBuildingAnim(pixel.x, pixel.y, building.type, 'hit',
+          this.renderSystem.buildingArtKey(building.type, building.level, false,
+            building.unitData && building.unitData.unitId));
       }
 
       // 特效

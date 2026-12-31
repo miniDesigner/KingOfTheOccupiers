@@ -225,17 +225,30 @@ wx.getStorageInfoSync().keys
 
 执行后点「清缓存并重新编译」读档，再走 §2 开战（幼龙已在 1 号槽）。
 
-### `[] worker path empty` 报错（IDE 2.02.2612020 / 基础库 3.18.3）
+### `worker path empty` 报错（IDE 2.02.2612020 / 基础库 3.18.3）
 
-报错栈位于 `E:\微信web开发者工具\resources\app.asar\js\...`，属于 **IDE 自身编译/预览流程的内部报错**，不是本游戏代码抛出：
+报错栈位于 `E:\微信web开发者工具\resources\app.asar\js\...`，属于 **IDE 内部编译流程的报错**，不是本游戏代码抛出，也不会中断游戏。
 
-- 根目录 `game.json` 当前**没有 `workers` 字段**（README 明确禁止留 `workers: ""` 或 `[]`）
-- 全项目无 `wx.createWorker` 调用，也未配置 worker 目录
+**已从 IDE 安装包源码定位到确切代码路径**（`resources/app.asar` → `js/8fd55709f2317870f49b21a86699363d.js`）：
 
-处理顺序：
-1. IDE 工具栏 **「编译 → 清缓存并重新编译」**，再重启微信开发者工具（多为 IDE 缓存/插件状态残留）
-2. 「详情 → 本地设置」确认未开启云开发/多线程 Worker 相关实验开关
-3. 若模拟器画面正常、游戏可进入，该条可作为 IDE 内部告警忽略；若阻塞编译，升级或回退 IDE 版本
+```js
+// getGameWorkerBundleCached：为小游戏编译 `/__WORKER__/worker.js` 时
+const d = await getGameAppConfigCached(i);              // 读根目录 game.json
+const p = typeof d.workers === 'string' ? d.workers : d.workers?.path;
+if (!p) throw new Error("worker path empty");           // ← 这里抛出
+```
+
+调用链与触发原因：
+1. 游戏运行时（基础库 `WAAccelerateWorker.js`，用于激励视频/弹窗内容解析、网络拦截、AES 存储等）通过 `createWXLibWorker("WAAccelerateWorker.js", …)` 请求 IDE 的 `/__WORKER__/worker.js?libName=WAAccelerateWorker.js`；
+2. IDE 的请求分发（`js/a9cc11502efe0e26cce81894f7c858be.js`）**只在 `libName` 参数存在时**才走内置库分支；该版本转发时丢了 `libName` → `extraLibName` 为空 → 掉进「编译游戏自己的 workers 目录」分支；
+3. 本项目 `game.json` 按设计**没有 `workers` 字段**（全项目无 `wx.createWorker`，README 第 6 条要求不写空值、不用就不配）→ `p` 为空 → 抛 `worker path empty`；
+4. 外层 `getGameWorkerBundle` 已 `try/catch` 并 `displayErrorByWinId` 上报，**返回空字符串**，游戏继续运行。真机不受影响（真机不会向 IDE 要 worker）。
+
+因此这不是项目配置问题，也不需要「补一个 workers 目录」去迎合（那是假修复，还可能让基础库拿到错误脚本）。处理：
+
+1. **可忽略**：只要模拟器画面正常、游戏可进入，把它当 IDE 内部告警。
+2. 想消掉红字只能换 IDE 版本（升级到修复该转发 bug 的版本，或回退 1.06.x 稳定版）；「清缓存 / 重启 / 换基础库版本」均无效（已实测重启后必现）。
+3. 不要为此在 `game.json` 里加 `"workers": "" / [] / 占位目录`（前者编译直接报错，后者见上）。
 
 | 现象 | 原因 | 处理 |
 |---|---|---|

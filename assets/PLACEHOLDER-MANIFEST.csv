@@ -322,5 +322,61 @@ AN-05,units/anim/unit38_S_core_v2.png,兵种,幼龙·8方向帧动画-S,256×256
 AN-08,units/anim/unit38_SW_core_v2.png,兵种,幼龙·8方向帧动画-SW,256×256,PNG,,#ef4444,基准批-v3/atlases,同上，SW 独立出图（面向左下，顶左上来光，不镜像）
 AN-09,units/anim/unit38_W_core_v2.png,兵种,幼龙·8方向帧动画-W,256×256,PNG,,#ef4444,基准批-v3/atlases,同上，W 独立出图（纯侧面朝左，顶左上来光，不镜像）
 AN-10,units/anim/unit38_NW_core_v2.png,兵种,幼龙·8方向帧动画-NW,256×256,PNG,,#ef4444,基准批-v3/atlases,同上，NW 独立出图（背向斜左上，顶左上来光，不镜像）
-AN-06,units/anim/tile_core_v2.png,地块,通用石砖翻开·帧动画,384×384,PNG,,,基准批-v2/atlases,6帧@12fps，4×4图集，单帧96×96，第3帧换面
-AN-07,units/anim/barracks_v2.png,建筑,兵营受击/摧毁·帧动画,384×384,PNG,,,基准批-v2/atlases,受击3f+摧毁6f，4×4图集，单帧96×96
+AN-06,units/anim/tile_core_v2.png,地块,通用石砖翻开·易主·待机帧动画,384×384,PNG,,,基准批-v4/atlases,v4.1：运行时翻格改为 3D 石砖几何翻转（厚侧壁+压扁砖面+受光），图集 flip 0-5 仅保留兼容查表；14帧@12fps：flip 0-5（第3帧换面）+ capture 6-9（易主扫光）+ idle 10-13（可翻格微光），4×4图集，单帧96×96
+AN-07,units/anim/building_fx_v2.png,建筑,箭塔开火·产出微光·帧动画,384×384,PNG,,,基准批-v4/atlases,16帧@12fps：fire 0-7（箭塔开火爆光 8f/666ms clamp，爆心=帧中心）+ produce 8-15（金矿产出波微光 8f/666ms 一次性，锚点=帧中心，渲染 lighter 叠加）
+AN-11,units/anim/bld_barracks_1_core_v2.png,建筑,兵营Lv1基座·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-12,units/anim/bld_barracks_2_core_v2.png,建筑,兵营Lv2基座·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-13,units/anim/bld_barracks_3_core_v2.png,建筑,兵营Lv3基座·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-14,units/anim/bld_barracks_4_core_v2.png,建筑,兵营Lv4基座·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-15,units/anim/bld_barracks_unit_01_core_v2.png,建筑,兵营基座·兵种01·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-16,units/anim/bld_barracks_unit_02_core_v2.png,建筑,兵营基座·兵种02·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-17,units/anim/bld_barracks_unit_03_core_v2.png,建筑,兵营基座·兵种03·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-18,units/anim/bld_barracks_unit_04_core_v2.png,建筑,兵营基座·兵种04·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-19,units/anim/bld_barracks_unit_05_core_v2.png,建筑,兵营基座·兵种05·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-20,units/anim/bld_barracks_unit_06_core_v2.png,建筑,兵营基座·兵种06·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-21,units/anim/bld_barracks_unit_07_core_v2.png,建筑,兵营基座·兵种07·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-22,units/anim/bld_barracks_unit_08_core_v2.png,建筑,兵营基座·兵种08·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-23,units/anim/bld_barracks_unit_09_core_v2.png,建筑,兵营基座·兵种09·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-24,units/anim/bld_barracks_unit_10_core_v2.png,建筑,兵营基座·兵种10·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-25,units/anim/bld_barracks_unit_11_core_v2.png,建筑,兵营基座·兵种11·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-26,units/anim/bld_barracks_unit_12_core_v2.png,建筑,兵营基座·兵种12·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-27,units/anim/bld_barracks_unit_13_core_v2.png,建筑,兵营基座·兵种13·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-28,units/anim/bld_barracks_unit_14_core_v2.png,建筑,兵营基座·兵种14·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-29,units/anim/bld_barracks_unit_15_core_v2.png,建筑,兵营基座·兵种15·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-30,units/anim/bld_barracks_unit_16_core_v2.png,建筑,兵营基座·兵种16·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-31,units/anim/bld_barracks_unit_17_core_v2.png,建筑,兵营基座·兵种17·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-32,units/anim/bld_barracks_unit_18_core_v2.png,建筑,兵营基座·兵种18·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-33,units/anim/bld_barracks_unit_19_core_v2.png,建筑,兵营基座·兵种19·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-34,units/anim/bld_barracks_unit_20_core_v2.png,建筑,兵营基座·兵种20·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-35,units/anim/bld_barracks_unit_21_core_v2.png,建筑,兵营基座·兵种21·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-36,units/anim/bld_barracks_unit_22_core_v2.png,建筑,兵营基座·兵种22·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-37,units/anim/bld_barracks_unit_23_core_v2.png,建筑,兵营基座·兵种23·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-38,units/anim/bld_barracks_unit_24_core_v2.png,建筑,兵营基座·兵种24·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-39,units/anim/bld_barracks_unit_25_core_v2.png,建筑,兵营基座·兵种25·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-40,units/anim/bld_barracks_unit_26_core_v2.png,建筑,兵营基座·兵种26·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-41,units/anim/bld_barracks_unit_27_core_v2.png,建筑,兵营基座·兵种27·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-42,units/anim/bld_barracks_unit_28_core_v2.png,建筑,兵营基座·兵种28·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-43,units/anim/bld_barracks_unit_29_core_v2.png,建筑,兵营基座·兵种29·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-44,units/anim/bld_barracks_unit_30_core_v2.png,建筑,兵营基座·兵种30·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-45,units/anim/bld_barracks_unit_31_core_v2.png,建筑,兵营基座·兵种31·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-46,units/anim/bld_barracks_unit_32_core_v2.png,建筑,兵营基座·兵种32·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-47,units/anim/bld_barracks_unit_33_core_v2.png,建筑,兵营基座·兵种33·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-48,units/anim/bld_barracks_unit_34_core_v2.png,建筑,兵营基座·兵种34·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-49,units/anim/bld_barracks_unit_35_core_v2.png,建筑,兵营基座·兵种35·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-50,units/anim/bld_barracks_unit_36_core_v2.png,建筑,兵营基座·兵种36·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-51,units/anim/bld_barracks_unit_37_core_v2.png,建筑,兵营基座·兵种37·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-52,units/anim/bld_barracks_unit_38_core_v2.png,建筑,兵营基座·兵种38·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-53,units/anim/bld_barracks_unit_39_core_v2.png,建筑,兵营基座·兵种39·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-54,units/anim/bld_barracks_unit_40_core_v2.png,建筑,兵营基座·兵种40·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-55,units/anim/bld_tower_core_v2.png,建筑,箭塔基座·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-56,units/anim/bld_mine_core_v2.png,建筑,金矿基座·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-57,units/anim/bld_hq_ally_core_v2.png,建筑,大本营(蓝方)基座·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-58,units/anim/bld_hq_enemy_core_v2.png,建筑,大本营(红方)基座·帧动画,384×384,PNG,,,基准批-v4/atlases,build 0-5（6f 落子：悬空缩降→触地压扁→回弹落定）+ hit 6-8（3f）+ destroy 9-14（6f 碎裂：12 块碎块分离旋转+爆光淡出），单帧96×96
+AN-59,units/anim/unit01_N_core_v2.png,兵种,剑士·8方向帧动画-N,256×256,PNG,,#ef4444,基准批-v5/atlases,45°俯视 12帧(attack6f+move6f)，逐帧独立绘制，4×4图集，单帧64×64，2px透明缓冲；同上，N 独立出图（顶左上来光，不镜像）
+AN-60,units/anim/unit01_NE_core_v2.png,兵种,剑士·8方向帧动画-NE,256×256,PNG,,#ef4444,基准批-v5/atlases,45°俯视 12帧(attack6f+move6f)，逐帧独立绘制，4×4图集，单帧64×64，2px透明缓冲；同上，NE 独立出图（顶左上来光，不镜像）
+AN-61,units/anim/unit01_E_core_v2.png,兵种,剑士·8方向帧动画-E,256×256,PNG,,#ef4444,基准批-v5/atlases,45°俯视 12帧(attack6f+move6f)，逐帧独立绘制，4×4图集，单帧64×64，2px透明缓冲；同上，E 独立出图（顶左上来光，不镜像）
+AN-62,units/anim/unit01_SE_core_v2.png,兵种,剑士·8方向帧动画-SE（默认朝向）,256×256,PNG,,#ef4444,基准批-v5/atlases,45°俯视 12帧(attack6f+move6f)，逐帧独立绘制，4×4图集，单帧64×64，2px透明缓冲；同上，SE 独立出图（顶左上来光，不镜像）
+AN-63,units/anim/unit01_S_core_v2.png,兵种,剑士·8方向帧动画-S,256×256,PNG,,#ef4444,基准批-v5/atlases,45°俯视 12帧(attack6f+move6f)，逐帧独立绘制，4×4图集，单帧64×64，2px透明缓冲；同上，S 独立出图（顶左上来光，不镜像）
+AN-64,units/anim/unit01_SW_core_v2.png,兵种,剑士·8方向帧动画-SW,256×256,PNG,,#ef4444,基准批-v5/atlases,45°俯视 12帧(attack6f+move6f)，逐帧独立绘制，4×4图集，单帧64×64，2px透明缓冲；同上，SW 独立出图（顶左上来光，不镜像）
+AN-65,units/anim/unit01_W_core_v2.png,兵种,剑士·8方向帧动画-W,256×256,PNG,,#ef4444,基准批-v5/atlases,45°俯视 12帧(attack6f+move6f)，逐帧独立绘制，4×4图集，单帧64×64，2px透明缓冲；同上，W 独立出图（顶左上来光，不镜像）
+AN-66,units/anim/unit01_NW_core_v2.png,兵种,剑士·8方向帧动画-NW,256×256,PNG,,#ef4444,基准批-v5/atlases,45°俯视 12帧(attack6f+move6f)，逐帧独立绘制，4×4图集，单帧64×64，2px透明缓冲；同上，NW 独立出图（顶左上来光，不镜像）

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>翻格真渲染校验（v4.6）</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #151d28; overflow: hidden; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module">
+// 基准批 v4.6 翻格真渲染校验页：实跑 RenderSystem.drawFlippingTile（不是离线复刻），
+// 把 progress=0..1 的 n 帧画成一张网格图；无头 Edge 截屏 → 切片成动图/分镜。
+// 用法：python preview-server.py 后访问 http://127.0.0.1:8890/preview/_flip_verify.html?n=21&cols=7
+const _dbg = (msg) => {
+  let el = document.getElementById('dbg');
+  if (!el) {
+    el = document.createElement('pre');
+    el.id = 'dbg';
+    el.style.cssText = 'position:fixed;left:0;top:0;color:#ff8080;font:12px monospace;white-space:pre-wrap;z-index:9';
+    document.body.appendChild(el);
+  }
+  el.textContent += msg + '\n';
+  document.title = 'ERR ' + msg.slice(0, 80);
+};
+window.addEventListener('error', (e) => _dbg('error: ' + (e.message || e.error)));
+window.addEventListener('unhandledrejection', (e) => _dbg('reject: ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason)));
+import ConfigLoader from '../src/data/ConfigLoader.js';
+import { syncConfigToStatics, HEX_SIZE } from '../src/config.js';
+
+try {
+await ConfigLoader.init();
+syncConfigToStatics();
+const { RenderSystem } = await import('../src/system/RenderSystem.js');
+const { ArtSystem } = await import('../src/system/ArtSystem.js');
+
+ArtSystem.preload(['tiles/hex_bright']);
+await new Promise((resolve) => {
+  const t0 = Date.now();
+  const tick = () => {
+    const c = ArtSystem._cache && ArtSystem._cache.get('tiles/hex_bright');
+    if ((c && (c.status === 'ready' || c.status === 'failed')) || Date.now() - t0 > 5000) return resolve();
+    setTimeout(tick, 40);
+  };
+  tick();
+});
+
+const q = new URLSearchParams(location.search);
+const n = Math.max(2, +(q.get('n') || 21));
+const cols = Math.max(1, +(q.get('cols') || 7));
+const scale = Math.max(1, +(q.get('scale') || 1));
+const presets = (q.get('preset') || 'barracks:1').split(',');   // 只用第一个展示
+const [pType, pLv] = presets[0].split(':');
+
+const panelW = 176, panelH = 232, labelH = 22, gapX = 8, gapY = 10, pad = 12;
+const rows = Math.ceil(n / cols);
+const W = pad * 2 + cols * panelW + (cols - 1) * gapX;
+const H = pad * 2 + rows * (panelH + labelH) + (rows - 1) * gapY;
+
+const canvas = document.getElementById('c');
+canvas.width = W * scale;
+canvas.height = H * scale;
+canvas.style.width = W + 'px';
+canvas.style.height = H + 'px';
+const ctx = canvas.getContext('2d');
+ctx.scale(scale, scale);
+
+// 每帧单独一个小 canvas + 独立 RenderSystem 实例（避免状态串味），再贴到网格
+const off = document.createElement('canvas');
+off.width = panelW * scale;
+off.height = panelH * scale;
+const octx = off.getContext('2d');
+const rs = new RenderSystem(octx, panelW, panelH);
+const gameState = { localPlayerId: 1 };
+const tile = { isFlipping: 0, owner: 1, presetBuilding: { type: pType, level: +pLv || 1 } };
+
+function drawFrame(progress) {
+  octx.setTransform(scale, 0, 0, scale, 0, 0);
+  octx.fillStyle = '#1a2331';
+  octx.fillRect(0, 0, panelW, panelH);
+  const cx = panelW / 2, cy = panelH / 2 - 10;
+  // 静止石砖轮廓参照（虚线六边形，便于对比掀起/偏移/放大）
+  octx.save();
+  octx.setLineDash([4, 4]);
+  octx.strokeStyle = 'rgba(120,140,170,0.35)';
+  octx.lineWidth = 1;
+  octx.beginPath();
+  for (let i = 0; i < 6; i++) {
+    const ang = Math.PI / 3 * i + Math.PI / 6;
+    const px = cx + HEX_SIZE * Math.cos(ang);
+    const py = cy + HEX_SIZE * 0.707 * Math.sin(ang);
+    if (i === 0) octx.moveTo(px, py); else octx.lineTo(px, py);
+  }
+  octx.closePath();
+  octx.stroke();
+  octx.restore();
+  tile.isFlipping = progress;
+  rs.drawFlippingTile(tile, cx, cy, null, gameState);
+}
+
+if (q.get('mode') === 'frames') {
+  // 逐帧模式：只产出每帧 PNG dataURL（供 tools/capture-flip-frames.mjs 落盘 → 动图/分镜）
+  window.__frames = [];
+  for (let idx = 0; idx < n; idx++) {
+    const progress = idx / (n - 1);
+    drawFrame(progress);
+    window.__frames.push({ progress, data: off.toDataURL('image/png') });
+  }
+  document.title = `flip-frames ${n} ${panelW * scale}x${panelH * scale}`;
+} else {
+  for (let idx = 0; idx < n; idx++) {
+    const progress = idx / (n - 1);
+    drawFrame(progress);
+    const col = idx % cols, row = Math.floor(idx / cols);
+    const x = pad + col * (panelW + gapX);
+    const y = pad + row * (panelH + labelH + gapY);
+    ctx.drawImage(off, x, y, panelW, panelH);
+    ctx.strokeStyle = 'rgba(58,72,92,0.9)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + 0.5, y + 0.5, panelW - 1, panelH - 1);
+    const p = 0.5 * (1 - Math.cos(Math.PI * progress));
+    const deg = Math.round(p * 180);
+    ctx.fillStyle = idx === 0 || idx === n - 1 ? '#ffcd5a' : '#d6e0ee';
+    ctx.font = '12px "Microsoft YaHei", sans-serif';
+    ctx.textBaseline = 'top';
+    ctx.fillText(`t=${progress.toFixed(2)}  θ=${deg}°`, x + 6, y + panelH + 5);
+  }
+  document.title = `flip-ready ${W}x${H}`;
+}
+window.__flipReady = true;
+} catch (e) { _dbg('module: ' + (e && (e.stack || e.message) || e));
+  // 顶层 await 之后的错误（如动态 import 失败）也落到这里
+}
+</script>
+</body>
+</html>

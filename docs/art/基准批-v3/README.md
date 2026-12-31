@@ -90,6 +90,7 @@
 
 - `docs/art/基准批-v3/contact_sheet_v3.png`：8 方向 × 12 帧静态接触表（全部独立图集）
 - `docs/art/基准批-v3/preview_8dir_move.gif`、`preview_8dir_attack.gif`：12fps 动态预览（3× 放大，脚本 `make_preview_gif.py`）
+- `docs/art/基准批-v3/anim_overview_v3.gif`：**一张图看全**——8 方向 × 攻击/振翅 共 16 段同屏同时播放（358×1750 / 6 帧循环 / ≈0.7MB，脚本 `make_overview_gif_v3.py`，复用 `tools/anim_overview_gif.py`）
 - `node tests/test-battle-unit-animation.mjs` 通过；`node tests/check-imports.mjs` 70 文件通过
 - `node -e "import('./src/system/AnimAtlasSystem.js').then(m=>console.log(m.dirOf(0,-100), m.unitAnimFrame(38,'N','move',0)))"` → `N`，key `units/anim/unit38_N_core_v2`，帧 6、`flipX=false`
 
@@ -105,6 +106,7 @@
 ```bash
 python docs/art/基准批-v3/build_unit38_anim_v3.py
 python docs/art/基准批-v3/make_preview_gif.py
+python docs/art/基准批-v3/make_overview_gif_v3.py
 node tools/gen-art-manifest.mjs
 node tests/test-battle-unit-animation.mjs
 ```

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>兵种帧动画真渲染校验（基准批 v5 · unit_01）</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #151d28; overflow: hidden; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module">
+// 基准批 v5 剑士帧动画「真渲染」校验页：实跑 AnimAtlasSystem.unitAnimFrame + RenderSystem._drawUnitSprite /
+// drawMarchGroups（不是离线拼图），把 8 方向 × 12 帧画成网格，并额外用完整 march 管线画一行 8 方向行进。
+// 用法：python preview-server.py 后访问 http://127.0.0.1:8890/preview/_unit_anim_verify.html?unit=1
+const _dbg = (msg) => {
+  let el = document.getElementById('dbg');
+  if (!el) {
+    el = document.createElement('pre');
+    el.id = 'dbg';
+    el.style.cssText = 'position:fixed;left:0;top:0;color:#ff8080;font:12px monospace;white-space:pre-wrap;z-index:9';
+    document.body.appendChild(el);
+  }
+  el.textContent += msg + '\n';
+  document.title = 'ERR ' + msg.slice(0, 80);
+};
+window.addEventListener('error', (e) => _dbg('error: ' + (e.message || e.error)));
+window.addEventListener('unhandledrejection', (e) => _dbg('reject: ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason)));
+import ConfigLoader from '../src/data/ConfigLoader.js';
+import { syncConfigToStatics } from '../src/config.js';
+
+try {
+  await ConfigLoader.init();
+  syncConfigToStatics();
+  const { RenderSystem } = await import('../src/system/RenderSystem.js');
+  const { ArtSystem } = await import('../src/system/ArtSystem.js');
+  const anim = await import('../src/system/AnimAtlasSystem.js');
+
+  const q = new URLSearchParams(location.search);
+  const unitId = Math.max(1, +(q.get('unit') || 1));
+  const prefix = `unit${String(unitId).padStart(2, '0')}`;
+  const DIRS = anim.DIRS;
+  const PANEL = 92, PAD = 10, LABEL = 20, GAP = 6;
+  const COLS = 12, ROWS = DIRS.length;
+  const gridW = COLS * PANEL;
+  const gridH = ROWS * (PANEL + LABEL);
+  const marchH = 96;
+  const W = PAD * 2 + gridW;
+  const H = PAD * 2 + gridH + marchH + 24;
+
+  const keys = ['units/unit_small_01'];
+  for (const d of DIRS) keys.push(anim.unitDirKey(unitId, d));
+  ArtSystem.preload(keys);
+  await new Promise((resolve) => {
+    const t0 = Date.now();
+    const tick = () => {
+      const done = keys.every((k) => {
+        const c = ArtSystem._cache && ArtSystem._cache.get(k);
+        return c && (c.status === 'ready' || c.status === 'failed');
+      });
+      if (done || Date.now() - t0 > 6000) return resolve();
+      setTimeout(tick, 40);
+    };
+    tick();
+  });
+  const missing = keys.filter((k) => {
+    const c = ArtSystem._cache && ArtSystem._cache.get(k);
+    return !c || c.status !== 'ready';
+  });
+
+  const canvas = document.getElementById('c');
+  canvas.width = W;
+  canvas.height = H;
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#1a2331';
+  ctx.fillRect(0, 0, W, H);
+
+  const rs = new RenderSystem(ctx, W, H);
+
+  // 1) 8 方向 × 12 帧：unitAnimFrame → _drawUnitSprite（真查表 + 真裁剪绘制）
+  const drawn = [];
+  for (let ri = 0; ri < ROWS; ri++) {
+    const d = DIRS[ri];
+    for (let ci = 0; ci < COLS; ci++) {
+      const state = ci < 6 ? 'attack' : 'move';
+      const tMs = (ci < 6 ? ci : ci - 6) * (1000 / anim.ANIM_FPS) + 1;
+      const fr = anim.unitAnimFrame(unitId, d, state, tMs);
+      const px = PAD + ci * PANEL;
+      const py = PAD + ri * (PANEL + LABEL);
+      ctx.save();
+      ctx.fillStyle = 'rgba(255,255,255,0.04)';
+      ctx.fillRect(px, py, PANEL - 2, PANEL - 2);
+      ctx.strokeStyle = 'rgba(70,86,110,0.7)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(px + 0.5, py + 0.5, PANEL - 3, PANEL - 3);
+      if (fr) {
+        ctx.translate(px + PANEL / 2, py + PANEL / 2 + 6);
+        rs._drawUnitSprite({ unitId, anim: fr }, 1);
+        drawn.push(fr.key + ':' + fr.frameIndex);
+      }
+      ctx.restore();
+      if (ci === 0) {
+        ctx.fillStyle = '#d6e0ee';
+        ctx.font = '12px "Microsoft YaHei", sans-serif';
+        ctx.textBaseline = 'top';
+        ctx.fillText(`${prefix} ${d} attack→ / move→`, px + 2, py + PANEL - 2);
+      }
+    }
+  }
+
+  // 2) 完整 drawMarchGroups：8 个方向各 1 队（unit_01），验证行军队列走的是帧动画而不是静态立绘
+  const my = PAD + gridH + 12;
+  ctx.fillStyle = 'rgba(255,255,255,0.04)';
+  ctx.fillRect(PAD, my, gridW, marchH);
+  const groups = DIRS.map((d, i) => {
+    // dirOf(ddx,ddy) 的 8 方向：DIR_BY_ANGLE 从 E 起顺时针每 45°（屏幕坐标 y 向下）
+    const ang = anim.DIR_BY_ANGLE.indexOf(d) * Math.PI / 4;
+    const x = PAD + 40 + i * ((gridW - 80) / (DIRS.length - 1));
+    return {
+      id: 9000 + i,
+      owner: 1,
+      state: 'marching',
+      warriors: 8,
+      _quality: 1,
+      _unitId: unitId,
+      pixelX: x,
+      pixelY: my + 66,
+      isAlive: () => true,
+      getAttackRange: () => 1,
+      _combatStyles: ['melee'],
+      waypoints: [{ x: x + Math.cos(ang) * 40, y: my + 66 + Math.sin(ang) * 40 }],
+      waypointIndex: 0,
+    };
+  });
+  // 预置角色状态：跳过 0.3s 出生弹入态（否则 alpha≈0 看不到行进本体）
+  const tPast = Date.now() - 6000;
+  for (const g of groups) {
+    rs._unitActors.set(g.id, { bornAt: tPast, stateAt: tPast, state: 'marching', shot: null, headingX: 0, headingY: 0 });
+  }
+  rs.drawMarchGroups(groups, null, { localPlayerId: 1, players: [{ id: 1, color: '#3b82f6' }, { id: 2, color: '#ef4444' }] });
+  const animKeys = [...rs._unitActors.values()].map((s) => (s.shot && s.shot.anim ? s.shot.anim.key + '#' + s.shot.anim.frameIndex : 'NONE'));
+  ctx.fillStyle = '#ffcd5a';
+  ctx.font = '12px "Microsoft YaHei", sans-serif';
+  ctx.fillText('drawMarchGroups × 8 dirs (unit_01, 真行军管线)', PAD + 4, my + 4);
+
+  for (const g of groups) rs._unitActors.delete(g.id);
+
+  window.__verify = {
+    unitId, drawn: drawn.length, missing, animKeys,
+    marchAllAnim: animKeys.length === 8 && animKeys.every((k) => k !== 'NONE'),
+  };
+  document.title = `unit-anim-ready ${W}x${H}`;
+  window.__flipReady = true;
+} catch (e) {
+  _dbg('module: ' + (e && (e.stack || e.message) || e));
+}
+</script>
+</body>
+</html>

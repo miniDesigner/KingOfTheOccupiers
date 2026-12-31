@@ -78,8 +78,8 @@ module.exports = {
     "_doc_hqBufferMax": "大本营战士缓冲上限，超过后不再从大本营产出。2026-11 玩法改造：15→12"
   },
   "animation": {
-    "flipDuration": 0.5,
-    "_doc_flipDuration": "翻转格子动画时长(秒)",
+    "flipDuration": 0.75,
+    "_doc_flipDuration": "翻转格子动画时长(秒)。v4.6：0.5→0.75（60fps 下 45 帧展示整段翻转过程；配正弦缓动，约 2/3 的帧都在中间角度）",
     "randomRevealDuration": 0.3,
     "_doc_randomRevealDuration": "随机格揭晓动画时长(秒)",
     "particle": {

@@ -303,6 +303,8 @@ export class Game {
 
     // 重置战斗招募日志
     EconomySystem.resetRecruitLog();
+    // 清掉上一局未消费的金矿产出波事件
+    EconomySystem.goldPulses = [];
 
     // 清除上一局的所有特效
     this.animManager.clear();
@@ -3274,6 +3276,15 @@ export class Game {
     // 2. 经济系统(资源产出 + 编组)
     const prevGroupCount = this.marchGroups.length;
     EconomySystem.update(dt, this.players, this.map, this.marchGroups, this.pathfindingSystem);
+    // 金矿产出波：每产 1 金币播一次 produce 微光（基准批 v4.2，播完即散；兵营/大本营不再常驻）
+    if (this.renderSystem) {
+      for (const pulse of EconomySystem.takeGoldPulses()) {
+        const b = pulse.building;
+        const p = this.map.hexToPixel(pulse.tile.q, pulse.tile.r);
+        this.renderSystem.triggerBuildingAnim(p.x, p.y, b.type, 'produce',
+          this.renderSystem.buildingArtKey(b.type, b.level, false));
+      }
+    }
     // 新编组出发音效
     if (this.marchGroups.length > prevGroupCount) {
       this.audioManager.playMarch();
