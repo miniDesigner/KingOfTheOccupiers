@@ -246,7 +246,15 @@ const QUALITY_COLORS = ['#9ca3af', '#22c55e', '#3b82f6', '#a855f7', '#f97316', '
 // === 战斗兵种角色动画规格（渲染层常量，与 docs/archive/art/ART-UNIT-BATTLE-ANIMATION.md 同步）===
 // 角色主体用现有 40 张 unit_small_XX.png（真实兵种立绘裁切），不再叠通用红衣行走帧——
 // 通用帧与 40 个兵种不是同族素材，叠上去就是拼凑感。动作由渲染层对真实角色图做变换实现。
-const UNIT_ACTOR_SIZE = 46;       // 世界坐标下的角色贴图边长（≈0.9 格，直径不超格心距）
+// 2026-12-31：兵种可读性修复 —— 46→64（0.51→0.71 格心距；430 屏默认相机 0.884 下 40.7pt→56.6pt）。
+// 64 与帧动画图集单帧 64×64 同源（世界坐标 1:1 采样），不再是 <0.5 格高的小点；同排两队中心距 90px，
+// 64px 贴图互不穿插（含透明边），仍是能在 7×11 棋盘上分辨兵种与动作的尺寸。
+const UNIT_ACTOR_SIZE = 64;       // 世界坐标下的角色贴图边长（≈0.71 格心距，上限不超 0.75 格）
+// 脚底落点（相对 MarchGroup.pixelX/Y 的 Y 偏移）：图集帧内脚底基线 groundContactY=60/64，
+// 贴图以「脚底」为原点绘制，放大尺寸时脚仍踩在格面/影子上，不会整体下沉或飘起。
+const UNIT_FOOT_Y = 14;           // 与落地影中心 y + baseRadius*0.62（≈8~17）对齐
+const UNIT_FOOT_ANCHOR = 60 / 64; // 图集帧内脚底基线（与 AnimAtlasSystem groundContactY 同源）
+const UNIT_CONTENT_TOP = 2 / 64;  // 帧内顶边透明缓冲（2px/64px），用于血条/光晕定位
 const UNIT_SPAWN_MS = 420;        // 出生：缩放弹入 + 淡入 + 阵营色扩散环
 const UNIT_ATTACK_MS = 500;       // 攻击：12fps × 6 帧帧动画的一个完整节奏
 const UNIT_DEATH_MS = 560;        // 死亡：下沉 + 淡出 + 轻微旋转
@@ -2741,7 +2749,7 @@ export class RenderSystem {
   }
 
   /**
-   * 以角色中心为原点画兵种立绘；外层已完成 translate / rotate / scale。
+   * 以角色**脚底**为原点画兵种立绘（调用方 translate 到脚底落点）；外层已完成 rotate / scale。
    * unitId 有两种来源：敌方/旧数据给数字序号；玩家兵营走 deploymentBundle，
    * 从 getUnitStats() 继承的是字符串 id（如 'swordsman'）。字符串必须经
    * getUnitArtIndex 映射到 1~40，否则全部回落 01 号，战斗里看不出上阵差异。
@@ -2752,13 +2760,15 @@ export class RenderSystem {
       : (getUnitArtIndex(shot.unitId) || 1);
     const anim = shot.anim;
     const s = UNIT_ACTOR_SIZE;
+    // 帧内脚底基线 60/64 → 贴图原点对齐脚底（y 向上为负），换尺寸不用改任何落点。
+    const top = -s * UNIT_FOOT_ANCHOR;
     // 帧动画图集（unit_38 幼龙 / unit_01 剑士…，见 ANIM_UNIT_IDS）：按 4×4 单元格裁剪 + 方向翻转；
     // 无图集时回退静态 unit_small_XX，保证 40 兵种全部正常显示。
     if (anim) {
-      return this._art(anim.key, -s / 2, -s / 2, s, s,
+      return this._art(anim.key, -s / 2, top, s, s,
         { alpha, fit: 'contain', crop: anim.crop, flipX: anim.flipX });
     }
-    return this._art(pick_unitSmall(id), -s / 2, -s / 2, s, s, { alpha });
+    return this._art(pick_unitSmall(id), -s / 2, top, s, s, { alpha });
   }
 
   /** 出生扩散环：阵营色圆环由小放大并淡出，0.42s */
@@ -2783,7 +2793,7 @@ export class RenderSystem {
       if (p >= 1) continue;
       kept.push(gh);
       ctx.save();
-      ctx.translate(gh.x, gh.y + p * 14);
+      ctx.translate(gh.x, gh.y + UNIT_FOOT_Y + p * 14);
       ctx.rotate((gh.ownerId === 1 ? 1 : -1) * p * 0.45);
       ctx.scale(1 - 0.18 * p, 1 - 0.18 * p);
       this._drawUnitSprite(gh, 0.85 * (1 - p));
@@ -2946,23 +2956,27 @@ export class RenderSystem {
         rot = dirX * 0.08;
       }
       ctx.save();
-      ctx.translate(x + ox, y + oy);
+      ctx.translate(x + ox, y + oy + UNIT_FOOT_Y);
       if (rot) ctx.rotate(rot);
       if (scale !== 1) ctx.scale(scale, scale);
       this._drawUnitSprite(st.shot, alpha);
       ctx.restore();
 
-      // 出生扩散环画在角色之上，0.42s 内消失
-      if (isSpawn) this._drawSpawnRing(x, y, playerColor, spawnP);
+      // 出生扩散环画在角色之上，0.42s 内消失（圆心落在脚底落点，不悬在角色腰上）
+      if (isSpawn) this._drawSpawnRing(x, y + UNIT_FOOT_Y, playerColor, spawnP);
+
+      // 立绘可见内容顶边（帧内顶缓冲 2px），血条/品质光晕以它为基准，换贴图尺寸不再飘离头顶
+      const unitTopY = y - z + UNIT_FOOT_Y - UNIT_ACTOR_SIZE * (UNIT_FOOT_ANCHOR - UNIT_CONTENT_TOP);
+      const unitCenterY = unitTopY + UNIT_ACTOR_SIZE * (UNIT_FOOT_ANCHOR - UNIT_CONTENT_TOP - 0.5);
 
       // === 品质光晕：极弱，只做边缘提亮，不盖角色 ===
-      this._art(pick_qualityGlow(quality), x - UNIT_ACTOR_SIZE / 2 - 6, y - UNIT_ACTOR_SIZE / 2 - 10,
+      this._art(pick_qualityGlow(quality), x - UNIT_ACTOR_SIZE / 2 - 6, unitCenterY - (UNIT_ACTOR_SIZE + 12) / 2,
         UNIT_ACTOR_SIZE + 12, UNIT_ACTOR_SIZE + 12, { alpha: 0.12 });
 
       // === 队伍血条（新增）：比例口径 warriors / max(_initialWarriors, 当前) ===
       const hpMax = Math.max(1, group._initialWarriors || group.warriors || 1);
       const hpRatio = Math.max(0, Math.min(1, (group.warriors || 0) / hpMax));
-      this.drawUnitHPBar(x, y - z - UNIT_ACTOR_SIZE - 4, hpRatio, baseRadius * 2 + 8, qColor);
+      this.drawUnitHPBar(x, unitTopY - 7, hpRatio, baseRadius * 2 + 8, qColor);
 
       // 2026-12-11：移除立绘下方的生命数量文字；耐久信息仍由上方队伍血条表达。
       // === 战斗状态标记 ===
@@ -2972,7 +2986,7 @@ export class RenderSystem {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = '#f87171';
-        ctx.fillText('⚔', x + baseRadius + 8, y - z - UNIT_ACTOR_SIZE - 1);
+        ctx.fillText('⚔', x + baseRadius + 8, unitTopY - 4);
         ctx.restore();
       }
     }

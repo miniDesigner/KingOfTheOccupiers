@@ -94,9 +94,9 @@ console.log('=== 测试5: 渲染字号放大常量 ===');
   assert(src.includes(`'13px "SourceHanSansSC"'`), '建筑等级字号 13（旧 9）');
   assert(src.includes('bold 14px "SourceHanSansSC"'), '兵种有效生命值字号 14（旧 10）');
   // 2026-11-25：兵种改为真实立绘角色 + 四态动画，旧的 emoji 图标与通用行走帧叠图已移除
-  assert(src.includes('const UNIT_ACTOR_SIZE = 46'), '兵种角色贴图世界尺寸 46（≈0.9 格）');
+  assert(src.includes('const UNIT_ACTOR_SIZE = 64'), '兵种角色贴图世界尺寸 64（≈0.71 格心距，2026-12-31 由 46 放大）');
   assert(src.includes('const UNIT_SPAWN_MS = 420'), '出生动画 420ms');
-  assert(src.includes('const UNIT_ATTACK_MS = 520'), '攻击动画 520ms/轮');
+  assert(src.includes('const UNIT_ATTACK_MS = 500'), '攻击动画 500ms/轮（12fps × 6 帧）');
   assert(src.includes('const UNIT_DEATH_MS = 560'), '死亡消散 560ms');
   assert(src.includes('drawUnitHPBar('), '兵种队伍血条已接入');
   assert(src.includes('_drawUnitDeathGhosts('), '离场队伍死亡消散已接入');

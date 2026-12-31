@@ -13,6 +13,18 @@ import { MARCH_SPEED, getCombatDuration } from '../config.js';
 /** 相邻格中心像素间距系数(正六边形网格中六个方向均为此值 × hexSize) */
 const TILE_GAP = Math.sqrt(3);
 
+/**
+ * 近战接敌距离系数（× 格心距）。
+ * 2026-12-31：attackRange=1 是「相邻格」的玩法射程，但直接按 1×格心距（90px）停步会让近战在
+ * 隔一整格（约 44px 空隙）空挥武器，观感「隔着空气打」。表现上近战须贴身：在格心距 0.62 处停步
+ * （≈56px，角色 64px 贴图边缘相触/轻微叠压，仍在相邻格边界外沿），远程射程不变。
+ * 只改接敌停步位置，不改伤害/人数/结算与 attackRange 数值。
+ */
+const MELEE_CONTACT_RATIO = 0.62;
+function engagePxOf(attackRange, tilePx) {
+  return attackRange <= 1 ? attackRange * tilePx * MELEE_CONTACT_RATIO : attackRange * tilePx;
+}
+
 export class MarchSystem {
   /**
    * 更新所有行军队伍
@@ -59,7 +71,7 @@ export class MarchSystem {
     const attackRange = group.getAttackRange ? group.getAttackRange() : 1;
 
     // === 建筑遭遇(像素距离)：射程范围内最近的敌方建筑 ===
-    const engageRadius = attackRange * tilePx;
+    const engageRadius = engagePxOf(attackRange, tilePx);
     const engageR2 = engageRadius * engageRadius;
     let targetTile = null;
     let targetD2 = Infinity;
@@ -88,7 +100,7 @@ export class MarchSystem {
     //   敌方射程够不到(如被远程射击的近战)→敌方继续行军不罚站，冲进自己射程后停下反击
     // 行军 vs 攻城中：按双方较大射程"冲锋打断"互锁(近战防御者可在远程攻城者射程边缘
     //   将其拖入战斗、打断攻城计时——旧版防御节奏，防止远程无伤拆家)
-    const myEngagePx = attackRange * tilePx;
+    const myEngagePx = engagePxOf(attackRange, tilePx);
     const myEngageR2 = myEngagePx * myEngagePx;
     for (const other of marchGroups) {
       if (other.owner === group.owner) continue;
@@ -102,7 +114,7 @@ export class MarchSystem {
       if (d2 > myEngageR2) {
         // 我方射程外：仅当对方正在攻城时可按较大射程冲锋打断
         if (other.state !== 'fighting_building') continue;
-        const chargePx = Math.max(attackRange, otherRange) * tilePx;
+        const chargePx = Math.max(engagePxOf(attackRange, tilePx), engagePxOf(otherRange, tilePx));
         if (d2 > chargePx * chargePx) continue;
         // 冲锋打断：互锁(重置对方攻城计时)
         group.state = 'fighting_warrior';
@@ -139,7 +151,7 @@ export class MarchSystem {
       }
 
       // 对方行军中：其射程同样覆盖 → 互相对锁；否则仅我方锁定，对方继续行军
-      const otherEngagePx = otherRange * tilePx;
+      const otherEngagePx = engagePxOf(otherRange, tilePx);
       if (d2 <= otherEngagePx * otherEngagePx) {
         other.state = 'fighting_warrior';
         other.fightTarget = group;
