@@ -63,6 +63,9 @@ cloudfunctions/syncPlatformProfile/config.json
 !design/miora/
 !design/miora/*.miora
 
+# ---- AI 生图中间产物（原图 170MB+，仅本地保留；入库的是脚本/图集/预览）----
+docs/art/**/ai_raw/
+
 # ---- 临时清理隔离 / 审计产物 / 备份 ----
 .quarantine/
 .tmp_ardot_audit/

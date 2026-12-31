@@ -1,0 +1,33 @@
+{
+  "name": "kotc-account-inspector",
+  "displayName": "占地之王 · IDE 账号数据面板",
+  "description": "查看微信开发者工具登录账号与当前游戏账号存档，支持表单化修改、快捷预设与自动备份",
+  "version": "1.0.0",
+  "publisher": "moruo-games",
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.46.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onCommand:kotcAccountInspector.open"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "kotcAccountInspector.open",
+        "title": "KOTC: 打开 IDE 账号数据面板"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "kotcAccountInspector.open",
+        "key": "ctrl+alt+i",
+        "mac": "cmd+alt+i"
+      }
+    ]
+  }
+}

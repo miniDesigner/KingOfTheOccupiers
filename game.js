@@ -18,11 +18,22 @@ import { installConsoleGuard, guardCallback } from './src/system/ConsoleGuard.js
 import { Game, BOOT_LOADING_BG } from './src/game/Game.js';
 import { ArtSystem } from './src/system/ArtSystem.js';
 import ShareSystem from './src/meta/ShareSystem.js';
+import { installDevProfileDebug } from './src/meta/DevProfileDebug.js';
 import { normalizeSafeAreaUnit } from './src/system/SafeArea.js';
 import { renderDprOf } from './src/system/RenderDpr.js';
 import { FontSystem } from './src/system/FontSystem.js';
 import tracker from './src/net/PlatformTracker.js';
 import { CloudClient } from './src/net/CloudClient.js';
+
+// 微信小游戏主域全局对象是 GameGlobal，IDE Console 的 globalThis 可能指向另一个 VM 上下文。
+// 调试/诊断全局变量统一双写，保证 Console 可访问；游戏主域读 globalThis 不受影响。
+function _setBootGlobal(key, value) {
+  if (typeof GameGlobal !== 'undefined' && GameGlobal) GameGlobal[key] = value;
+  if (typeof globalThis !== 'undefined' && globalThis) globalThis[key] = value;
+}
+// 模块顶层一旦开始执行即打标，便于 IDE Console 区分「旧编译缓存」与「启动中断」
+_setBootGlobal('__TK_BOOT_STAGE', 'entry');
+console.log('[TK_BOOT] game.js entry loaded');
 
 // ============ 0. 控制台参数净化（最先安装） ============
 // 开发者工具注入的 console 钩子对 Error / 循环引用对象递归序列化会爆栈
@@ -41,7 +52,7 @@ if (typeof wx !== 'undefined' && typeof wx.onError === 'function') {
   try {
     wx.onError(guardCallback('wx.onError', (res) => {
       const msg = res && res.message ? res.message : String(res);
-      globalThis.__lastScriptError = msg;
+      _setBootGlobal('__lastScriptError', msg);
       console.log('[global error]', String(msg).slice(0, 300));
     }));
   } catch (e) { /* 老基础库不支持时忽略 */ }
@@ -53,7 +64,7 @@ if (typeof wx !== 'undefined' && typeof wx.onUnhandledRejection === 'function') 
     wx.onUnhandledRejection(guardCallback('wx.onUnhandledRejection', (res) => {
       const reason = res && res.reason;
       const msg = reason && reason.message ? reason.message : String(reason);
-      globalThis.__lastUnhandledRejection = msg;
+      _setBootGlobal('__lastUnhandledRejection', msg);
       console.log('[unhandled rejection]', String(msg).slice(0, 300));
     }));
   } catch (e) { /* 老基础库不支持时忽略 */ }
@@ -132,7 +143,13 @@ ctx.scale(renderDpr, renderDpr);
 // 历史环境 ID（原占城先锋项目，勿复用，避免数据混淆）：minigame-prod-d5g02fq8e40658692
 const _isWxBoot = typeof wx !== 'undefined' && typeof wx.cloud === 'object'
   && typeof wx.cloud.callFunction === 'function' && typeof wx.cloud.init === 'function';
-globalThis.TK_CLOUD_ENABLED = _isWxBoot;
+_setBootGlobal('TK_CLOUD_ENABLED', _isWxBoot);
+
+// IDE 账号调试入口尽早安装：不依赖 art 分包下载与 bootstrap 成功，
+// 即使分包加载失败或启动报错，Console 仍可读写当前账号存档并查看 __TK_DEBUG.status() 排错。
+// 放在 _displayInfo 之后，避开启动早期 jsbridge 未就绪的告警；
+// bootstrap() 创建 Game 后会再调用一次幂等绑定 Game 实例；真机/浏览器预览不会安装。
+installDevProfileDebug(null);
 
 // ============ 1.6 调试开关（提审前必须确认 AUTO_DEBUG = false） ============
 // AUTO_DEBUG = true  → 预览版(develop)/体验版(trial)自动开 vConsole；正式版(release)始终关闭。
@@ -193,7 +210,8 @@ function safeBootstrap(tag) {
     // 普通 console.log：不触发 WAGame errorReport，避免在原生回调里再次递归
     console.log(`[boot] 启动失败(${tag}): ${msg}`);
     try {
-      globalThis.__bootError = msg;
+      _setBootGlobal('__bootError', msg);
+      _setBootGlobal('__TK_BOOT_STAGE', 'boot_error');
       ctx.fillStyle = '#1a202c';
       ctx.fillRect(0, 0, screenWidth, screenHeight);
       ctx.textAlign = 'center';
@@ -209,6 +227,7 @@ function safeBootstrap(tag) {
 }
 
 function bootstrap() {
+  _setBootGlobal('__TK_BOOT_STAGE', 'bootstrap');
   // ---- 运营数据埋点（v2.1 标准口径；配置见 src/net/PlatformConfig.js） ----
   // 看板口径：DAU/活跃 = login + app_launch 去重 player_id；新增 = register 去重。
   // 平台已把旧 game_start 兼容进 DAU，但新接入一律用标准事件名。
@@ -219,8 +238,10 @@ function bootstrap() {
 
   const game = new Game(canvas, ctx, screenWidth, screenHeight, safeArea);
 
-  // 调试钩子：真机 vConsole / 自动化测试可通过 globalThis.__game 访问实例
-  globalThis.__game = game;
+  // 调试钩子：真机 vConsole / 自动化测试可通过 GameGlobal.__game / globalThis.__game 访问实例
+  _setBootGlobal('__game', game);
+  // IDE 专用：直接在 Console 修改当前账号存档数据（仅 devtools 平台安装）
+  installDevProfileDebug(game);
 
   game.start().catch((err) => {
     // 只打 message：完整错误对象可能含循环引用，IDE console 钩子序列化时会无限递归

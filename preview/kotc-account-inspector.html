@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-previewnonce123456'; img-src https: http: data:;">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IDE 账号数据面板</title>
+<style>
+  :root {
+    --card: var(--vscode-editorWidget-background, var(--vscode-sideBar-background, #1e1e1e));
+    --fg: var(--vscode-editor-foreground, #d4d4d4);
+    --muted: var(--vscode-descriptionForeground, #9a9a9a);
+    --border: var(--vscode-panel-border, #3a3a3a);
+    --input-bg: var(--vscode-input-background, #2d2d2d);
+    --input-fg: var(--vscode-input-foreground, #cccccc);
+    --input-border: var(--vscode-input-border, #3c3c3c);
+    --btn: var(--vscode-button-background, #0e639c);
+    --btn-fg: var(--vscode-button-foreground, #ffffff);
+    --btn-hover: var(--vscode-button-hoverBackground, #1177bb);
+    --sec-btn: var(--vscode-button-secondaryBackground, #3a3d41);
+    --sec-btn-fg: var(--vscode-button-secondaryForeground, #ffffff);
+    --ok: #4ec9b0;
+    --warn: #dcdcaa;
+    --err: #f14c4c;
+    --accent: #4fc3f7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0 0 28px;
+    color: var(--fg);
+    font-family: var(--vscode-font-family, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif);
+    font-size: 13px; line-height: 1.55;
+    background: var(--vscode-editor-background, #1e1e1e);
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 20px;
+    background: var(--vscode-editor-background, #1e1e1e);
+    border-bottom: 1px solid var(--border);
+  }
+  .title-wrap { display: flex; align-items: center; gap: 10px; }
+  .logo {
+    width: 26px; height: 26px; border-radius: 7px;
+    background: linear-gradient(135deg, #2b7de9, #7b5cff);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px; color: #fff;
+  }
+  h1 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .2px; }
+  .sub { color: var(--muted); font-size: 11px; margin-top: 1px; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 16px 20px 0; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px; gap: 12px;
+  }
+  .card-title {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 14px; font-weight: 600;
+  }
+  .bar { width: 3px; height: 16px; border-radius: 2px; background: var(--accent); }
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 8px; border-radius: 999px;
+    font-size: 11px; border: 1px solid var(--border);
+    color: var(--muted); white-space: nowrap;
+  }
+  .badge.ok { color: var(--ok); border-color: rgba(78,201,176,.35); }
+  .badge.warn { color: var(--warn); border-color: rgba(220,220,170,.35); }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .account-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .avatar {
+    width: 56px; height: 56px; border-radius: 50%;
+    object-fit: cover; border: 2px solid var(--border);
+    background: var(--sec-btn); flex: none;
+  }
+  .avatar-fallback {
+    width: 56px; height: 56px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 600; color: #fff;
+    background: linear-gradient(135deg, #2b7de9, #7b5cff); flex: none;
+  }
+  .who { min-width: 190px; flex: 1; }
+  .nick { font-size: 16px; font-weight: 600; }
+  .meta { color: var(--muted); font-size: 11px; margin-top: 3px; word-break: break-all; }
+  .mono {
+    font-family: var(--vscode-editor-font-family, Consolas, monospace);
+    font-size: 11px;
+  }
+  .kv-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px; margin-top: 14px;
+  }
+  .kv {
+    background: var(--input-bg); border: 1px solid var(--border);
+    border-radius: 7px; padding: 8px 10px;
+  }
+  .kv .k { color: var(--muted); font-size: 11px; }
+  .kv .v { font-weight: 500; margin-top: 2px; word-break: break-all; }
+  .notice {
+    margin-top: 12px; padding: 8px 11px;
+    border-left: 3px solid var(--warn);
+    background: rgba(220,220,170,.08);
+    border-radius: 0 6px 6px 0;
+    color: var(--muted); font-size: 12px;
+  }
+  .form-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+  }
+  label.field { display: flex; flex-direction: column; gap: 5px; }
+  .field > span { color: var(--muted); font-size: 11px; font-weight: 500; }
+  input, textarea {
+    width: 100%; padding: 7px 9px;
+    color: var(--input-fg); background: var(--input-bg);
+    border: 1px solid var(--input-border); border-radius: 6px;
+    font-family: inherit; font-size: 13px; outline: none;
+  }
+  input:focus, textarea:focus { border-color: var(--accent); }
+  textarea { min-height: 300px; resize: vertical; font-family: var(--vscode-editor-font-family, Consolas, monospace); font-size: 12px; line-height: 1.5; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
+  button {
+    padding: 6px 12px; border-radius: 6px; border: 1px solid transparent;
+    cursor: pointer; font-family: inherit; font-size: 12px;
+    background: var(--btn); color: var(--btn-fg);
+  }
+  button:hover { background: var(--btn-hover); }
+  button.secondary { background: var(--sec-btn); color: var(--sec-btn-fg); }
+  button.secondary:hover { opacity: .88; }
+  button.ghost { background: transparent; border-color: var(--border); color: var(--fg); }
+  button.ghost:hover { border-color: var(--accent); }
+  .hint { color: var(--muted); font-size: 11px; margin-left: 4px; }
+  .err {
+    color: var(--err); font-size: 11px; margin-top: 6px; min-height: 16px;
+  }
+  .toast {
+    position: fixed; right: 20px; bottom: 18px; z-index: 20;
+    max-width: 420px; padding: 10px 14px; border-radius: 8px;
+    background: var(--card); border: 1px solid var(--ok);
+    box-shadow: 0 6px 24px rgba(0,0,0,.35);
+    display: none; font-size: 12px;
+  }
+  .toast.show { display: block; }
+  .toast.error { border-color: var(--err); }
+  .hidden { display: none !important; }
+  .divider { height: 1px; background: var(--border); margin: 14px 0; }
+  .section-label { color: var(--muted); font-size: 11px; margin-bottom: 8px; font-weight: 600; letter-spacing: .4px; }
+  .foot {
+    color: var(--muted); font-size: 11px; text-align: center;
+    padding: 8px 0 0; word-break: break-all;
+  }
+</style>
+</head>
+<body>
+<script nonce="previewnonce123456">window.acquireVsCodeApi=()=>({postMessage:()=>{}});window.__mockSnapshot={"snapshot":{"userDataDir":"C:/Users/.../AppData/Local/微信开发者工具/User Data","profileDir":"C:/Users/.../AppData/Local/微信开发者工具/User Data/ed8461...","ideLogin":{"nickName":"测试领主（脱敏预览）","openid":"o6zAJs-*********************","headUrl":"","sex":"male","province":"Guangdong","city":"Guangzhou","loginStatus":"SUCCESS","isTourist":false},"archive":{"file":"C:/Users/.../WeappSimulator/WeappStorage/storage_1829280690_****.json","name":"storage_1829280690_****.json"},"profile":{"file":"storage_1829280690_****.json","accountId":"acc_default","profileKey":"territory_king_profile_acc_default","profile":{"gold":21,"diamond":2300,"stardust":53,"collectedUnits":{"apprentice":{},"knight":{},"archer":{},"berserker":{},"crossbowman":{},"paladin":{}},"deployment":{"units":["apprentice","knight","berserker","pirate","crossbowman","paladin"]},"totalGames":3,"totalWins":0}},"project":{"appid":"wxd68a1ef6432527b3","projectname":"kingoftheoccupiers","libVersion":"3.18.3","compileType":"game"},"projectFile":"e:/GitRep/KingOfTheOccupiers/project.config.json"},"loginApi":{"ok":true,"port":44044},"backupRoot":"e:/GitRep/KingOfTheOccupiers/.backup/ide-storage"};</script>
+<div class="topbar">
+  <div class="title-wrap">
+    <div class="logo">K</div>
+    <div>
+      <h1>IDE 账号数据面板</h1>
+      <div class="sub">占地之王 · 微信开发者工具登录态与当前账号存档</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <span id="apiBadge" class="badge">检测中</span>
+    <button class="secondary" id="btnRefresh">刷新</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div id="errorBox" class="err"></div>
+
+  <!-- 1. IDE 登录账号 -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title"><span class="bar"></span>IDE 登录微信账号</div>
+      <span class="badge">只读</span>
+    </div>
+    <div id="ideAccount"></div>
+    <div class="notice">
+      头像、昵称、OpenID 属于微信账号资料，需在微信客户端修改或在 IDE 工具栏头像处「切换账号」；本工具仅展示登录态，不会篡改登录身份。
+    </div>
+    <div class="actions">
+      <button class="ghost" id="btnSwitchGuide">切换账号 / 重新登录引导</button>
+      <button class="ghost" id="btnCopyOpenid">复制 OpenID</button>
+    </div>
+  </div>
+
+  <!-- 2. 项目配置 -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title"><span class="bar" style="background:var(--ok)"></span>项目配置</div>
+      <span id="projectBadge" class="badge">project.config.json</span>
+    </div>
+    <div id="projectForm"></div>
+  </div>
+
+  <!-- 3. 游戏存档 -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title"><span class="bar" style="background:var(--warn)"></span>当前游戏账号存档</div>
+      <span id="profileBadge" class="badge">读取中</span>
+    </div>
+    <div id="profileArea"></div>
+  </div>
+
+  <div class="foot" id="footNote"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script nonce="previewnonce123456">
+(function () {
+  const vscode = acquireVsCodeApi();
+  const $ = (id) => document.getElementById(id);
+  let state = { snapshot: null, loginApi: null, backupRoot: '', profile: null, jsonMode: false };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+  function toast(msg, isError) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.className = 'toast show' + (isError ? ' error' : '');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => { el.className = 'toast'; }, 3600);
+  }
+  function post(msg) { vscode.postMessage(msg); }
+
+  function renderIde() {
+    const s = state.snapshot;
+    const u = s && s.ideLogin;
+    const el = $('ideAccount');
+    const api = state.loginApi;
+    $('apiBadge').className = 'badge ' + (api && api.ok ? 'ok' : 'warn');
+    $('apiBadge').innerHTML = '<span class="dot"></span>' + (api && api.ok ? 'IDE 已登录' : '登录态未知');
+
+    if (!u) {
+      el.innerHTML = '<div class="notice">未读取到 IDE 登录账号信息，请确认微信开发者工具已登录并打开项目。</div>';
+      return;
+    }
+    const avatar = u.headUrl
+      ? '<img class="avatar" id="wAvatar" src="' + esc(u.headUrl) + '" alt="头像">'
+      : '';
+    const sexMap = { male: '男', female: '女', 1: '男', 2: '女' };
+    const region = [u.province, u.city].filter(Boolean).join(' · ') || '未填写';
+    el.innerHTML =
+      '<div class="account-row">' +
+        avatar +
+        '<div class="avatar-fallback" id="wAvatarFallback" style="display:' + (u.headUrl ? 'none' : 'flex') + '">' + esc((u.nickName || '微').slice(0, 1)) + '</div>' +
+        '<div class="who"><div class="nick">' + esc(u.nickName || '(未获取昵称)') + '</div>' +
+        '<div class="meta mono">openid: ' + esc(u.openid || '-') + '</div></div>' +
+        '<span class="badge ' + (u.loginStatus === 'SUCCESS' ? 'ok' : 'warn') + '"><span class="dot"></span>' + esc(u.loginStatus || '未知') + '</span>' +
+      '</div>' +
+      '<div class="kv-grid">' +
+        '<div class="kv"><div class="k">性别 / 地区</div><div class="v">' + esc(sexMap[u.sex] || u.sex || '-') + ' · ' + esc(region) + '</div></div>' +
+        '<div class="kv"><div class="k">IDE 本地服务</div><div class="v mono">127.0.0.1:' + esc((api && api.port) || 44044) + '/v2/islogin</div></div>' +
+        '<div class="kv"><div class="k">游客身份</div><div class="v">' + (u.isTourist ? '是' : '否') + '</div></div>' +
+        '<div class="kv"><div class="k">登录配置目录</div><div class="v mono">' + esc(s.profileDir ? s.profileDir.split(/[\\/]/).pop() : '-') + '</div></div>' +
+      '</div>';
+    if (u.headUrl) {
+      $('wAvatar').addEventListener('error', () => {
+        $('wAvatar').style.display = 'none';
+        $('wAvatarFallback').style.display = 'flex';
+      });
+    }
+  }
+
+  function renderProject() {
+    const p = state.snapshot && state.snapshot.project;
+    if (!p) {
+      $('projectForm').innerHTML = '<div class="notice">未找到 project.config.json，请在项目根目录打开 VSCode。</div>';
+      return;
+    }
+    $('projectForm').innerHTML =
+      '<div class="form-grid">' +
+        '<label class="field"><span>AppID</span><input id="p_appid" value="' + esc(p.appid) + '"></label>' +
+        '<label class="field"><span>项目名称</span><input id="p_projectname" value="' + esc(p.projectname) + '"></label>' +
+        '<label class="field"><span>基础库版本</span><input id="p_libVersion" value="' + esc(p.libVersion) + '"></label>' +
+        '<label class="field"><span>编译类型</span><input id="p_compileType" value="' + esc(p.compileType) + '"></label>' +
+      '</div>' +
+      '<div class="actions">' +
+        '<button id="btnSaveProject">保存项目配置</button>' +
+        '<button class="ghost" id="btnOpenProject">打开 project.config.json</button>' +
+        '<span class="hint">仅白名单字段可编辑，其余字段原样保留</span>' +
+      '</div><div class="err" id="projectErr"></div>';
+
+    $('btnSaveProject').onclick = () => {
+      post({ type: 'saveProject', changes: {
+        appid: $('p_appid').value.trim(),
+        projectname: $('p_projectname').value.trim(),
+        libVersion: $('p_libVersion').value.trim(),
+        compileType: $('p_compileType').value.trim()
+      }});
+    };
+    $('btnOpenProject').onclick = () => post({ type: 'openFile', file: state.snapshot.projectFile });
+  }
+
+  function renderProfile() {
+    const info = state.snapshot && state.snapshot.profile;
+    const badge = $('profileBadge');
+    const area = $('profileArea');
+    if (!info || !info.profile) {
+      badge.className = 'badge warn';
+      badge.textContent = '未找到存档';
+      area.innerHTML = '<div class="notice">未在当前 IDE 登录账号下找到《占地之王》模拟器存档。请先在 IDE 打开游戏并进入大厅生成存档，再点刷新。</div>';
+      return;
+    }
+    state.profile = info.profile;
+    badge.className = 'badge ok';
+    badge.textContent = '账号 ' + info.accountId;
+
+    const p = state.profile;
+    const units = p.collectedUnits || {};
+    const deploy = Array.isArray(p.deployment && p.deployment.units) ? p.deployment.units : [];
+    const head =
+      '<div class="kv-grid" style="margin-top:0;margin-bottom:14px">' +
+        '<div class="kv"><div class="k">存档账号 ID</div><div class="v mono">' + esc(info.accountId) + '</div></div>' +
+        '<div class="kv"><div class="k">已收集兵种</div><div class="v">' + Object.keys(units).length + ' 个</div></div>' +
+        '<div class="kv"><div class="k">对局 / 胜场</div><div class="v">' + esc(p.totalGames || 0) + ' / ' + esc(p.totalWins || 0) + '</div></div>' +
+        '<div class="kv"><div class="k">存档文件</div><div class="v mono" title="' + esc(info.file) + '">' + esc(info.file.split(/[\\/]/).pop()) + '</div></div>' +
+      '</div>';
+
+    if (state.jsonMode) {
+      area.innerHTML = head +
+        '<div class="section-label">完整存档 JSON（修改后保存）</div>' +
+        '<textarea id="profileJson">' + esc(JSON.stringify(state.profile, null, 2)) + '</textarea>' +
+        '<div class="err" id="profileErr"></div>' +
+        '<div class="actions">' +
+          '<button id="btnSaveJson">保存 JSON</button>' +
+          '<button class="secondary" id="btnBackForm">返回表单</button>' +
+          '<button class="ghost" id="btnOpenStorage">打开存档文件</button>' +
+        '</div>';
+      $('btnSaveJson').onclick = () => {
+        try {
+          const parsed = JSON.parse($('profileJson').value);
+          post({ type: 'saveProfile', profile: parsed });
+        } catch (e) {
+          $('profileErr').textContent = 'JSON 解析失败：' + e.message;
+        }
+      };
+      $('btnBackForm').onclick = () => { state.jsonMode = false; renderProfile(); };
+      $('btnOpenStorage').onclick = () => post({ type: 'openFile', file: info.file });
+      return;
+    }
+
+    area.innerHTML = head +
+      '<div class="section-label">常用数值</div>' +
+      '<div class="form-grid">' +
+        '<label class="field"><span>金币 gold</span><input id="f_gold" type="number" value="' + esc(p.gold) + '"></label>' +
+        '<label class="field"><span>钻石 diamond</span><input id="f_diamond" type="number" value="' + esc(p.diamond) + '"></label>' +
+        '<label class="field"><span>星尘 stardust</span><input id="f_stardust" type="number" value="' + esc(p.stardust) + '"></label>' +
+        '<label class="field"><span>上阵 6 槽（逗号分隔，不可重复）</span><input id="f_deploy" value="' + esc(deploy.join(', ')) + '"></label>' +
+      '</div>' +
+      '<div class="err" id="profileErr"></div>' +
+      '<div class="actions">' +
+        '<button id="btnSaveProfile">保存存档</button>' +
+        '<button class="secondary" id="btnRich">资源拉满</button>' +
+        '<button class="secondary" id="btnDragonling">幼龙 8 方向测试配置</button>' +
+        '<button class="secondary" id="btnUnlockAll">解锁常用兵种</button>' +
+      '</div>' +
+      '<div class="divider"></div>' +
+      '<div class="actions" style="margin-top:0">' +
+        '<button class="ghost" id="btnJsonMode">编辑完整 JSON</button>' +
+        '<button class="ghost" id="btnOpenStorage">打开存档文件</button>' +
+        '<button class="ghost" id="btnCopyDebug">复制 __TK_DEBUG 快捷命令</button>' +
+        '<span class="hint">保存前自动备份；保存后在 IDE 点「编译」让模拟器重新读档</span>' +
+      '</div>';
+
+    function validateDeploy() {
+      const arr = $('f_deploy').value.split(',').map((x) => x.trim()).filter(Boolean);
+      const err = $('profileErr');
+      if (arr.length > 6) { err.textContent = '上阵槽位最多 6 个'; return null; }
+      if (new Set(arr).size !== arr.length) { err.textContent = '上阵兵种不能重复，否则读档时会被重置'; return null; }
+      err.textContent = '';
+      return arr;
+    }
+    $('f_deploy').addEventListener('input', validateDeploy);
+    $('btnSaveProfile').onclick = () => {
+      const arr = validateDeploy();
+      if (!arr) return;
+      state.profile.gold = Number($('f_gold').value) || 0;
+      state.profile.diamond = Number($('f_diamond').value) || 0;
+      state.profile.stardust = Number($('f_stardust').value) || 0;
+      state.profile.deployment = Object.assign({}, state.profile.deployment || {}, { units: arr });
+      post({ type: 'saveProfile', profile: state.profile });
+    };
+    $('btnRich').onclick = () => post({ type: 'preset', name: 'rich' });
+    $('btnDragonling').onclick = () => post({ type: 'preset', name: 'dragonling' });
+    $('btnUnlockAll').onclick = () => post({ type: 'preset', name: 'unlockAllUnits' });
+    $('btnJsonMode').onclick = () => { state.jsonMode = true; renderProfile(); };
+    $('btnOpenStorage').onclick = () => post({ type: 'openFile', file: info.file });
+    $('btnCopyDebug').onclick = () => post({ type: 'copyText',
+      text: '__TK_DEBUG.useDragonling(); __TK_DEBUG.spawnDragonling();' });
+  }
+
+  function render() {
+    renderIde();
+    renderProject();
+    renderProfile();
+    const s = state.snapshot;
+    $('footNote').textContent = state.backupRoot
+      ? '自动备份目录：' + state.backupRoot + '  ·  写回本地 Storage 后请在 IDE 点「编译」重新读档'
+      : '';
+  }
+
+  $('btnRefresh').onclick = () => post({ type: 'refresh' });
+  $('btnCopyOpenid').onclick = () => {
+    const u = state.snapshot && state.snapshot.ideLogin;
+    if (u && u.openid) post({ type: 'copyText', text: u.openid });
+  };
+  $('btnSwitchGuide').onclick = () => toast('在微信开发者工具顶部点击登录头像 →「切换账号」，或菜单「文件 → 重新登录」；修改微信头像/昵称需在微信客户端进行。');
+
+  window.addEventListener('message', (ev) => {
+    const msg = ev.data;
+    if (!msg) return;
+    if (msg.type === 'snapshot') {
+      state.snapshot = msg.data;
+      state.loginApi = msg.loginApi;
+      state.backupRoot = msg.backupRoot;
+      $('errorBox').textContent = '';
+      render();
+    } else if (msg.type === 'saved') {
+      toast('已保存并自动备份：' + (msg.backup || '').split(/[\\/]/).pop());
+    } else if (msg.type === 'notice') {
+      toast(msg.message || '完成');
+    } else if (msg.type === 'error') {
+      toast(msg.message || '操作失败', true);
+      $('errorBox').textContent = msg.message || '';
+    }
+  });
+
+  window.dispatchEvent(new MessageEvent('message',{data:{type:'snapshot',...window.__mockSnapshot}}));
+})();
+</script>
+</body>
+</html>

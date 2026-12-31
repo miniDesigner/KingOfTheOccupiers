@@ -138,6 +138,16 @@ function save() {
 }
 
 /**
+ * 用外部 JSON 整体替换当前账号的内存存档并落盘（IDE Storage 面板手改存档后重载用）。
+ * 走 PlayerProfile.fromJSON 以保留版本迁移与字段兜底，不直接 Object.assign 裸对象。
+ */
+function replace(data) {
+  _currentProfile = PlayerProfile.fromJSON(data || {});
+  save();
+  return _currentProfile;
+}
+
+/**
  * 写入微信授权资料（昵称/头像），同时同步账号元数据与云存档。
  * 只在玩家主动授权后调用；未授权时传 null 可清空资料。
  * @param {object|null} info WxUserProfile.normalizeUserProfile 的结果
@@ -507,12 +517,12 @@ async function grantRewardAuthoritative(action, payload = {}) {
 }
 
 export {
-  load, save, get, reset, setWxUserInfo, addChangeListener,
+  load, save, get, replace, storageKey, reset, setWxUserInfo, addChangeListener,
   grantBattleRewards, grantPvpRewards, applyRecruits, checkRaceUnlock, isWxEnv,
   enableCloud, disableCloud, isCloudEnabled, syncFromCloud, syncPlatformProfile, settleAuthoritative, settleSeasonAuthoritative, grantRewardAuthoritative,
 };
 export default {
-  load, save, get, reset, setWxUserInfo, addChangeListener,
+  load, save, get, replace, storageKey, reset, setWxUserInfo, addChangeListener,
   grantBattleRewards, grantPvpRewards, applyRecruits, checkRaceUnlock, isWxEnv,
   enableCloud, disableCloud, isCloudEnabled, syncFromCloud, syncPlatformProfile, settleAuthoritative, settleSeasonAuthoritative, grantRewardAuthoritative,
 };
