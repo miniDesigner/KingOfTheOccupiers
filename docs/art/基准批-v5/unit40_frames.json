@@ -1,0 +1,56 @@
+{
+  "unitId": 40,
+  "unit": "archdragon",
+  "label": "古龙",
+  "pipeline": "turnaround-procedural-v5",
+  "dirs": {
+    "N": {
+      "turn": "unit40_turn_sheet_v5.png",
+      "atk": "unit40_atk_sheet_v5.png",
+      "scale": 0.076606,
+      "bytes": 9259
+    },
+    "NE": {
+      "turn": "unit40_turn_sheet_v5.png",
+      "atk": "unit40_atk_sheet_v5.png",
+      "scale": 0.075868,
+      "bytes": 10127
+    },
+    "E": {
+      "turn": "unit40_turn_sheet_v5.png",
+      "atk": "unit40_atk_sheet_v5.png",
+      "scale": 0.080172,
+      "bytes": 10780
+    },
+    "SE": {
+      "turn": "unit40_turn_sheet_v5.png",
+      "atk": "unit40_atk_sheet_v5.png",
+      "scale": 0.084854,
+      "bytes": 11266
+    },
+    "S": {
+      "turn": "unit40_turn_sheet_v5.png",
+      "atk": "unit40_atk_sheet_v5.png",
+      "scale": 0.085616,
+      "bytes": 11956
+    },
+    "SW": {
+      "turn": "unit40_turn_sheet_v5.png",
+      "atk": "unit40_atk_sheet_v5.png",
+      "scale": 0.079641,
+      "bytes": 10127
+    },
+    "W": {
+      "turn": "unit40_turn_sheet_v5.png",
+      "atk": "unit40_atk_sheet_v5.png",
+      "scale": 0.076605,
+      "bytes": 9255
+    },
+    "NW": {
+      "turn": "unit40_turn_sheet_v5.png",
+      "atk": "unit40_atk_sheet_v5.png",
+      "scale": 0.077046,
+      "bytes": 9644
+    }
+  }
+}

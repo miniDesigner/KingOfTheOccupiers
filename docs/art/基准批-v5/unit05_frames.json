@@ -1,0 +1,56 @@
+{
+  "unitId": 5,
+  "unit": "militia",
+  "label": "民兵",
+  "pipeline": "turnaround-procedural-v5",
+  "dirs": {
+    "N": {
+      "turn": "unit05_turn_sheet_v5.png",
+      "atk": "unit05_atk_sheet_v5.png",
+      "scale": 0.074963,
+      "bytes": 8489
+    },
+    "NE": {
+      "turn": "unit05_turn_sheet_v5.png",
+      "atk": "unit05_atk_sheet_v5.png",
+      "scale": 0.074516,
+      "bytes": 9070
+    },
+    "E": {
+      "turn": "unit05_turn_sheet_v5.png",
+      "atk": "unit05_atk_sheet_v5.png",
+      "scale": 0.074516,
+      "bytes": 9037
+    },
+    "SE": {
+      "turn": "unit05_turn_sheet_v5.png",
+      "atk": "unit05_atk_sheet_v5.png",
+      "scale": 0.075529,
+      "bytes": 8833
+    },
+    "S": {
+      "turn": "unit05_turn_sheet_v5.png",
+      "atk": "unit05_atk_sheet_v5.png",
+      "scale": 0.06993,
+      "bytes": 8333
+    },
+    "SW": {
+      "turn": "unit05_turn_sheet_v5.png",
+      "atk": "unit05_atk_sheet_v5.png",
+      "scale": 0.072046,
+      "bytes": 8758
+    },
+    "W": {
+      "turn": "unit05_turn_sheet_v5.png",
+      "atk": "unit05_atk_sheet_v5.png",
+      "scale": 0.068787,
+      "bytes": 8093
+    },
+    "NW": {
+      "turn": "unit05_turn_sheet_v5.png",
+      "atk": "unit05_atk_sheet_v5.png",
+      "scale": 0.07657,
+      "bytes": 9105
+    }
+  }
+}

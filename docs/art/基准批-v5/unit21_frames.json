@@ -1,0 +1,56 @@
+{
+  "unitId": 21,
+  "unit": "ice_mage",
+  "label": "冰法师",
+  "pipeline": "turnaround-procedural-v5",
+  "dirs": {
+    "N": {
+      "turn": "unit21_turn_sheet_v5.png",
+      "atk": "unit21_atk_sheet_v5.png",
+      "scale": 0.073693,
+      "bytes": 9009
+    },
+    "NE": {
+      "turn": "unit21_turn_sheet_v5.png",
+      "atk": "unit21_atk_sheet_v5.png",
+      "scale": 0.081833,
+      "bytes": 10966
+    },
+    "E": {
+      "turn": "unit21_turn_sheet_v5.png",
+      "atk": "unit21_atk_sheet_v5.png",
+      "scale": 0.080645,
+      "bytes": 10586
+    },
+    "SE": {
+      "turn": "unit21_turn_sheet_v5.png",
+      "atk": "unit21_atk_sheet_v5.png",
+      "scale": 0.080515,
+      "bytes": 11068
+    },
+    "S": {
+      "turn": "unit21_turn_sheet_v5.png",
+      "atk": "unit21_atk_sheet_v5.png",
+      "scale": 0.075415,
+      "bytes": 11117
+    },
+    "SW": {
+      "turn": "unit21_turn_sheet_v5.png",
+      "atk": "unit21_atk_sheet_v5.png",
+      "scale": 0.078493,
+      "bytes": 11069
+    },
+    "W": {
+      "turn": "unit21_turn_sheet_v5.png",
+      "atk": "unit21_atk_sheet_v5.png",
+      "scale": 0.076923,
+      "bytes": 9704
+    },
+    "NW": {
+      "turn": "unit21_turn_sheet_v5.png",
+      "atk": "unit21_atk_sheet_v5.png",
+      "scale": 0.077519,
+      "bytes": 10206
+    }
+  }
+}

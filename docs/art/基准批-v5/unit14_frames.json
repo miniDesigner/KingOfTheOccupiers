@@ -1,0 +1,56 @@
+{
+  "unitId": 14,
+  "unit": "priest",
+  "label": "牧师",
+  "pipeline": "turnaround-procedural-v5",
+  "dirs": {
+    "N": {
+      "turn": "unit14_turn_sheet_v5b.png",
+      "atk": "unit14_atk_sheet_v5.png",
+      "scale": 0.085179,
+      "bytes": 10582
+    },
+    "NE": {
+      "turn": "unit14_turn_sheet_v5b.png",
+      "atk": "unit14_atk_sheet_v5.png",
+      "scale": 0.083893,
+      "bytes": 10609
+    },
+    "E": {
+      "turn": "unit14_turn_sheet_v5b.png",
+      "atk": "unit14_atk_sheet_v5.png",
+      "scale": 0.086806,
+      "bytes": 11526
+    },
+    "SE": {
+      "turn": "unit14_turn_sheet_v5b.png",
+      "atk": "unit14_atk_sheet_v5.png",
+      "scale": 0.087566,
+      "bytes": 12253
+    },
+    "S": {
+      "turn": "unit14_turn_sheet_v5b.png",
+      "atk": "unit14_atk_sheet_v5.png",
+      "scale": 0.082102,
+      "bytes": 11644
+    },
+    "SW": {
+      "turn": "unit14_turn_sheet_v5b.png",
+      "atk": "unit14_atk_sheet_v5.png",
+      "scale": 0.08045,
+      "bytes": 10662
+    },
+    "W": {
+      "turn": "unit14_turn_sheet_v5b.png",
+      "atk": "unit14_atk_sheet_v5.png",
+      "scale": 0.085324,
+      "bytes": 10482
+    },
+    "NW": {
+      "turn": "unit14_turn_sheet_v5b.png",
+      "atk": "unit14_atk_sheet_v5.png",
+      "scale": 0.086059,
+      "bytes": 11460
+    }
+  }
+}

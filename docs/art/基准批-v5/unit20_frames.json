@@ -1,0 +1,56 @@
+{
+  "unitId": 20,
+  "unit": "marksman",
+  "label": "神射手",
+  "pipeline": "turnaround-procedural-v5",
+  "dirs": {
+    "N": {
+      "turn": "unit20_turn_sheet_v5.png",
+      "atk": "unit20_atk_sheet_v5.png",
+      "scale": 0.072884,
+      "bytes": 8959
+    },
+    "NE": {
+      "turn": "unit20_turn_sheet_v5.png",
+      "atk": "unit20_atk_sheet_v5.png",
+      "scale": 0.077399,
+      "bytes": 9763
+    },
+    "E": {
+      "turn": "unit20_turn_sheet_v5.png",
+      "atk": "unit20_atk_sheet_v5.png",
+      "scale": 0.07728,
+      "bytes": 9427
+    },
+    "SE": {
+      "turn": "unit20_turn_sheet_v5.png",
+      "atk": "unit20_atk_sheet_v5.png",
+      "scale": 0.077882,
+      "bytes": 9779
+    },
+    "S": {
+      "turn": "unit20_turn_sheet_v5.png",
+      "atk": "unit20_atk_sheet_v5.png",
+      "scale": 0.075415,
+      "bytes": 10256
+    },
+    "SW": {
+      "turn": "unit20_turn_sheet_v5.png",
+      "atk": "unit20_atk_sheet_v5.png",
+      "scale": 0.07657,
+      "bytes": 9750
+    },
+    "W": {
+      "turn": "unit20_turn_sheet_v5.png",
+      "atk": "unit20_atk_sheet_v5.png",
+      "scale": 0.076923,
+      "bytes": 9166
+    },
+    "NW": {
+      "turn": "unit20_turn_sheet_v5.png",
+      "atk": "unit20_atk_sheet_v5.png",
+      "scale": 0.077882,
+      "bytes": 9904
+    }
+  }
+}

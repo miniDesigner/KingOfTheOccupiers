@@ -1,0 +1,56 @@
+{
+  "unitId": 31,
+  "unit": "necromancer",
+  "label": "死灵法师",
+  "pipeline": "turnaround-procedural-v5",
+  "dirs": {
+    "N": {
+      "turn": "unit31_turn_sheet_v5.png",
+      "atk": "unit31_atk_sheet_v5.png",
+      "scale": 0.079216,
+      "bytes": 10712
+    },
+    "NE": {
+      "turn": "unit31_turn_sheet_v5.png",
+      "atk": "unit31_atk_sheet_v5.png",
+      "scale": 0.086655,
+      "bytes": 11839
+    },
+    "E": {
+      "turn": "unit31_turn_sheet_v5.png",
+      "atk": "unit31_atk_sheet_v5.png",
+      "scale": 0.082237,
+      "bytes": 12026
+    },
+    "SE": {
+      "turn": "unit31_turn_sheet_v5.png",
+      "atk": "unit31_atk_sheet_v5.png",
+      "scale": 0.085911,
+      "bytes": 13307
+    },
+    "S": {
+      "turn": "unit31_turn_sheet_v5.png",
+      "atk": "unit31_atk_sheet_v5.png",
+      "scale": 0.081833,
+      "bytes": 12474
+    },
+    "SW": {
+      "turn": "unit31_turn_sheet_v5.png",
+      "atk": "unit31_atk_sheet_v5.png",
+      "scale": 0.076812,
+      "bytes": 10621
+    },
+    "W": {
+      "turn": "unit31_turn_sheet_v5.png",
+      "atk": "unit31_atk_sheet_v5.png",
+      "scale": 0.070089,
+      "bytes": 8417
+    },
+    "NW": {
+      "turn": "unit31_turn_sheet_v5.png",
+      "atk": "unit31_atk_sheet_v5.png",
+      "scale": 0.083056,
+      "bytes": 12132
+    }
+  }
+}

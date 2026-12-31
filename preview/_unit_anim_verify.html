@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>兵种帧动画真渲染校验（基准批 v5 · unit_01）</title>
+<title>兵种帧动画真渲染校验（基准批 v5/v3 · 任意兵种 ?unit=NN）</title>
 <style>
   html, body { margin: 0; padding: 0; background: #151d28; overflow: hidden; }
   canvas { display: block; }
@@ -11,7 +11,7 @@
 <body>
 <canvas id="c"></canvas>
 <script type="module">
-// 基准批 v5 剑士帧动画「真渲染」校验页：实跑 AnimAtlasSystem.unitAnimFrame + RenderSystem._drawUnitSprite /
+// 基准批 v5 兵种帧动画「真渲染」校验页（unit_01 逐帧 / unit_02~40 转盘程序化 / unit_38 v3）：实跑 AnimAtlasSystem.unitAnimFrame + RenderSystem._drawUnitSprite /
 // drawMarchGroups（不是离线拼图），把 8 方向 × 12 帧画成网格，并额外用完整 march 管线画一行 8 方向行进。
 // 用法：python preview-server.py 后访问 http://127.0.0.1:8890/preview/_unit_anim_verify.html?unit=1
 const _dbg = (msg) => {
@@ -111,7 +111,7 @@ try {
     }
   }
 
-  // 2) 完整 drawMarchGroups：8 个方向各 1 队（unit_01），验证行军队列走的是帧动画而不是静态立绘
+  // 2) 完整 drawMarchGroups：8 个方向各 1 队（当前 ?unit=NN），验证行军队列走的是帧动画而不是静态立绘
   const my = PAD + gridH + 12;
   ctx.fillStyle = 'rgba(255,255,255,0.04)';
   ctx.fillRect(PAD, my, gridW, marchH);
@@ -144,7 +144,7 @@ try {
   const animKeys = [...rs._unitActors.values()].map((s) => (s.shot && s.shot.anim ? s.shot.anim.key + '#' + s.shot.anim.frameIndex : 'NONE'));
   ctx.fillStyle = '#ffcd5a';
   ctx.font = '12px "Microsoft YaHei", sans-serif';
-  ctx.fillText('drawMarchGroups × 8 dirs (unit_01, 真行军管线)', PAD + 4, my + 4);
+  ctx.fillText(`drawMarchGroups × 8 dirs (${prefix}, 真行军管线)`, PAD + 4, my + 4);
 
   for (const g of groups) rs._unitActors.delete(g.id);
 

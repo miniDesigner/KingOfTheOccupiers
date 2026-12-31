@@ -1,0 +1,56 @@
+{
+  "unitId": 13,
+  "unit": "hunter",
+  "label": "猎人",
+  "pipeline": "turnaround-procedural-v5",
+  "dirs": {
+    "N": {
+      "turn": "unit13_turn_sheet_v5.png",
+      "atk": "unit13_atk_sheet_v5.png",
+      "scale": 0.070776,
+      "bytes": 8267
+    },
+    "NE": {
+      "turn": "unit13_turn_sheet_v5.png",
+      "atk": "unit13_atk_sheet_v5.png",
+      "scale": 0.084034,
+      "bytes": 11104
+    },
+    "E": {
+      "turn": "unit13_turn_sheet_v5.png",
+      "atk": "unit13_atk_sheet_v5.png",
+      "scale": 0.072926,
+      "bytes": 9304
+    },
+    "SE": {
+      "turn": "unit13_turn_sheet_v5.png",
+      "atk": "unit13_atk_sheet_v5.png",
+      "scale": 0.084317,
+      "bytes": 11680
+    },
+    "S": {
+      "turn": "unit13_turn_sheet_v5.png",
+      "atk": "unit13_atk_sheet_v5.png",
+      "scale": 0.080515,
+      "bytes": 10232
+    },
+    "SW": {
+      "turn": "unit13_turn_sheet_v5.png",
+      "atk": "unit13_atk_sheet_v5.png",
+      "scale": 0.083195,
+      "bytes": 11055
+    },
+    "W": {
+      "turn": "unit13_turn_sheet_v5.png",
+      "atk": "unit13_atk_sheet_v5.png",
+      "scale": 0.082237,
+      "bytes": 9720
+    },
+    "NW": {
+      "turn": "unit13_turn_sheet_v5.png",
+      "atk": "unit13_atk_sheet_v5.png",
+      "scale": 0.082919,
+      "bytes": 9881
+    }
+  }
+}

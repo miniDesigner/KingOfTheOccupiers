@@ -1,0 +1,56 @@
+{
+  "unitId": 10,
+  "unit": "berserker",
+  "label": "狂战士",
+  "pipeline": "turnaround-procedural-v5",
+  "dirs": {
+    "N": {
+      "turn": "unit10_turn_sheet_v5.png",
+      "atk": "unit10_atk_sheet_v5.png",
+      "scale": 0.072543,
+      "bytes": 9265
+    },
+    "NE": {
+      "turn": "unit10_turn_sheet_v5.png",
+      "atk": "unit10_atk_sheet_v5.png",
+      "scale": 0.078493,
+      "bytes": 10429
+    },
+    "E": {
+      "turn": "unit10_turn_sheet_v5.png",
+      "atk": "unit10_atk_sheet_v5.png",
+      "scale": 0.079745,
+      "bytes": 9556
+    },
+    "SE": {
+      "turn": "unit10_turn_sheet_v5.png",
+      "atk": "unit10_atk_sheet_v5.png",
+      "scale": 0.079365,
+      "bytes": 10351
+    },
+    "S": {
+      "turn": "unit10_turn_sheet_v5.png",
+      "atk": "unit10_atk_sheet_v5.png",
+      "scale": 0.075075,
+      "bytes": 10134
+    },
+    "SW": {
+      "turn": "unit10_turn_sheet_v5.png",
+      "atk": "unit10_atk_sheet_v5.png",
+      "scale": 0.077042,
+      "bytes": 10050
+    },
+    "W": {
+      "turn": "unit10_turn_sheet_v5.png",
+      "atk": "unit10_atk_sheet_v5.png",
+      "scale": 0.078247,
+      "bytes": 8944
+    },
+    "NW": {
+      "turn": "unit10_turn_sheet_v5.png",
+      "atk": "unit10_atk_sheet_v5.png",
+      "scale": 0.078003,
+      "bytes": 9860
+    }
+  }
+}

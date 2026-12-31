@@ -1,0 +1,56 @@
+{
+  "unitId": 6,
+  "unit": "slinger",
+  "label": "投石兵",
+  "pipeline": "turnaround-procedural-v5",
+  "dirs": {
+    "N": {
+      "turn": "unit06_turn_sheet_v5.png",
+      "atk": "unit06_atk_sheet_v5.png",
+      "scale": 0.068787,
+      "bytes": 8403
+    },
+    "NE": {
+      "turn": "unit06_turn_sheet_v5.png",
+      "atk": "unit06_atk_sheet_v5.png",
+      "scale": 0.075301,
+      "bytes": 9410
+    },
+    "E": {
+      "turn": "unit06_turn_sheet_v5.png",
+      "atk": "unit06_atk_sheet_v5.png",
+      "scale": 0.073529,
+      "bytes": 7931
+    },
+    "SE": {
+      "turn": "unit06_turn_sheet_v5.png",
+      "atk": "unit06_atk_sheet_v5.png",
+      "scale": 0.076453,
+      "bytes": 9573
+    },
+    "S": {
+      "turn": "unit06_turn_sheet_v5.png",
+      "atk": "unit06_atk_sheet_v5.png",
+      "scale": 0.072886,
+      "bytes": 9426
+    },
+    "SW": {
+      "turn": "unit06_turn_sheet_v5.png",
+      "atk": "unit06_atk_sheet_v5.png",
+      "scale": 0.074184,
+      "bytes": 9213
+    },
+    "W": {
+      "turn": "unit06_turn_sheet_v5.png",
+      "atk": "unit06_atk_sheet_v5.png",
+      "scale": 0.069303,
+      "bytes": 6961
+    },
+    "NW": {
+      "turn": "unit06_turn_sheet_v5.png",
+      "atk": "unit06_atk_sheet_v5.png",
+      "scale": 0.074294,
+      "bytes": 9265
+    }
+  }
+}

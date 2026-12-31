@@ -1,0 +1,56 @@
+{
+  "unitId": 23,
+  "unit": "chariot",
+  "label": "战车",
+  "pipeline": "turnaround-procedural-v5",
+  "dirs": {
+    "N": {
+      "turn": "unit23_turn_sheet_v5.png",
+      "atk": "unit23_atk_sheet_v5.png",
+      "scale": 0.087736,
+      "bytes": 10865
+    },
+    "NE": {
+      "turn": "unit23_turn_sheet_v5.png",
+      "atk": "unit23_atk_sheet_v5.png",
+      "scale": 0.089768,
+      "bytes": 11092
+    },
+    "E": {
+      "turn": "unit23_turn_sheet_v5.png",
+      "atk": "unit23_atk_sheet_v5.png",
+      "scale": 0.084794,
+      "bytes": 10712
+    },
+    "SE": {
+      "turn": "unit23_turn_sheet_v5.png",
+      "atk": "unit23_atk_sheet_v5.png",
+      "scale": 0.103093,
+      "bytes": 14138
+    },
+    "S": {
+      "turn": "unit23_turn_sheet_v5.png",
+      "atk": "unit23_atk_sheet_v5.png",
+      "scale": 0.087719,
+      "bytes": 10955
+    },
+    "SW": {
+      "turn": "unit23_turn_sheet_v5.png",
+      "atk": "unit23_atk_sheet_v5.png",
+      "scale": 0.090116,
+      "bytes": 12372
+    },
+    "W": {
+      "turn": "unit23_turn_sheet_v5.png",
+      "atk": "unit23_atk_sheet_v5.png",
+      "scale": 0.094705,
+      "bytes": 12120
+    },
+    "NW": {
+      "turn": "unit23_turn_sheet_v5.png",
+      "atk": "unit23_atk_sheet_v5.png",
+      "scale": 0.09434,
+      "bytes": 12237
+    }
+  }
+}

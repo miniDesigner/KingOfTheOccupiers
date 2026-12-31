@@ -1,0 +1,56 @@
+{
+  "unitId": 28,
+  "unit": "battle_mage",
+  "label": "战斗法师",
+  "pipeline": "turnaround-procedural-v5",
+  "dirs": {
+    "N": {
+      "turn": "unit28_turn_sheet_v5.png",
+      "atk": "unit28_atk_sheet_v5.png",
+      "scale": 0.08547,
+      "bytes": 11470
+    },
+    "NE": {
+      "turn": "unit28_turn_sheet_v5.png",
+      "atk": "unit28_atk_sheet_v5.png",
+      "scale": 0.083893,
+      "bytes": 11754
+    },
+    "E": {
+      "turn": "unit28_turn_sheet_v5.png",
+      "atk": "unit28_atk_sheet_v5.png",
+      "scale": 0.086655,
+      "bytes": 11886
+    },
+    "SE": {
+      "turn": "unit28_turn_sheet_v5.png",
+      "atk": "unit28_atk_sheet_v5.png",
+      "scale": 0.089767,
+      "bytes": 12235
+    },
+    "S": {
+      "turn": "unit28_turn_sheet_v5.png",
+      "atk": "unit28_atk_sheet_v5.png",
+      "scale": 0.079745,
+      "bytes": 12012
+    },
+    "SW": {
+      "turn": "unit28_turn_sheet_v5.png",
+      "atk": "unit28_atk_sheet_v5.png",
+      "scale": 0.082155,
+      "bytes": 10511
+    },
+    "W": {
+      "turn": "unit28_turn_sheet_v5.png",
+      "atk": "unit28_atk_sheet_v5.png",
+      "scale": 0.084175,
+      "bytes": 11166
+    },
+    "NW": {
+      "turn": "unit28_turn_sheet_v5.png",
+      "atk": "unit28_atk_sheet_v5.png",
+      "scale": 0.079082,
+      "bytes": 11251
+    }
+  }
+}

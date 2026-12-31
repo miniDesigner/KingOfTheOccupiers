@@ -1,0 +1,56 @@
+{
+  "unitId": 11,
+  "unit": "skeleton",
+  "label": "骷髅兵",
+  "pipeline": "turnaround-procedural-v5",
+  "dirs": {
+    "N": {
+      "turn": "unit11_turn_sheet_v5.png",
+      "atk": "unit11_atk_sheet_v5.png",
+      "scale": 0.080257,
+      "bytes": 9833
+    },
+    "NE": {
+      "turn": "unit11_turn_sheet_v5.png",
+      "atk": "unit11_atk_sheet_v5.png",
+      "scale": 0.083893,
+      "bytes": 10185
+    },
+    "E": {
+      "turn": "unit11_turn_sheet_v5.png",
+      "atk": "unit11_atk_sheet_v5.png",
+      "scale": 0.072075,
+      "bytes": 8313
+    },
+    "SE": {
+      "turn": "unit11_turn_sheet_v5.png",
+      "atk": "unit11_atk_sheet_v5.png",
+      "scale": 0.077629,
+      "bytes": 9289
+    },
+    "S": {
+      "turn": "unit11_turn_sheet_v5.png",
+      "atk": "unit11_atk_sheet_v5.png",
+      "scale": 0.079618,
+      "bytes": 9892
+    },
+    "SW": {
+      "turn": "unit11_turn_sheet_v5.png",
+      "atk": "unit11_atk_sheet_v5.png",
+      "scale": 0.08489,
+      "bytes": 10393
+    },
+    "W": {
+      "turn": "unit11_turn_sheet_v5.png",
+      "atk": "unit11_atk_sheet_v5.png",
+      "scale": 0.08489,
+      "bytes": 9668
+    },
+    "NW": {
+      "turn": "unit11_turn_sheet_v5.png",
+      "atk": "unit11_atk_sheet_v5.png",
+      "scale": 0.084459,
+      "bytes": 10284
+    }
+  }
+}

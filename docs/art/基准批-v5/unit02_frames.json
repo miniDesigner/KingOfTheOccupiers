@@ -1,0 +1,56 @@
+{
+  "unitId": 2,
+  "unit": "archer",
+  "label": "弓箭手",
+  "pipeline": "turnaround-procedural-v5",
+  "dirs": {
+    "N": {
+      "turn": "unit02_turn_sheet_v5.png",
+      "atk": "unit02_atk_sheet_v5.png",
+      "scale": 0.071759,
+      "bytes": 8182
+    },
+    "NE": {
+      "turn": "unit02_turn_sheet_v5.png",
+      "atk": "unit02_atk_sheet_v5.png",
+      "scale": 0.076923,
+      "bytes": 9271
+    },
+    "E": {
+      "turn": "unit02_turn_sheet_v5.png",
+      "atk": "unit02_atk_sheet_v5.png",
+      "scale": 0.076805,
+      "bytes": 8711
+    },
+    "SE": {
+      "turn": "unit02_turn_sheet_v5.png",
+      "atk": "unit02_atk_sheet_v5.png",
+      "scale": 0.078125,
+      "bytes": 9758
+    },
+    "S": {
+      "turn": "unit02_turn_sheet_v5.png",
+      "atk": "unit02_atk_sheet_v5.png",
+      "scale": 0.075988,
+      "bytes": 9410
+    },
+    "SW": {
+      "turn": "unit02_turn_sheet_v5.png",
+      "atk": "unit02_atk_sheet_v5.png",
+      "scale": 0.075529,
+      "bytes": 9506
+    },
+    "W": {
+      "turn": "unit02_turn_sheet_v5.png",
+      "atk": "unit02_atk_sheet_v5.png",
+      "scale": 0.076453,
+      "bytes": 8539
+    },
+    "NW": {
+      "turn": "unit02_turn_sheet_v5.png",
+      "atk": "unit02_atk_sheet_v5.png",
+      "scale": 0.076805,
+      "bytes": 8938
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "unitId": 35,
+  "unit": "storm_mage",
+  "label": "风暴法师",
+  "pipeline": "turnaround-procedural-v5",
+  "dirs": {
+    "N": {
+      "turn": "unit35_turn_sheet_v5.png",
+      "atk": "unit35_atk_sheet_v5.png",
+      "scale": 0.077243,
+      "bytes": 11090
+    },
+    "NE": {
+      "turn": "unit35_turn_sheet_v5.png",
+      "atk": "unit35_atk_sheet_v5.png",
+      "scale": 0.084459,
+      "bytes": 10735
+    },
+    "E": {
+      "turn": "unit35_turn_sheet_v5.png",
+      "atk": "unit35_atk_sheet_v5.png",
+      "scale": 0.073923,
+      "bytes": 9378
+    },
+    "SE": {
+      "turn": "unit35_turn_sheet_v5.png",
+      "atk": "unit35_atk_sheet_v5.png",
+      "scale": 0.088183,
+      "bytes": 12963
+    },
+    "S": {
+      "turn": "unit35_turn_sheet_v5.png",
+      "atk": "unit35_atk_sheet_v5.png",
+      "scale": 0.083333,
+      "bytes": 12619
+    },
+    "SW": {
+      "turn": "unit35_turn_sheet_v5.png",
+      "atk": "unit35_atk_sheet_v5.png",
+      "scale": 0.078947,
+      "bytes": 11040
+    },
+    "W": {
+      "turn": "unit35_turn_sheet_v5.png",
+      "atk": "unit35_atk_sheet_v5.png",
+      "scale": 0.068398,
+      "bytes": 8406
+    },
+    "NW": {
+      "turn": "unit35_turn_sheet_v5.png",
+      "atk": "unit35_atk_sheet_v5.png",
+      "scale": 0.078547,
+      "bytes": 10853
+    }
+  }
+}

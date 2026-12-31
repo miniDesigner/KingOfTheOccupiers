@@ -1,0 +1,56 @@
+{
+  "unitId": 17,
+  "unit": "crossbowman",
+  "label": "弩手",
+  "pipeline": "turnaround-procedural-v5",
+  "dirs": {
+    "N": {
+      "turn": "unit17_turn_sheet_v5.png",
+      "atk": "unit17_atk_sheet_v5b.png",
+      "scale": 0.073693,
+      "bytes": 8198
+    },
+    "NE": {
+      "turn": "unit17_turn_sheet_v5.png",
+      "atk": "unit17_atk_sheet_v5b.png",
+      "scale": 0.079114,
+      "bytes": 9213
+    },
+    "E": {
+      "turn": "unit17_turn_sheet_v5.png",
+      "atk": "unit17_atk_sheet_v5b.png",
+      "scale": 0.078125,
+      "bytes": 9293
+    },
+    "SE": {
+      "turn": "unit17_turn_sheet_v5.png",
+      "atk": "unit17_atk_sheet_v5b.png",
+      "scale": 0.079491,
+      "bytes": 9389
+    },
+    "S": {
+      "turn": "unit17_turn_sheet_v5.png",
+      "atk": "unit17_atk_sheet_v5b.png",
+      "scale": 0.077519,
+      "bytes": 9270
+    },
+    "SW": {
+      "turn": "unit17_turn_sheet_v5.png",
+      "atk": "unit17_atk_sheet_v5b.png",
+      "scale": 0.07776,
+      "bytes": 9553
+    },
+    "W": {
+      "turn": "unit17_turn_sheet_v5.png",
+      "atk": "unit17_atk_sheet_v5b.png",
+      "scale": 0.07728,
+      "bytes": 9570
+    },
+    "NW": {
+      "turn": "unit17_turn_sheet_v5.png",
+      "atk": "unit17_atk_sheet_v5b.png",
+      "scale": 0.07874,
+      "bytes": 9172
+    }
+  }
+}

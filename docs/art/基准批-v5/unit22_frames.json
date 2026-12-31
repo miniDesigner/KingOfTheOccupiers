@@ -1,0 +1,56 @@
+{
+  "unitId": 22,
+  "unit": "templar",
+  "label": "圣堂武士",
+  "pipeline": "turnaround-procedural-v5",
+  "dirs": {
+    "N": {
+      "turn": "unit22_turn_sheet_v5.png",
+      "atk": "unit22_atk_sheet_v5.png",
+      "scale": 0.076355,
+      "bytes": 9766
+    },
+    "NE": {
+      "turn": "unit22_turn_sheet_v5.png",
+      "atk": "unit22_atk_sheet_v5.png",
+      "scale": 0.084602,
+      "bytes": 11902
+    },
+    "E": {
+      "turn": "unit22_turn_sheet_v5.png",
+      "atk": "unit22_atk_sheet_v5.png",
+      "scale": 0.084175,
+      "bytes": 11044
+    },
+    "SE": {
+      "turn": "unit22_turn_sheet_v5.png",
+      "atk": "unit22_atk_sheet_v5.png",
+      "scale": 0.085324,
+      "bytes": 11658
+    },
+    "S": {
+      "turn": "unit22_turn_sheet_v5.png",
+      "atk": "unit22_atk_sheet_v5.png",
+      "scale": 0.078247,
+      "bytes": 10866
+    },
+    "SW": {
+      "turn": "unit22_turn_sheet_v5.png",
+      "atk": "unit22_atk_sheet_v5.png",
+      "scale": 0.084746,
+      "bytes": 11694
+    },
+    "W": {
+      "turn": "unit22_turn_sheet_v5.png",
+      "atk": "unit22_atk_sheet_v5.png",
+      "scale": 0.081967,
+      "bytes": 10199
+    },
+    "NW": {
+      "turn": "unit22_turn_sheet_v5.png",
+      "atk": "unit22_atk_sheet_v5.png",
+      "scale": 0.083612,
+      "bytes": 11174
+    }
+  }
+}

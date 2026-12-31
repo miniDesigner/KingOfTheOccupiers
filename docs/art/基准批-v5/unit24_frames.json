@@ -1,0 +1,56 @@
+{
+  "unitId": 24,
+  "unit": "beast_tamer",
+  "label": "驯兽师",
+  "pipeline": "turnaround-procedural-v5",
+  "dirs": {
+    "N": {
+      "turn": "unit24_turn_sheet_v5.png",
+      "atk": "unit24_atk_sheet_v5.png",
+      "scale": 0.082372,
+      "bytes": 11396
+    },
+    "NE": {
+      "turn": "unit24_turn_sheet_v5.png",
+      "atk": "unit24_atk_sheet_v5.png",
+      "scale": 0.081037,
+      "bytes": 10136
+    },
+    "E": {
+      "turn": "unit24_turn_sheet_v5.png",
+      "atk": "unit24_atk_sheet_v5.png",
+      "scale": 0.082372,
+      "bytes": 10805
+    },
+    "SE": {
+      "turn": "unit24_turn_sheet_v5.png",
+      "atk": "unit24_atk_sheet_v5.png",
+      "scale": 0.085324,
+      "bytes": 11835
+    },
+    "S": {
+      "turn": "unit24_turn_sheet_v5.png",
+      "atk": "unit24_atk_sheet_v5.png",
+      "scale": 0.081301,
+      "bytes": 11677
+    },
+    "SW": {
+      "turn": "unit24_turn_sheet_v5.png",
+      "atk": "unit24_atk_sheet_v5.png",
+      "scale": 0.068398,
+      "bytes": 8448
+    },
+    "W": {
+      "turn": "unit24_turn_sheet_v5.png",
+      "atk": "unit24_atk_sheet_v5.png",
+      "scale": 0.07561,
+      "bytes": 9692
+    },
+    "NW": {
+      "turn": "unit24_turn_sheet_v5.png",
+      "atk": "unit24_atk_sheet_v5.png",
+      "scale": 0.083752,
+      "bytes": 10712
+    }
+  }
+}

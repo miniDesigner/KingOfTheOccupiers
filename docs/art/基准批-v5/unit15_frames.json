@@ -1,0 +1,56 @@
+{
+  "unitId": 15,
+  "unit": "guardsman",
+  "label": "卫兵",
+  "pipeline": "turnaround-procedural-v5",
+  "dirs": {
+    "N": {
+      "turn": "unit15_turn_sheet_v5.png",
+      "atk": "unit15_atk_sheet_v5.png",
+      "scale": 0.070348,
+      "bytes": 8954
+    },
+    "NE": {
+      "turn": "unit15_turn_sheet_v5.png",
+      "atk": "unit15_atk_sheet_v5.png",
+      "scale": 0.07485,
+      "bytes": 10055
+    },
+    "E": {
+      "turn": "unit15_turn_sheet_v5.png",
+      "atk": "unit15_atk_sheet_v5.png",
+      "scale": 0.082919,
+      "bytes": 10478
+    },
+    "SE": {
+      "turn": "unit15_turn_sheet_v5.png",
+      "atk": "unit15_atk_sheet_v5.png",
+      "scale": 0.074738,
+      "bytes": 9782
+    },
+    "S": {
+      "turn": "unit15_turn_sheet_v5.png",
+      "atk": "unit15_atk_sheet_v5.png",
+      "scale": 0.072569,
+      "bytes": 9589
+    },
+    "SW": {
+      "turn": "unit15_turn_sheet_v5.png",
+      "atk": "unit15_atk_sheet_v5.png",
+      "scale": 0.077399,
+      "bytes": 10154
+    },
+    "W": {
+      "turn": "unit15_turn_sheet_v5.png",
+      "atk": "unit15_atk_sheet_v5.png",
+      "scale": 0.077629,
+      "bytes": 9628
+    },
+    "NW": {
+      "turn": "unit15_turn_sheet_v5.png",
+      "atk": "unit15_atk_sheet_v5.png",
+      "scale": 0.075873,
+      "bytes": 10160
+    }
+  }
+}

@@ -20,8 +20,21 @@
 - `docs/art/基准批-v5/anim_overview_unit01.gif`（剑士 16 段动图）
 - `docs/art/基准批-v4/anim_overview_v4.png` / `anim_overview_v4.gif`（地块 / 建筑 / 特效）
 
+## 全 40 兵种接触表（v5 转盘程序化全量）
+
+`units_40_8dir_overview.png`：40 兵种 × 8 方向 × 2 关键帧（动 = move f6 触地；攻 = attack f3 命中过冲），
+单帧 64×64、1080×2436，一图看完全部兵种的 8 方向是否齐全、朝向是否错位、比例是否统一。
+
+- 生成：`python docs/art/动画总览/make_units_all_overview.py`
+- 说明：`unit_38` 为 v3 逐帧、`unit_01` 为 v5 逐帧、其余 38 个兵种为 v5 转盘程序化（每兵种 2 张 4×2 转盘图 + 程序化 6 帧补间），
+  三者图集规格完全一致（256² / 12 帧 / anchor [32,60] / 12fps），运行时按 `ANIM_UNIT_IDS = 1..40` 统一查表。
+- 逐帧 16 段的单兵种动图与接触表：`docs/art/基准批-v5/contact_sheet_unit<NN>.png`（8 方向 × 12 帧）、
+  `docs/art/基准批-v5/render_verify_unit<NN>.png`（真渲染抽查）。
+
 ## 约定
 
+- 全量逐帧总览脚本 `make_overview_all.py` 的 `UNIT_SECTIONS` 只保留「逐帧独立绘制」的代表兵种（v3 幼龙、v5 剑士，16 段 × 12 帧，逐帧可辨）；
+  转盘程序化的 38 个兵种改用接触表 `make_units_all_overview.py` 呈现，避免总览图超过 2 万 px 高。
 - 新增一批动画后，把该批片段追加进本脚本的 `V4_GROUPS`（或新的分组），重跑本脚本，保证总览图始终是「全量一张图」。
-- 新增兵种帧动画后，在 `UNIT_SECTIONS` 追加一行（标题、图集前缀、移动段中文名），并同步改头部「段/帧」计数。
+- 新增兵种帧动画后，在 `UNIT_SECTIONS` 追加一行（标题、图集前缀、移动段中文名）或重跑 `make_units_all_overview.py`，并同步改头部「段/帧」计数。
 - 左栏文字宽度固定：备注超过 `LBL_V - 16 = 246px`（13px 字号约 18 个汉字）会自动折行，折行最多 2 行；新写备注尽量控制在一行内。

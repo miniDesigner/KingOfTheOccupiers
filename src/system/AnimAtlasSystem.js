@@ -15,8 +15,9 @@
  * 帧序（建筑 bld_<key>_core_v2，15 帧）：0~5 build 升起、6~8 hit 受击、9~14 destroy 摧毁。
  * 帧序（building_fx_v2，16 帧）：0~7 fire 箭塔开火爆光（爆心=帧中心，clamp）、8~15 produce 产出微光
  *   （光池呼吸+上升光尘，锚点=帧中心，循环；渲染端以 lighter 叠加）。
- * 当前兵种帧动画：unit_38 幼龙（基准批-v3）+ unit_01 剑士（基准批-v5，其余兵种按批补齐，
- * 已接入列表见 ANIM_UNIT_IDS）；地块与建筑基座（barracks_1..4 / barracks_unit_01..40 / tower / mine / hq_ally / hq_enemy）
+ * 当前兵种帧动画：40 兵种全量接入 —— unit_38 幼龙（基准批-v3 逐帧）+ unit_01 剑士（基准批-v5 逐帧）
+ * + unit_02~37/39/40（基准批-v5 转盘程序化：4×2 8 方向转盘图 + 6 帧补间，已接入列表见 ANIM_UNIT_IDS）；
+ * 地块与建筑基座（barracks_1..4 / barracks_unit_01..40 / tower / mine / hq_ally / hq_enemy）
  * 全量有帧动画（基准批-v4），其余建筑仍回退静态贴图。
  */
 
@@ -87,9 +88,9 @@ const BUILDING_FX_META = {
   produce: { start: 8, count: 8 },
 };
 
-/** 有帧动画的兵种序号表（40 兵种顺序；38 = dragonling 幼龙，1 = swordsman 剑士·基准批 v5 首个）
+/** 有帧动画的兵种序号表（40 兵种顺序，全量接入：38 幼龙·v3，1 剑士·v5 逐帧，2~37/39/40·v5 转盘程序化）
  *  未列入的兵种 unitAnimFrame 返回 null，调用方回退静态 unit_small_XX；新增兵种出一套 8 方向图集后把序号加进来即可 */
-export const ANIM_UNIT_IDS = [1, 38];
+export const ANIM_UNIT_IDS = Array.from({ length: 40 }, (_, i) => i + 1);
 /** 兼容旧导出：v3 时的单一兵种（幼龙） */
 export const ANIM_UNIT_ID = 38;
 

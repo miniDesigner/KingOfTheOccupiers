@@ -1,0 +1,56 @@
+{
+  "unitId": 25,
+  "unit": "mage",
+  "label": "法师",
+  "pipeline": "turnaround-procedural-v5",
+  "dirs": {
+    "N": {
+      "turn": "unit25_turn_sheet_v5.png",
+      "atk": "unit25_atk_sheet_v5.png",
+      "scale": 0.078814,
+      "bytes": 10878
+    },
+    "NE": {
+      "turn": "unit25_turn_sheet_v5.png",
+      "atk": "unit25_atk_sheet_v5.png",
+      "scale": 0.084317,
+      "bytes": 11273
+    },
+    "E": {
+      "turn": "unit25_turn_sheet_v5.png",
+      "atk": "unit25_atk_sheet_v5.png",
+      "scale": 0.083893,
+      "bytes": 10908
+    },
+    "SE": {
+      "turn": "unit25_turn_sheet_v5.png",
+      "atk": "unit25_atk_sheet_v5.png",
+      "scale": 0.086655,
+      "bytes": 11615
+    },
+    "S": {
+      "turn": "unit25_turn_sheet_v5.png",
+      "atk": "unit25_atk_sheet_v5.png",
+      "scale": 0.080645,
+      "bytes": 11312
+    },
+    "SW": {
+      "turn": "unit25_turn_sheet_v5.png",
+      "atk": "unit25_atk_sheet_v5.png",
+      "scale": 0.086059,
+      "bytes": 11919
+    },
+    "W": {
+      "turn": "unit25_turn_sheet_v5.png",
+      "atk": "unit25_atk_sheet_v5.png",
+      "scale": 0.082645,
+      "bytes": 9657
+    },
+    "NW": {
+      "turn": "unit25_turn_sheet_v5.png",
+      "atk": "unit25_atk_sheet_v5.png",
+      "scale": 0.084746,
+      "bytes": 11386
+    }
+  }
+}

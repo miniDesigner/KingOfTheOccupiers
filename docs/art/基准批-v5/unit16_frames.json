@@ -1,0 +1,56 @@
+{
+  "unitId": 16,
+  "unit": "pirate",
+  "label": "海盗",
+  "pipeline": "turnaround-procedural-v5",
+  "dirs": {
+    "N": {
+      "turn": "unit16_turn_sheet_v5.png",
+      "atk": "unit16_atk_sheet_v5.png",
+      "scale": 0.074639,
+      "bytes": 10457
+    },
+    "NE": {
+      "turn": "unit16_turn_sheet_v5.png",
+      "atk": "unit16_atk_sheet_v5.png",
+      "scale": 0.081833,
+      "bytes": 10540
+    },
+    "E": {
+      "turn": "unit16_turn_sheet_v5.png",
+      "atk": "unit16_atk_sheet_v5.png",
+      "scale": 0.080386,
+      "bytes": 10790
+    },
+    "SE": {
+      "turn": "unit16_turn_sheet_v5.png",
+      "atk": "unit16_atk_sheet_v5.png",
+      "scale": 0.081301,
+      "bytes": 10736
+    },
+    "S": {
+      "turn": "unit16_turn_sheet_v5.png",
+      "atk": "unit16_atk_sheet_v5.png",
+      "scale": 0.075415,
+      "bytes": 11316
+    },
+    "SW": {
+      "turn": "unit16_turn_sheet_v5.png",
+      "atk": "unit16_atk_sheet_v5.png",
+      "scale": 0.078247,
+      "bytes": 11148
+    },
+    "W": {
+      "turn": "unit16_turn_sheet_v5.png",
+      "atk": "unit16_atk_sheet_v5.png",
+      "scale": 0.079745,
+      "bytes": 9854
+    },
+    "NW": {
+      "turn": "unit16_turn_sheet_v5.png",
+      "atk": "unit16_atk_sheet_v5.png",
+      "scale": 0.080775,
+      "bytes": 10970
+    }
+  }
+}

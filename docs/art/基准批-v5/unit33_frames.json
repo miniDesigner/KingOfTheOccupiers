@@ -1,0 +1,56 @@
+{
+  "unitId": 33,
+  "unit": "steam_tank",
+  "label": "蒸汽坦克",
+  "pipeline": "turnaround-procedural-v5",
+  "dirs": {
+    "N": {
+      "turn": "unit33_turn_sheet_v5.png",
+      "atk": "unit33_atk_sheet_v5.png",
+      "scale": 0.085635,
+      "bytes": 11325
+    },
+    "NE": {
+      "turn": "unit33_turn_sheet_v5.png",
+      "atk": "unit33_atk_sheet_v5.png",
+      "scale": 0.074203,
+      "bytes": 10465
+    },
+    "E": {
+      "turn": "unit33_turn_sheet_v5.png",
+      "atk": "unit33_atk_sheet_v5.png",
+      "scale": 0.073524,
+      "bytes": 10143
+    },
+    "SE": {
+      "turn": "unit33_turn_sheet_v5.png",
+      "atk": "unit33_atk_sheet_v5.png",
+      "scale": 0.07877,
+      "bytes": 11008
+    },
+    "S": {
+      "turn": "unit33_turn_sheet_v5.png",
+      "atk": "unit33_atk_sheet_v5.png",
+      "scale": 0.084602,
+      "bytes": 12030
+    },
+    "SW": {
+      "turn": "unit33_turn_sheet_v5.png",
+      "atk": "unit33_atk_sheet_v5.png",
+      "scale": 0.075603,
+      "bytes": 10849
+    },
+    "W": {
+      "turn": "unit33_turn_sheet_v5.png",
+      "atk": "unit33_atk_sheet_v5.png",
+      "scale": 0.071818,
+      "bytes": 10137
+    },
+    "NW": {
+      "turn": "unit33_turn_sheet_v5.png",
+      "atk": "unit33_atk_sheet_v5.png",
+      "scale": 0.077086,
+      "bytes": 11306
+    }
+  }
+}

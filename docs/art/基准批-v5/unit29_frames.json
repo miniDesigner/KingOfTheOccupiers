@@ -1,0 +1,56 @@
+{
+  "unitId": 29,
+  "unit": "archmage",
+  "label": "大法师",
+  "pipeline": "turnaround-procedural-v5",
+  "dirs": {
+    "N": {
+      "turn": "unit29_turn_sheet_v5.png",
+      "atk": "unit29_atk_sheet_v5.png",
+      "scale": 0.07868,
+      "bytes": 11360
+    },
+    "NE": {
+      "turn": "unit29_turn_sheet_v5.png",
+      "atk": "unit29_atk_sheet_v5.png",
+      "scale": 0.084459,
+      "bytes": 12281
+    },
+    "E": {
+      "turn": "unit29_turn_sheet_v5.png",
+      "atk": "unit29_atk_sheet_v5.png",
+      "scale": 0.084317,
+      "bytes": 12316
+    },
+    "SE": {
+      "turn": "unit29_turn_sheet_v5.png",
+      "atk": "unit29_atk_sheet_v5.png",
+      "scale": 0.086207,
+      "bytes": 12417
+    },
+    "S": {
+      "turn": "unit29_turn_sheet_v5.png",
+      "atk": "unit29_atk_sheet_v5.png",
+      "scale": 0.082237,
+      "bytes": 12696
+    },
+    "SW": {
+      "turn": "unit29_turn_sheet_v5.png",
+      "atk": "unit29_atk_sheet_v5.png",
+      "scale": 0.079623,
+      "bytes": 11375
+    },
+    "W": {
+      "turn": "unit29_turn_sheet_v5.png",
+      "atk": "unit29_atk_sheet_v5.png",
+      "scale": 0.083333,
+      "bytes": 11623
+    },
+    "NW": {
+      "turn": "unit29_turn_sheet_v5.png",
+      "atk": "unit29_atk_sheet_v5.png",
+      "scale": 0.08547,
+      "bytes": 12551
+    }
+  }
+}

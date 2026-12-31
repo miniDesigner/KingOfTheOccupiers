@@ -1,0 +1,56 @@
+{
+  "unitId": 27,
+  "unit": "executioner",
+  "label": "刽子手",
+  "pipeline": "turnaround-procedural-v5",
+  "dirs": {
+    "N": {
+      "turn": "unit27_turn_sheet_v5.png",
+      "atk": "unit27_atk_sheet_v5.png",
+      "scale": 0.068584,
+      "bytes": 7863
+    },
+    "NE": {
+      "turn": "unit27_turn_sheet_v5.png",
+      "atk": "unit27_atk_sheet_v5.png",
+      "scale": 0.074184,
+      "bytes": 9449
+    },
+    "E": {
+      "turn": "unit27_turn_sheet_v5.png",
+      "atk": "unit27_atk_sheet_v5.png",
+      "scale": 0.07657,
+      "bytes": 9722
+    },
+    "SE": {
+      "turn": "unit27_turn_sheet_v5.png",
+      "atk": "unit27_atk_sheet_v5.png",
+      "scale": 0.079365,
+      "bytes": 9906
+    },
+    "S": {
+      "turn": "unit27_turn_sheet_v5.png",
+      "atk": "unit27_atk_sheet_v5.png",
+      "scale": 0.074627,
+      "bytes": 9646
+    },
+    "SW": {
+      "turn": "unit27_turn_sheet_v5.png",
+      "atk": "unit27_atk_sheet_v5.png",
+      "scale": 0.078864,
+      "bytes": 10352
+    },
+    "W": {
+      "turn": "unit27_turn_sheet_v5.png",
+      "atk": "unit27_atk_sheet_v5.png",
+      "scale": 0.076687,
+      "bytes": 9828
+    },
+    "NW": {
+      "turn": "unit27_turn_sheet_v5.png",
+      "atk": "unit27_atk_sheet_v5.png",
+      "scale": 0.076687,
+      "bytes": 9472
+    }
+  }
+}

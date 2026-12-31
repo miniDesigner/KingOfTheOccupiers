@@ -1,0 +1,56 @@
+{
+  "unitId": 26,
+  "unit": "paladin",
+  "label": "圣骑士",
+  "pipeline": "turnaround-procedural-v5",
+  "dirs": {
+    "N": {
+      "turn": "unit26_turn_sheet_v5.png",
+      "atk": "unit26_atk_sheet_v5.png",
+      "scale": 0.070348,
+      "bytes": 8611
+    },
+    "NE": {
+      "turn": "unit26_turn_sheet_v5.png",
+      "atk": "unit26_atk_sheet_v5.png",
+      "scale": 0.075758,
+      "bytes": 10559
+    },
+    "E": {
+      "turn": "unit26_turn_sheet_v5.png",
+      "atk": "unit26_atk_sheet_v5.png",
+      "scale": 0.084317,
+      "bytes": 11478
+    },
+    "SE": {
+      "turn": "unit26_turn_sheet_v5.png",
+      "atk": "unit26_atk_sheet_v5.png",
+      "scale": 0.089445,
+      "bytes": 11540
+    },
+    "S": {
+      "turn": "unit26_turn_sheet_v5.png",
+      "atk": "unit26_atk_sheet_v5.png",
+      "scale": 0.073099,
+      "bytes": 9249
+    },
+    "SW": {
+      "turn": "unit26_turn_sheet_v5.png",
+      "atk": "unit26_atk_sheet_v5.png",
+      "scale": 0.082301,
+      "bytes": 10579
+    },
+    "W": {
+      "turn": "unit26_turn_sheet_v5.png",
+      "atk": "unit26_atk_sheet_v5.png",
+      "scale": 0.07686,
+      "bytes": 9642
+    },
+    "NW": {
+      "turn": "unit26_turn_sheet_v5.png",
+      "atk": "unit26_atk_sheet_v5.png",
+      "scale": 0.07622,
+      "bytes": 10119
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "unitId": 30,
+  "unit": "crusader",
+  "label": "十字军",
+  "pipeline": "turnaround-procedural-v5",
+  "dirs": {
+    "N": {
+      "turn": "unit30_turn_sheet_v5.png",
+      "atk": "unit30_atk_sheet_v5.png",
+      "scale": 0.07776,
+      "bytes": 10093
+    },
+    "NE": {
+      "turn": "unit30_turn_sheet_v5.png",
+      "atk": "unit30_atk_sheet_v5.png",
+      "scale": 0.079365,
+      "bytes": 10640
+    },
+    "E": {
+      "turn": "unit30_turn_sheet_v5.png",
+      "atk": "unit30_atk_sheet_v5.png",
+      "scale": 0.078003,
+      "bytes": 9687
+    },
+    "SE": {
+      "turn": "unit30_turn_sheet_v5.png",
+      "atk": "unit30_atk_sheet_v5.png",
+      "scale": 0.079365,
+      "bytes": 10703
+    },
+    "S": {
+      "turn": "unit30_turn_sheet_v5.png",
+      "atk": "unit30_atk_sheet_v5.png",
+      "scale": 0.07728,
+      "bytes": 10254
+    },
+    "SW": {
+      "turn": "unit30_turn_sheet_v5.png",
+      "atk": "unit30_atk_sheet_v5.png",
+      "scale": 0.078003,
+      "bytes": 10228
+    },
+    "W": {
+      "turn": "unit30_turn_sheet_v5.png",
+      "atk": "unit30_atk_sheet_v5.png",
+      "scale": 0.078003,
+      "bytes": 10257
+    },
+    "NW": {
+      "turn": "unit30_turn_sheet_v5.png",
+      "atk": "unit30_atk_sheet_v5.png",
+      "scale": 0.078864,
+      "bytes": 10790
+    }
+  }
+}

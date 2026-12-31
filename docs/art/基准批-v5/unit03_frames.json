@@ -1,0 +1,56 @@
+{
+  "unitId": 3,
+  "unit": "spearman",
+  "label": "枪兵",
+  "pipeline": "turnaround-procedural-v5",
+  "dirs": {
+    "N": {
+      "turn": "unit03_turn_sheet_v5.png",
+      "atk": "unit03_atk_sheet_v5.png",
+      "scale": 0.07381,
+      "bytes": 8831
+    },
+    "NE": {
+      "turn": "unit03_turn_sheet_v5.png",
+      "atk": "unit03_atk_sheet_v5.png",
+      "scale": 0.085911,
+      "bytes": 10804
+    },
+    "E": {
+      "turn": "unit03_turn_sheet_v5.png",
+      "atk": "unit03_atk_sheet_v5.png",
+      "scale": 0.070434,
+      "bytes": 8167
+    },
+    "SE": {
+      "turn": "unit03_turn_sheet_v5.png",
+      "atk": "unit03_atk_sheet_v5.png",
+      "scale": 0.087566,
+      "bytes": 11105
+    },
+    "S": {
+      "turn": "unit03_turn_sheet_v5.png",
+      "atk": "unit03_atk_sheet_v5.png",
+      "scale": 0.079365,
+      "bytes": 10065
+    },
+    "SW": {
+      "turn": "unit03_turn_sheet_v5.png",
+      "atk": "unit03_atk_sheet_v5.png",
+      "scale": 0.078151,
+      "bytes": 9930
+    },
+    "W": {
+      "turn": "unit03_turn_sheet_v5.png",
+      "atk": "unit03_atk_sheet_v5.png",
+      "scale": 0.083195,
+      "bytes": 10266
+    },
+    "NW": {
+      "turn": "unit03_turn_sheet_v5.png",
+      "atk": "unit03_atk_sheet_v5.png",
+      "scale": 0.084317,
+      "bytes": 10293
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "unitId": 8,
+  "unit": "shieldbearer",
+  "label": "盾兵",
+  "pipeline": "turnaround-procedural-v5",
+  "dirs": {
+    "N": {
+      "turn": "unit08_turn_sheet_v5.png",
+      "atk": "unit08_atk_sheet_v5.png",
+      "scale": 0.088496,
+      "bytes": 10790
+    },
+    "NE": {
+      "turn": "unit08_turn_sheet_v5.png",
+      "atk": "unit08_atk_sheet_v5.png",
+      "scale": 0.090909,
+      "bytes": 11417
+    },
+    "E": {
+      "turn": "unit08_turn_sheet_v5.png",
+      "atk": "unit08_atk_sheet_v5.png",
+      "scale": 0.089928,
+      "bytes": 10991
+    },
+    "SE": {
+      "turn": "unit08_turn_sheet_v5.png",
+      "atk": "unit08_atk_sheet_v5.png",
+      "scale": 0.092251,
+      "bytes": 12241
+    },
+    "S": {
+      "turn": "unit08_turn_sheet_v5.png",
+      "atk": "unit08_atk_sheet_v5.png",
+      "scale": 0.08726,
+      "bytes": 11122
+    },
+    "SW": {
+      "turn": "unit08_turn_sheet_v5.png",
+      "atk": "unit08_atk_sheet_v5.png",
+      "scale": 0.088068,
+      "bytes": 10719
+    },
+    "W": {
+      "turn": "unit08_turn_sheet_v5.png",
+      "atk": "unit08_atk_sheet_v5.png",
+      "scale": 0.072075,
+      "bytes": 8733
+    },
+    "NW": {
+      "turn": "unit08_turn_sheet_v5.png",
+      "atk": "unit08_atk_sheet_v5.png",
+      "scale": 0.089127,
+      "bytes": 10981
+    }
+  }
+}

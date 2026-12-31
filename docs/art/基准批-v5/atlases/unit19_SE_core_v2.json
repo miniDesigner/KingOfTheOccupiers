@@ -1,0 +1,41 @@
+{
+  "name": "unit19_SE_core_v2",
+  "unitId": 19,
+  "unit": "pikeman",
+  "fps": 12,
+  "frameCount": 12,
+  "frameSize": [
+    64,
+    64
+  ],
+  "atlasSize": [
+    256,
+    256
+  ],
+  "layout": "4x4, left-to-right, top-to-bottom",
+  "anchor": [
+    32,
+    60
+  ],
+  "events": {
+    "fx_frame": 2,
+    "hit_frame": 3,
+    "cancel_from": 4,
+    "move_loop": [
+      6,
+      12
+    ]
+  },
+  "dir": "SE",
+  "groundContactY": 60,
+  "defaultZ": 14.0,
+  "depthBias": 1.0,
+  "mirrorFrom": null,
+  "perspective": "45deg top-down 3/4",
+  "attackFrames": 6,
+  "moveFrames": 6,
+  "moveStart": 6,
+  "pipeline": "turnaround-procedural-v5",
+  "source": "AI 8 方向转盘图（4×2，奔跑/攻击各一张）→ 绿幕抠底/脚底锚点对齐/统一缩放 → 程序化 6 帧补间；详见 基准批-v5/README.md",
+  "notes": "attack 01-06（M 预备 → A 蓄力 → A 突刺 f2 → A 过冲 f3 → A 收势 → M 回位）+ move 07-12（奔跑 6 帧循环）；顶左上来光；脚底基线 y=60"
+}

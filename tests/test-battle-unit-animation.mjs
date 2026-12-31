@@ -122,10 +122,11 @@ test('幼龙 8 方向各一张独立图集，运行时不再水平镜像', async
   }
 });
 
-test('基准批 v5：剑士 unit_01 8 方向独立图集接入，未出图兵种回退静态', async () => {
+test('基准批 v5：40 兵种 8 方向独立图集全量接入', async () => {
   const anim = await import(new URL('../src/system/AnimAtlasSystem.js', import.meta.url).href);
   assert(anim.ANIM_UNIT_IDS.includes(1), 'unit_01 已加入帧动画兵种表');
   assert(anim.ANIM_UNIT_IDS.includes(38), 'unit_38 幼龙保持接入');
+  assert.equal(anim.ANIM_UNIT_IDS.length, 40, '40 兵种全部接入帧动画');
   const keys = new Set();
   for (const d of anim.DIRS) {
     const fr = anim.unitAnimFrame(1, d, 'move', 0);
@@ -146,14 +147,27 @@ test('基准批 v5：剑士 unit_01 8 方向独立图集接入，未出图兵种
   assert.equal(anim.unitAnimFrame(1, 'E', 'move', 1000).frameIndex, 6, 'move 循环 6 帧回到起点');
   // 非法方向回落 SE
   assert.equal(anim.unitAnimFrame(1, 'X', 'move', 0).dir, 'SE');
-  // 未出图兵种必须返回 null，调用方才回退静态 unit_small_XX
-  assert.equal(anim.unitAnimFrame(2, 'S', 'move', 0), null, '未出图兵种不返回帧描述');
-  assert.equal(anim.unitAnimFrame(40, 'N', 'attack', 0), null, '未出图兵种不返回帧描述');
-  // 所有接入兵种 8 方向图集文件必须齐全
+  // 转盘程序化兵种（v5 扩展）同样返回帧描述，key 形态一致、不镜像
+  for (const id of [2, 14, 23, 28, 33, 40]) {
+    for (const d of anim.DIRS) {
+      const fr = anim.unitAnimFrame(id, d, 'attack', 0);
+      assert(fr, `unit_${id} ${d} 有帧描述`);
+      assert.equal(fr.key, `units/anim/unit${String(id).padStart(2, '0')}_${d}_core_v2`);
+      assert(!fr.flipX, `unit_${id} ${d} 不做 flipX 镜像`);
+    }
+  }
+  // 所有接入兵种 8 方向图集文件必须齐全，且 key 互异（共 40×8=320 张）
+  const all = new Set();
   for (const id of anim.ANIM_UNIT_IDS) {
     for (const d of anim.DIRS) {
       const k = anim.unitDirKey(id, d);
+      all.add(k);
       assert(existsSync(ROOT + `assets/${k}.png`), `${id} ${d} 图集存在: ${k}`);
     }
+  }
+  assert.equal(all.size, 320, '40 兵种 × 8 方向 = 320 张独立图集');
+  // 全部兵种均已接入后，1..40 不再返回 null
+  for (let id = 1; id <= 40; id++) {
+    assert(anim.unitAnimFrame(id, 'S', 'move', 0), `unit_${id} 已接入，不再回退静态`);
   }
 });

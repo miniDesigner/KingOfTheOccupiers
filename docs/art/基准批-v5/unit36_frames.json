@@ -1,0 +1,56 @@
+{
+  "unitId": 36,
+  "unit": "war_elephant",
+  "label": "战象",
+  "pipeline": "turnaround-procedural-v5",
+  "dirs": {
+    "N": {
+      "turn": "unit36_turn_sheet_v5.png",
+      "atk": "unit36_atk_sheet_v5.png",
+      "scale": 0.072205,
+      "bytes": 10090
+    },
+    "NE": {
+      "turn": "unit36_turn_sheet_v5.png",
+      "atk": "unit36_atk_sheet_v5.png",
+      "scale": 0.07837,
+      "bytes": 11361
+    },
+    "E": {
+      "turn": "unit36_turn_sheet_v5.png",
+      "atk": "unit36_atk_sheet_v5.png",
+      "scale": 0.080257,
+      "bytes": 11454
+    },
+    "SE": {
+      "turn": "unit36_turn_sheet_v5.png",
+      "atk": "unit36_atk_sheet_v5.png",
+      "scale": 0.080128,
+      "bytes": 11573
+    },
+    "S": {
+      "turn": "unit36_turn_sheet_v5.png",
+      "atk": "unit36_atk_sheet_v5.png",
+      "scale": 0.075075,
+      "bytes": 10567
+    },
+    "SW": {
+      "turn": "unit36_turn_sheet_v5.png",
+      "atk": "unit36_atk_sheet_v5.png",
+      "scale": 0.077042,
+      "bytes": 11477
+    },
+    "W": {
+      "turn": "unit36_turn_sheet_v5.png",
+      "atk": "unit36_atk_sheet_v5.png",
+      "scale": 0.07776,
+      "bytes": 11843
+    },
+    "NW": {
+      "turn": "unit36_turn_sheet_v5.png",
+      "atk": "unit36_atk_sheet_v5.png",
+      "scale": 0.077519,
+      "bytes": 11594
+    }
+  }
+}

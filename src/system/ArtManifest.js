@@ -1,6 +1,6 @@
 /**
  * 自动生成，请勿手改。由 tools/gen-art-manifest.mjs 从
- * assets/PLACEHOLDER-MANIFEST.csv 生成，共 381 条。
+ * assets/PLACEHOLDER-MANIFEST.csv 生成，共 685 条。
  *
  * 全量贴图映射：ART_ENTRIES / ART_INDEX / ART_BY_CODE / ART_BINDINGS
  * 界面背景：SCREEN_BG / RESULT_BG / LOADING_BG
@@ -8,7 +8,7 @@
  *
  * 占位图被正式素材「同名覆盖」时本文件无需改动。
  */
-export const ART_COUNT = 381;
+export const ART_COUNT = 685;
 
 export const ART_ENTRIES = [
   {
@@ -5725,6 +5725,4566 @@ export const ART_ENTRIES = [
     "quality": "#ef4444",
     "source": "基准批-v5/atlases",
     "note": "45°俯视 12帧(attack6f+move6f)，逐帧独立绘制，4×4图集，单帧64×64，2px透明缓冲；同上，NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit02_N_core_v2",
+    "code": "AN-067",
+    "path": "units/anim/unit02_N_core_v2.png",
+    "label": "弓箭手·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit02_NE_core_v2",
+    "code": "AN-068",
+    "path": "units/anim/unit02_NE_core_v2.png",
+    "label": "弓箭手·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit02_E_core_v2",
+    "code": "AN-069",
+    "path": "units/anim/unit02_E_core_v2.png",
+    "label": "弓箭手·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit02_SE_core_v2",
+    "code": "AN-070",
+    "path": "units/anim/unit02_SE_core_v2.png",
+    "label": "弓箭手·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit02_S_core_v2",
+    "code": "AN-071",
+    "path": "units/anim/unit02_S_core_v2.png",
+    "label": "弓箭手·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit02_SW_core_v2",
+    "code": "AN-072",
+    "path": "units/anim/unit02_SW_core_v2.png",
+    "label": "弓箭手·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit02_W_core_v2",
+    "code": "AN-073",
+    "path": "units/anim/unit02_W_core_v2.png",
+    "label": "弓箭手·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit02_NW_core_v2",
+    "code": "AN-074",
+    "path": "units/anim/unit02_NW_core_v2.png",
+    "label": "弓箭手·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit03_N_core_v2",
+    "code": "AN-075",
+    "path": "units/anim/unit03_N_core_v2.png",
+    "label": "枪兵·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit03_NE_core_v2",
+    "code": "AN-076",
+    "path": "units/anim/unit03_NE_core_v2.png",
+    "label": "枪兵·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit03_E_core_v2",
+    "code": "AN-077",
+    "path": "units/anim/unit03_E_core_v2.png",
+    "label": "枪兵·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit03_SE_core_v2",
+    "code": "AN-078",
+    "path": "units/anim/unit03_SE_core_v2.png",
+    "label": "枪兵·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit03_S_core_v2",
+    "code": "AN-079",
+    "path": "units/anim/unit03_S_core_v2.png",
+    "label": "枪兵·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit03_SW_core_v2",
+    "code": "AN-080",
+    "path": "units/anim/unit03_SW_core_v2.png",
+    "label": "枪兵·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit03_W_core_v2",
+    "code": "AN-081",
+    "path": "units/anim/unit03_W_core_v2.png",
+    "label": "枪兵·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit03_NW_core_v2",
+    "code": "AN-082",
+    "path": "units/anim/unit03_NW_core_v2.png",
+    "label": "枪兵·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit04_N_core_v2",
+    "code": "AN-083",
+    "path": "units/anim/unit04_N_core_v2.png",
+    "label": "斥候·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit04_NE_core_v2",
+    "code": "AN-084",
+    "path": "units/anim/unit04_NE_core_v2.png",
+    "label": "斥候·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit04_E_core_v2",
+    "code": "AN-085",
+    "path": "units/anim/unit04_E_core_v2.png",
+    "label": "斥候·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit04_SE_core_v2",
+    "code": "AN-086",
+    "path": "units/anim/unit04_SE_core_v2.png",
+    "label": "斥候·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit04_S_core_v2",
+    "code": "AN-087",
+    "path": "units/anim/unit04_S_core_v2.png",
+    "label": "斥候·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit04_SW_core_v2",
+    "code": "AN-088",
+    "path": "units/anim/unit04_SW_core_v2.png",
+    "label": "斥候·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit04_W_core_v2",
+    "code": "AN-089",
+    "path": "units/anim/unit04_W_core_v2.png",
+    "label": "斥候·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit04_NW_core_v2",
+    "code": "AN-090",
+    "path": "units/anim/unit04_NW_core_v2.png",
+    "label": "斥候·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit05_N_core_v2",
+    "code": "AN-091",
+    "path": "units/anim/unit05_N_core_v2.png",
+    "label": "民兵·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit05_NE_core_v2",
+    "code": "AN-092",
+    "path": "units/anim/unit05_NE_core_v2.png",
+    "label": "民兵·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit05_E_core_v2",
+    "code": "AN-093",
+    "path": "units/anim/unit05_E_core_v2.png",
+    "label": "民兵·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit05_SE_core_v2",
+    "code": "AN-094",
+    "path": "units/anim/unit05_SE_core_v2.png",
+    "label": "民兵·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit05_S_core_v2",
+    "code": "AN-095",
+    "path": "units/anim/unit05_S_core_v2.png",
+    "label": "民兵·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit05_SW_core_v2",
+    "code": "AN-096",
+    "path": "units/anim/unit05_SW_core_v2.png",
+    "label": "民兵·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit05_W_core_v2",
+    "code": "AN-097",
+    "path": "units/anim/unit05_W_core_v2.png",
+    "label": "民兵·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit05_NW_core_v2",
+    "code": "AN-098",
+    "path": "units/anim/unit05_NW_core_v2.png",
+    "label": "民兵·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit06_N_core_v2",
+    "code": "AN-099",
+    "path": "units/anim/unit06_N_core_v2.png",
+    "label": "投石兵·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit06_NE_core_v2",
+    "code": "AN-100",
+    "path": "units/anim/unit06_NE_core_v2.png",
+    "label": "投石兵·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit06_E_core_v2",
+    "code": "AN-101",
+    "path": "units/anim/unit06_E_core_v2.png",
+    "label": "投石兵·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit06_SE_core_v2",
+    "code": "AN-102",
+    "path": "units/anim/unit06_SE_core_v2.png",
+    "label": "投石兵·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit06_S_core_v2",
+    "code": "AN-103",
+    "path": "units/anim/unit06_S_core_v2.png",
+    "label": "投石兵·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit06_SW_core_v2",
+    "code": "AN-104",
+    "path": "units/anim/unit06_SW_core_v2.png",
+    "label": "投石兵·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit06_W_core_v2",
+    "code": "AN-105",
+    "path": "units/anim/unit06_W_core_v2.png",
+    "label": "投石兵·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit06_NW_core_v2",
+    "code": "AN-106",
+    "path": "units/anim/unit06_NW_core_v2.png",
+    "label": "投石兵·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit07_N_core_v2",
+    "code": "AN-107",
+    "path": "units/anim/unit07_N_core_v2.png",
+    "label": "学徒·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit07_NE_core_v2",
+    "code": "AN-108",
+    "path": "units/anim/unit07_NE_core_v2.png",
+    "label": "学徒·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit07_E_core_v2",
+    "code": "AN-109",
+    "path": "units/anim/unit07_E_core_v2.png",
+    "label": "学徒·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit07_SE_core_v2",
+    "code": "AN-110",
+    "path": "units/anim/unit07_SE_core_v2.png",
+    "label": "学徒·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit07_S_core_v2",
+    "code": "AN-111",
+    "path": "units/anim/unit07_S_core_v2.png",
+    "label": "学徒·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit07_SW_core_v2",
+    "code": "AN-112",
+    "path": "units/anim/unit07_SW_core_v2.png",
+    "label": "学徒·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit07_W_core_v2",
+    "code": "AN-113",
+    "path": "units/anim/unit07_W_core_v2.png",
+    "label": "学徒·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit07_NW_core_v2",
+    "code": "AN-114",
+    "path": "units/anim/unit07_NW_core_v2.png",
+    "label": "学徒·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit08_N_core_v2",
+    "code": "AN-115",
+    "path": "units/anim/unit08_N_core_v2.png",
+    "label": "盾兵·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit08_NE_core_v2",
+    "code": "AN-116",
+    "path": "units/anim/unit08_NE_core_v2.png",
+    "label": "盾兵·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit08_E_core_v2",
+    "code": "AN-117",
+    "path": "units/anim/unit08_E_core_v2.png",
+    "label": "盾兵·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit08_SE_core_v2",
+    "code": "AN-118",
+    "path": "units/anim/unit08_SE_core_v2.png",
+    "label": "盾兵·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit08_S_core_v2",
+    "code": "AN-119",
+    "path": "units/anim/unit08_S_core_v2.png",
+    "label": "盾兵·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit08_SW_core_v2",
+    "code": "AN-120",
+    "path": "units/anim/unit08_SW_core_v2.png",
+    "label": "盾兵·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit08_W_core_v2",
+    "code": "AN-121",
+    "path": "units/anim/unit08_W_core_v2.png",
+    "label": "盾兵·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit08_NW_core_v2",
+    "code": "AN-122",
+    "path": "units/anim/unit08_NW_core_v2.png",
+    "label": "盾兵·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit09_N_core_v2",
+    "code": "AN-123",
+    "path": "units/anim/unit09_N_core_v2.png",
+    "label": "骑士·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit09_NE_core_v2",
+    "code": "AN-124",
+    "path": "units/anim/unit09_NE_core_v2.png",
+    "label": "骑士·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit09_E_core_v2",
+    "code": "AN-125",
+    "path": "units/anim/unit09_E_core_v2.png",
+    "label": "骑士·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit09_SE_core_v2",
+    "code": "AN-126",
+    "path": "units/anim/unit09_SE_core_v2.png",
+    "label": "骑士·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit09_S_core_v2",
+    "code": "AN-127",
+    "path": "units/anim/unit09_S_core_v2.png",
+    "label": "骑士·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit09_SW_core_v2",
+    "code": "AN-128",
+    "path": "units/anim/unit09_SW_core_v2.png",
+    "label": "骑士·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit09_W_core_v2",
+    "code": "AN-129",
+    "path": "units/anim/unit09_W_core_v2.png",
+    "label": "骑士·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit09_NW_core_v2",
+    "code": "AN-130",
+    "path": "units/anim/unit09_NW_core_v2.png",
+    "label": "骑士·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit10_N_core_v2",
+    "code": "AN-131",
+    "path": "units/anim/unit10_N_core_v2.png",
+    "label": "狂战士·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit10_NE_core_v2",
+    "code": "AN-132",
+    "path": "units/anim/unit10_NE_core_v2.png",
+    "label": "狂战士·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit10_E_core_v2",
+    "code": "AN-133",
+    "path": "units/anim/unit10_E_core_v2.png",
+    "label": "狂战士·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit10_SE_core_v2",
+    "code": "AN-134",
+    "path": "units/anim/unit10_SE_core_v2.png",
+    "label": "狂战士·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit10_S_core_v2",
+    "code": "AN-135",
+    "path": "units/anim/unit10_S_core_v2.png",
+    "label": "狂战士·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit10_SW_core_v2",
+    "code": "AN-136",
+    "path": "units/anim/unit10_SW_core_v2.png",
+    "label": "狂战士·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit10_W_core_v2",
+    "code": "AN-137",
+    "path": "units/anim/unit10_W_core_v2.png",
+    "label": "狂战士·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit10_NW_core_v2",
+    "code": "AN-138",
+    "path": "units/anim/unit10_NW_core_v2.png",
+    "label": "狂战士·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit11_N_core_v2",
+    "code": "AN-139",
+    "path": "units/anim/unit11_N_core_v2.png",
+    "label": "骷髅兵·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit11_NE_core_v2",
+    "code": "AN-140",
+    "path": "units/anim/unit11_NE_core_v2.png",
+    "label": "骷髅兵·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit11_E_core_v2",
+    "code": "AN-141",
+    "path": "units/anim/unit11_E_core_v2.png",
+    "label": "骷髅兵·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit11_SE_core_v2",
+    "code": "AN-142",
+    "path": "units/anim/unit11_SE_core_v2.png",
+    "label": "骷髅兵·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit11_S_core_v2",
+    "code": "AN-143",
+    "path": "units/anim/unit11_S_core_v2.png",
+    "label": "骷髅兵·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit11_SW_core_v2",
+    "code": "AN-144",
+    "path": "units/anim/unit11_SW_core_v2.png",
+    "label": "骷髅兵·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit11_W_core_v2",
+    "code": "AN-145",
+    "path": "units/anim/unit11_W_core_v2.png",
+    "label": "骷髅兵·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit11_NW_core_v2",
+    "code": "AN-146",
+    "path": "units/anim/unit11_NW_core_v2.png",
+    "label": "骷髅兵·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit12_N_core_v2",
+    "code": "AN-147",
+    "path": "units/anim/unit12_N_core_v2.png",
+    "label": "战士·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit12_NE_core_v2",
+    "code": "AN-148",
+    "path": "units/anim/unit12_NE_core_v2.png",
+    "label": "战士·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit12_E_core_v2",
+    "code": "AN-149",
+    "path": "units/anim/unit12_E_core_v2.png",
+    "label": "战士·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit12_SE_core_v2",
+    "code": "AN-150",
+    "path": "units/anim/unit12_SE_core_v2.png",
+    "label": "战士·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit12_S_core_v2",
+    "code": "AN-151",
+    "path": "units/anim/unit12_S_core_v2.png",
+    "label": "战士·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit12_SW_core_v2",
+    "code": "AN-152",
+    "path": "units/anim/unit12_SW_core_v2.png",
+    "label": "战士·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit12_W_core_v2",
+    "code": "AN-153",
+    "path": "units/anim/unit12_W_core_v2.png",
+    "label": "战士·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit12_NW_core_v2",
+    "code": "AN-154",
+    "path": "units/anim/unit12_NW_core_v2.png",
+    "label": "战士·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit13_N_core_v2",
+    "code": "AN-155",
+    "path": "units/anim/unit13_N_core_v2.png",
+    "label": "猎人·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit13_NE_core_v2",
+    "code": "AN-156",
+    "path": "units/anim/unit13_NE_core_v2.png",
+    "label": "猎人·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit13_E_core_v2",
+    "code": "AN-157",
+    "path": "units/anim/unit13_E_core_v2.png",
+    "label": "猎人·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit13_SE_core_v2",
+    "code": "AN-158",
+    "path": "units/anim/unit13_SE_core_v2.png",
+    "label": "猎人·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit13_S_core_v2",
+    "code": "AN-159",
+    "path": "units/anim/unit13_S_core_v2.png",
+    "label": "猎人·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit13_SW_core_v2",
+    "code": "AN-160",
+    "path": "units/anim/unit13_SW_core_v2.png",
+    "label": "猎人·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit13_W_core_v2",
+    "code": "AN-161",
+    "path": "units/anim/unit13_W_core_v2.png",
+    "label": "猎人·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit13_NW_core_v2",
+    "code": "AN-162",
+    "path": "units/anim/unit13_NW_core_v2.png",
+    "label": "猎人·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit14_N_core_v2",
+    "code": "AN-163",
+    "path": "units/anim/unit14_N_core_v2.png",
+    "label": "牧师·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit14_NE_core_v2",
+    "code": "AN-164",
+    "path": "units/anim/unit14_NE_core_v2.png",
+    "label": "牧师·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit14_E_core_v2",
+    "code": "AN-165",
+    "path": "units/anim/unit14_E_core_v2.png",
+    "label": "牧师·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit14_SE_core_v2",
+    "code": "AN-166",
+    "path": "units/anim/unit14_SE_core_v2.png",
+    "label": "牧师·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit14_S_core_v2",
+    "code": "AN-167",
+    "path": "units/anim/unit14_S_core_v2.png",
+    "label": "牧师·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit14_SW_core_v2",
+    "code": "AN-168",
+    "path": "units/anim/unit14_SW_core_v2.png",
+    "label": "牧师·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit14_W_core_v2",
+    "code": "AN-169",
+    "path": "units/anim/unit14_W_core_v2.png",
+    "label": "牧师·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit14_NW_core_v2",
+    "code": "AN-170",
+    "path": "units/anim/unit14_NW_core_v2.png",
+    "label": "牧师·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit15_N_core_v2",
+    "code": "AN-171",
+    "path": "units/anim/unit15_N_core_v2.png",
+    "label": "卫兵·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit15_NE_core_v2",
+    "code": "AN-172",
+    "path": "units/anim/unit15_NE_core_v2.png",
+    "label": "卫兵·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit15_E_core_v2",
+    "code": "AN-173",
+    "path": "units/anim/unit15_E_core_v2.png",
+    "label": "卫兵·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit15_SE_core_v2",
+    "code": "AN-174",
+    "path": "units/anim/unit15_SE_core_v2.png",
+    "label": "卫兵·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit15_S_core_v2",
+    "code": "AN-175",
+    "path": "units/anim/unit15_S_core_v2.png",
+    "label": "卫兵·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit15_SW_core_v2",
+    "code": "AN-176",
+    "path": "units/anim/unit15_SW_core_v2.png",
+    "label": "卫兵·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit15_W_core_v2",
+    "code": "AN-177",
+    "path": "units/anim/unit15_W_core_v2.png",
+    "label": "卫兵·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit15_NW_core_v2",
+    "code": "AN-178",
+    "path": "units/anim/unit15_NW_core_v2.png",
+    "label": "卫兵·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit16_N_core_v2",
+    "code": "AN-179",
+    "path": "units/anim/unit16_N_core_v2.png",
+    "label": "海盗·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit16_NE_core_v2",
+    "code": "AN-180",
+    "path": "units/anim/unit16_NE_core_v2.png",
+    "label": "海盗·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit16_E_core_v2",
+    "code": "AN-181",
+    "path": "units/anim/unit16_E_core_v2.png",
+    "label": "海盗·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit16_SE_core_v2",
+    "code": "AN-182",
+    "path": "units/anim/unit16_SE_core_v2.png",
+    "label": "海盗·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit16_S_core_v2",
+    "code": "AN-183",
+    "path": "units/anim/unit16_S_core_v2.png",
+    "label": "海盗·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit16_SW_core_v2",
+    "code": "AN-184",
+    "path": "units/anim/unit16_SW_core_v2.png",
+    "label": "海盗·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit16_W_core_v2",
+    "code": "AN-185",
+    "path": "units/anim/unit16_W_core_v2.png",
+    "label": "海盗·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit16_NW_core_v2",
+    "code": "AN-186",
+    "path": "units/anim/unit16_NW_core_v2.png",
+    "label": "海盗·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit17_N_core_v2",
+    "code": "AN-187",
+    "path": "units/anim/unit17_N_core_v2.png",
+    "label": "弩手·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit17_NE_core_v2",
+    "code": "AN-188",
+    "path": "units/anim/unit17_NE_core_v2.png",
+    "label": "弩手·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit17_E_core_v2",
+    "code": "AN-189",
+    "path": "units/anim/unit17_E_core_v2.png",
+    "label": "弩手·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit17_SE_core_v2",
+    "code": "AN-190",
+    "path": "units/anim/unit17_SE_core_v2.png",
+    "label": "弩手·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit17_S_core_v2",
+    "code": "AN-191",
+    "path": "units/anim/unit17_S_core_v2.png",
+    "label": "弩手·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit17_SW_core_v2",
+    "code": "AN-192",
+    "path": "units/anim/unit17_SW_core_v2.png",
+    "label": "弩手·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit17_W_core_v2",
+    "code": "AN-193",
+    "path": "units/anim/unit17_W_core_v2.png",
+    "label": "弩手·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit17_NW_core_v2",
+    "code": "AN-194",
+    "path": "units/anim/unit17_NW_core_v2.png",
+    "label": "弩手·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit18_N_core_v2",
+    "code": "AN-195",
+    "path": "units/anim/unit18_N_core_v2.png",
+    "label": "游侠·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit18_NE_core_v2",
+    "code": "AN-196",
+    "path": "units/anim/unit18_NE_core_v2.png",
+    "label": "游侠·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit18_E_core_v2",
+    "code": "AN-197",
+    "path": "units/anim/unit18_E_core_v2.png",
+    "label": "游侠·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit18_SE_core_v2",
+    "code": "AN-198",
+    "path": "units/anim/unit18_SE_core_v2.png",
+    "label": "游侠·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit18_S_core_v2",
+    "code": "AN-199",
+    "path": "units/anim/unit18_S_core_v2.png",
+    "label": "游侠·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit18_SW_core_v2",
+    "code": "AN-200",
+    "path": "units/anim/unit18_SW_core_v2.png",
+    "label": "游侠·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit18_W_core_v2",
+    "code": "AN-201",
+    "path": "units/anim/unit18_W_core_v2.png",
+    "label": "游侠·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit18_NW_core_v2",
+    "code": "AN-202",
+    "path": "units/anim/unit18_NW_core_v2.png",
+    "label": "游侠·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit19_N_core_v2",
+    "code": "AN-203",
+    "path": "units/anim/unit19_N_core_v2.png",
+    "label": "长枪兵·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit19_NE_core_v2",
+    "code": "AN-204",
+    "path": "units/anim/unit19_NE_core_v2.png",
+    "label": "长枪兵·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit19_E_core_v2",
+    "code": "AN-205",
+    "path": "units/anim/unit19_E_core_v2.png",
+    "label": "长枪兵·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit19_SE_core_v2",
+    "code": "AN-206",
+    "path": "units/anim/unit19_SE_core_v2.png",
+    "label": "长枪兵·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit19_S_core_v2",
+    "code": "AN-207",
+    "path": "units/anim/unit19_S_core_v2.png",
+    "label": "长枪兵·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit19_SW_core_v2",
+    "code": "AN-208",
+    "path": "units/anim/unit19_SW_core_v2.png",
+    "label": "长枪兵·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit19_W_core_v2",
+    "code": "AN-209",
+    "path": "units/anim/unit19_W_core_v2.png",
+    "label": "长枪兵·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit19_NW_core_v2",
+    "code": "AN-210",
+    "path": "units/anim/unit19_NW_core_v2.png",
+    "label": "长枪兵·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit20_N_core_v2",
+    "code": "AN-211",
+    "path": "units/anim/unit20_N_core_v2.png",
+    "label": "神射手·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit20_NE_core_v2",
+    "code": "AN-212",
+    "path": "units/anim/unit20_NE_core_v2.png",
+    "label": "神射手·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit20_E_core_v2",
+    "code": "AN-213",
+    "path": "units/anim/unit20_E_core_v2.png",
+    "label": "神射手·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit20_SE_core_v2",
+    "code": "AN-214",
+    "path": "units/anim/unit20_SE_core_v2.png",
+    "label": "神射手·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit20_S_core_v2",
+    "code": "AN-215",
+    "path": "units/anim/unit20_S_core_v2.png",
+    "label": "神射手·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit20_SW_core_v2",
+    "code": "AN-216",
+    "path": "units/anim/unit20_SW_core_v2.png",
+    "label": "神射手·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit20_W_core_v2",
+    "code": "AN-217",
+    "path": "units/anim/unit20_W_core_v2.png",
+    "label": "神射手·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit20_NW_core_v2",
+    "code": "AN-218",
+    "path": "units/anim/unit20_NW_core_v2.png",
+    "label": "神射手·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit21_N_core_v2",
+    "code": "AN-219",
+    "path": "units/anim/unit21_N_core_v2.png",
+    "label": "冰法师·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit21_NE_core_v2",
+    "code": "AN-220",
+    "path": "units/anim/unit21_NE_core_v2.png",
+    "label": "冰法师·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit21_E_core_v2",
+    "code": "AN-221",
+    "path": "units/anim/unit21_E_core_v2.png",
+    "label": "冰法师·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit21_SE_core_v2",
+    "code": "AN-222",
+    "path": "units/anim/unit21_SE_core_v2.png",
+    "label": "冰法师·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit21_S_core_v2",
+    "code": "AN-223",
+    "path": "units/anim/unit21_S_core_v2.png",
+    "label": "冰法师·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit21_SW_core_v2",
+    "code": "AN-224",
+    "path": "units/anim/unit21_SW_core_v2.png",
+    "label": "冰法师·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit21_W_core_v2",
+    "code": "AN-225",
+    "path": "units/anim/unit21_W_core_v2.png",
+    "label": "冰法师·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit21_NW_core_v2",
+    "code": "AN-226",
+    "path": "units/anim/unit21_NW_core_v2.png",
+    "label": "冰法师·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit22_N_core_v2",
+    "code": "AN-227",
+    "path": "units/anim/unit22_N_core_v2.png",
+    "label": "圣堂武士·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit22_NE_core_v2",
+    "code": "AN-228",
+    "path": "units/anim/unit22_NE_core_v2.png",
+    "label": "圣堂武士·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit22_E_core_v2",
+    "code": "AN-229",
+    "path": "units/anim/unit22_E_core_v2.png",
+    "label": "圣堂武士·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit22_SE_core_v2",
+    "code": "AN-230",
+    "path": "units/anim/unit22_SE_core_v2.png",
+    "label": "圣堂武士·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit22_S_core_v2",
+    "code": "AN-231",
+    "path": "units/anim/unit22_S_core_v2.png",
+    "label": "圣堂武士·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit22_SW_core_v2",
+    "code": "AN-232",
+    "path": "units/anim/unit22_SW_core_v2.png",
+    "label": "圣堂武士·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit22_W_core_v2",
+    "code": "AN-233",
+    "path": "units/anim/unit22_W_core_v2.png",
+    "label": "圣堂武士·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit22_NW_core_v2",
+    "code": "AN-234",
+    "path": "units/anim/unit22_NW_core_v2.png",
+    "label": "圣堂武士·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit23_N_core_v2",
+    "code": "AN-235",
+    "path": "units/anim/unit23_N_core_v2.png",
+    "label": "战车·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit23_NE_core_v2",
+    "code": "AN-236",
+    "path": "units/anim/unit23_NE_core_v2.png",
+    "label": "战车·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit23_E_core_v2",
+    "code": "AN-237",
+    "path": "units/anim/unit23_E_core_v2.png",
+    "label": "战车·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit23_SE_core_v2",
+    "code": "AN-238",
+    "path": "units/anim/unit23_SE_core_v2.png",
+    "label": "战车·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit23_S_core_v2",
+    "code": "AN-239",
+    "path": "units/anim/unit23_S_core_v2.png",
+    "label": "战车·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit23_SW_core_v2",
+    "code": "AN-240",
+    "path": "units/anim/unit23_SW_core_v2.png",
+    "label": "战车·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit23_W_core_v2",
+    "code": "AN-241",
+    "path": "units/anim/unit23_W_core_v2.png",
+    "label": "战车·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit23_NW_core_v2",
+    "code": "AN-242",
+    "path": "units/anim/unit23_NW_core_v2.png",
+    "label": "战车·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit24_N_core_v2",
+    "code": "AN-243",
+    "path": "units/anim/unit24_N_core_v2.png",
+    "label": "驯兽师·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit24_NE_core_v2",
+    "code": "AN-244",
+    "path": "units/anim/unit24_NE_core_v2.png",
+    "label": "驯兽师·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit24_E_core_v2",
+    "code": "AN-245",
+    "path": "units/anim/unit24_E_core_v2.png",
+    "label": "驯兽师·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit24_SE_core_v2",
+    "code": "AN-246",
+    "path": "units/anim/unit24_SE_core_v2.png",
+    "label": "驯兽师·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit24_S_core_v2",
+    "code": "AN-247",
+    "path": "units/anim/unit24_S_core_v2.png",
+    "label": "驯兽师·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit24_SW_core_v2",
+    "code": "AN-248",
+    "path": "units/anim/unit24_SW_core_v2.png",
+    "label": "驯兽师·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit24_W_core_v2",
+    "code": "AN-249",
+    "path": "units/anim/unit24_W_core_v2.png",
+    "label": "驯兽师·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit24_NW_core_v2",
+    "code": "AN-250",
+    "path": "units/anim/unit24_NW_core_v2.png",
+    "label": "驯兽师·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit25_N_core_v2",
+    "code": "AN-251",
+    "path": "units/anim/unit25_N_core_v2.png",
+    "label": "法师·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit25_NE_core_v2",
+    "code": "AN-252",
+    "path": "units/anim/unit25_NE_core_v2.png",
+    "label": "法师·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit25_E_core_v2",
+    "code": "AN-253",
+    "path": "units/anim/unit25_E_core_v2.png",
+    "label": "法师·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit25_SE_core_v2",
+    "code": "AN-254",
+    "path": "units/anim/unit25_SE_core_v2.png",
+    "label": "法师·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit25_S_core_v2",
+    "code": "AN-255",
+    "path": "units/anim/unit25_S_core_v2.png",
+    "label": "法师·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit25_SW_core_v2",
+    "code": "AN-256",
+    "path": "units/anim/unit25_SW_core_v2.png",
+    "label": "法师·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit25_W_core_v2",
+    "code": "AN-257",
+    "path": "units/anim/unit25_W_core_v2.png",
+    "label": "法师·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit25_NW_core_v2",
+    "code": "AN-258",
+    "path": "units/anim/unit25_NW_core_v2.png",
+    "label": "法师·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit26_N_core_v2",
+    "code": "AN-259",
+    "path": "units/anim/unit26_N_core_v2.png",
+    "label": "圣骑士·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit26_NE_core_v2",
+    "code": "AN-260",
+    "path": "units/anim/unit26_NE_core_v2.png",
+    "label": "圣骑士·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit26_E_core_v2",
+    "code": "AN-261",
+    "path": "units/anim/unit26_E_core_v2.png",
+    "label": "圣骑士·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit26_SE_core_v2",
+    "code": "AN-262",
+    "path": "units/anim/unit26_SE_core_v2.png",
+    "label": "圣骑士·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit26_S_core_v2",
+    "code": "AN-263",
+    "path": "units/anim/unit26_S_core_v2.png",
+    "label": "圣骑士·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit26_SW_core_v2",
+    "code": "AN-264",
+    "path": "units/anim/unit26_SW_core_v2.png",
+    "label": "圣骑士·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit26_W_core_v2",
+    "code": "AN-265",
+    "path": "units/anim/unit26_W_core_v2.png",
+    "label": "圣骑士·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit26_NW_core_v2",
+    "code": "AN-266",
+    "path": "units/anim/unit26_NW_core_v2.png",
+    "label": "圣骑士·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit27_N_core_v2",
+    "code": "AN-267",
+    "path": "units/anim/unit27_N_core_v2.png",
+    "label": "刽子手·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit27_NE_core_v2",
+    "code": "AN-268",
+    "path": "units/anim/unit27_NE_core_v2.png",
+    "label": "刽子手·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit27_E_core_v2",
+    "code": "AN-269",
+    "path": "units/anim/unit27_E_core_v2.png",
+    "label": "刽子手·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit27_SE_core_v2",
+    "code": "AN-270",
+    "path": "units/anim/unit27_SE_core_v2.png",
+    "label": "刽子手·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit27_S_core_v2",
+    "code": "AN-271",
+    "path": "units/anim/unit27_S_core_v2.png",
+    "label": "刽子手·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit27_SW_core_v2",
+    "code": "AN-272",
+    "path": "units/anim/unit27_SW_core_v2.png",
+    "label": "刽子手·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit27_W_core_v2",
+    "code": "AN-273",
+    "path": "units/anim/unit27_W_core_v2.png",
+    "label": "刽子手·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit27_NW_core_v2",
+    "code": "AN-274",
+    "path": "units/anim/unit27_NW_core_v2.png",
+    "label": "刽子手·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit28_N_core_v2",
+    "code": "AN-275",
+    "path": "units/anim/unit28_N_core_v2.png",
+    "label": "战斗法师·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit28_NE_core_v2",
+    "code": "AN-276",
+    "path": "units/anim/unit28_NE_core_v2.png",
+    "label": "战斗法师·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit28_E_core_v2",
+    "code": "AN-277",
+    "path": "units/anim/unit28_E_core_v2.png",
+    "label": "战斗法师·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit28_SE_core_v2",
+    "code": "AN-278",
+    "path": "units/anim/unit28_SE_core_v2.png",
+    "label": "战斗法师·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit28_S_core_v2",
+    "code": "AN-279",
+    "path": "units/anim/unit28_S_core_v2.png",
+    "label": "战斗法师·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit28_SW_core_v2",
+    "code": "AN-280",
+    "path": "units/anim/unit28_SW_core_v2.png",
+    "label": "战斗法师·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit28_W_core_v2",
+    "code": "AN-281",
+    "path": "units/anim/unit28_W_core_v2.png",
+    "label": "战斗法师·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit28_NW_core_v2",
+    "code": "AN-282",
+    "path": "units/anim/unit28_NW_core_v2.png",
+    "label": "战斗法师·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit29_N_core_v2",
+    "code": "AN-283",
+    "path": "units/anim/unit29_N_core_v2.png",
+    "label": "大法师·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit29_NE_core_v2",
+    "code": "AN-284",
+    "path": "units/anim/unit29_NE_core_v2.png",
+    "label": "大法师·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit29_E_core_v2",
+    "code": "AN-285",
+    "path": "units/anim/unit29_E_core_v2.png",
+    "label": "大法师·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit29_SE_core_v2",
+    "code": "AN-286",
+    "path": "units/anim/unit29_SE_core_v2.png",
+    "label": "大法师·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit29_S_core_v2",
+    "code": "AN-287",
+    "path": "units/anim/unit29_S_core_v2.png",
+    "label": "大法师·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit29_SW_core_v2",
+    "code": "AN-288",
+    "path": "units/anim/unit29_SW_core_v2.png",
+    "label": "大法师·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit29_W_core_v2",
+    "code": "AN-289",
+    "path": "units/anim/unit29_W_core_v2.png",
+    "label": "大法师·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit29_NW_core_v2",
+    "code": "AN-290",
+    "path": "units/anim/unit29_NW_core_v2.png",
+    "label": "大法师·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit30_N_core_v2",
+    "code": "AN-291",
+    "path": "units/anim/unit30_N_core_v2.png",
+    "label": "十字军·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit30_NE_core_v2",
+    "code": "AN-292",
+    "path": "units/anim/unit30_NE_core_v2.png",
+    "label": "十字军·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit30_E_core_v2",
+    "code": "AN-293",
+    "path": "units/anim/unit30_E_core_v2.png",
+    "label": "十字军·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit30_SE_core_v2",
+    "code": "AN-294",
+    "path": "units/anim/unit30_SE_core_v2.png",
+    "label": "十字军·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit30_S_core_v2",
+    "code": "AN-295",
+    "path": "units/anim/unit30_S_core_v2.png",
+    "label": "十字军·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit30_SW_core_v2",
+    "code": "AN-296",
+    "path": "units/anim/unit30_SW_core_v2.png",
+    "label": "十字军·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit30_W_core_v2",
+    "code": "AN-297",
+    "path": "units/anim/unit30_W_core_v2.png",
+    "label": "十字军·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit30_NW_core_v2",
+    "code": "AN-298",
+    "path": "units/anim/unit30_NW_core_v2.png",
+    "label": "十字军·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit31_N_core_v2",
+    "code": "AN-299",
+    "path": "units/anim/unit31_N_core_v2.png",
+    "label": "死灵法师·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit31_NE_core_v2",
+    "code": "AN-300",
+    "path": "units/anim/unit31_NE_core_v2.png",
+    "label": "死灵法师·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit31_E_core_v2",
+    "code": "AN-301",
+    "path": "units/anim/unit31_E_core_v2.png",
+    "label": "死灵法师·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit31_SE_core_v2",
+    "code": "AN-302",
+    "path": "units/anim/unit31_SE_core_v2.png",
+    "label": "死灵法师·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit31_S_core_v2",
+    "code": "AN-303",
+    "path": "units/anim/unit31_S_core_v2.png",
+    "label": "死灵法师·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit31_SW_core_v2",
+    "code": "AN-304",
+    "path": "units/anim/unit31_SW_core_v2.png",
+    "label": "死灵法师·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit31_W_core_v2",
+    "code": "AN-305",
+    "path": "units/anim/unit31_W_core_v2.png",
+    "label": "死灵法师·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit31_NW_core_v2",
+    "code": "AN-306",
+    "path": "units/anim/unit31_NW_core_v2.png",
+    "label": "死灵法师·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit32_N_core_v2",
+    "code": "AN-307",
+    "path": "units/anim/unit32_N_core_v2.png",
+    "label": "吸血鬼·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit32_NE_core_v2",
+    "code": "AN-308",
+    "path": "units/anim/unit32_NE_core_v2.png",
+    "label": "吸血鬼·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit32_E_core_v2",
+    "code": "AN-309",
+    "path": "units/anim/unit32_E_core_v2.png",
+    "label": "吸血鬼·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit32_SE_core_v2",
+    "code": "AN-310",
+    "path": "units/anim/unit32_SE_core_v2.png",
+    "label": "吸血鬼·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit32_S_core_v2",
+    "code": "AN-311",
+    "path": "units/anim/unit32_S_core_v2.png",
+    "label": "吸血鬼·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit32_SW_core_v2",
+    "code": "AN-312",
+    "path": "units/anim/unit32_SW_core_v2.png",
+    "label": "吸血鬼·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit32_W_core_v2",
+    "code": "AN-313",
+    "path": "units/anim/unit32_W_core_v2.png",
+    "label": "吸血鬼·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit32_NW_core_v2",
+    "code": "AN-314",
+    "path": "units/anim/unit32_NW_core_v2.png",
+    "label": "吸血鬼·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit33_N_core_v2",
+    "code": "AN-315",
+    "path": "units/anim/unit33_N_core_v2.png",
+    "label": "蒸汽坦克·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit33_NE_core_v2",
+    "code": "AN-316",
+    "path": "units/anim/unit33_NE_core_v2.png",
+    "label": "蒸汽坦克·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit33_E_core_v2",
+    "code": "AN-317",
+    "path": "units/anim/unit33_E_core_v2.png",
+    "label": "蒸汽坦克·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit33_SE_core_v2",
+    "code": "AN-318",
+    "path": "units/anim/unit33_SE_core_v2.png",
+    "label": "蒸汽坦克·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit33_S_core_v2",
+    "code": "AN-319",
+    "path": "units/anim/unit33_S_core_v2.png",
+    "label": "蒸汽坦克·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit33_SW_core_v2",
+    "code": "AN-320",
+    "path": "units/anim/unit33_SW_core_v2.png",
+    "label": "蒸汽坦克·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit33_W_core_v2",
+    "code": "AN-321",
+    "path": "units/anim/unit33_W_core_v2.png",
+    "label": "蒸汽坦克·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit33_NW_core_v2",
+    "code": "AN-322",
+    "path": "units/anim/unit33_NW_core_v2.png",
+    "label": "蒸汽坦克·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit34_N_core_v2",
+    "code": "AN-323",
+    "path": "units/anim/unit34_N_core_v2.png",
+    "label": "死亡骑士·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit34_NE_core_v2",
+    "code": "AN-324",
+    "path": "units/anim/unit34_NE_core_v2.png",
+    "label": "死亡骑士·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit34_E_core_v2",
+    "code": "AN-325",
+    "path": "units/anim/unit34_E_core_v2.png",
+    "label": "死亡骑士·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit34_SE_core_v2",
+    "code": "AN-326",
+    "path": "units/anim/unit34_SE_core_v2.png",
+    "label": "死亡骑士·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit34_S_core_v2",
+    "code": "AN-327",
+    "path": "units/anim/unit34_S_core_v2.png",
+    "label": "死亡骑士·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit34_SW_core_v2",
+    "code": "AN-328",
+    "path": "units/anim/unit34_SW_core_v2.png",
+    "label": "死亡骑士·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit34_W_core_v2",
+    "code": "AN-329",
+    "path": "units/anim/unit34_W_core_v2.png",
+    "label": "死亡骑士·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit34_NW_core_v2",
+    "code": "AN-330",
+    "path": "units/anim/unit34_NW_core_v2.png",
+    "label": "死亡骑士·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit35_N_core_v2",
+    "code": "AN-331",
+    "path": "units/anim/unit35_N_core_v2.png",
+    "label": "风暴法师·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit35_NE_core_v2",
+    "code": "AN-332",
+    "path": "units/anim/unit35_NE_core_v2.png",
+    "label": "风暴法师·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit35_E_core_v2",
+    "code": "AN-333",
+    "path": "units/anim/unit35_E_core_v2.png",
+    "label": "风暴法师·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit35_SE_core_v2",
+    "code": "AN-334",
+    "path": "units/anim/unit35_SE_core_v2.png",
+    "label": "风暴法师·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit35_S_core_v2",
+    "code": "AN-335",
+    "path": "units/anim/unit35_S_core_v2.png",
+    "label": "风暴法师·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit35_SW_core_v2",
+    "code": "AN-336",
+    "path": "units/anim/unit35_SW_core_v2.png",
+    "label": "风暴法师·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit35_W_core_v2",
+    "code": "AN-337",
+    "path": "units/anim/unit35_W_core_v2.png",
+    "label": "风暴法师·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit35_NW_core_v2",
+    "code": "AN-338",
+    "path": "units/anim/unit35_NW_core_v2.png",
+    "label": "风暴法师·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit36_N_core_v2",
+    "code": "AN-339",
+    "path": "units/anim/unit36_N_core_v2.png",
+    "label": "战象·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit36_NE_core_v2",
+    "code": "AN-340",
+    "path": "units/anim/unit36_NE_core_v2.png",
+    "label": "战象·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit36_E_core_v2",
+    "code": "AN-341",
+    "path": "units/anim/unit36_E_core_v2.png",
+    "label": "战象·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit36_SE_core_v2",
+    "code": "AN-342",
+    "path": "units/anim/unit36_SE_core_v2.png",
+    "label": "战象·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit36_S_core_v2",
+    "code": "AN-343",
+    "path": "units/anim/unit36_S_core_v2.png",
+    "label": "战象·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit36_SW_core_v2",
+    "code": "AN-344",
+    "path": "units/anim/unit36_SW_core_v2.png",
+    "label": "战象·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit36_W_core_v2",
+    "code": "AN-345",
+    "path": "units/anim/unit36_W_core_v2.png",
+    "label": "战象·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit36_NW_core_v2",
+    "code": "AN-346",
+    "path": "units/anim/unit36_NW_core_v2.png",
+    "label": "战象·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit37_N_core_v2",
+    "code": "AN-347",
+    "path": "units/anim/unit37_N_core_v2.png",
+    "label": "凤凰·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit37_NE_core_v2",
+    "code": "AN-348",
+    "path": "units/anim/unit37_NE_core_v2.png",
+    "label": "凤凰·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit37_E_core_v2",
+    "code": "AN-349",
+    "path": "units/anim/unit37_E_core_v2.png",
+    "label": "凤凰·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit37_SE_core_v2",
+    "code": "AN-350",
+    "path": "units/anim/unit37_SE_core_v2.png",
+    "label": "凤凰·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit37_S_core_v2",
+    "code": "AN-351",
+    "path": "units/anim/unit37_S_core_v2.png",
+    "label": "凤凰·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit37_SW_core_v2",
+    "code": "AN-352",
+    "path": "units/anim/unit37_SW_core_v2.png",
+    "label": "凤凰·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit37_W_core_v2",
+    "code": "AN-353",
+    "path": "units/anim/unit37_W_core_v2.png",
+    "label": "凤凰·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit37_NW_core_v2",
+    "code": "AN-354",
+    "path": "units/anim/unit37_NW_core_v2.png",
+    "label": "凤凰·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit39_N_core_v2",
+    "code": "AN-355",
+    "path": "units/anim/unit39_N_core_v2.png",
+    "label": "战争泰坦·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit39_NE_core_v2",
+    "code": "AN-356",
+    "path": "units/anim/unit39_NE_core_v2.png",
+    "label": "战争泰坦·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit39_E_core_v2",
+    "code": "AN-357",
+    "path": "units/anim/unit39_E_core_v2.png",
+    "label": "战争泰坦·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit39_SE_core_v2",
+    "code": "AN-358",
+    "path": "units/anim/unit39_SE_core_v2.png",
+    "label": "战争泰坦·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit39_S_core_v2",
+    "code": "AN-359",
+    "path": "units/anim/unit39_S_core_v2.png",
+    "label": "战争泰坦·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit39_SW_core_v2",
+    "code": "AN-360",
+    "path": "units/anim/unit39_SW_core_v2.png",
+    "label": "战争泰坦·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit39_W_core_v2",
+    "code": "AN-361",
+    "path": "units/anim/unit39_W_core_v2.png",
+    "label": "战争泰坦·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit39_NW_core_v2",
+    "code": "AN-362",
+    "path": "units/anim/unit39_NW_core_v2.png",
+    "label": "战争泰坦·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit40_N_core_v2",
+    "code": "AN-363",
+    "path": "units/anim/unit40_N_core_v2.png",
+    "label": "古龙·8方向帧动画-N",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；N 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit40_NE_core_v2",
+    "code": "AN-364",
+    "path": "units/anim/unit40_NE_core_v2.png",
+    "label": "古龙·8方向帧动画-NE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NE 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit40_E_core_v2",
+    "code": "AN-365",
+    "path": "units/anim/unit40_E_core_v2.png",
+    "label": "古龙·8方向帧动画-E",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；E 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit40_SE_core_v2",
+    "code": "AN-366",
+    "path": "units/anim/unit40_SE_core_v2.png",
+    "label": "古龙·8方向帧动画-SE",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SE（默认朝向） 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit40_S_core_v2",
+    "code": "AN-367",
+    "path": "units/anim/unit40_S_core_v2.png",
+    "label": "古龙·8方向帧动画-S",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；S 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit40_SW_core_v2",
+    "code": "AN-368",
+    "path": "units/anim/unit40_SW_core_v2.png",
+    "label": "古龙·8方向帧动画-SW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；SW 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit40_W_core_v2",
+    "code": "AN-369",
+    "path": "units/anim/unit40_W_core_v2.png",
+    "label": "古龙·8方向帧动画-W",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；W 独立出图（顶左上来光，不镜像）"
+  },
+  {
+    "key": "units/anim/unit40_NW_core_v2",
+    "code": "AN-370",
+    "path": "units/anim/unit40_NW_core_v2.png",
+    "label": "古龙·8方向帧动画-NW",
+    "cat": "units",
+    "w": 256,
+    "h": 256,
+    "fmt": "PNG",
+    "is9": false,
+    "slice": 0,
+    "quality": "#ef4444",
+    "source": "基准批-v5/atlases",
+    "note": "45°俯视 12帧(attack6f+move6f)，4×2八朝向转盘图+程序化6帧补间，4×4图集，单帧64×64，2px透明缓冲；NW 独立出图（顶左上来光，不镜像）"
   }
 ];
 
@@ -6543,6 +11103,918 @@ export const ART_BY_CODE = {
   ],
   "AN-66": [
     "units/anim/unit01_NW_core_v2"
+  ],
+  "AN-067": [
+    "units/anim/unit02_N_core_v2"
+  ],
+  "AN-068": [
+    "units/anim/unit02_NE_core_v2"
+  ],
+  "AN-069": [
+    "units/anim/unit02_E_core_v2"
+  ],
+  "AN-070": [
+    "units/anim/unit02_SE_core_v2"
+  ],
+  "AN-071": [
+    "units/anim/unit02_S_core_v2"
+  ],
+  "AN-072": [
+    "units/anim/unit02_SW_core_v2"
+  ],
+  "AN-073": [
+    "units/anim/unit02_W_core_v2"
+  ],
+  "AN-074": [
+    "units/anim/unit02_NW_core_v2"
+  ],
+  "AN-075": [
+    "units/anim/unit03_N_core_v2"
+  ],
+  "AN-076": [
+    "units/anim/unit03_NE_core_v2"
+  ],
+  "AN-077": [
+    "units/anim/unit03_E_core_v2"
+  ],
+  "AN-078": [
+    "units/anim/unit03_SE_core_v2"
+  ],
+  "AN-079": [
+    "units/anim/unit03_S_core_v2"
+  ],
+  "AN-080": [
+    "units/anim/unit03_SW_core_v2"
+  ],
+  "AN-081": [
+    "units/anim/unit03_W_core_v2"
+  ],
+  "AN-082": [
+    "units/anim/unit03_NW_core_v2"
+  ],
+  "AN-083": [
+    "units/anim/unit04_N_core_v2"
+  ],
+  "AN-084": [
+    "units/anim/unit04_NE_core_v2"
+  ],
+  "AN-085": [
+    "units/anim/unit04_E_core_v2"
+  ],
+  "AN-086": [
+    "units/anim/unit04_SE_core_v2"
+  ],
+  "AN-087": [
+    "units/anim/unit04_S_core_v2"
+  ],
+  "AN-088": [
+    "units/anim/unit04_SW_core_v2"
+  ],
+  "AN-089": [
+    "units/anim/unit04_W_core_v2"
+  ],
+  "AN-090": [
+    "units/anim/unit04_NW_core_v2"
+  ],
+  "AN-091": [
+    "units/anim/unit05_N_core_v2"
+  ],
+  "AN-092": [
+    "units/anim/unit05_NE_core_v2"
+  ],
+  "AN-093": [
+    "units/anim/unit05_E_core_v2"
+  ],
+  "AN-094": [
+    "units/anim/unit05_SE_core_v2"
+  ],
+  "AN-095": [
+    "units/anim/unit05_S_core_v2"
+  ],
+  "AN-096": [
+    "units/anim/unit05_SW_core_v2"
+  ],
+  "AN-097": [
+    "units/anim/unit05_W_core_v2"
+  ],
+  "AN-098": [
+    "units/anim/unit05_NW_core_v2"
+  ],
+  "AN-099": [
+    "units/anim/unit06_N_core_v2"
+  ],
+  "AN-100": [
+    "units/anim/unit06_NE_core_v2"
+  ],
+  "AN-101": [
+    "units/anim/unit06_E_core_v2"
+  ],
+  "AN-102": [
+    "units/anim/unit06_SE_core_v2"
+  ],
+  "AN-103": [
+    "units/anim/unit06_S_core_v2"
+  ],
+  "AN-104": [
+    "units/anim/unit06_SW_core_v2"
+  ],
+  "AN-105": [
+    "units/anim/unit06_W_core_v2"
+  ],
+  "AN-106": [
+    "units/anim/unit06_NW_core_v2"
+  ],
+  "AN-107": [
+    "units/anim/unit07_N_core_v2"
+  ],
+  "AN-108": [
+    "units/anim/unit07_NE_core_v2"
+  ],
+  "AN-109": [
+    "units/anim/unit07_E_core_v2"
+  ],
+  "AN-110": [
+    "units/anim/unit07_SE_core_v2"
+  ],
+  "AN-111": [
+    "units/anim/unit07_S_core_v2"
+  ],
+  "AN-112": [
+    "units/anim/unit07_SW_core_v2"
+  ],
+  "AN-113": [
+    "units/anim/unit07_W_core_v2"
+  ],
+  "AN-114": [
+    "units/anim/unit07_NW_core_v2"
+  ],
+  "AN-115": [
+    "units/anim/unit08_N_core_v2"
+  ],
+  "AN-116": [
+    "units/anim/unit08_NE_core_v2"
+  ],
+  "AN-117": [
+    "units/anim/unit08_E_core_v2"
+  ],
+  "AN-118": [
+    "units/anim/unit08_SE_core_v2"
+  ],
+  "AN-119": [
+    "units/anim/unit08_S_core_v2"
+  ],
+  "AN-120": [
+    "units/anim/unit08_SW_core_v2"
+  ],
+  "AN-121": [
+    "units/anim/unit08_W_core_v2"
+  ],
+  "AN-122": [
+    "units/anim/unit08_NW_core_v2"
+  ],
+  "AN-123": [
+    "units/anim/unit09_N_core_v2"
+  ],
+  "AN-124": [
+    "units/anim/unit09_NE_core_v2"
+  ],
+  "AN-125": [
+    "units/anim/unit09_E_core_v2"
+  ],
+  "AN-126": [
+    "units/anim/unit09_SE_core_v2"
+  ],
+  "AN-127": [
+    "units/anim/unit09_S_core_v2"
+  ],
+  "AN-128": [
+    "units/anim/unit09_SW_core_v2"
+  ],
+  "AN-129": [
+    "units/anim/unit09_W_core_v2"
+  ],
+  "AN-130": [
+    "units/anim/unit09_NW_core_v2"
+  ],
+  "AN-131": [
+    "units/anim/unit10_N_core_v2"
+  ],
+  "AN-132": [
+    "units/anim/unit10_NE_core_v2"
+  ],
+  "AN-133": [
+    "units/anim/unit10_E_core_v2"
+  ],
+  "AN-134": [
+    "units/anim/unit10_SE_core_v2"
+  ],
+  "AN-135": [
+    "units/anim/unit10_S_core_v2"
+  ],
+  "AN-136": [
+    "units/anim/unit10_SW_core_v2"
+  ],
+  "AN-137": [
+    "units/anim/unit10_W_core_v2"
+  ],
+  "AN-138": [
+    "units/anim/unit10_NW_core_v2"
+  ],
+  "AN-139": [
+    "units/anim/unit11_N_core_v2"
+  ],
+  "AN-140": [
+    "units/anim/unit11_NE_core_v2"
+  ],
+  "AN-141": [
+    "units/anim/unit11_E_core_v2"
+  ],
+  "AN-142": [
+    "units/anim/unit11_SE_core_v2"
+  ],
+  "AN-143": [
+    "units/anim/unit11_S_core_v2"
+  ],
+  "AN-144": [
+    "units/anim/unit11_SW_core_v2"
+  ],
+  "AN-145": [
+    "units/anim/unit11_W_core_v2"
+  ],
+  "AN-146": [
+    "units/anim/unit11_NW_core_v2"
+  ],
+  "AN-147": [
+    "units/anim/unit12_N_core_v2"
+  ],
+  "AN-148": [
+    "units/anim/unit12_NE_core_v2"
+  ],
+  "AN-149": [
+    "units/anim/unit12_E_core_v2"
+  ],
+  "AN-150": [
+    "units/anim/unit12_SE_core_v2"
+  ],
+  "AN-151": [
+    "units/anim/unit12_S_core_v2"
+  ],
+  "AN-152": [
+    "units/anim/unit12_SW_core_v2"
+  ],
+  "AN-153": [
+    "units/anim/unit12_W_core_v2"
+  ],
+  "AN-154": [
+    "units/anim/unit12_NW_core_v2"
+  ],
+  "AN-155": [
+    "units/anim/unit13_N_core_v2"
+  ],
+  "AN-156": [
+    "units/anim/unit13_NE_core_v2"
+  ],
+  "AN-157": [
+    "units/anim/unit13_E_core_v2"
+  ],
+  "AN-158": [
+    "units/anim/unit13_SE_core_v2"
+  ],
+  "AN-159": [
+    "units/anim/unit13_S_core_v2"
+  ],
+  "AN-160": [
+    "units/anim/unit13_SW_core_v2"
+  ],
+  "AN-161": [
+    "units/anim/unit13_W_core_v2"
+  ],
+  "AN-162": [
+    "units/anim/unit13_NW_core_v2"
+  ],
+  "AN-163": [
+    "units/anim/unit14_N_core_v2"
+  ],
+  "AN-164": [
+    "units/anim/unit14_NE_core_v2"
+  ],
+  "AN-165": [
+    "units/anim/unit14_E_core_v2"
+  ],
+  "AN-166": [
+    "units/anim/unit14_SE_core_v2"
+  ],
+  "AN-167": [
+    "units/anim/unit14_S_core_v2"
+  ],
+  "AN-168": [
+    "units/anim/unit14_SW_core_v2"
+  ],
+  "AN-169": [
+    "units/anim/unit14_W_core_v2"
+  ],
+  "AN-170": [
+    "units/anim/unit14_NW_core_v2"
+  ],
+  "AN-171": [
+    "units/anim/unit15_N_core_v2"
+  ],
+  "AN-172": [
+    "units/anim/unit15_NE_core_v2"
+  ],
+  "AN-173": [
+    "units/anim/unit15_E_core_v2"
+  ],
+  "AN-174": [
+    "units/anim/unit15_SE_core_v2"
+  ],
+  "AN-175": [
+    "units/anim/unit15_S_core_v2"
+  ],
+  "AN-176": [
+    "units/anim/unit15_SW_core_v2"
+  ],
+  "AN-177": [
+    "units/anim/unit15_W_core_v2"
+  ],
+  "AN-178": [
+    "units/anim/unit15_NW_core_v2"
+  ],
+  "AN-179": [
+    "units/anim/unit16_N_core_v2"
+  ],
+  "AN-180": [
+    "units/anim/unit16_NE_core_v2"
+  ],
+  "AN-181": [
+    "units/anim/unit16_E_core_v2"
+  ],
+  "AN-182": [
+    "units/anim/unit16_SE_core_v2"
+  ],
+  "AN-183": [
+    "units/anim/unit16_S_core_v2"
+  ],
+  "AN-184": [
+    "units/anim/unit16_SW_core_v2"
+  ],
+  "AN-185": [
+    "units/anim/unit16_W_core_v2"
+  ],
+  "AN-186": [
+    "units/anim/unit16_NW_core_v2"
+  ],
+  "AN-187": [
+    "units/anim/unit17_N_core_v2"
+  ],
+  "AN-188": [
+    "units/anim/unit17_NE_core_v2"
+  ],
+  "AN-189": [
+    "units/anim/unit17_E_core_v2"
+  ],
+  "AN-190": [
+    "units/anim/unit17_SE_core_v2"
+  ],
+  "AN-191": [
+    "units/anim/unit17_S_core_v2"
+  ],
+  "AN-192": [
+    "units/anim/unit17_SW_core_v2"
+  ],
+  "AN-193": [
+    "units/anim/unit17_W_core_v2"
+  ],
+  "AN-194": [
+    "units/anim/unit17_NW_core_v2"
+  ],
+  "AN-195": [
+    "units/anim/unit18_N_core_v2"
+  ],
+  "AN-196": [
+    "units/anim/unit18_NE_core_v2"
+  ],
+  "AN-197": [
+    "units/anim/unit18_E_core_v2"
+  ],
+  "AN-198": [
+    "units/anim/unit18_SE_core_v2"
+  ],
+  "AN-199": [
+    "units/anim/unit18_S_core_v2"
+  ],
+  "AN-200": [
+    "units/anim/unit18_SW_core_v2"
+  ],
+  "AN-201": [
+    "units/anim/unit18_W_core_v2"
+  ],
+  "AN-202": [
+    "units/anim/unit18_NW_core_v2"
+  ],
+  "AN-203": [
+    "units/anim/unit19_N_core_v2"
+  ],
+  "AN-204": [
+    "units/anim/unit19_NE_core_v2"
+  ],
+  "AN-205": [
+    "units/anim/unit19_E_core_v2"
+  ],
+  "AN-206": [
+    "units/anim/unit19_SE_core_v2"
+  ],
+  "AN-207": [
+    "units/anim/unit19_S_core_v2"
+  ],
+  "AN-208": [
+    "units/anim/unit19_SW_core_v2"
+  ],
+  "AN-209": [
+    "units/anim/unit19_W_core_v2"
+  ],
+  "AN-210": [
+    "units/anim/unit19_NW_core_v2"
+  ],
+  "AN-211": [
+    "units/anim/unit20_N_core_v2"
+  ],
+  "AN-212": [
+    "units/anim/unit20_NE_core_v2"
+  ],
+  "AN-213": [
+    "units/anim/unit20_E_core_v2"
+  ],
+  "AN-214": [
+    "units/anim/unit20_SE_core_v2"
+  ],
+  "AN-215": [
+    "units/anim/unit20_S_core_v2"
+  ],
+  "AN-216": [
+    "units/anim/unit20_SW_core_v2"
+  ],
+  "AN-217": [
+    "units/anim/unit20_W_core_v2"
+  ],
+  "AN-218": [
+    "units/anim/unit20_NW_core_v2"
+  ],
+  "AN-219": [
+    "units/anim/unit21_N_core_v2"
+  ],
+  "AN-220": [
+    "units/anim/unit21_NE_core_v2"
+  ],
+  "AN-221": [
+    "units/anim/unit21_E_core_v2"
+  ],
+  "AN-222": [
+    "units/anim/unit21_SE_core_v2"
+  ],
+  "AN-223": [
+    "units/anim/unit21_S_core_v2"
+  ],
+  "AN-224": [
+    "units/anim/unit21_SW_core_v2"
+  ],
+  "AN-225": [
+    "units/anim/unit21_W_core_v2"
+  ],
+  "AN-226": [
+    "units/anim/unit21_NW_core_v2"
+  ],
+  "AN-227": [
+    "units/anim/unit22_N_core_v2"
+  ],
+  "AN-228": [
+    "units/anim/unit22_NE_core_v2"
+  ],
+  "AN-229": [
+    "units/anim/unit22_E_core_v2"
+  ],
+  "AN-230": [
+    "units/anim/unit22_SE_core_v2"
+  ],
+  "AN-231": [
+    "units/anim/unit22_S_core_v2"
+  ],
+  "AN-232": [
+    "units/anim/unit22_SW_core_v2"
+  ],
+  "AN-233": [
+    "units/anim/unit22_W_core_v2"
+  ],
+  "AN-234": [
+    "units/anim/unit22_NW_core_v2"
+  ],
+  "AN-235": [
+    "units/anim/unit23_N_core_v2"
+  ],
+  "AN-236": [
+    "units/anim/unit23_NE_core_v2"
+  ],
+  "AN-237": [
+    "units/anim/unit23_E_core_v2"
+  ],
+  "AN-238": [
+    "units/anim/unit23_SE_core_v2"
+  ],
+  "AN-239": [
+    "units/anim/unit23_S_core_v2"
+  ],
+  "AN-240": [
+    "units/anim/unit23_SW_core_v2"
+  ],
+  "AN-241": [
+    "units/anim/unit23_W_core_v2"
+  ],
+  "AN-242": [
+    "units/anim/unit23_NW_core_v2"
+  ],
+  "AN-243": [
+    "units/anim/unit24_N_core_v2"
+  ],
+  "AN-244": [
+    "units/anim/unit24_NE_core_v2"
+  ],
+  "AN-245": [
+    "units/anim/unit24_E_core_v2"
+  ],
+  "AN-246": [
+    "units/anim/unit24_SE_core_v2"
+  ],
+  "AN-247": [
+    "units/anim/unit24_S_core_v2"
+  ],
+  "AN-248": [
+    "units/anim/unit24_SW_core_v2"
+  ],
+  "AN-249": [
+    "units/anim/unit24_W_core_v2"
+  ],
+  "AN-250": [
+    "units/anim/unit24_NW_core_v2"
+  ],
+  "AN-251": [
+    "units/anim/unit25_N_core_v2"
+  ],
+  "AN-252": [
+    "units/anim/unit25_NE_core_v2"
+  ],
+  "AN-253": [
+    "units/anim/unit25_E_core_v2"
+  ],
+  "AN-254": [
+    "units/anim/unit25_SE_core_v2"
+  ],
+  "AN-255": [
+    "units/anim/unit25_S_core_v2"
+  ],
+  "AN-256": [
+    "units/anim/unit25_SW_core_v2"
+  ],
+  "AN-257": [
+    "units/anim/unit25_W_core_v2"
+  ],
+  "AN-258": [
+    "units/anim/unit25_NW_core_v2"
+  ],
+  "AN-259": [
+    "units/anim/unit26_N_core_v2"
+  ],
+  "AN-260": [
+    "units/anim/unit26_NE_core_v2"
+  ],
+  "AN-261": [
+    "units/anim/unit26_E_core_v2"
+  ],
+  "AN-262": [
+    "units/anim/unit26_SE_core_v2"
+  ],
+  "AN-263": [
+    "units/anim/unit26_S_core_v2"
+  ],
+  "AN-264": [
+    "units/anim/unit26_SW_core_v2"
+  ],
+  "AN-265": [
+    "units/anim/unit26_W_core_v2"
+  ],
+  "AN-266": [
+    "units/anim/unit26_NW_core_v2"
+  ],
+  "AN-267": [
+    "units/anim/unit27_N_core_v2"
+  ],
+  "AN-268": [
+    "units/anim/unit27_NE_core_v2"
+  ],
+  "AN-269": [
+    "units/anim/unit27_E_core_v2"
+  ],
+  "AN-270": [
+    "units/anim/unit27_SE_core_v2"
+  ],
+  "AN-271": [
+    "units/anim/unit27_S_core_v2"
+  ],
+  "AN-272": [
+    "units/anim/unit27_SW_core_v2"
+  ],
+  "AN-273": [
+    "units/anim/unit27_W_core_v2"
+  ],
+  "AN-274": [
+    "units/anim/unit27_NW_core_v2"
+  ],
+  "AN-275": [
+    "units/anim/unit28_N_core_v2"
+  ],
+  "AN-276": [
+    "units/anim/unit28_NE_core_v2"
+  ],
+  "AN-277": [
+    "units/anim/unit28_E_core_v2"
+  ],
+  "AN-278": [
+    "units/anim/unit28_SE_core_v2"
+  ],
+  "AN-279": [
+    "units/anim/unit28_S_core_v2"
+  ],
+  "AN-280": [
+    "units/anim/unit28_SW_core_v2"
+  ],
+  "AN-281": [
+    "units/anim/unit28_W_core_v2"
+  ],
+  "AN-282": [
+    "units/anim/unit28_NW_core_v2"
+  ],
+  "AN-283": [
+    "units/anim/unit29_N_core_v2"
+  ],
+  "AN-284": [
+    "units/anim/unit29_NE_core_v2"
+  ],
+  "AN-285": [
+    "units/anim/unit29_E_core_v2"
+  ],
+  "AN-286": [
+    "units/anim/unit29_SE_core_v2"
+  ],
+  "AN-287": [
+    "units/anim/unit29_S_core_v2"
+  ],
+  "AN-288": [
+    "units/anim/unit29_SW_core_v2"
+  ],
+  "AN-289": [
+    "units/anim/unit29_W_core_v2"
+  ],
+  "AN-290": [
+    "units/anim/unit29_NW_core_v2"
+  ],
+  "AN-291": [
+    "units/anim/unit30_N_core_v2"
+  ],
+  "AN-292": [
+    "units/anim/unit30_NE_core_v2"
+  ],
+  "AN-293": [
+    "units/anim/unit30_E_core_v2"
+  ],
+  "AN-294": [
+    "units/anim/unit30_SE_core_v2"
+  ],
+  "AN-295": [
+    "units/anim/unit30_S_core_v2"
+  ],
+  "AN-296": [
+    "units/anim/unit30_SW_core_v2"
+  ],
+  "AN-297": [
+    "units/anim/unit30_W_core_v2"
+  ],
+  "AN-298": [
+    "units/anim/unit30_NW_core_v2"
+  ],
+  "AN-299": [
+    "units/anim/unit31_N_core_v2"
+  ],
+  "AN-300": [
+    "units/anim/unit31_NE_core_v2"
+  ],
+  "AN-301": [
+    "units/anim/unit31_E_core_v2"
+  ],
+  "AN-302": [
+    "units/anim/unit31_SE_core_v2"
+  ],
+  "AN-303": [
+    "units/anim/unit31_S_core_v2"
+  ],
+  "AN-304": [
+    "units/anim/unit31_SW_core_v2"
+  ],
+  "AN-305": [
+    "units/anim/unit31_W_core_v2"
+  ],
+  "AN-306": [
+    "units/anim/unit31_NW_core_v2"
+  ],
+  "AN-307": [
+    "units/anim/unit32_N_core_v2"
+  ],
+  "AN-308": [
+    "units/anim/unit32_NE_core_v2"
+  ],
+  "AN-309": [
+    "units/anim/unit32_E_core_v2"
+  ],
+  "AN-310": [
+    "units/anim/unit32_SE_core_v2"
+  ],
+  "AN-311": [
+    "units/anim/unit32_S_core_v2"
+  ],
+  "AN-312": [
+    "units/anim/unit32_SW_core_v2"
+  ],
+  "AN-313": [
+    "units/anim/unit32_W_core_v2"
+  ],
+  "AN-314": [
+    "units/anim/unit32_NW_core_v2"
+  ],
+  "AN-315": [
+    "units/anim/unit33_N_core_v2"
+  ],
+  "AN-316": [
+    "units/anim/unit33_NE_core_v2"
+  ],
+  "AN-317": [
+    "units/anim/unit33_E_core_v2"
+  ],
+  "AN-318": [
+    "units/anim/unit33_SE_core_v2"
+  ],
+  "AN-319": [
+    "units/anim/unit33_S_core_v2"
+  ],
+  "AN-320": [
+    "units/anim/unit33_SW_core_v2"
+  ],
+  "AN-321": [
+    "units/anim/unit33_W_core_v2"
+  ],
+  "AN-322": [
+    "units/anim/unit33_NW_core_v2"
+  ],
+  "AN-323": [
+    "units/anim/unit34_N_core_v2"
+  ],
+  "AN-324": [
+    "units/anim/unit34_NE_core_v2"
+  ],
+  "AN-325": [
+    "units/anim/unit34_E_core_v2"
+  ],
+  "AN-326": [
+    "units/anim/unit34_SE_core_v2"
+  ],
+  "AN-327": [
+    "units/anim/unit34_S_core_v2"
+  ],
+  "AN-328": [
+    "units/anim/unit34_SW_core_v2"
+  ],
+  "AN-329": [
+    "units/anim/unit34_W_core_v2"
+  ],
+  "AN-330": [
+    "units/anim/unit34_NW_core_v2"
+  ],
+  "AN-331": [
+    "units/anim/unit35_N_core_v2"
+  ],
+  "AN-332": [
+    "units/anim/unit35_NE_core_v2"
+  ],
+  "AN-333": [
+    "units/anim/unit35_E_core_v2"
+  ],
+  "AN-334": [
+    "units/anim/unit35_SE_core_v2"
+  ],
+  "AN-335": [
+    "units/anim/unit35_S_core_v2"
+  ],
+  "AN-336": [
+    "units/anim/unit35_SW_core_v2"
+  ],
+  "AN-337": [
+    "units/anim/unit35_W_core_v2"
+  ],
+  "AN-338": [
+    "units/anim/unit35_NW_core_v2"
+  ],
+  "AN-339": [
+    "units/anim/unit36_N_core_v2"
+  ],
+  "AN-340": [
+    "units/anim/unit36_NE_core_v2"
+  ],
+  "AN-341": [
+    "units/anim/unit36_E_core_v2"
+  ],
+  "AN-342": [
+    "units/anim/unit36_SE_core_v2"
+  ],
+  "AN-343": [
+    "units/anim/unit36_S_core_v2"
+  ],
+  "AN-344": [
+    "units/anim/unit36_SW_core_v2"
+  ],
+  "AN-345": [
+    "units/anim/unit36_W_core_v2"
+  ],
+  "AN-346": [
+    "units/anim/unit36_NW_core_v2"
+  ],
+  "AN-347": [
+    "units/anim/unit37_N_core_v2"
+  ],
+  "AN-348": [
+    "units/anim/unit37_NE_core_v2"
+  ],
+  "AN-349": [
+    "units/anim/unit37_E_core_v2"
+  ],
+  "AN-350": [
+    "units/anim/unit37_SE_core_v2"
+  ],
+  "AN-351": [
+    "units/anim/unit37_S_core_v2"
+  ],
+  "AN-352": [
+    "units/anim/unit37_SW_core_v2"
+  ],
+  "AN-353": [
+    "units/anim/unit37_W_core_v2"
+  ],
+  "AN-354": [
+    "units/anim/unit37_NW_core_v2"
+  ],
+  "AN-355": [
+    "units/anim/unit39_N_core_v2"
+  ],
+  "AN-356": [
+    "units/anim/unit39_NE_core_v2"
+  ],
+  "AN-357": [
+    "units/anim/unit39_E_core_v2"
+  ],
+  "AN-358": [
+    "units/anim/unit39_SE_core_v2"
+  ],
+  "AN-359": [
+    "units/anim/unit39_S_core_v2"
+  ],
+  "AN-360": [
+    "units/anim/unit39_SW_core_v2"
+  ],
+  "AN-361": [
+    "units/anim/unit39_W_core_v2"
+  ],
+  "AN-362": [
+    "units/anim/unit39_NW_core_v2"
+  ],
+  "AN-363": [
+    "units/anim/unit40_N_core_v2"
+  ],
+  "AN-364": [
+    "units/anim/unit40_NE_core_v2"
+  ],
+  "AN-365": [
+    "units/anim/unit40_E_core_v2"
+  ],
+  "AN-366": [
+    "units/anim/unit40_SE_core_v2"
+  ],
+  "AN-367": [
+    "units/anim/unit40_S_core_v2"
+  ],
+  "AN-368": [
+    "units/anim/unit40_SW_core_v2"
+  ],
+  "AN-369": [
+    "units/anim/unit40_W_core_v2"
+  ],
+  "AN-370": [
+    "units/anim/unit40_NW_core_v2"
   ]
 };
 
@@ -6583,10 +12055,88 @@ export const ART_BINDINGS = {
       "units/anim/tile_core_v2"
     ]
   },
+  "AN-067": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit02_N_core_v2"
+    ]
+  },
+  "AN-068": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit02_NE_core_v2"
+    ]
+  },
+  "AN-069": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit02_E_core_v2"
+    ]
+  },
   "AN-07": {
     "hook": "unit",
     "keys": [
       "units/anim/building_fx_v2"
+    ]
+  },
+  "AN-070": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit02_SE_core_v2"
+    ]
+  },
+  "AN-071": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit02_S_core_v2"
+    ]
+  },
+  "AN-072": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit02_SW_core_v2"
+    ]
+  },
+  "AN-073": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit02_W_core_v2"
+    ]
+  },
+  "AN-074": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit02_NW_core_v2"
+    ]
+  },
+  "AN-075": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit03_N_core_v2"
+    ]
+  },
+  "AN-076": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit03_NE_core_v2"
+    ]
+  },
+  "AN-077": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit03_E_core_v2"
+    ]
+  },
+  "AN-078": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit03_SE_core_v2"
+    ]
+  },
+  "AN-079": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit03_S_core_v2"
     ]
   },
   "AN-08": {
@@ -6595,10 +12145,130 @@ export const ART_BINDINGS = {
       "units/anim/unit38_SW_core_v2"
     ]
   },
+  "AN-080": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit03_SW_core_v2"
+    ]
+  },
+  "AN-081": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit03_W_core_v2"
+    ]
+  },
+  "AN-082": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit03_NW_core_v2"
+    ]
+  },
+  "AN-083": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit04_N_core_v2"
+    ]
+  },
+  "AN-084": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit04_NE_core_v2"
+    ]
+  },
+  "AN-085": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit04_E_core_v2"
+    ]
+  },
+  "AN-086": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit04_SE_core_v2"
+    ]
+  },
+  "AN-087": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit04_S_core_v2"
+    ]
+  },
+  "AN-088": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit04_SW_core_v2"
+    ]
+  },
+  "AN-089": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit04_W_core_v2"
+    ]
+  },
   "AN-09": {
     "hook": "unit",
     "keys": [
       "units/anim/unit38_W_core_v2"
+    ]
+  },
+  "AN-090": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit04_NW_core_v2"
+    ]
+  },
+  "AN-091": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit05_N_core_v2"
+    ]
+  },
+  "AN-092": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit05_NE_core_v2"
+    ]
+  },
+  "AN-093": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit05_E_core_v2"
+    ]
+  },
+  "AN-094": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit05_SE_core_v2"
+    ]
+  },
+  "AN-095": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit05_S_core_v2"
+    ]
+  },
+  "AN-096": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit05_SW_core_v2"
+    ]
+  },
+  "AN-097": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit05_W_core_v2"
+    ]
+  },
+  "AN-098": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit05_NW_core_v2"
+    ]
+  },
+  "AN-099": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit06_N_core_v2"
     ]
   },
   "AN-10": {
@@ -6607,10 +12277,130 @@ export const ART_BINDINGS = {
       "units/anim/unit38_NW_core_v2"
     ]
   },
+  "AN-100": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit06_NE_core_v2"
+    ]
+  },
+  "AN-101": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit06_E_core_v2"
+    ]
+  },
+  "AN-102": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit06_SE_core_v2"
+    ]
+  },
+  "AN-103": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit06_S_core_v2"
+    ]
+  },
+  "AN-104": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit06_SW_core_v2"
+    ]
+  },
+  "AN-105": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit06_W_core_v2"
+    ]
+  },
+  "AN-106": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit06_NW_core_v2"
+    ]
+  },
+  "AN-107": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit07_N_core_v2"
+    ]
+  },
+  "AN-108": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit07_NE_core_v2"
+    ]
+  },
+  "AN-109": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit07_E_core_v2"
+    ]
+  },
   "AN-11": {
     "hook": "unit",
     "keys": [
       "units/anim/bld_barracks_1_core_v2"
+    ]
+  },
+  "AN-110": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit07_SE_core_v2"
+    ]
+  },
+  "AN-111": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit07_S_core_v2"
+    ]
+  },
+  "AN-112": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit07_SW_core_v2"
+    ]
+  },
+  "AN-113": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit07_W_core_v2"
+    ]
+  },
+  "AN-114": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit07_NW_core_v2"
+    ]
+  },
+  "AN-115": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit08_N_core_v2"
+    ]
+  },
+  "AN-116": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit08_NE_core_v2"
+    ]
+  },
+  "AN-117": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit08_E_core_v2"
+    ]
+  },
+  "AN-118": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit08_SE_core_v2"
+    ]
+  },
+  "AN-119": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit08_S_core_v2"
     ]
   },
   "AN-12": {
@@ -6619,10 +12409,130 @@ export const ART_BINDINGS = {
       "units/anim/bld_barracks_2_core_v2"
     ]
   },
+  "AN-120": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit08_SW_core_v2"
+    ]
+  },
+  "AN-121": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit08_W_core_v2"
+    ]
+  },
+  "AN-122": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit08_NW_core_v2"
+    ]
+  },
+  "AN-123": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit09_N_core_v2"
+    ]
+  },
+  "AN-124": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit09_NE_core_v2"
+    ]
+  },
+  "AN-125": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit09_E_core_v2"
+    ]
+  },
+  "AN-126": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit09_SE_core_v2"
+    ]
+  },
+  "AN-127": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit09_S_core_v2"
+    ]
+  },
+  "AN-128": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit09_SW_core_v2"
+    ]
+  },
+  "AN-129": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit09_W_core_v2"
+    ]
+  },
   "AN-13": {
     "hook": "unit",
     "keys": [
       "units/anim/bld_barracks_3_core_v2"
+    ]
+  },
+  "AN-130": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit09_NW_core_v2"
+    ]
+  },
+  "AN-131": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit10_N_core_v2"
+    ]
+  },
+  "AN-132": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit10_NE_core_v2"
+    ]
+  },
+  "AN-133": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit10_E_core_v2"
+    ]
+  },
+  "AN-134": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit10_SE_core_v2"
+    ]
+  },
+  "AN-135": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit10_S_core_v2"
+    ]
+  },
+  "AN-136": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit10_SW_core_v2"
+    ]
+  },
+  "AN-137": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit10_W_core_v2"
+    ]
+  },
+  "AN-138": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit10_NW_core_v2"
+    ]
+  },
+  "AN-139": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit11_N_core_v2"
     ]
   },
   "AN-14": {
@@ -6631,10 +12541,130 @@ export const ART_BINDINGS = {
       "units/anim/bld_barracks_4_core_v2"
     ]
   },
+  "AN-140": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit11_NE_core_v2"
+    ]
+  },
+  "AN-141": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit11_E_core_v2"
+    ]
+  },
+  "AN-142": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit11_SE_core_v2"
+    ]
+  },
+  "AN-143": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit11_S_core_v2"
+    ]
+  },
+  "AN-144": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit11_SW_core_v2"
+    ]
+  },
+  "AN-145": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit11_W_core_v2"
+    ]
+  },
+  "AN-146": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit11_NW_core_v2"
+    ]
+  },
+  "AN-147": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit12_N_core_v2"
+    ]
+  },
+  "AN-148": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit12_NE_core_v2"
+    ]
+  },
+  "AN-149": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit12_E_core_v2"
+    ]
+  },
   "AN-15": {
     "hook": "unit",
     "keys": [
       "units/anim/bld_barracks_unit_01_core_v2"
+    ]
+  },
+  "AN-150": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit12_SE_core_v2"
+    ]
+  },
+  "AN-151": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit12_S_core_v2"
+    ]
+  },
+  "AN-152": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit12_SW_core_v2"
+    ]
+  },
+  "AN-153": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit12_W_core_v2"
+    ]
+  },
+  "AN-154": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit12_NW_core_v2"
+    ]
+  },
+  "AN-155": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit13_N_core_v2"
+    ]
+  },
+  "AN-156": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit13_NE_core_v2"
+    ]
+  },
+  "AN-157": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit13_E_core_v2"
+    ]
+  },
+  "AN-158": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit13_SE_core_v2"
+    ]
+  },
+  "AN-159": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit13_S_core_v2"
     ]
   },
   "AN-16": {
@@ -6643,10 +12673,130 @@ export const ART_BINDINGS = {
       "units/anim/bld_barracks_unit_02_core_v2"
     ]
   },
+  "AN-160": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit13_SW_core_v2"
+    ]
+  },
+  "AN-161": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit13_W_core_v2"
+    ]
+  },
+  "AN-162": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit13_NW_core_v2"
+    ]
+  },
+  "AN-163": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit14_N_core_v2"
+    ]
+  },
+  "AN-164": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit14_NE_core_v2"
+    ]
+  },
+  "AN-165": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit14_E_core_v2"
+    ]
+  },
+  "AN-166": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit14_SE_core_v2"
+    ]
+  },
+  "AN-167": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit14_S_core_v2"
+    ]
+  },
+  "AN-168": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit14_SW_core_v2"
+    ]
+  },
+  "AN-169": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit14_W_core_v2"
+    ]
+  },
   "AN-17": {
     "hook": "unit",
     "keys": [
       "units/anim/bld_barracks_unit_03_core_v2"
+    ]
+  },
+  "AN-170": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit14_NW_core_v2"
+    ]
+  },
+  "AN-171": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit15_N_core_v2"
+    ]
+  },
+  "AN-172": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit15_NE_core_v2"
+    ]
+  },
+  "AN-173": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit15_E_core_v2"
+    ]
+  },
+  "AN-174": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit15_SE_core_v2"
+    ]
+  },
+  "AN-175": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit15_S_core_v2"
+    ]
+  },
+  "AN-176": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit15_SW_core_v2"
+    ]
+  },
+  "AN-177": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit15_W_core_v2"
+    ]
+  },
+  "AN-178": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit15_NW_core_v2"
+    ]
+  },
+  "AN-179": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit16_N_core_v2"
     ]
   },
   "AN-18": {
@@ -6655,10 +12805,130 @@ export const ART_BINDINGS = {
       "units/anim/bld_barracks_unit_04_core_v2"
     ]
   },
+  "AN-180": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit16_NE_core_v2"
+    ]
+  },
+  "AN-181": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit16_E_core_v2"
+    ]
+  },
+  "AN-182": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit16_SE_core_v2"
+    ]
+  },
+  "AN-183": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit16_S_core_v2"
+    ]
+  },
+  "AN-184": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit16_SW_core_v2"
+    ]
+  },
+  "AN-185": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit16_W_core_v2"
+    ]
+  },
+  "AN-186": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit16_NW_core_v2"
+    ]
+  },
+  "AN-187": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit17_N_core_v2"
+    ]
+  },
+  "AN-188": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit17_NE_core_v2"
+    ]
+  },
+  "AN-189": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit17_E_core_v2"
+    ]
+  },
   "AN-19": {
     "hook": "unit",
     "keys": [
       "units/anim/bld_barracks_unit_05_core_v2"
+    ]
+  },
+  "AN-190": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit17_SE_core_v2"
+    ]
+  },
+  "AN-191": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit17_S_core_v2"
+    ]
+  },
+  "AN-192": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit17_SW_core_v2"
+    ]
+  },
+  "AN-193": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit17_W_core_v2"
+    ]
+  },
+  "AN-194": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit17_NW_core_v2"
+    ]
+  },
+  "AN-195": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit18_N_core_v2"
+    ]
+  },
+  "AN-196": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit18_NE_core_v2"
+    ]
+  },
+  "AN-197": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit18_E_core_v2"
+    ]
+  },
+  "AN-198": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit18_SE_core_v2"
+    ]
+  },
+  "AN-199": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit18_S_core_v2"
     ]
   },
   "AN-20": {
@@ -6667,10 +12937,130 @@ export const ART_BINDINGS = {
       "units/anim/bld_barracks_unit_06_core_v2"
     ]
   },
+  "AN-200": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit18_SW_core_v2"
+    ]
+  },
+  "AN-201": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit18_W_core_v2"
+    ]
+  },
+  "AN-202": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit18_NW_core_v2"
+    ]
+  },
+  "AN-203": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit19_N_core_v2"
+    ]
+  },
+  "AN-204": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit19_NE_core_v2"
+    ]
+  },
+  "AN-205": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit19_E_core_v2"
+    ]
+  },
+  "AN-206": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit19_SE_core_v2"
+    ]
+  },
+  "AN-207": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit19_S_core_v2"
+    ]
+  },
+  "AN-208": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit19_SW_core_v2"
+    ]
+  },
+  "AN-209": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit19_W_core_v2"
+    ]
+  },
   "AN-21": {
     "hook": "unit",
     "keys": [
       "units/anim/bld_barracks_unit_07_core_v2"
+    ]
+  },
+  "AN-210": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit19_NW_core_v2"
+    ]
+  },
+  "AN-211": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit20_N_core_v2"
+    ]
+  },
+  "AN-212": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit20_NE_core_v2"
+    ]
+  },
+  "AN-213": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit20_E_core_v2"
+    ]
+  },
+  "AN-214": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit20_SE_core_v2"
+    ]
+  },
+  "AN-215": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit20_S_core_v2"
+    ]
+  },
+  "AN-216": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit20_SW_core_v2"
+    ]
+  },
+  "AN-217": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit20_W_core_v2"
+    ]
+  },
+  "AN-218": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit20_NW_core_v2"
+    ]
+  },
+  "AN-219": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit21_N_core_v2"
     ]
   },
   "AN-22": {
@@ -6679,10 +13069,130 @@ export const ART_BINDINGS = {
       "units/anim/bld_barracks_unit_08_core_v2"
     ]
   },
+  "AN-220": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit21_NE_core_v2"
+    ]
+  },
+  "AN-221": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit21_E_core_v2"
+    ]
+  },
+  "AN-222": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit21_SE_core_v2"
+    ]
+  },
+  "AN-223": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit21_S_core_v2"
+    ]
+  },
+  "AN-224": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit21_SW_core_v2"
+    ]
+  },
+  "AN-225": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit21_W_core_v2"
+    ]
+  },
+  "AN-226": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit21_NW_core_v2"
+    ]
+  },
+  "AN-227": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit22_N_core_v2"
+    ]
+  },
+  "AN-228": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit22_NE_core_v2"
+    ]
+  },
+  "AN-229": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit22_E_core_v2"
+    ]
+  },
   "AN-23": {
     "hook": "unit",
     "keys": [
       "units/anim/bld_barracks_unit_09_core_v2"
+    ]
+  },
+  "AN-230": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit22_SE_core_v2"
+    ]
+  },
+  "AN-231": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit22_S_core_v2"
+    ]
+  },
+  "AN-232": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit22_SW_core_v2"
+    ]
+  },
+  "AN-233": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit22_W_core_v2"
+    ]
+  },
+  "AN-234": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit22_NW_core_v2"
+    ]
+  },
+  "AN-235": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit23_N_core_v2"
+    ]
+  },
+  "AN-236": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit23_NE_core_v2"
+    ]
+  },
+  "AN-237": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit23_E_core_v2"
+    ]
+  },
+  "AN-238": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit23_SE_core_v2"
+    ]
+  },
+  "AN-239": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit23_S_core_v2"
     ]
   },
   "AN-24": {
@@ -6691,10 +13201,130 @@ export const ART_BINDINGS = {
       "units/anim/bld_barracks_unit_10_core_v2"
     ]
   },
+  "AN-240": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit23_SW_core_v2"
+    ]
+  },
+  "AN-241": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit23_W_core_v2"
+    ]
+  },
+  "AN-242": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit23_NW_core_v2"
+    ]
+  },
+  "AN-243": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit24_N_core_v2"
+    ]
+  },
+  "AN-244": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit24_NE_core_v2"
+    ]
+  },
+  "AN-245": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit24_E_core_v2"
+    ]
+  },
+  "AN-246": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit24_SE_core_v2"
+    ]
+  },
+  "AN-247": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit24_S_core_v2"
+    ]
+  },
+  "AN-248": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit24_SW_core_v2"
+    ]
+  },
+  "AN-249": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit24_W_core_v2"
+    ]
+  },
   "AN-25": {
     "hook": "unit",
     "keys": [
       "units/anim/bld_barracks_unit_11_core_v2"
+    ]
+  },
+  "AN-250": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit24_NW_core_v2"
+    ]
+  },
+  "AN-251": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit25_N_core_v2"
+    ]
+  },
+  "AN-252": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit25_NE_core_v2"
+    ]
+  },
+  "AN-253": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit25_E_core_v2"
+    ]
+  },
+  "AN-254": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit25_SE_core_v2"
+    ]
+  },
+  "AN-255": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit25_S_core_v2"
+    ]
+  },
+  "AN-256": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit25_SW_core_v2"
+    ]
+  },
+  "AN-257": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit25_W_core_v2"
+    ]
+  },
+  "AN-258": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit25_NW_core_v2"
+    ]
+  },
+  "AN-259": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit26_N_core_v2"
     ]
   },
   "AN-26": {
@@ -6703,10 +13333,130 @@ export const ART_BINDINGS = {
       "units/anim/bld_barracks_unit_12_core_v2"
     ]
   },
+  "AN-260": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit26_NE_core_v2"
+    ]
+  },
+  "AN-261": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit26_E_core_v2"
+    ]
+  },
+  "AN-262": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit26_SE_core_v2"
+    ]
+  },
+  "AN-263": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit26_S_core_v2"
+    ]
+  },
+  "AN-264": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit26_SW_core_v2"
+    ]
+  },
+  "AN-265": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit26_W_core_v2"
+    ]
+  },
+  "AN-266": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit26_NW_core_v2"
+    ]
+  },
+  "AN-267": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit27_N_core_v2"
+    ]
+  },
+  "AN-268": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit27_NE_core_v2"
+    ]
+  },
+  "AN-269": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit27_E_core_v2"
+    ]
+  },
   "AN-27": {
     "hook": "unit",
     "keys": [
       "units/anim/bld_barracks_unit_13_core_v2"
+    ]
+  },
+  "AN-270": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit27_SE_core_v2"
+    ]
+  },
+  "AN-271": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit27_S_core_v2"
+    ]
+  },
+  "AN-272": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit27_SW_core_v2"
+    ]
+  },
+  "AN-273": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit27_W_core_v2"
+    ]
+  },
+  "AN-274": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit27_NW_core_v2"
+    ]
+  },
+  "AN-275": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit28_N_core_v2"
+    ]
+  },
+  "AN-276": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit28_NE_core_v2"
+    ]
+  },
+  "AN-277": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit28_E_core_v2"
+    ]
+  },
+  "AN-278": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit28_SE_core_v2"
+    ]
+  },
+  "AN-279": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit28_S_core_v2"
     ]
   },
   "AN-28": {
@@ -6715,10 +13465,130 @@ export const ART_BINDINGS = {
       "units/anim/bld_barracks_unit_14_core_v2"
     ]
   },
+  "AN-280": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit28_SW_core_v2"
+    ]
+  },
+  "AN-281": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit28_W_core_v2"
+    ]
+  },
+  "AN-282": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit28_NW_core_v2"
+    ]
+  },
+  "AN-283": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit29_N_core_v2"
+    ]
+  },
+  "AN-284": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit29_NE_core_v2"
+    ]
+  },
+  "AN-285": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit29_E_core_v2"
+    ]
+  },
+  "AN-286": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit29_SE_core_v2"
+    ]
+  },
+  "AN-287": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit29_S_core_v2"
+    ]
+  },
+  "AN-288": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit29_SW_core_v2"
+    ]
+  },
+  "AN-289": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit29_W_core_v2"
+    ]
+  },
   "AN-29": {
     "hook": "unit",
     "keys": [
       "units/anim/bld_barracks_unit_15_core_v2"
+    ]
+  },
+  "AN-290": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit29_NW_core_v2"
+    ]
+  },
+  "AN-291": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit30_N_core_v2"
+    ]
+  },
+  "AN-292": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit30_NE_core_v2"
+    ]
+  },
+  "AN-293": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit30_E_core_v2"
+    ]
+  },
+  "AN-294": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit30_SE_core_v2"
+    ]
+  },
+  "AN-295": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit30_S_core_v2"
+    ]
+  },
+  "AN-296": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit30_SW_core_v2"
+    ]
+  },
+  "AN-297": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit30_W_core_v2"
+    ]
+  },
+  "AN-298": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit30_NW_core_v2"
+    ]
+  },
+  "AN-299": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit31_N_core_v2"
     ]
   },
   "AN-30": {
@@ -6727,10 +13597,130 @@ export const ART_BINDINGS = {
       "units/anim/bld_barracks_unit_16_core_v2"
     ]
   },
+  "AN-300": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit31_NE_core_v2"
+    ]
+  },
+  "AN-301": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit31_E_core_v2"
+    ]
+  },
+  "AN-302": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit31_SE_core_v2"
+    ]
+  },
+  "AN-303": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit31_S_core_v2"
+    ]
+  },
+  "AN-304": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit31_SW_core_v2"
+    ]
+  },
+  "AN-305": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit31_W_core_v2"
+    ]
+  },
+  "AN-306": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit31_NW_core_v2"
+    ]
+  },
+  "AN-307": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit32_N_core_v2"
+    ]
+  },
+  "AN-308": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit32_NE_core_v2"
+    ]
+  },
+  "AN-309": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit32_E_core_v2"
+    ]
+  },
   "AN-31": {
     "hook": "unit",
     "keys": [
       "units/anim/bld_barracks_unit_17_core_v2"
+    ]
+  },
+  "AN-310": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit32_SE_core_v2"
+    ]
+  },
+  "AN-311": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit32_S_core_v2"
+    ]
+  },
+  "AN-312": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit32_SW_core_v2"
+    ]
+  },
+  "AN-313": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit32_W_core_v2"
+    ]
+  },
+  "AN-314": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit32_NW_core_v2"
+    ]
+  },
+  "AN-315": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit33_N_core_v2"
+    ]
+  },
+  "AN-316": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit33_NE_core_v2"
+    ]
+  },
+  "AN-317": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit33_E_core_v2"
+    ]
+  },
+  "AN-318": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit33_SE_core_v2"
+    ]
+  },
+  "AN-319": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit33_S_core_v2"
     ]
   },
   "AN-32": {
@@ -6739,10 +13729,130 @@ export const ART_BINDINGS = {
       "units/anim/bld_barracks_unit_18_core_v2"
     ]
   },
+  "AN-320": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit33_SW_core_v2"
+    ]
+  },
+  "AN-321": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit33_W_core_v2"
+    ]
+  },
+  "AN-322": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit33_NW_core_v2"
+    ]
+  },
+  "AN-323": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit34_N_core_v2"
+    ]
+  },
+  "AN-324": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit34_NE_core_v2"
+    ]
+  },
+  "AN-325": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit34_E_core_v2"
+    ]
+  },
+  "AN-326": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit34_SE_core_v2"
+    ]
+  },
+  "AN-327": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit34_S_core_v2"
+    ]
+  },
+  "AN-328": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit34_SW_core_v2"
+    ]
+  },
+  "AN-329": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit34_W_core_v2"
+    ]
+  },
   "AN-33": {
     "hook": "unit",
     "keys": [
       "units/anim/bld_barracks_unit_19_core_v2"
+    ]
+  },
+  "AN-330": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit34_NW_core_v2"
+    ]
+  },
+  "AN-331": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit35_N_core_v2"
+    ]
+  },
+  "AN-332": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit35_NE_core_v2"
+    ]
+  },
+  "AN-333": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit35_E_core_v2"
+    ]
+  },
+  "AN-334": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit35_SE_core_v2"
+    ]
+  },
+  "AN-335": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit35_S_core_v2"
+    ]
+  },
+  "AN-336": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit35_SW_core_v2"
+    ]
+  },
+  "AN-337": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit35_W_core_v2"
+    ]
+  },
+  "AN-338": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit35_NW_core_v2"
+    ]
+  },
+  "AN-339": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit36_N_core_v2"
     ]
   },
   "AN-34": {
@@ -6751,10 +13861,130 @@ export const ART_BINDINGS = {
       "units/anim/bld_barracks_unit_20_core_v2"
     ]
   },
+  "AN-340": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit36_NE_core_v2"
+    ]
+  },
+  "AN-341": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit36_E_core_v2"
+    ]
+  },
+  "AN-342": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit36_SE_core_v2"
+    ]
+  },
+  "AN-343": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit36_S_core_v2"
+    ]
+  },
+  "AN-344": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit36_SW_core_v2"
+    ]
+  },
+  "AN-345": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit36_W_core_v2"
+    ]
+  },
+  "AN-346": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit36_NW_core_v2"
+    ]
+  },
+  "AN-347": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit37_N_core_v2"
+    ]
+  },
+  "AN-348": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit37_NE_core_v2"
+    ]
+  },
+  "AN-349": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit37_E_core_v2"
+    ]
+  },
   "AN-35": {
     "hook": "unit",
     "keys": [
       "units/anim/bld_barracks_unit_21_core_v2"
+    ]
+  },
+  "AN-350": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit37_SE_core_v2"
+    ]
+  },
+  "AN-351": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit37_S_core_v2"
+    ]
+  },
+  "AN-352": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit37_SW_core_v2"
+    ]
+  },
+  "AN-353": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit37_W_core_v2"
+    ]
+  },
+  "AN-354": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit37_NW_core_v2"
+    ]
+  },
+  "AN-355": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit39_N_core_v2"
+    ]
+  },
+  "AN-356": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit39_NE_core_v2"
+    ]
+  },
+  "AN-357": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit39_E_core_v2"
+    ]
+  },
+  "AN-358": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit39_SE_core_v2"
+    ]
+  },
+  "AN-359": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit39_S_core_v2"
     ]
   },
   "AN-36": {
@@ -6763,10 +13993,76 @@ export const ART_BINDINGS = {
       "units/anim/bld_barracks_unit_22_core_v2"
     ]
   },
+  "AN-360": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit39_SW_core_v2"
+    ]
+  },
+  "AN-361": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit39_W_core_v2"
+    ]
+  },
+  "AN-362": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit39_NW_core_v2"
+    ]
+  },
+  "AN-363": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit40_N_core_v2"
+    ]
+  },
+  "AN-364": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit40_NE_core_v2"
+    ]
+  },
+  "AN-365": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit40_E_core_v2"
+    ]
+  },
+  "AN-366": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit40_SE_core_v2"
+    ]
+  },
+  "AN-367": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit40_S_core_v2"
+    ]
+  },
+  "AN-368": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit40_SW_core_v2"
+    ]
+  },
+  "AN-369": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit40_W_core_v2"
+    ]
+  },
   "AN-37": {
     "hook": "unit",
     "keys": [
       "units/anim/bld_barracks_unit_23_core_v2"
+    ]
+  },
+  "AN-370": {
+    "hook": "unit",
+    "keys": [
+      "units/anim/unit40_NW_core_v2"
     ]
   },
   "AN-38": {

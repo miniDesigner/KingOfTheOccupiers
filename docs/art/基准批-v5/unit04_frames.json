@@ -1,0 +1,56 @@
+{
+  "unitId": 4,
+  "unit": "scout",
+  "label": "斥候",
+  "pipeline": "turnaround-procedural-v5",
+  "dirs": {
+    "N": {
+      "turn": "unit04_turn_sheet_v5.png",
+      "atk": "unit04_atk_sheet_v5.png",
+      "scale": 0.075415,
+      "bytes": 8339
+    },
+    "NE": {
+      "turn": "unit04_turn_sheet_v5.png",
+      "atk": "unit04_atk_sheet_v5.png",
+      "scale": 0.075188,
+      "bytes": 8373
+    },
+    "E": {
+      "turn": "unit04_turn_sheet_v5.png",
+      "atk": "unit04_atk_sheet_v5.png",
+      "scale": 0.079745,
+      "bytes": 9356
+    },
+    "SE": {
+      "turn": "unit04_turn_sheet_v5.png",
+      "atk": "unit04_atk_sheet_v5.png",
+      "scale": 0.081433,
+      "bytes": 9460
+    },
+    "S": {
+      "turn": "unit04_turn_sheet_v5.png",
+      "atk": "unit04_atk_sheet_v5.png",
+      "scale": 0.074963,
+      "bytes": 8529
+    },
+    "SW": {
+      "turn": "unit04_turn_sheet_v5.png",
+      "atk": "unit04_atk_sheet_v5.png",
+      "scale": 0.080906,
+      "bytes": 10527
+    },
+    "W": {
+      "turn": "unit04_turn_sheet_v5.png",
+      "atk": "unit04_atk_sheet_v5.png",
+      "scale": 0.075365,
+      "bytes": 8569
+    },
+    "NW": {
+      "turn": "unit04_turn_sheet_v5.png",
+      "atk": "unit04_atk_sheet_v5.png",
+      "scale": 0.079239,
+      "bytes": 8910
+    }
+  }
+}

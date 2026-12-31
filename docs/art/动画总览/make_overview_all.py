@@ -4,6 +4,7 @@
 覆盖：
   · 幼龙 unit_38 八方向 × 攻击 / 振翅 = 16 段（来自 基准批-v3 图集）
   · 剑士 unit_01 八方向 × 攻击 / 移动 = 16 段（来自 基准批-v5 图集）
+  · 其余 38 个兵种（v5 转盘程序化）的 8 方向接触表见 make_units_all_overview.py → units_40_8dir_overview.png
   · 地块 tile_core_v2 翻开 / 易主 / 可翻微光 = 3 段（另附运行时 3D 翻转实拍）
   · 建筑基座 bld_*_core_v2 建成 / 受击 / 摧毁 = 3 段（48 个 key 共用同一套，取 barracks_1 示例）
   · 特效 building_fx_v2 箭塔开火 / 产出微光 = 2 段

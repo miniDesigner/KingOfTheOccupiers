@@ -1,0 +1,56 @@
+{
+  "unitId": 19,
+  "unit": "pikeman",
+  "label": "长枪兵",
+  "pipeline": "turnaround-procedural-v5",
+  "dirs": {
+    "N": {
+      "turn": "unit19_turn_sheet_v5.png",
+      "atk": "unit19_atk_sheet_v5.png",
+      "scale": 0.08,
+      "bytes": 10297
+    },
+    "NE": {
+      "turn": "unit19_turn_sheet_v5.png",
+      "atk": "unit19_atk_sheet_v5.png",
+      "scale": 0.078151,
+      "bytes": 10121
+    },
+    "E": {
+      "turn": "unit19_turn_sheet_v5.png",
+      "atk": "unit19_atk_sheet_v5.png",
+      "scale": 0.078493,
+      "bytes": 10745
+    },
+    "SE": {
+      "turn": "unit19_turn_sheet_v5.png",
+      "atk": "unit19_atk_sheet_v5.png",
+      "scale": 0.078493,
+      "bytes": 10784
+    },
+    "S": {
+      "turn": "unit19_turn_sheet_v5.png",
+      "atk": "unit19_atk_sheet_v5.png",
+      "scale": 0.076104,
+      "bytes": 10371
+    },
+    "SW": {
+      "turn": "unit19_turn_sheet_v5.png",
+      "atk": "unit19_atk_sheet_v5.png",
+      "scale": 0.079491,
+      "bytes": 10601
+    },
+    "W": {
+      "turn": "unit19_turn_sheet_v5.png",
+      "atk": "unit19_atk_sheet_v5.png",
+      "scale": 0.08,
+      "bytes": 10467
+    },
+    "NW": {
+      "turn": "unit19_turn_sheet_v5.png",
+      "atk": "unit19_atk_sheet_v5.png",
+      "scale": 0.082508,
+      "bytes": 11070
+    }
+  }
+}

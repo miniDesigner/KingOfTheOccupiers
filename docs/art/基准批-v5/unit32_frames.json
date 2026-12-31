@@ -1,0 +1,56 @@
+{
+  "unitId": 32,
+  "unit": "vampire",
+  "label": "吸血鬼",
+  "pipeline": "turnaround-procedural-v5",
+  "dirs": {
+    "N": {
+      "turn": "unit32_turn_sheet_v5.png",
+      "atk": "unit32_atk_sheet_v5.png",
+      "scale": 0.074184,
+      "bytes": 9367
+    },
+    "NE": {
+      "turn": "unit32_turn_sheet_v5.png",
+      "atk": "unit32_atk_sheet_v5.png",
+      "scale": 0.075529,
+      "bytes": 8705
+    },
+    "E": {
+      "turn": "unit32_turn_sheet_v5.png",
+      "atk": "unit32_atk_sheet_v5.png",
+      "scale": 0.074184,
+      "bytes": 9115
+    },
+    "SE": {
+      "turn": "unit32_turn_sheet_v5.png",
+      "atk": "unit32_atk_sheet_v5.png",
+      "scale": 0.075758,
+      "bytes": 9118
+    },
+    "S": {
+      "turn": "unit32_turn_sheet_v5.png",
+      "atk": "unit32_atk_sheet_v5.png",
+      "scale": 0.073421,
+      "bytes": 10111
+    },
+    "SW": {
+      "turn": "unit32_turn_sheet_v5.png",
+      "atk": "unit32_atk_sheet_v5.png",
+      "scale": 0.073855,
+      "bytes": 9668
+    },
+    "W": {
+      "turn": "unit32_turn_sheet_v5.png",
+      "atk": "unit32_atk_sheet_v5.png",
+      "scale": 0.073855,
+      "bytes": 9047
+    },
+    "NW": {
+      "turn": "unit32_turn_sheet_v5.png",
+      "atk": "unit32_atk_sheet_v5.png",
+      "scale": 0.074184,
+      "bytes": 8903
+    }
+  }
+}

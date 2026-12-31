@@ -1,0 +1,56 @@
+{
+  "unitId": 39,
+  "unit": "war_titan",
+  "label": "战争泰坦",
+  "pipeline": "turnaround-procedural-v5",
+  "dirs": {
+    "N": {
+      "turn": "unit39_turn_sheet_v5.png",
+      "atk": "unit39_atk_sheet_v5.png",
+      "scale": 0.086806,
+      "bytes": 13273
+    },
+    "NE": {
+      "turn": "unit39_turn_sheet_v5.png",
+      "atk": "unit39_atk_sheet_v5.png",
+      "scale": 0.087108,
+      "bytes": 12086
+    },
+    "E": {
+      "turn": "unit39_turn_sheet_v5.png",
+      "atk": "unit39_atk_sheet_v5.png",
+      "scale": 0.086059,
+      "bytes": 10927
+    },
+    "SE": {
+      "turn": "unit39_turn_sheet_v5.png",
+      "atk": "unit39_atk_sheet_v5.png",
+      "scale": 0.083633,
+      "bytes": 11870
+    },
+    "S": {
+      "turn": "unit39_turn_sheet_v5.png",
+      "atk": "unit39_atk_sheet_v5.png",
+      "scale": 0.088183,
+      "bytes": 14185
+    },
+    "SW": {
+      "turn": "unit39_turn_sheet_v5.png",
+      "atk": "unit39_atk_sheet_v5.png",
+      "scale": 0.089127,
+      "bytes": 13134
+    },
+    "W": {
+      "turn": "unit39_turn_sheet_v5.png",
+      "atk": "unit39_atk_sheet_v5.png",
+      "scale": 0.085179,
+      "bytes": 9894
+    },
+    "NW": {
+      "turn": "unit39_turn_sheet_v5.png",
+      "atk": "unit39_atk_sheet_v5.png",
+      "scale": 0.087566,
+      "bytes": 12834
+    }
+  }
+}

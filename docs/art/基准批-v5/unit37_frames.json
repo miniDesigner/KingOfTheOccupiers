@@ -1,0 +1,56 @@
+{
+  "unitId": 37,
+  "unit": "phoenix",
+  "label": "凤凰",
+  "pipeline": "turnaround-procedural-v5",
+  "dirs": {
+    "N": {
+      "turn": "unit37_turn_sheet_v5.png",
+      "atk": "unit37_atk_sheet_v5.png",
+      "scale": 0.07976,
+      "bytes": 10658
+    },
+    "NE": {
+      "turn": "unit37_turn_sheet_v5.png",
+      "atk": "unit37_atk_sheet_v5.png",
+      "scale": 0.085911,
+      "bytes": 11639
+    },
+    "E": {
+      "turn": "unit37_turn_sheet_v5.png",
+      "atk": "unit37_atk_sheet_v5.png",
+      "scale": 0.080034,
+      "bytes": 10217
+    },
+    "SE": {
+      "turn": "unit37_turn_sheet_v5.png",
+      "atk": "unit37_atk_sheet_v5.png",
+      "scale": 0.09009,
+      "bytes": 11413
+    },
+    "S": {
+      "turn": "unit37_turn_sheet_v5.png",
+      "atk": "unit37_atk_sheet_v5.png",
+      "scale": 0.085911,
+      "bytes": 11121
+    },
+    "SW": {
+      "turn": "unit37_turn_sheet_v5.png",
+      "atk": "unit37_atk_sheet_v5.png",
+      "scale": 0.086505,
+      "bytes": 10852
+    },
+    "W": {
+      "turn": "unit37_turn_sheet_v5.png",
+      "atk": "unit37_atk_sheet_v5.png",
+      "scale": 0.070682,
+      "bytes": 8625
+    },
+    "NW": {
+      "turn": "unit37_turn_sheet_v5.png",
+      "atk": "unit37_atk_sheet_v5.png",
+      "scale": 0.067707,
+      "bytes": 7960
+    }
+  }
+}
